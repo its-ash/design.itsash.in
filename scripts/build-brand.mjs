@@ -24,7 +24,7 @@ p{font:500 18px 'Geist Mono',monospace;color:#a0a4ad}
 .g{display:grid;grid-template-columns:repeat(2,330px);gap:18px;padding:36px;transform:rotate(-6deg) translate(20px,-40px)}
 .g img{width:330px;height:206px;object-fit:cover;object-position:top;border-radius:12px;border:1px solid #2d2f35;box-shadow:0 20px 40px -12px #000}
 </style></head><body>
-<div class="l"><div class="b">${SVG}<span>UI-Prompt</span></div><h1>${COUNT} UI theme prompts with live demos.</h1><p>ui-prompt.itsash.in</p></div>
+<div class="l"><div class="b">${SVG}<span>UI-Prompt</span></div><h1>${COUNT} UI theme prompts with live demos.</h1><p>design.itsash.in</p></div>
 <div class="g">${thumbs.map((t) => `<img src="file://${esc(t)}">`).join('')}</div>
 </body></html>`;
 

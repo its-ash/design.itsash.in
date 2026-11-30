@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const GA_ID = 'G-3W9CR9BTM8';
-const SITE_URL = 'https://ui-prompt.itsash.in';
+const SITE_URL = 'https://design.itsash.in';
 const SITE_NAME = 'UI-Prompt';
 const SITE_DESC =
   'Free library of 833 UI theme prompts with live demos. Pick a design style, preview the landing page, and copy the build prompt into your AI coding agent.';

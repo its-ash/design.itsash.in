@@ -7,7 +7,7 @@ const PROMPTS_DIR = path.join(ROOT, 'design/prompts');
 const DEMOS_DIR = path.join(ROOT, 'design/demos');
 const THUMBS_DIR = path.join(ROOT, 'design/thumbs');
 const OUT_DIR = path.join(ROOT, '.cache/data');
-const SITE_URL = 'https://ui-prompt.itsash.in';
+const SITE_URL = 'https://design.itsash.in';
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
 

@@ -51,7 +51,7 @@ Prompt library site. Users filter by category, open a design full view, copy the
 
 ## Deploy
 
-GitHub Pages via `docs/` folder. Repo settings: Pages -> deploy from branch -> main -> /docs. Custom domain `ui-prompt.itsash.in` via `public/CNAME` (copied into `docs/` on every build).
+GitHub Pages via `docs/` folder. Repo settings: Pages -> deploy from branch -> main -> /docs. Custom domain `design.itsash.in` via `public/CNAME` (copied into `docs/` on every build).
 
 ## Prompt pipeline
 
