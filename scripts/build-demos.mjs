@@ -8,9 +8,10 @@ import { createQuality, repairHtml, stripEmDashes } from './lib/quality.mjs';
 
 const DEMO_DIR = path.resolve('design/demos');
 const STATE_FILE = path.resolve('.demo-state.json');
+const COMMON = fs.readFileSync(path.resolve('design/prompts/common.md'), 'utf8');
 const BRIEF = fs.readFileSync(path.resolve('design/design-brief.md'), 'utf8');
-// Full skill text (copied from ~/.claude/skills/*.backup.20260904145233) sent verbatim with every request.
-const SKILLS = ['website-design', 'website-layout']
+// Full active `design` skill + HTML/CSS references sent verbatim with every request.
+const SKILLS = ['design-skill', 'direction', 'preflight', 'motion', 'css-implementation']
   .map((n) => `\n\n===== SKILL: ${n} =====\n${fs.readFileSync(path.resolve(`design/skills/${n}.md`), 'utf8').trim()}`)
   .join('');
 const MODELS = process.env.DEMO_MODELS ? process.env.DEMO_MODELS.split(',').map((m) => m.trim()).filter(Boolean) : DEFAULT_MODELS;
@@ -24,7 +25,7 @@ const SKIP = new Set((process.env.DEMO_SKIP ?? '').split(',').map((s) => s.trim(
 const REDESIGN_FILE = path.resolve('.redesign-state.json');
 const redesign = fs.existsSync(REDESIGN_FILE) ? JSON.parse(fs.readFileSync(REDESIGN_FILE, 'utf8')) : { done: {}, failed: {} };
 const REDESIGN_NOTE = 'This is a full redesign of an existing demo; treat the previous version as an anti-reference and build a stronger, theme-specific composition that follows every rule in the design brief.';
-const HARD = /no working dark mode|JavaScript errors|horizontal scroll|no visible menu button|does not reveal the nav/;
+const HARD = /no working dark mode|JavaScript errors|horizontal scroll|no visible menu button|does not reveal the nav|mobile menu button visible on desktop|more than 1 primary CTA|transition: all|em font-size|tabular-nums|background-clip: text|1-sided thick accent border|raw hex colors|double-hyphen/;
 const ONLY = process.env.DEMO_ONLY ? process.env.DEMO_ONLY.split(',').map((s) => s.trim()) : null;
 const CONCURRENCY = Number(process.env.DEMO_CONCURRENCY ?? 6);
 
@@ -51,7 +52,7 @@ Output rules:
 - All copy in English, realistic, product-agnostic ("Nimbus" as brand unless the spec names one).
 - Respect prefers-reduced-motion. No horizontal scroll. Buttons min 44px height.
 
-You MUST apply the two design skills below in full. They are written for Tailwind/React; translate every rule into plain HTML + CSS (e.g. text-4xl -> font-size 2.25rem, pt-24 -> padding-top 6rem, grid-cols-1 -> grid-template-columns:1fr). Skip only the parts about image-generation tools, npm packages and React hooks; use inline SVG/CSS compositions or https://picsum.photos/seed/<descriptive-seed>/<w>/<h> for imagery. Before output, run the skills' pre-flight checks mentally and fix every failure.
+You MUST apply the \`design\` skill below in full (design-skill, direction, preflight, motion, css-implementation). It is written partly for React/Tailwind; translate every rule into plain self-contained HTML + CSS (e.g. text-4xl -> font-size 2.25rem, pt-24 -> padding-top 6rem, grid-cols-1 -> grid-template-columns:1fr). The theme spec decides aesthetic identity (palette, fonts, motifs, mood); the \`design\` skill + project brief decide craft, token discipline, layout, motion, accessibility, and anti-slop preflight. Skip only React hooks, npm packages, and image-generation tools; use inline SVG/CSS compositions or https://picsum.photos/seed/<descriptive-seed>/<w>/<h> for imagery. Before output, run the preflight checklist mentally and fix every failure.
 ${SKILLS}
 
 ===== PROJECT BRIEF (single-file demo specifics and known failure modes) =====
@@ -73,10 +74,12 @@ async function buildDemo(file, checker, quality) {
   const promptPath = path.resolve('design/prompts', `${id}.md`);
   if (!fs.existsSync(promptPath)) throw new Error('prompt missing');
   const spec = fs.readFileSync(promptPath, 'utf8');
+  const allowGradText = /gradient[- ]text|background-clip\s*:\s*text|text[- ]gradient/i.test(spec);
+  const allowSideStripe = /border-(?:left|right)\s*:\s*[2-9]|side[- ]stripe|accent[- ]stripe|left[- ]border|left[- ]rule|timeline/i.test(spec);
   console.log(`start ${id}`);
 
   const prompt =
-    `${spec}\n\n---\nDELIVERY OVERRIDE: Output one self-contained HTML file. Put every CSS rule the spec assigns to style.css inside a single <style> tag in <head>, and every script inside an inline <script>. No local <link rel="stylesheet">, no <script src> to local files. Close the <title> tag.\nQUALITY: Define colors as CSS variables on :root and a full dark palette under :root[data-theme="dark"]; a visible theme toggle button sits in the nav (id="theme-toggle", aria-pressed, sun/moon icon, contrast in both modes). Every section has generous, consistent vertical padding; the hero fills its width (two-column with a real visual, or centered) with no empty half.${NOTE ? `\n\nREDESIGN NOTES: ${NOTE}` : ''}`;
+    `${COMMON}\n\n---\n\n${spec}\n\n---\nDELIVERY OVERRIDE: Output one self-contained HTML file. Put every CSS rule the spec assigns to style.css inside a single <style> tag in <head>, and every script inside an inline <script>. No local <link rel="stylesheet">, no <script src> to local files. Close the <title> tag.\nQUALITY: Define colors as CSS variables on :root and a full dark palette under :root[data-theme="dark"]; a visible theme toggle button sits in the nav (id="theme-toggle", aria-pressed, sun/moon icon, contrast in both modes). Every section has generous, consistent vertical padding; the hero fills its width (two-column with a real visual, or centered) with no empty half.${NOTE ? `\n\nREDESIGN NOTES: ${NOTE}` : ''}`;
   const note = [REDESIGN ? REDESIGN_NOTE : '', NOTE].filter(Boolean).join(' ');
   const base = note ? prompt.replace(/\n\nREDESIGN NOTES: [\s\S]*$/, '') + `\n\nREDESIGN NOTES: ${note}` : prompt;
   let best = null;
@@ -86,7 +89,7 @@ async function buildDemo(file, checker, quality) {
     const probe = path.join(os.tmpdir(), `pd-demo-${id}-${process.pid}.html`);
     fs.writeFileSync(probe, html);
     const dark = await checker.check(probe);
-    const issues = [...(dark.dark ? [] : ['no working dark mode: clicking #theme-toggle must switch the whole page to the dark palette']), ...(await quality.inspect(probe))];
+    const issues = [...(dark.dark ? [] : ['no working dark mode: clicking #theme-toggle must switch the whole page to the dark palette']), ...(await quality.inspect(probe, { allowGradText, allowSideStripe }))];
     fs.rmSync(probe, { force: true });
     const hard = issues.filter((i) => HARD.test(i)).length;
     if (!best || hard < best.hard || (hard === best.hard && issues.length < best.issues.length)) best = { html, issues, hard };
@@ -110,7 +113,7 @@ async function buildDemo(file, checker, quality) {
 
 const prompts = fs
   .readdirSync(path.resolve('design/prompts'))
-  .filter((f) => f.endsWith('.md'))
+  .filter((f) => f.endsWith('.md') && f !== 'common.md')
   .filter((f) => {
     const id = path.basename(f, '.md');
     if (ONLY) return ONLY.includes(id);
@@ -122,7 +125,7 @@ const prompts = fs
     return !(fs.existsSync(out) && looksLikeHtml(fs.readFileSync(out, 'utf8')));
   });
 if (process.env.DEMO_REVERSE === '1') prompts.reverse();
-console.log(`[build-demos] ${prompts.length} pending (skills: website-design, website-layout + design-brief), models=${MODELS.join('|')}, concurrency=${CONCURRENCY}`);
+console.log(`[build-demos] ${prompts.length} pending (skills: design-skill, direction, preflight, motion, css-implementation + design-brief), models=${MODELS.join('|')}, concurrency=${CONCURRENCY}`);
 let idx = 0;
 
 async function worker() {

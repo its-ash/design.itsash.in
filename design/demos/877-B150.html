@@ -3,324 +3,2020 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kiln - Future Workshop in Film Grain</title>
+<title>Kestrel | Workshop Control and Toolpath Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Fragment+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Geist:wght@400;500&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,300..500,0..1,0&display=swap">
 <script>
-(function(){var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;})();
+(() => {
+  try {
+    const saved = localStorage.getItem("theme");
+    const preferred = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = (saved === "dark" || saved === "light") ? saved : preferred;
+  } catch (e) {
+    document.documentElement.dataset.theme = "light";
+  }
+})();
 </script>
 <style>
-:root{
---color-charcoal-ink:#1f1915;
---color-workshop-ivory:#f2efe9;
---color-paper-white:#fffdf6;
---color-studio-white:#ffffff;
---color-soft-paper:#f7f5f1;
---color-drafting-line:#e6e3dd;
---color-quiet-graphite:#6b6661;
---color-faded-graphite:#8d8883;
---color-signal-coral:#fa725a;
---primary:var(--color-charcoal-ink);
---secondary:var(--color-faded-graphite);
---bg-primary:var(--color-workshop-ivory);
---bg-secondary:var(--color-paper-white);
---text-primary:var(--color-charcoal-ink);
---text-secondary:var(--color-quiet-graphite);
---text-success:#2e6b4f;
---text-error:#b33a2b;
---border-default:var(--color-drafting-line);
---border-error:var(--text-error);
---border-success:var(--text-success);
---radius-sm:8px;
---radius-md:16px;
---radius-lg:24px;
---shadow-sm:none;
---shadow-md:none;
---spacing-gap:8px;
---transition-fast:150ms ease-out;
---transition-normal:250ms ease-out;
---ease-standard:ease-out;
---z-dropdown:10;
---z-modal:100;
---z-toast:200;
---font-geist:'Geist',Arial,sans-serif;
---font-fragment-mono:'Fragment Mono','IBM Plex Mono',monospace;
---text-nav:400 10px/1.5 var(--font-fragment-mono);
---text-micro-label:500 10px/1.5 var(--font-geist);
---text-body:400 12px/1.7 var(--font-geist);
---text-button-label:500 16px/1.5 var(--font-geist);
---text-section-title:500 32px/1.12 var(--font-geist);
---text-display:400 120px/0.93 var(--font-geist);
---spacing-4:4px;--spacing-8:8px;--spacing-12:12px;--spacing-16:16px;--spacing-20:20px;--spacing-24:24px;--spacing-32:32px;--spacing-36:36px;--spacing-40:40px;--spacing-48:48px;--spacing-64:64px;--spacing-80:80px;--spacing-96:96px;--spacing-120:120px;--spacing-160:160px;--spacing-208:208px;
+@layer tokens, base, layout, components, utilities;
+
+@layer tokens {
+  :root {
+    color-scheme: light;
+    --color-workshop-ivory: #f2efe9;
+    --color-charcoal-ink: #1f1915;
+    --color-paper-white: #fffdf6;
+    --color-studio-white: #ffffff;
+    --color-soft-paper: #f7f5f1;
+    --color-drafting-line: #e6e3dd;
+    --color-quiet-graphite: #5e5954;
+    --color-faded-graphite: #8d8883;
+    --color-signal-coral: #fa725a;
+    --color-signal-ink: #b53a24;
+
+    --bg-primary: var(--color-workshop-ivory);
+    --bg-secondary: var(--color-studio-white);
+    --bg-pale: var(--color-drafting-line);
+    --bg-paper: var(--color-paper-white);
+    --bg-elevated: var(--color-studio-white);
+    --bg-track: #e6e3dd;
+
+    --text-primary: var(--color-charcoal-ink);
+    --text-secondary: var(--color-quiet-graphite);
+    --text-muted: #6e6963;
+    --text-on-pale: #3d3833;
+    --text-success: #2a5c3a;
+    --text-error: #a62b1c;
+
+    --primary: var(--color-charcoal-ink);
+    --on-primary: var(--color-paper-white);
+    --secondary: var(--color-studio-white);
+    --on-secondary: var(--color-charcoal-ink);
+
+    --border-default: var(--color-drafting-line);
+    --border-strong: #c9c4bc;
+    --border-success: #3e7a52;
+    --border-error: #b53a24;
+
+    --btn-danger-bg: #b53a24;
+    --btn-danger-text: #fffdf6;
+    --btn-danger-border: #8f2a18;
+
+    --hero-bg: #181411;
+    --hero-scrim-start: rgba(20, 17, 14, 0.88);
+    --hero-scrim-mid: rgba(20, 17, 14, 0.62);
+    --hero-scrim-end: rgba(20, 17, 14, 0.36);
+    --hero-display-ink: var(--color-soft-paper);
+    --hero-copy-ink: var(--color-paper-white);
+    --hero-glass-bg: rgba(255, 253, 246, 0.16);
+    --hero-glass-border: rgba(255, 253, 246, 0.32);
+    --hero-teaser-bg: rgba(255, 253, 246, 0.32);
+    --app-badge-bg: #000000;
+    --app-badge-text: #ffffff;
+    --app-badge-border: rgba(255, 253, 246, 0.28);
+
+    --focus-ring: #1f1915;
+    --shadow-sm: none;
+    --shadow-md: none;
+
+    --font-geist: "Geist", Arial, sans-serif;
+    --font-fragment-mono: "Fragment Mono", "IBM Plex Mono", monospace;
+    --font-base: var(--font-geist);
+
+    --spacing-4: 4px;
+    --spacing-8: 8px;
+    --spacing-12: 12px;
+    --spacing-16: 16px;
+    --spacing-20: 20px;
+    --spacing-24: 24px;
+    --spacing-32: 32px;
+    --spacing-40: 40px;
+    --spacing-48: 48px;
+    --spacing-64: 64px;
+    --spacing-gap: 8px;
+
+    --radius-sm: 8px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+    --radius-pill: 1440px;
+
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-standard: var(--ease-out);
+    --transition-fast: 150ms;
+    --transition-normal: 220ms;
+
+    --z-header: 50;
+    --z-dropdown: 60;
+    --z-modal: 80;
+    --z-toast: 90;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg-primary: #171411;
+      --bg-secondary: #211d19;
+      --bg-pale: #26221d;
+      --bg-paper: #211d19;
+      --bg-elevated: #2c2722;
+      --bg-track: #26221d;
+
+      --text-primary: #f2efe9;
+      --text-secondary: #c2bcb3;
+      --text-muted: #9e978e;
+      --text-on-pale: #e3ded6;
+      --text-success: #7ecf99;
+      --text-error: #ff8c78;
+      --color-signal-ink: #fa725a;
+
+      --primary: #f2efe9;
+      --on-primary: #171411;
+      --secondary: #2c2722;
+      --on-secondary: #f2efe9;
+
+      --border-default: #36302a;
+      --border-strong: #524940;
+      --border-success: #64b881;
+      --border-error: #fa725a;
+
+      --btn-danger-bg: #fa725a;
+      --btn-danger-text: #171411;
+      --btn-danger-border: #ff8c78;
+
+      --focus-ring: #f2efe9;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg-primary: #171411;
+    --bg-secondary: #211d19;
+    --bg-pale: #26221d;
+    --bg-paper: #211d19;
+    --bg-elevated: #2c2722;
+    --bg-track: #26221d;
+
+    --text-primary: #f2efe9;
+    --text-secondary: #c2bcb3;
+    --text-muted: #9e978e;
+    --text-on-pale: #e3ded6;
+    --text-success: #7ecf99;
+    --text-error: #ff8c78;
+    --color-signal-ink: #fa725a;
+
+    --primary: #f2efe9;
+    --on-primary: #171411;
+    --secondary: #2c2722;
+    --on-secondary: #f2efe9;
+
+    --border-default: #36302a;
+    --border-strong: #524940;
+    --border-success: #64b881;
+    --border-error: #fa725a;
+
+    --btn-danger-bg: #fa725a;
+    --btn-danger-text: #171411;
+    --btn-danger-border: #ff8c78;
+
+    --focus-ring: #f2efe9;
+  }
 }
-:root[data-theme="dark"]{
---bg-primary:#1a1612;
---bg-secondary:#231f1a;
---text-primary:#f2efe9;
---text-secondary:#b8b2aa;
---border-default:#3a352f;
---color-charcoal-ink:#f2efe9;
---color-workshop-ivory:#1a1612;
---color-paper-white:#231f1a;
---color-studio-white:#2a2520;
---color-soft-paper:#1f1b16;
---color-drafting-line:#3a352f;
---color-quiet-graphite:#b8b2aa;
---color-faded-graphite:#8d8883;
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-base);
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.6;
+    overflow-x: hidden;
+    max-width: 100%;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  img, svg, pre, code {
+    max-width: 100%;
+  }
+
+  img {
+    display: block;
+    height: auto;
+  }
+
+  h1, h2, h3, h4, p, ul, ol, dl, dd, figure {
+    margin: 0;
+  }
+
+  ul, ol {
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button, input {
+    font: inherit;
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  section[id] {
+    scroll-margin-top: 72px;
+  }
 }
-@media (prefers-color-scheme:dark){
-:root:not([data-theme="light"]){
---bg-primary:#1a1612;--bg-secondary:#231f1a;--text-primary:#f2efe9;--text-secondary:#b8b2aa;--border-default:#3a352f;
---color-charcoal-ink:#f2efe9;--color-workshop-ivory:#1a1612;--color-paper-white:#231f1a;--color-studio-white:#2a2520;--color-soft-paper:#1f1b16;--color-drafting-line:#3a352f;--color-quiet-graphite:#b8b2aa;--color-faded-graphite:#8d8883;
-}}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:var(--font-geist);background:var(--bg-primary);color:var(--text-primary);line-height:1.6;-webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration:none}
-img{max-width:100%;display:block}
-button{font-family:inherit;cursor:pointer;border:none;background:none}
-[hidden]{display:none!important}
-.container{max-width:1200px;margin:0 auto;padding:0 2rem}
-@media(max-width:768px){.container{padding:0 1.25rem}}
-.section{padding:clamp(4rem,8vw,7rem) 0}
-.nav{position:sticky;top:0;z-index:var(--z-dropdown);height:65px;display:flex;align-items:center;border-bottom:1px solid var(--border-default);background:var(--bg-primary)}
-.nav__inner{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:1200px;margin:0 auto;padding:0 2rem}
-.nav__brand{font-family:var(--font-fragment-mono);font-size:10px;font-weight:400;line-height:1.5;letter-spacing:.3px;text-transform:uppercase}
-.nav__links{display:flex;align-items:center;gap:24px}
-.nav__links a{font-family:var(--font-fragment-mono);font-size:10px;font-weight:400;line-height:1.5;letter-spacing:.3px;text-transform:uppercase}
-.nav__pill{background:var(--color-studio-white);color:var(--color-charcoal-ink);border:1px solid var(--color-drafting-line);border-radius:1440px;padding:12px 20px;font-family:var(--font-geist);font-size:16px;font-weight:500;line-height:1.5;letter-spacing:.496px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;transition:var(--transition-normal)}
-.nav__pill:hover{filter:brightness(.96);transform:translateY(-1px)}
-.nav__toggle{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--border-default)}
-.nav__menu-btn{display:none;min-width:44px;min-height:44px;align-items:center;justify-content:center;border:1px solid var(--border-default);border-radius:8px}
-@media(max-width:768px){.nav__links{display:none}.nav__links.open{display:flex;flex-direction:column;position:absolute;top:65px;left:0;right:0;background:var(--bg-primary);padding:1rem 1.25rem;border-bottom:1px solid var(--border-default);gap:12px}.nav__menu-btn{display:inline-flex}}
-.hero{position:relative;min-height:100dvh;display:flex;align-items:center;overflow:hidden;background:#0e0c0a;color:#f7f5f1;padding:6rem 0}
-.hero__bg{position:absolute;inset:0;background:linear-gradient(120deg,rgba(0,0,0,.55),rgba(0,0,0,.2)),url('https://picsum.photos/seed/kiln-workshop-dark/1600/1000') center/cover no-repeat;filter:grayscale(.3) contrast(1.05)}
-.hero__inner{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;max-width:1200px;margin:0 auto;padding:0 2rem}
-.hero__headline{font-family:var(--font-geist);font-weight:400;font-size:clamp(2.5rem,6vw,120px);line-height:.93;letter-spacing:-8px;color:#f7f5f1}
-.hero__sub{color:#fffdf6;font-size:14px;line-height:1.7;margin-top:24px;max-width:40ch}
-.hero__glass{display:inline-flex;align-items:center;gap:8px;background:rgba(255,253,246,.16);border:1px solid rgba(255,253,246,.32);color:#fffdf6;border-radius:1440px;padding:12px 20px;font-size:14px;margin-bottom:24px}
-.hero__badge{display:inline-flex;align-items:center;background:#000;color:#fff;border-radius:8px;padding:8px 12px;font-size:12px;font-family:var(--font-fragment-mono);margin-left:12px}
-.hero__teaser{background:rgba(255,253,246,.32);border-radius:16px;padding:8px;max-width:280px}
-.hero__teaser img{border-radius:8px}
-.hero__teaser .play{width:48px;height:48px;border-radius:50%;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;margin:8px auto 0}
-.hero__teaser .cap{font-family:var(--font-fragment-mono);font-size:10px;letter-spacing:.3px;text-transform:uppercase;text-align:center;margin-top:8px;color:#fff}
-@media(max-width:768px){.hero__inner{grid-template-columns:1fr}.hero__headline{font-size:clamp(2.25rem,9vw,4rem);letter-spacing:-2px;line-height:1.05}}
-.statement{text-align:center;padding:clamp(4rem,8vw,7rem) 0;background:var(--bg-primary)}
-.statement p{font-family:var(--font-geist);font-weight:500;font-size:clamp(1.5rem,3vw,32px);line-height:1.12;letter-spacing:-.992px;color:var(--color-charcoal-ink);max-width:60ch;margin:0 auto}
-.frame{background:var(--color-studio-white);border:1px solid var(--color-drafting-line);border-radius:16px;padding:32px;margin:0 auto;max-width:1200px}
-.frame img{border-radius:8px;width:100%}
-.logo-rail{background:var(--color-workshop-ivory);padding:40px 0;border-top:1px solid var(--color-drafting-line);border-bottom:1px solid var(--color-drafting-line)}
-.logo-rail__eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--color-drafting-line);border-radius:1440px;padding:6px 12px;font-family:var(--font-fragment-mono);font-size:10px;text-transform:uppercase;letter-spacing:.3px;margin-bottom:24px}
-.logo-rail__marks{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:center}
-.logo-rail__marks span{font-family:var(--font-fragment-mono);font-size:12px;color:var(--color-quiet-graphite)}
-.resource-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;background:var(--bg-primary);padding:clamp(4rem,8vw,7rem) 0}
-.resource-grid__item{display:flex;flex-direction:column;gap:16px}
-.resource-grid__icon{color:var(--color-faded-graphite);font-size:20px}
-.resource-grid__title{font-family:var(--font-geist);font-weight:500;font-size:16px;color:var(--color-charcoal-ink)}
-.resource-grid__copy{font-size:12px;color:var(--color-quiet-graphite);line-height:1.7}
-@media(max-width:768px){.resource-grid{grid-template-columns:1fr}}
-.features{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding:clamp(4rem,8vw,7rem) 0}
-.feature-card{background:var(--color-drafting-line);border-radius:16px;padding:32px;color:var(--color-charcoal-ink)}
-.feature-card h3{font-weight:500;font-size:20px;margin-bottom:12px}
-.feature-card p{font-size:12px;color:var(--color-quiet-graphite);line-height:1.7}
-@media(max-width:768px){.features{grid-template-columns:1fr}}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding:clamp(4rem,8vw,7rem) 0}
-.step{display:flex;flex-direction:column;gap:12px}
-.step__num{font-family:var(--font-fragment-mono);font-size:10px;color:var(--color-faded-graphite);text-transform:uppercase;letter-spacing:.3px}
-.step h3{font-weight:500;font-size:20px}
-.step p{font-size:12px;color:var(--color-quiet-graphite);line-height:1.7}
-@media(max-width:768px){.steps{grid-template-columns:1fr}}
-.testimonials{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;padding:clamp(4rem,8vw,7rem) 0}
-.testimonial{background:var(--color-studio-white);border:1px solid var(--color-drafting-line);border-radius:16px;padding:24px;transition:var(--transition-normal)}
-.testimonial:hover{transform:translateY(-2px)}
-.testimonial blockquote{font-size:14px;line-height:1.7;margin-bottom:16px}
-.testimonial__attr{display:flex;align-items:center;gap:12px}
-.testimonial__avatar{width:36px;height:36px;border-radius:50%;background:var(--color-drafting-line);display:flex;align-items:center;justify-content:center;font-family:var(--font-fragment-mono);font-size:12px}
-@media(max-width:768px){.testimonials{grid-template-columns:1fr}}
-.pricing{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding:clamp(4rem,8vw,7rem) 0}
-.pricing__card{background:var(--color-studio-white);border:1px solid var(--color-drafting-line);border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:16px}
-.pricing__card--featured{border-color:var(--color-charcoal-ink)}
-.pricing__price{font-size:40px;font-weight:500;letter-spacing:-1px}
-.pricing__btn{background:var(--color-studio-white);color:var(--color-charcoal-ink);border:1px solid var(--color-drafting-line);border-radius:1440px;padding:12px 20px;font-family:var(--font-geist);font-size:16px;font-weight:500;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;transition:var(--transition-normal)}
-.pricing__btn--primary{background:var(--color-charcoal-ink);color:var(--color-studio-white)}
-.pricing__btn:hover{filter:brightness(.96);transform:translateY(-1px)}
-.pricing__btn:active{transform:scale(.97)}
-@media(max-width:768px){.pricing{grid-template-columns:1fr}}
-.faq{padding:clamp(4rem,8vw,7rem) 0;max-width:800px;margin:0 auto}
-.faq details{border-bottom:1px solid var(--color-drafting-line);padding:16px 0}
-.faq summary{cursor:pointer;font-weight:500;font-size:16px;list-style:none;display:flex;justify-content:space-between;align-items:center}
-.faq summary::-webkit-details-marker{display:none}
-.faq details p{margin-top:12px;font-size:12px;color:var(--color-quiet-graphite);line-height:1.7}
-.cta-band{text-align:center;padding:clamp(4rem,8vw,7rem) 0;background:var(--bg-primary)}
-.cta-band h2{font-size:clamp(2rem,4vw,48px);font-weight:500;letter-spacing:-1px;margin-bottom:24px}
-.cta-band .btn-pill{background:var(--color-charcoal-ink);color:var(--color-studio-white);border-radius:1440px;padding:12px 24px;font-family:var(--font-geist);font-size:16px;font-weight:500;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;transition:var(--transition-normal)}
-.cta-band .btn-pill:hover{filter:brightness(1.1);transform:translateY(-1px)}
-.cta-band .btn-pill:active{transform:scale(.97)}
-.footer{padding:40px 0;border-top:1px solid var(--color-drafting-line)}
-.footer__inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
-.footer__links{display:flex;gap:24px}
-.footer__links a{font-family:var(--font-fragment-mono);font-size:10px;text-transform:uppercase;letter-spacing:.3px;color:var(--color-quiet-graphite)}
-.footer__copy{font-family:var(--font-fragment-mono);font-size:10px;color:var(--color-faded-graphite)}
-.material-symbols-rounded{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;transform:none!important}}
-@media(prefers-reduced-transparency:reduce){.hero__glass,.hero__teaser{background:rgba(255,253,246,.9);backdrop-filter:none}}
-.reveal{opacity:0;transform:translateY(16px);transition:opacity 300ms ease-out,transform 300ms ease-out}
-.reveal.in{opacity:1;transform:none}
-@media (hover:hover) and (pointer:fine){.nav__pill:hover,.pricing__btn:hover,.cta-band .btn-pill:hover{cursor:pointer}}
+
+@layer layout {
+  .container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  .section {
+    padding-block: clamp(3.5rem, 6vw, 5.5rem);
+  }
+
+  .section--tight {
+    padding-block: clamp(2.5rem, 4.5vw, 3.5rem);
+  }
+
+  .section__header {
+    max-width: 38rem;
+    margin-bottom: var(--spacing-40);
+  }
+
+  .section__title {
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: -0.062rem;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+
+  .section__sub {
+    margin-top: var(--spacing-12);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    max-width: 58ch;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--spacing-24);
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--spacing-24);
+  }
+
+  .grid-3 > *, .grid-4 > *, .hero__grid > *, .workspace__grid > * {
+    min-width: 0;
+  }
+
+  @media (max-width: 767px) {
+    .grid-3, .grid-4 {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--spacing-16);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .container {
+      padding-inline: 2rem;
+    }
+  }
+}
+
+@layer components {
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: var(--z-toast);
+    padding: 0.625rem 1rem;
+    background-color: var(--primary);
+    color: var(--on-primary);
+    border-radius: var(--radius-pill);
+    font-family: var(--font-fragment-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .skip-link:focus {
+    top: 0.75rem;
+  }
+
+  .material-symbols-outlined {
+    font-size: 1.125rem;
+    line-height: 1;
+    vertical-align: middle;
+    user-select: none;
+    flex-shrink: 0;
+  }
+
+  .mono-meta {
+    font-family: var(--font-fragment-mono);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: 0.02rem;
+    text-transform: uppercase;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .eyebrow-capsule {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    padding: 0.375rem 0.75rem;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-paper);
+    color: var(--text-secondary);
+    margin-bottom: var(--spacing-16);
+  }
+
+  .eyebrow-capsule--hero {
+    border-color: var(--hero-glass-border);
+    background-color: var(--hero-glass-bg);
+    color: var(--hero-copy-ink);
+  }
+
+  /* Header */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    width: 100%;
+    height: 65px;
+    border-radius: 0;
+    background-color: var(--bg-primary);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .nav-bar {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    font-weight: 500;
+    font-size: 1rem;
+    letter-spacing: -0.02rem;
+    min-height: 44px;
+    flex-shrink: 0;
+  }
+
+  .brand__mark {
+    width: 24px;
+    height: 24px;
+    color: var(--text-primary);
+    flex-shrink: 0;
+  }
+
+  .nav-links {
+    display: none;
+    align-items: center;
+    gap: var(--spacing-24);
+  }
+
+  .nav-link {
+    font-family: var(--font-fragment-mono);
+    font-size: 0.6875rem;
+    line-height: 1.5;
+    letter-spacing: 0.02rem;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    padding: 0.5rem 0.25rem;
+    white-space: nowrap;
+    transition: opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    flex-shrink: 0;
+  }
+
+  .nav-cta-desktop {
+    display: none;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .icon-btn:active {
+    transform: scale(0.97);
+  }
+
+  .nav__menu-btn {
+    display: inline-flex;
+  }
+
+  @media (min-width: 768px) {
+    .nav-links {
+      display: flex;
+    }
+
+    .nav-cta-desktop {
+      display: inline-flex;
+    }
+
+    .nav__menu-btn {
+      display: none;
+    }
+  }
+
+  .mobile-nav {
+    position: fixed;
+    top: 65px;
+    left: 0;
+    right: 0;
+    z-index: var(--z-dropdown);
+    background-color: var(--bg-primary);
+    border-bottom: 1px solid var(--border-default);
+    padding: var(--spacing-16) 1.25rem var(--spacing-24);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+  }
+
+  .mobile-nav__link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    border-bottom: 1px solid var(--border-default);
+    font-family: var(--font-fragment-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02rem;
+    color: var(--text-primary);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-8);
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-default);
+    background-color: var(--secondary);
+    color: var(--on-secondary);
+    font-family: var(--font-base);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.015rem;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn--primary {
+    background-color: var(--primary);
+    color: var(--on-primary);
+    border-color: var(--primary);
+  }
+
+  .btn--nav-pill {
+    padding: 0.625rem 1.125rem;
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+    font-size: 0.875rem;
+  }
+
+  .btn--hero-glass {
+    background-color: var(--hero-glass-bg);
+    border-color: var(--hero-glass-border);
+    color: var(--hero-copy-ink);
+    backdrop-filter: blur(8px);
+  }
+
+  .btn--app-badge {
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--app-badge-bg);
+    color: var(--app-badge-text);
+    border: 1px solid var(--app-badge-border);
+    font-size: 0.8125rem;
+  }
+
+  .btn--danger {
+    background-color: var(--btn-danger-bg);
+    color: var(--btn-danger-text);
+    border-color: var(--btn-danger-border);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover:not([disabled]),
+    .icon-btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.92;
+    }
+
+    .nav-link:hover {
+      opacity: 0.7;
+    }
+  }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    background-color: var(--hero-bg);
+    color: var(--hero-copy-ink);
+    overflow: hidden;
+    min-height: min(690px, calc(100dvh - 65px));
+    display: flex;
+    align-items: center;
+    padding-block: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  .hero__media {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .hero__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 65% center;
+    filter: brightness(0.62) contrast(1.08) saturate(0.7);
+  }
+
+  .hero__scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(95deg, var(--hero-scrim-start) 0%, var(--hero-scrim-mid) 52%, var(--hero-scrim-end) 100%);
+  }
+
+  .hero__grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+    align-items: end;
+    gap: var(--spacing-32);
+  }
+
+  .hero__title {
+    font-size: clamp(2.75rem, 6.2vw, 6.25rem);
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: -0.055em;
+    color: var(--hero-display-ink);
+    max-width: 11ch;
+    text-wrap: balance;
+  }
+
+  .hero__sub {
+    margin-top: var(--spacing-20);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--hero-copy-ink);
+    max-width: 42ch;
+  }
+
+  .hero__actions {
+    margin-top: var(--spacing-24);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-12);
+  }
+
+  .hero__teaser-wrap {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .film-teaser {
+    width: 100%;
+    max-width: 280px;
+    padding: var(--spacing-8);
+    border-radius: var(--radius-md);
+    background-color: var(--hero-teaser-bg);
+    border: 1px solid var(--hero-glass-border);
+    backdrop-filter: blur(10px);
+    color: var(--hero-copy-ink);
+    text-align: left;
+    cursor: pointer;
+    transition: transform var(--transition-normal) var(--ease-out), opacity var(--transition-normal) var(--ease-out);
+  }
+
+  .film-teaser__thumb {
+    position: relative;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    background-color: var(--hero-bg);
+  }
+
+  .film-teaser__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.75) saturate(0.75);
+  }
+
+  .film-teaser__play {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-pill);
+    background-color: var(--app-badge-text);
+    color: var(--app-badge-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .film-teaser__caption {
+    margin-top: var(--spacing-8);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-inline: var(--spacing-4);
+    color: var(--hero-copy-ink);
+  }
+
+  @media (max-width: 767px) {
+    .hero {
+      min-height: auto;
+      padding-block: 3rem;
+    }
+
+    .hero__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--spacing-24);
+    }
+
+    .hero__title {
+      font-size: 2.75rem;
+      max-width: 100%;
+    }
+
+    .hero__teaser-wrap {
+      justify-content: flex-start;
+    }
+
+    .film-teaser {
+      max-width: 100%;
+    }
+  }
+
+  /* Editorial Statement & Product Interface Frame */
+  .editorial {
+    padding-top: clamp(3.5rem, 6vw, 5.5rem);
+    padding-bottom: var(--spacing-40);
+    text-align: center;
+  }
+
+  .editorial__statement {
+    margin-inline: auto;
+    max-width: 24ch;
+    font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: -0.04em;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+
+  .workspace-frame {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    padding: clamp(1rem, 3vw, 2rem);
+  }
+
+  .workspace__top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--spacing-12);
+    padding-bottom: var(--spacing-16);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .workspace__kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--spacing-16);
+    padding-block: var(--spacing-20);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .kpi__label {
+    color: var(--text-secondary);
+  }
+
+  .kpi__value {
+    margin-top: var(--spacing-4);
+    font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.03rem;
+    color: var(--text-primary);
+  }
+
+  .kpi__meta {
+    margin-top: var(--spacing-4);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+  }
+
+  .workspace__grid {
+    margin-top: var(--spacing-20);
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: var(--spacing-24);
+    align-items: stretch;
+  }
+
+  .workspace__preview {
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background-color: var(--hero-bg);
+    min-height: 220px;
+  }
+
+  .workspace__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.76) contrast(1.06) saturate(0.65);
+  }
+
+  .spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  .spec-table th,
+  .spec-table td {
+    padding: 0.75rem 0.5rem;
+    border-bottom: 1px solid var(--border-default);
+    text-align: left;
+  }
+
+  .spec-table th {
+    font-family: var(--font-fragment-mono);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+
+  .spec-table td:last-child,
+  .spec-table th:last-child {
+    text-align: right;
+  }
+
+  @media (max-width: 767px) {
+    .workspace__kpis,
+    .workspace__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Trusted By Logo Rail */
+  .logo-rail-wrap {
+    padding-block: var(--spacing-32);
+  }
+
+  .logo-rail__head {
+    display: flex;
+    justify-content: center;
+  }
+
+  .logo-rail {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--spacing-24);
+    padding-block: var(--spacing-24);
+    border-top: 1px solid var(--border-default);
+    border-bottom: 1px solid var(--border-default);
+    align-items: center;
+  }
+
+  .logo-rail__item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-8);
+    color: var(--text-secondary);
+    font-family: var(--font-fragment-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04rem;
+    text-transform: uppercase;
+    min-width: 0;
+  }
+
+  @media (max-width: 767px) {
+    .logo-rail {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--spacing-16);
+    }
+  }
+
+  /* Pale Feature Cards */
+  .pale-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+    padding: var(--spacing-32);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-pale);
+    border: 1px solid var(--border-default);
+    color: var(--text-primary);
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .pale-card__icon {
+    color: var(--text-secondary);
+  }
+
+  .pale-card__title {
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.02rem;
+  }
+
+  .pale-card__body {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--text-on-pale);
+  }
+
+  .pale-card__spec {
+    margin-top: auto;
+    padding-top: var(--spacing-16);
+    border-top: 1px solid var(--border-strong);
+    color: var(--text-secondary);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .pale-card:hover,
+    .quote-card:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  /* Text-led Steps & 4-Column Resource Grid */
+  .steps-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--spacing-24);
+    margin-bottom: var(--spacing-48);
+  }
+
+  .step-item {
+    padding-top: var(--spacing-20);
+    border-top: 1px solid var(--border-strong);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    min-width: 0;
+  }
+
+  .step-item__num {
+    color: var(--text-secondary);
+  }
+
+  .step-item__title {
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .step-item__desc {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+  }
+
+  .resource-grid {
+    padding-top: var(--spacing-32);
+    border-top: 1px solid var(--border-default);
+  }
+
+  .resource-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+    min-width: 0;
+  }
+
+  .resource-item__icon {
+    color: var(--text-muted);
+  }
+
+  .resource-item__title {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .resource-item__copy {
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  @media (max-width: 767px) {
+    .steps-list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Testimonials */
+  .quote-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--spacing-20);
+    padding: var(--spacing-24);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .quote-card__text {
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--text-primary);
+  }
+
+  .quote-card__author {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+    padding-top: var(--spacing-16);
+    border-top: 1px solid var(--border-default);
+  }
+
+  .monogram {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-pale);
+    border: 1px solid var(--border-default);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-fragment-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    flex-shrink: 0;
+  }
+
+  .author__name {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .author__role {
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+  }
+
+  /* Pricing */
+  .billing-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    margin-bottom: var(--spacing-24);
+  }
+
+  .segmented {
+    display: inline-flex;
+    padding: var(--spacing-4);
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-track);
+    border: 1px solid var(--border-default);
+    gap: var(--spacing-4);
+  }
+
+  .segmented__btn {
+    min-height: 40px;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-fragment-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .segmented__btn[aria-pressed="true"] {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+
+  .pricing-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-20);
+    padding: var(--spacing-32);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-paper);
+    border: 1px solid var(--border-default);
+  }
+
+  .pricing-card--featured {
+    background-color: var(--bg-secondary);
+    border-color: var(--primary);
+  }
+
+  .pricing-card__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--spacing-8);
+  }
+
+  .tier-badge {
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-pale);
+    border: 1px solid var(--border-default);
+    color: var(--text-primary);
+  }
+
+  .pricing-card__price {
+    font-size: 2.25rem;
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.04rem;
+    color: var(--text-primary);
+  }
+
+  .pricing-card__unit {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--text-secondary);
+  }
+
+  .pricing-card__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+    padding-top: var(--spacing-16);
+    border-top: 1px solid var(--border-default);
+    margin-bottom: auto;
+  }
+
+  .pricing-card__item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+  }
+
+  .pricing-actions {
+    margin-top: var(--spacing-20);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+    padding: var(--spacing-16);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+  }
+
+  /* FAQ */
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--border-default);
+  }
+
+  .faq-item {
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .faq-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    padding-block: var(--spacing-20);
+    min-height: 44px;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-summary__icon {
+    color: var(--text-secondary);
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .faq-item[open] .faq-summary__icon {
+    transform: rotate(180deg);
+  }
+
+  .faq-answer {
+    padding-bottom: var(--spacing-20);
+    max-width: 64ch;
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    color: var(--text-secondary);
+  }
+
+  .live-note {
+    margin-top: var(--spacing-16);
+    min-height: 1.5rem;
+    color: var(--text-secondary);
+  }
+
+  /* Final CTA & Form */
+  .cta-band {
+    padding: clamp(2.5rem, 5vw, 4rem);
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    text-align: center;
+  }
+
+  .cta-band__status {
+    color: var(--color-signal-ink);
+    margin-bottom: var(--spacing-12);
+  }
+
+  .cta-band__title {
+    font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.05rem;
+    max-width: 18ch;
+    margin-inline: auto;
+  }
+
+  .cta-band__sub {
+    margin-top: var(--spacing-12);
+    margin-inline: auto;
+    max-width: 44ch;
+    color: var(--text-secondary);
+  }
+
+  .demo-form {
+    margin-top: var(--spacing-24);
+    margin-inline: auto;
+    max-width: 32rem;
+    text-align: left;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+  }
+
+  .input-group__label {
+    font-family: var(--font-fragment-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02rem;
+    color: var(--text-primary);
+  }
+
+  .input-row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-12);
+  }
+
+  .input-field {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.625rem 1rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-size: 1rem;
+  }
+
+  .input-field[aria-invalid="true"] {
+    border-color: var(--border-error);
+  }
+
+  .input-feedback {
+    min-height: 1.5rem;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  .input-feedback--error {
+    color: var(--text-error);
+  }
+
+  .input-feedback--success {
+    color: var(--text-success);
+  }
+
+  @media (max-width: 639px) {
+    .input-row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
+  /* Footer */
+  .site-footer {
+    border-top: 1px solid var(--border-default);
+    padding-block: var(--spacing-40);
+  }
+
+  .footer-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--spacing-24);
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-20);
+  }
+
+  /* Dialog */
+  .reel-dialog {
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    padding: var(--spacing-24);
+    max-width: 560px;
+    width: calc(100% - 2rem);
+  }
+
+  .reel-dialog::backdrop {
+    background-color: var(--hero-scrim-start);
+  }
+
+  .reel-dialog__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--spacing-12);
+    margin-bottom: var(--spacing-16);
+  }
+
+  .reel-dialog__frame {
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background-color: var(--hero-bg);
+    margin-bottom: var(--spacing-12);
+  }
+
+  /* Progressive reveal */
+  .js-reveal [data-reveal] {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+  }
+
+  .js-reveal [data-reveal].is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    .js-reveal [data-reveal] {
+      transform: none;
+    }
+
+    .btn, .icon-btn, .pale-card, .quote-card, .faq-summary__icon, .film-teaser {
+      transition: opacity var(--transition-fast) var(--ease-out);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .btn--hero-glass,
+    .film-teaser {
+      backdrop-filter: none;
+      background-color: var(--hero-bg);
+    }
+  }
+}
+
+@layer utilities {
+  [hidden] {
+    display: none !important;
+  }
+}
 </style>
-<style id="pd-icon-fix">.material-symbols-rounded{font-family:'Material Symbols Rounded'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
+<style id="pd-icon-fix">.material-symbols-outlined{font-family:'Material Symbols Outlined'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
-<nav class="nav">
-  <div class="nav__inner">
-    <a class="nav__brand" href="#">KILN</a>
-    <button class="nav__menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu"><span class="material-symbols-rounded">menu</span></button>
-    <div class="nav__links" id="nav-links">
-      <a href="#features">Features</a>
-      <a href="#how">How it works</a>
-      <a href="#pricing">Pricing</a>
-      <a href="#faq">FAQ</a>
-      <a class="nav__pill" href="#cta">Start free</a>
-      <button class="nav__toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode"><span class="material-symbols-rounded" id="theme-icon">dark_mode</span></button>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container nav-bar">
+    <a class="brand" href="#hero">
+      <svg class="brand__mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+        <path d="M8 16V8l8 8V8"></path>
+      </svg>
+      <span>Kestrel</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a class="nav-link" href="#features">Features</a>
+      <a class="nav-link" href="#workflow">Workflow</a>
+      <a class="nav-link" href="#pricing">Pricing</a>
+      <a class="nav-link" href="#faq">FAQ</a>
+    </nav>
+
+    <div class="nav-actions">
+      <a class="btn btn--nav-pill nav-cta-desktop" href="#cta">Book Demo</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <button id="menu-toggle" class="icon-btn nav__menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+        <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+      </button>
     </div>
   </div>
+</header>
+
+<nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+  <a class="mobile-nav__link" href="#features">Features</a>
+  <a class="mobile-nav__link" href="#workflow">Workflow</a>
+  <a class="mobile-nav__link" href="#pricing">Pricing</a>
+  <a class="mobile-nav__link" href="#faq">FAQ</a>
+  <a class="btn btn--primary" href="#cta">Book Demo</a>
 </nav>
 
-<section class="hero">
-  <div class="hero__bg" aria-hidden="true"></div>
-  <div class="hero__inner">
+<main id="main">
+  <section id="hero" class="hero" aria-labelledby="hero-title">
+    <div class="hero__media" aria-hidden="true">
+      <img class="hero__img" src="https://picsum.photos/seed/kestrel-lathe-workshop/1600/900" alt="" width="1600" height="900" fetchpriority="high">
+      <div class="hero__scrim"></div>
+    </div>
+
+    <div class="container hero__grid">
+      <div>
+        <div class="eyebrow-capsule eyebrow-capsule--hero mono-meta">
+          <span class="material-symbols-outlined" aria-hidden="true">precision_manufacturing</span>
+          <span>Series 04 Foundry</span>
+        </div>
+        <h1 id="hero-title" class="hero__title">Tools built for workshops</h1>
+        <p class="hero__sub">Plan toolpaths, verify tolerances, and route small-batch runs from one quiet desk.</p>
+        <div class="hero__actions">
+          <a class="btn btn--hero-glass" href="#cta">Start workshop trial</a>
+          <a class="btn btn--app-badge" href="#pricing">
+            <span class="material-symbols-outlined" aria-hidden="true">download</span>
+            <span>Desktop App</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="hero__teaser-wrap">
+        <button id="open-reel" class="film-teaser" type="button">
+          <div class="film-teaser__thumb">
+            <img class="film-teaser__img" src="https://picsum.photos/seed/kestrel-spindle-film/480/270" alt="Machinist inspecting aluminum housing under shop lamp" width="480" height="270">
+            <span class="film-teaser__play" aria-hidden="true">
+              <span class="material-symbols-outlined">play_arrow</span>
+            </span>
+          </div>
+          <div class="film-teaser__caption mono-meta">
+            <span>Workshop Reel</span>
+            <span class="tabular">01:42</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="editorial" aria-labelledby="editorial-title">
+    <div class="container">
+      <h2 id="editorial-title" class="editorial__statement" data-reveal>
+        Drafting tables and CNC spindles deserve software that stays out of the way.
+      </h2>
+    </div>
+  </section>
+
+  <section class="section--tight" aria-labelledby="interface-title">
+    <div class="container">
+      <div class="workspace-frame" data-reveal>
+        <div class="workspace__top">
+          <span id="interface-title" class="mono-meta">Kestrel Desk // Job 408 Aluminum Bracket</span>
+          <span class="mono-meta tabular">Tolerance: 0.012 mm</span>
+        </div>
+
+        <div class="workspace__kpis">
+          <div>
+            <div class="kpi__label mono-meta">Spindle Load</div>
+            <div class="kpi__value tabular">14,400 RPM</div>
+            <div class="kpi__meta">3-axis carbide roughing, steady</div>
+          </div>
+          <div>
+            <div class="kpi__label mono-meta">Cycle Estimate</div>
+            <div class="kpi__value tabular">18 min 40 sec</div>
+            <div class="kpi__meta">Baseline 22 min, 15% faster pass</div>
+          </div>
+          <div>
+            <div class="kpi__label mono-meta">First-Article Pass</div>
+            <div class="kpi__value tabular">99.4%</div>
+            <div class="kpi__meta">Last 30 fixture runs, measured</div>
+          </div>
+        </div>
+
+        <div class="workspace__grid">
+          <div>
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th>Operation</th>
+                  <th>Tool</th>
+                  <th>Feed Rate</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Adaptive face pass</td>
+                  <td class="mono-meta">T02 12mm</td>
+                  <td class="tabular">1,850 mm/min</td>
+                </tr>
+                <tr>
+                  <td>Pocket finish</td>
+                  <td class="mono-meta">T06 6mm</td>
+                  <td class="tabular">1,120 mm/min</td>
+                </tr>
+                <tr>
+                  <td>Chamfer deburr</td>
+                  <td class="mono-meta">T09 90deg</td>
+                  <td class="tabular">940 mm/min</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="workspace__preview">
+            <img class="workspace__img" src="https://picsum.photos/seed/kestrel-milling-cut/760/420" alt="Close view of dark milled aluminum plate in fixture" width="760" height="420" loading="lazy">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="logo-rail-wrap" aria-label="Trusted workshops">
+    <div class="container">
+      <div class="logo-rail__head">
+        <div class="eyebrow-capsule mono-meta">
+          <span class="material-symbols-outlined" aria-hidden="true">verified</span>
+          <span>Trusted in 40+ shops</span>
+        </div>
+      </div>
+      <ul class="logo-rail">
+        <li class="logo-rail__item"><span class="material-symbols-outlined" aria-hidden="true">architecture</span><span>Alder Mill</span></li>
+        <li class="logo-rail__item"><span class="material-symbols-outlined" aria-hidden="true">build</span><span>Barrow Tooling</span></li>
+        <li class="logo-rail__item"><span class="material-symbols-outlined" aria-hidden="true">layers</span><span>Northbeam</span></li>
+        <li class="logo-rail__item"><span class="material-symbols-outlined" aria-hidden="true">tune</span><span>Cinder Studio</span></li>
+        <li class="logo-rail__item"><span class="material-symbols-outlined" aria-hidden="true">inventory_2</span><span>Halcyon Fab</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="features" class="section" aria-labelledby="features-title">
+    <div class="container">
+      <header class="section__header">
+        <h2 id="features-title" class="section__title">Built for real shop tolerances</h2>
+        <p class="section__sub">Three core modules replace scattered spreadsheets, sticky notes, and disconnected post-processors.</p>
+      </header>
+
+      <div class="grid-3">
+        <article class="pale-card" data-reveal>
+          <span class="material-symbols-outlined pale-card__icon" aria-hidden="true">layers</span>
+          <h3 class="pale-card__title">Fixture-aware toolpaths</h3>
+          <p class="pale-card__body">Check clamp clearance and stock boundaries before generating a single line of G-code.</p>
+          <div class="pale-card__spec mono-meta tabular">Collision margin: 0.25 mm</div>
+        </article>
+
+        <article class="pale-card" data-reveal>
+          <span class="material-symbols-outlined pale-card__icon" aria-hidden="true">speed</span>
+          <h3 class="pale-card__title">Live spindle telemetry</h3>
+          <p class="pale-card__body">Stream controller logs directly from FANUC, Haas, and LinuxCNC over a local shop bridge.</p>
+          <div class="pale-card__spec mono-meta tabular">Polling interval: 50 ms</div>
+        </article>
+
+        <article class="pale-card" data-reveal>
+          <span class="material-symbols-outlined pale-card__icon" aria-hidden="true">terminal</span>
+          <h3 class="pale-card__title">Offline setup sheets</h3>
+          <p class="pale-card__body">Print clean 1-page setup cards with tool offsets, zero points, and revision hashes.</p>
+          <div class="pale-card__spec mono-meta tabular">Export format: PDF / ISO</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="workflow" class="section" aria-labelledby="workflow-title">
+    <div class="container">
+      <header class="section__header">
+        <h2 id="workflow-title" class="section__title">From CAD step file to finished part</h2>
+        <p class="section__sub">Keep engineering revisions and machine setups aligned without manual handoffs.</p>
+      </header>
+
+      <ol class="steps-list">
+        <li class="step-item" data-reveal>
+          <span class="step-item__num mono-meta tabular">Step 01</span>
+          <h3 class="step-item__title">Import solid geometry</h3>
+          <p class="step-item__desc">Drop STEP or IGES assemblies directly into your local project folder with zero cloud lock-in.</p>
+        </li>
+        <li class="step-item" data-reveal>
+          <span class="step-item__num mono-meta tabular">Step 02</span>
+          <h3 class="step-item__title">Assign verified tool cribs</h3>
+          <p class="step-item__desc">Match pockets and holes to your shop holder inventory with pre-tested chipload presets.</p>
+        </li>
+        <li class="step-item" data-reveal>
+          <span class="step-item__num mono-meta tabular">Step 03</span>
+          <h3 class="step-item__title">Dispatch to machine queue</h3>
+          <p class="step-item__desc">Send signed NC programs and operator checksheets straight to the bench terminal.</p>
+        </li>
+      </ol>
+
+      <div class="grid-4 resource-grid">
+        <div class="resource-item" data-reveal>
+          <span class="material-symbols-outlined resource-item__icon" aria-hidden="true">architecture</span>
+          <h3 class="resource-item__title">Post library</h3>
+          <p class="resource-item__copy">Open post-processor configs for 3-axis and 5-axis mills.</p>
+        </div>
+        <div class="resource-item" data-reveal>
+          <span class="material-symbols-outlined resource-item__icon" aria-hidden="true">schedule</span>
+          <h3 class="resource-item__title">Cycle estimator</h3>
+          <p class="resource-item__copy">Account for acceleration and tool changes before quoting.</p>
+        </div>
+        <div class="resource-item" data-reveal>
+          <span class="material-symbols-outlined resource-item__icon" aria-hidden="true">inventory_2</span>
+          <h3 class="resource-item__title">Material stock</h3>
+          <p class="resource-item__copy">Track billet remnants and lot certificates per job batch.</p>
+        </div>
+        <div class="resource-item" data-reveal>
+          <span class="material-symbols-outlined resource-item__icon" aria-hidden="true">verified</span>
+          <h3 class="resource-item__title">Inspection logs</h3>
+          <p class="resource-item__copy">Attach caliper and CMM readings to every serialized run.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="testimonials" class="section" aria-labelledby="testimonials-title">
+    <div class="container">
+      <header class="section__header">
+        <h2 id="testimonials-title" class="section__title">Notes from working shops</h2>
+      </header>
+
+      <div class="grid-3">
+        <blockquote class="quote-card" data-reveal>
+          <p class="quote-card__text">&ldquo;Setup sheets used to drift from our CAM files every week. Kestrel keeps both in one folder.&rdquo;</p>
+          <footer class="quote-card__author">
+            <span class="monogram" aria-hidden="true">ML</span>
+            <div>
+              <div class="author__name">Maren Lindqvist</div>
+              <div class="author__role">Lead Machinist, Barrow Tooling</div>
+            </div>
+          </footer>
+        </blockquote>
+
+        <blockquote class="quote-card" data-reveal>
+          <p class="quote-card__text">&ldquo;Our first-article inspection times dropped immediately because operators see exact datum photos.&rdquo;</p>
+          <footer class="quote-card__author">
+            <span class="monogram" aria-hidden="true">DO</span>
+            <div>
+              <div class="author__name">Devon Okafor</div>
+              <div class="author__role">Industrial Designer, Northbeam</div>
+            </div>
+          </footer>
+        </blockquote>
+
+        <blockquote class="quote-card" data-reveal>
+          <p class="quote-card__text">&ldquo;Quiet, fast, and works offline in our basement machine bay without browser lag.&rdquo;</p>
+          <footer class="quote-card__author">
+            <span class="monogram" aria-hidden="true">ST</span>
+            <div>
+              <div class="author__name">Sora Takahashi</div>
+              <div class="author__role">Shop Director, Alder Mill</div>
+            </div>
+          </footer>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" class="section" aria-labelledby="pricing-title">
+    <div class="container">
+      <header class="section__header">
+        <div class="eyebrow-capsule mono-meta">
+          <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+          <span>Transparent tiers</span>
+        </div>
+        <h2 id="pricing-title" class="section__title">Simple licensing per workshop</h2>
+      </header>
+
+      <div class="billing-bar">
+        <div class="segmented" role="group" aria-label="Billing interval">
+          <button class="segmented__btn" type="button" data-billing="monthly" aria-pressed="true">Monthly</button>
+          <button class="segmented__btn" type="button" data-billing="annual" aria-pressed="false">Annual (-20%)</button>
+        </div>
+        <span class="mono-meta tabular">Local node licenses included</span>
+      </div>
+
+      <div class="grid-3">
+        <article class="pricing-card" data-tier="Bench">
+          <div class="pricing-card__head">
+            <h3 class="pale-card__title">Bench</h3>
+            <span class="tier-badge mono-meta">Solo</span>
+          </div>
+          <div class="pricing-card__price tabular"><span data-price data-monthly="$0" data-annual="$0">$0</span> <span class="pricing-card__unit">/ mo</span></div>
+          <ul class="pricing-card__list">
+            <li class="pricing-card__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>1 workstation seat</span></li>
+            <li class="pricing-card__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>3-axis milling posts</span></li>
+            <li class="pricing-card__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Offline PDF setup sheets</span></li>
+          </ul>
+          <button class="btn js-select-tier" type="button" data-tier-name="Bench">Select Bench</button>
+        </article>
+
+        <article class="pricing-card pricing-card--featured" data-tier="Workshop Pro">
+          <div class="pricing-card__head">
+            <h3 class="pale-card__title">Workshop Pro</h3>
+            <span class="tier-badge mono-meta">Most Active</span>
+          </div>
+          <div class="pricing-card__price tabular"><span data-price data-monthly="$48" data-annual="$38">$48</span> <span class="pricing-card__unit">/ mo</span></div>
+          <ul class="pricing-card__list">
+            <li class="pricing-card__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>5 workstation seats</span></li>
+            <li class="pricing-card__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Live spindle telemetry</span></li>
+            <li class="pricing-card__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Fixture collision checks</span></li>
+          </ul>
+          <button class="btn btn--primary js-select-tier" type="button" data-tier-name="Workshop Pro">Select Pro</button>
+        </article>
+
+        <article class="pricing-card" data-tier="Foundry">
+          <div class="pricing-card__head">
+            <h3 class="pale-card__title">Foundry</h3>
+            <span class="tier-badge mono-meta">Multi-Bay</span>
+          </div>
+          <div class="pricing-card__price tabular"><span data-price data-monthly="$160" data-annual="$128">$160</span> <span class="pricing-card__unit">/ mo</span></div>
+          <ul class="pricing-card__list">
+            <li class="pricing-card__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Unlimited local seats</span></li>
+            <li class="pricing-card__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>5-axis custom posts</span></li>
+            <li class="pricing-card__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>CMM inspection sync</span></li>
+          </ul>
+          <button class="btn js-select-tier" type="button" data-tier-name="Foundry">Select Foundry</button>
+        </article>
+      </div>
+
+      <div id="tier-summary" class="pricing-actions" hidden>
+        <p id="tier-summary-text" class="mono-meta" aria-live="polite"></p>
+        <button id="reset-tier" class="btn btn--danger" type="button">Clear Selection</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="section" aria-labelledby="faq-title">
+    <div class="container">
+      <header class="section__header">
+        <h2 id="faq-title" class="section__title">Common questions</h2>
+      </header>
+
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Does Kestrel run without an internet connection?</span>
+            <span class="material-symbols-outlined faq-summary__icon" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-answer">Yes. All toolpath generation, setup sheet rendering, and local machine queuing operate offline on your workshop workstation.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Which CNC controllers are supported out of the box?</span>
+            <span class="material-symbols-outlined faq-summary__icon" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-answer">Built-in posts cover Haas NGC, FANUC 0i/31i, Siemens 840D, LinuxCNC, and GrblHAL with editable text templates.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>How does seat licensing work across shared shop terminals?</span>
+            <span class="material-symbols-outlined faq-summary__icon" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-answer">Licenses bind to a local shop server or workstation key, so machine operators never need individual cloud accounts.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Can we migrate tool libraries from existing CSV sheets?</span>
+            <span class="material-symbols-outlined faq-summary__icon" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-answer">Yes. Import CSV or JSON tool tables in seconds and map flute count, stickout, and holder clearance directly.</p>
+        </details>
+      </div>
+      <p id="faq-status" class="live-note mono-meta" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section id="cta" class="section" aria-labelledby="cta-title">
+    <div class="container">
+      <div class="cta-band" data-reveal>
+        <div class="cta-band__status mono-meta tabular">Next Batch: Oct 14</div>
+        <h2 id="cta-title" class="cta-band__title">Bring Kestrel to your workshop bench</h2>
+        <p class="cta-band__sub">Request a 30-day offline evaluation build configured for your controller and tool crib.</p>
+
+        <form id="demo-form" class="demo-form" novalidate>
+          <div class="input-group">
+            <label class="input-group__label" for="work-email">Workshop Email</label>
+            <div class="input-row">
+              <input id="work-email" class="input-field" type="email" name="email" autocomplete="email" placeholder="machinist@shop.org" required>
+              <button class="btn btn--primary" type="submit">Book Demo</button>
+            </div>
+            <p id="form-feedback" class="input-feedback" aria-live="polite"></p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-grid">
     <div>
-      <div class="hero__glass"><span class="material-symbols-rounded">fiber_manual_record</span> Now in private beta</div>
-      <h1 class="hero__headline">Make films the way you make things.</h1>
-      <p class="hero__sub">A workshop for moving images. Capture, cut, and ship without leaving the bench.</p>
-      <div style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap">
-        <a class="nav__pill" href="#cta">Start free</a>
-        <span class="hero__badge">App Store</span>
-      </div>
+      <a class="brand" href="#hero">
+        <svg class="brand__mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+          <path d="M8 16V8l8 8V8"></path>
+        </svg>
+        <span>Kestrel</span>
+      </a>
+      <p class="mono-meta">&copy; 2026 Kestrel Workshop Systems</p>
     </div>
-    <div class="hero__teaser">
-      <img src="https://picsum.photos/seed/kiln-teaser/560/320" alt="Film teaser still">
-      <div class="play"><span class="material-symbols-rounded">play_arrow</span></div>
-      <div class="cap">Watch the 90s teaser</div>
-    </div>
-  </div>
-</section>
 
-<section class="statement">
-  <div class="container">
-    <p>We believe the best films are built by hand. Kiln gives makers a quiet bench, sharp tools, and room to think.</p>
-  </div>
-</section>
-
-<section class="container">
-  <div class="frame">
-    <img src="https://picsum.photos/seed/kiln-product-ui/1200/600" alt="Kiln product interface">
-  </div>
-</section>
-
-<section class="logo-rail">
-  <div class="container" style="text-align:center">
-    <div class="logo-rail__eyebrow"><span class="material-symbols-rounded">verified</span> Trusted by makers</div>
-    <div class="logo-rail__marks">
-      <span>FORGE</span><span>LOOM</span><span>ANVIL</span><span>STITCH</span><span>GRAIN</span>
-    </div>
-  </div>
-</section>
-
-<section class="container">
-  <div class="resource-grid">
-    <div class="resource-grid__item"><span class="material-symbols-rounded resource-grid__icon">videocam</span><h3 class="resource-grid__title">Capture</h3><p class="resource-grid__copy">Record in 4K with manual control and live waveform monitoring.</p></div>
-    <div class="resource-grid__item"><span class="material-symbols-rounded resource-grid__icon">content_cut</span><h3 class="resource-grid__title">Cut</h3><p class="resource-grid__copy">A timeline that stays out of your way. Trim, splice, and refine.</p></div>
-    <div class="resource-grid__item"><span class="material-symbols-rounded resource-grid__icon">color_lens</span><h3 class="resource-grid__title">Grade</h3><p class="resource-grid__copy">Film-emulation LUTs and precise color wheels, built in.</p></div>
-    <div class="resource-grid__item"><span class="material-symbols-rounded resource-grid__icon">cloud_upload</span><h3 class="resource-grid__title">Ship</h3><p class="resource-grid__copy">Export to any format or publish directly to your channels.</p></div>
-  </div>
-</section>
-
-<section id="features" class="container">
-  <div class="features">
-    <div class="feature-card"><h3>Quiet by design</h3><p>No clutter, no panels fighting for attention. Just the frame and your footage.</p></div>
-    <div class="feature-card"><h3>Built for hands</h3><p>Keyboard-first editing with tactile feedback on every action.</p></div>
-    <div class="feature-card"><h3>Offline ready</h3><p>Work anywhere. Sync when you reconnect.</p></div>
-  </div>
-</section>
-
-<section id="how" class="container">
-  <div class="steps">
-    <div class="step"><div class="step__num">Step 01</div><h3>Import</h3><p>Drop in footage from any camera or phone.</p></div>
-    <div class="step"><div class="step__num">Step 02</div><h3>Edit</h3><p>Trim, arrange, and grade on a calm timeline.</p></div>
-    <div class="step"><div class="step__num">Step 03</div><h3>Export</h3><p>Render in seconds, share anywhere.</p></div>
-  </div>
-</section>
-
-<section class="container">
-  <div class="testimonials">
-    <div class="testimonial"><blockquote>&ldquo;Kiln feels like a real workshop. Nothing gets in the way of the cut.&rdquo;</blockquote><div class="testimonial__attr"><div class="testimonial__avatar">MR</div><div><strong>Mara Reyes</strong><br><span style="color:var(--color-quiet-graphite);font-size:12px">Director, Loom Studio</span></div></div></div>
-    <div class="testimonial"><blockquote>&ldquo;The grading tools alone replaced three apps I used to juggle.&rdquo;</blockquote><div class="testimonial__attr"><div class="testimonial__avatar">DK</div><div><strong>Daniel Kwon</strong><br><span style="color:var(--color-quiet-graphite);font-size:12px">Cinematographer</span></div></div></div>
-  </div>
-</section>
-
-<section id="pricing" class="container">
-  <div class="pricing">
-    <div class="pricing__card"><h3>Maker</h3><div class="pricing__price">$0</div><p style="font-size:12px;color:var(--color-quiet-graphite)">For solo creators getting started.</p><a class="pricing__btn" href="#cta">Start free</a></div>
-    <div class="pricing__card pricing__card--featured"><h3>Studio</h3><div class="pricing__price">$24</div><p style="font-size:12px;color:var(--color-quiet-graphite)">For small teams shipping weekly.</p><a class="pricing__btn pricing__btn--primary" href="#cta">Start free</a></div>
-    <div class="pricing__card"><h3>Workshop</h3><div class="pricing__price">$99</div><p style="font-size:12px;color:var(--color-quiet-graphite)">For agencies and production houses.</p><a class="pricing__btn" href="#cta">Contact sales</a></div>
-  </div>
-</section>
-
-<section id="faq" class="container">
-  <div class="faq">
-    <details><summary>Does Kiln work offline? <span class="material-symbols-rounded">expand_more</span></summary><p>Yes. Edit and grade without a connection; sync when you reconnect.</p></details>
-    <details><summary>Which formats are supported? <span class="material-symbols-rounded">expand_more</span></summary><p>ProRes, H.264, H.265, and RAW from most major cameras.</p></details>
-    <details><summary>Can I cancel anytime? <span class="material-symbols-rounded">expand_more</span></summary><p>Yes. No contracts, no lock-in. Cancel from your account settings.</p></details>
-  </div>
-</section>
-
-<section id="cta" class="cta-band">
-  <div class="container">
-    <h2>Ready to build your next film?</h2>
-    <a class="btn-pill" href="#">Start free</a>
-  </div>
-</section>
-
-<footer class="footer">
-  <div class="container">
-    <div class="footer__inner">
-      <div class="footer__links">
-        <a href="#">Privacy</a><a href="#">Terms</a><a href="#">Contact</a>
-      </div>
-      <div class="footer__copy">&copy; 2026 Kiln. All rights reserved.</div>
+    <div class="footer-links">
+      <a class="nav-link" href="#features">Features</a>
+      <a class="nav-link" href="#workflow">Workflow</a>
+      <a class="nav-link" href="#pricing">Pricing</a>
+      <a class="nav-link" href="#faq">FAQ</a>
     </div>
   </div>
 </footer>
 
+<dialog id="reel-dialog" class="reel-dialog" aria-labelledby="reel-title">
+  <div class="reel-dialog__head">
+    <h2 id="reel-title" class="pale-card__title">Series 04 Workshop Reel</h2>
+    <button id="close-reel" class="icon-btn" type="button" aria-label="Close film preview">
+      <span class="material-symbols-outlined" aria-hidden="true">close</span>
+    </button>
+  </div>
+  <div class="reel-dialog__frame">
+    <img class="workspace__img" src="https://picsum.photos/seed/kestrel-spindle-film/800/450" alt="Aluminum billet finishing pass inside enclosure" width="800" height="450">
+  </div>
+  <p class="step-item__desc">Recorded at Alder Mill: 3-axis aluminum bracket roughing, fixture probing, and first-article caliper verification in 18 minutes.</p>
+</dialog>
+
 <script>
-(function(){
-  var toggle=document.getElementById('theme-toggle');
-  var icon=document.getElementById('theme-icon');
-  function apply(theme){
-    document.documentElement.dataset.theme=theme;
-    var dark=theme==='dark';
-    toggle.setAttribute('aria-pressed',String(dark));
-    toggle.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');
-    icon.textContent=dark?'light_mode':'dark_mode';
+(() => {
+  const root = document.documentElement;
+  const toggle = document.getElementById("theme-toggle");
+  const toggleIcon = toggle ? toggle.querySelector(".material-symbols-outlined") : null;
+
+  const syncThemeUI = (theme) => {
+    const isDark = theme === "dark";
+    if (!toggle) return;
+    toggle.setAttribute("aria-pressed", String(isDark));
+    toggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+    if (toggleIcon) toggleIcon.textContent = isDark ? "light_mode" : "dark_mode";
+  };
+
+  syncThemeUI(root.dataset.theme === "dark" ? "dark" : "light");
+
+  if (toggle) {
+    toggle.addEventListener("click", () => {
+      const next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem("theme", next);
+      } catch (e) {}
+      syncThemeUI(next);
+    });
   }
-  apply(document.documentElement.dataset.theme);
-  toggle.addEventListener('click',function(){
-    var next=document.documentElement.dataset.theme==='dark'?'light':'dark';
-    localStorage.setItem('theme',next);
-    apply(next);
+
+  const menuBtn = document.getElementById("menu-toggle");
+  const mobileNav = document.getElementById("mobile-nav");
+  const setMenuOpen = (open, restoreFocus) => {
+    if (!menuBtn || !mobileNav) return;
+    mobileNav.hidden = !open;
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    const icon = menuBtn.querySelector(".material-symbols-outlined");
+    if (icon) icon.textContent = open ? "close" : "menu";
+    if (!open && restoreFocus) menuBtn.focus();
+  };
+
+  if (menuBtn && mobileNav) {
+    menuBtn.addEventListener("click", () => {
+      setMenuOpen(mobileNav.hidden, false);
+    });
+
+    mobileNav.addEventListener("click", (e) => {
+      if (e.target.closest("a")) setMenuOpen(false, false);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !mobileNav.hidden) setMenuOpen(false, true);
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!mobileNav.hidden && !mobileNav.contains(e.target) && !menuBtn.contains(e.target)) {
+        setMenuOpen(false, false);
+      }
+    });
+  }
+
+  const billingBtns = document.querySelectorAll("[data-billing]");
+  const priceNodes = document.querySelectorAll("[data-price]");
+  billingBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const mode = btn.dataset.billing;
+      billingBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      priceNodes.forEach((node) => {
+        node.textContent = mode === "annual" ? node.dataset.annual : node.dataset.monthly;
+      });
+    });
   });
-  var menuBtn=document.getElementById('menu-btn');
-  var navLinks=document.getElementById('nav-links');
-  menuBtn.addEventListener('click',function(){
-    var open=navLinks.classList.toggle('open');
-    menuBtn.setAttribute('aria-expanded',String(open));
+
+  const tierSummary = document.getElementById("tier-summary");
+  const tierText = document.getElementById("tier-summary-text");
+  const resetTier = document.getElementById("reset-tier");
+  document.querySelectorAll(".js-select-tier").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (!tierSummary || !tierText) return;
+      tierText.textContent = "Selected plan: " + btn.dataset.tierName;
+      tierSummary.hidden = false;
+    });
   });
-  navLinks.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){navLinks.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');});});
-  var io=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.15});
-  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
+
+  if (resetTier && tierSummary && tierText) {
+    resetTier.addEventListener("click", () => {
+      tierText.textContent = "";
+      tierSummary.hidden = true;
+    });
+  }
+
+  const faqStatus = document.getElementById("faq-status");
+  document.querySelectorAll(".faq-item").forEach((item) => {
+    item.addEventListener("toggle", () => {
+      if (!faqStatus) return;
+      const label = item.querySelector(".faq-summary span")?.textContent || "Question";
+      faqStatus.textContent = label + (item.open ? " expanded." : " collapsed.");
+    });
+  });
+
+  const reelDialog = document.getElementById("reel-dialog");
+  const openReel = document.getElementById("open-reel");
+  const closeReel = document.getElementById("close-reel");
+  if (reelDialog && openReel && closeReel) {
+    openReel.addEventListener("click", () => reelDialog.showModal());
+    closeReel.addEventListener("click", () => reelDialog.close());
+    reelDialog.addEventListener("click", (e) => {
+      if (e.target === reelDialog) reelDialog.close();
+    });
+  }
+
+  const form = document.getElementById("demo-form");
+  const emailInput = document.getElementById("work-email");
+  const feedback = document.getElementById("form-feedback");
+  if (form && emailInput && feedback) {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = emailInput.value.trim();
+      const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+      if (!valid) {
+        emailInput.setAttribute("aria-invalid", "true");
+        feedback.className = "input-feedback input-feedback--error";
+        feedback.textContent = "Enter a valid workshop email address.";
+        emailInput.focus();
+        return;
+      }
+      emailInput.removeAttribute("aria-invalid");
+      feedback.className = "input-feedback input-feedback--success";
+      feedback.textContent = "Evaluation request logged for " + val + ".";
+      form.reset();
+    });
+  }
+
+  if ("IntersectionObserver" in window) {
+    root.classList.add("js-reveal");
+    const items = Array.from(document.querySelectorAll("[data-reveal]"));
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    items.forEach((el, idx) => {
+      el.style.transitionDelay = (idx % 4) * 50 + "ms";
+      observer.observe(el);
+    });
+  }
 })();
 </script>
 </body>

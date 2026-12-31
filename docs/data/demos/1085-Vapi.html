@@ -1,341 +1,1624 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nimbus Voice Platform</title>
+<title>Kestrel | Real-Time Voice Agent Infrastructure</title>
+<meta name="description" content="Deploy sub-second voice pipelines with deterministic turn detection, streaming synthesis, and live telephony routing.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" rel="stylesheet">
-<style>
-:root {
-  --color-void-canvas: #0e0e13;
-  --color-carbon-surface: #09090b;
-  --color-slab-elevated: #18181b;
-  --color-iron-border: #27272a;
-  --color-steel-border: #3f3f46;
-  --color-zinc-mute: #71717a;
-  --color-pearl-border: #d8d7d4;
-  --color-ice-border: #d9e6ef;
-  --color-cream-text: #fffaea;
-  --color-bone-text: #f4f4f5;
-  --color-mercury-text: #a1a1aa;
-  --color-ember-orange: #e96b34;
-  --color-mint-pulse: #62f6b5;
-  --color-spectrogram-blue: #4dcafa;
-  --color-spectrogram-pink: #de94e2;
-  --color-spectrogram-yellow: #ffdd03;
-  --color-spectrogram-violet: #9977ff;
-  --font-seasonsans: 'Inter', sans-serif;
-  --font-geist-mono: 'JetBrains Mono', monospace;
-  --text-label: 12px;
-  --text-caption: 14px;
-  --text-body-sm: 16px;
-  --text-body: 18px;
-  --text-body-lg: 24px;
-  --text-heading-sm: 40px;
-  --text-heading: 56px;
-  --text-heading-lg: 68px;
-  --text-display-sm: 96px;
-  --text-display: 120px;
-  --radius-sharp: 5.6px;
-  --radius-pill: 9999px;
-  --spacing-4: 4px;
-  --spacing-8: 8px;
-  --spacing-12: 12px;
-  --spacing-16: 16px;
-  --spacing-20: 20px;
-  --spacing-24: 24px;
-  --spacing-32: 32px;
-  --spacing-40: 40px;
-  --spacing-48: 48px;
-  --spacing-64: 64px;
-  --spacing-80: 80px;
-  --spacing-96: 96px;
-  --spacing-120: 120px;
-  --z-dropdown: 100;
-  --z-modal: 200;
-  --z-toast: 300;
-  --transition-normal: 200ms ease-out;
-  --bg-page: var(--color-void-canvas);
-  --bg-surface: var(--color-carbon-surface);
-  --bg-elevated: var(--color-slab-elevated);
-  --border-hairline: var(--color-iron-border);
-  --border-strong: var(--color-steel-border);
-  --text-primary: var(--color-cream-text);
-  --text-secondary: var(--color-bone-text);
-  --text-muted: var(--color-mercury-text);
-  --accent-ember: var(--color-ember-orange);
-  --accent-mint: var(--color-mint-pulse);
-}
-:root[data-theme="dark"] {
-  --bg-page: var(--color-void-canvas);
-  --bg-surface: var(--color-carbon-surface);
-  --bg-elevated: var(--color-slab-elevated);
-  --border-hairline: var(--color-iron-border);
-  --border-strong: var(--color-steel-border);
-  --text-primary: var(--color-cream-text);
-  --text-secondary: var(--color-bone-text);
-  --text-muted: var(--color-mercury-text);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg-page: var(--color-void-canvas);
-    --bg-surface: var(--color-carbon-surface);
-    --bg-elevated: var(--color-slab-elevated);
-    --border-hairline: var(--color-iron-border);
-    --border-strong: var(--color-steel-border);
-    --text-primary: var(--color-cream-text);
-    --text-secondary: var(--color-bone-text);
-    --text-muted: var(--color-mercury-text);
-  }
-}
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  margin: 0;
-  font-family: var(--font-seasonsans);
-  background: var(--bg-page);
-  color: var(--text-primary);
-  line-height: 1.5;
-}
-img { max-width: 100%; display: block; }
-a { color: inherit; text-decoration: none; }
-.container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
-.section { padding: clamp(4rem, 8vw, 7rem) 0; }
-.nav {
-  position: sticky; top: 0; z-index: var(--z-dropdown);
-  background: var(--bg-page); border-bottom: 1px solid var(--color-pearl-border);
-  height: 72px; display: flex; align-items: center;
-}
-.nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; }
-.brand { font-size: 18px; font-weight: 650; color: var(--color-cream-text); }
-.nav-links { display: flex; align-items: center; gap: 1.5rem; list-style: none; margin: 0; padding: 0; }
-.nav-links a { font-family: var(--font-geist-mono); font-size: var(--text-label); font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-zinc-mute); }
-.nav-links a:hover { color: var(--color-cream-text); }
-.nav-actions { display: flex; align-items: center; gap: 0.5rem; }
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-  min-height: 44px; min-width: 44px; padding: 8px 16px; border-radius: var(--radius-pill);
-  font-family: var(--font-seasonsans); font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
-  border: 0; cursor: pointer; transition: transform var(--transition-normal), filter var(--transition-normal);
-}
-.btn:active { transform: scale(0.97); }
-.btn-ember { background: var(--color-ember-orange); color: var(--color-cream-text); }
-.btn-mint { background: var(--color-mint-pulse); color: var(--color-void-canvas); }
-.btn:focus-visible { outline: 2px solid var(--color-ice-border); outline-offset: 2px; }
-.menu-btn {
-  display: none; align-items: center; justify-content: center; min-height: 44px; min-width: 44px;
-  background: transparent; border: 1px solid var(--color-iron-border); color: var(--color-cream-text);
-  border-radius: var(--radius-sharp); cursor: pointer;
-}
-.theme-toggle {
-  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px;
-  background: transparent; border: 1px solid var(--color-iron-border); color: var(--color-cream-text);
-  border-radius: var(--radius-sharp); cursor: pointer;
-}
-.hero { text-align: center; padding-top: 4rem; }
-.hero h1 {
-  font-size: clamp(2.5rem, 6vw, 4rem); font-weight: 300; line-height: 1.05; letter-spacing: -0.03em;
-  color: var(--color-cream-text); margin: 0 0 1rem;
-}
-.hero p { font-size: var(--text-body); color: var(--color-mercury-text); max-width: 65ch; margin: 0 auto 2rem; line-height: 1.43; }
-.hero-ctas { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
-.spectrogram { display: flex; align-items: flex-end; gap: 4px; height: 120px; margin-top: 3rem; overflow: hidden; }
-.bar { width: 5.6px; border-radius: 5.6px; }
-.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
-.card { background: var(--color-carbon-surface); border: 1px solid var(--color-iron-border); border-radius: var(--radius-sharp); padding: 1rem; }
-.card h3 { font-size: var(--text-body); font-weight: 500; color: var(--color-cream-text); margin: 0 0 0.5rem; }
-.card p { font-size: var(--text-caption); color: var(--color-zinc-mute); margin: 0; }
-.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
-.step-label { font-family: var(--font-geist-mono); font-size: var(--text-label); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-zinc-mute); }
-.testimonials { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
-.pricing { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
-.tier { background: var(--color-carbon-surface); border: 1px solid var(--color-iron-border); border-radius: var(--radius-sharp); padding: 1.5rem; }
-.tier.featured { border-color: var(--color-ember-orange); }
-.faq details { border-bottom: 1px solid var(--color-iron-border); padding: 1rem 0; }
-.faq summary { cursor: pointer; color: var(--color-cream-text); font-weight: 500; }
-.faq p { color: var(--color-zinc-mute); margin: 0.75rem 0 0; }
-.footer { border-top: 1px solid var(--color-iron-border); padding: 2rem 0; }
-.footer-links { display: flex; gap: 1rem; flex-wrap: wrap; font-family: var(--font-geist-mono); font-size: var(--text-label); text-transform: uppercase; color: var(--color-zinc-mute); }
-@media (max-width: 768px) {
-  .nav-links { display: none; }
-  .nav-links.open { display: flex; flex-direction: column; position: absolute; top: 72px; left: 0; right: 0; background: var(--bg-surface); padding: 1rem; border-bottom: 1px solid var(--color-iron-border); }
-  .menu-btn { display: inline-flex; }
-  .grid-3, .steps, .pricing { grid-template-columns: 1fr; }
-  .testimonials { grid-template-columns: 1fr; }
-}
-@media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
-}
-[hidden] { display: none !important; }
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0">
 <script>
-(function() {
-  const theme = localStorage.getItem('theme') === 'dark' || localStorage.getItem('theme') === 'light'
-    ? localStorage.getItem('theme')
-    : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  document.documentElement.dataset.theme = theme;
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    var resolved = (saved === "dark" || saved === "light") ? saved : (prefersDark ? "dark" : "light");
+    document.documentElement.dataset.theme = resolved;
+  } catch (e) {
+    document.documentElement.dataset.theme = "dark";
+  }
 })();
 </script>
+<style>
+:root {
+  color-scheme: light;
+  --bg-canvas: #f6f5f0;
+  --bg-surface: #eeece5;
+  --bg-elevated: #fcfbf7;
+  --bg-header: rgba(246, 245, 240, 0.92);
+  --text-primary: #121217;
+  --text-secondary: #484854;
+  --text-muted: #5a5a66;
+  --border-subtle: #d8d7d4;
+  --border-strong: #b4b2ac;
+  --accent-ember: #bf4514;
+  --accent-ember-hover: #a63a0e;
+  --on-ember: #fffaea;
+  --accent-mint: #62f6b5;
+  --accent-mint-hover: #4ae6a2;
+  --on-mint: #0e0e13;
+  --ember-tint: #f3e4dd;
+  --mint-tint: #ddf5ea;
+  --focus-ring: #bf4514;
+  --spec-blue: #0e8ec2;
+  --spec-pink: #b34cb8;
+  --spec-yellow: #c49b00;
+  --spec-violet: #6b46e5;
+  --spec-mint: #12a86b;
+  --spec-ember: #e96b34;
+  --font-base: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --radius-sharp: 5.6px;
+  --radius-inner: 2px;
+  --radius-pill: 9999px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --dur-fast: 160ms;
+  --dur-norm: 240ms;
+  --z-header: 40;
+  --z-drawer: 50;
+  --container-max: 1200px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg-canvas: #0e0e13;
+    --bg-surface: #09090b;
+    --bg-elevated: #18181b;
+    --bg-header: rgba(14, 14, 19, 0.92);
+    --text-primary: #fffaea;
+    --text-secondary: #a1a1aa;
+    --text-muted: #9898a3;
+    --border-subtle: #27272a;
+    --border-strong: #3f3f46;
+    --accent-ember: #bf4514;
+    --accent-ember-hover: #d35420;
+    --on-ember: #fffaea;
+    --accent-mint: #62f6b5;
+    --accent-mint-hover: #7cf8c2;
+    --on-mint: #0e0e13;
+    --ember-tint: #231612;
+    --mint-tint: #11241c;
+    --focus-ring: #62f6b5;
+    --spec-blue: #4dcafa;
+    --spec-pink: #de94e2;
+    --spec-yellow: #ffdd03;
+    --spec-violet: #9977ff;
+    --spec-mint: #62f6b5;
+    --spec-ember: #e96b34;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #0e0e13;
+  --bg-surface: #09090b;
+  --bg-elevated: #18181b;
+  --bg-header: rgba(14, 14, 19, 0.92);
+  --text-primary: #fffaea;
+  --text-secondary: #a1a1aa;
+  --text-muted: #9898a3;
+  --border-subtle: #27272a;
+  --border-strong: #3f3f46;
+  --accent-ember: #bf4514;
+  --accent-ember-hover: #d35420;
+  --on-ember: #fffaea;
+  --accent-mint: #62f6b5;
+  --accent-mint-hover: #7cf8c2;
+  --on-mint: #0e0e13;
+  --ember-tint: #231612;
+  --mint-tint: #11241c;
+  --focus-ring: #62f6b5;
+  --spec-blue: #4dcafa;
+  --spec-pink: #de94e2;
+  --spec-yellow: #ffdd03;
+  --spec-violet: #9977ff;
+  --spec-mint: #62f6b5;
+  --spec-ember: #e96b34;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  max-width: 100%;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-base);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg,
+pre,
+code {
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -64px;
+  z-index: 100;
+  padding: 10px 18px;
+  background-color: var(--accent-ember);
+  color: var(--on-ember);
+  border-radius: var(--radius-pill);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding-inline: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .container {
+    padding-inline: 2rem;
+  }
+}
+
+.material-symbols-rounded {
+  font-family: "Material Symbols Rounded";
+  font-weight: 400;
+  font-style: normal;
+  font-size: 18px;
+  line-height: 1;
+  display: inline-block;
+  vertical-align: middle;
+  user-select: none;
+}
+
+/* Header */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  width: 100%;
+  border-radius: 0;
+  background-color: var(--bg-header);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .site-header {
+    background-color: var(--bg-canvas);
+    backdrop-filter: none;
+  }
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 68px;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.brand-glyph {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sharp);
+  background-color: var(--bg-surface);
+  color: var(--accent-ember);
+}
+
+.nav-desktop {
+  display: none;
+  align-items: center;
+  gap: 28px;
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .nav-desktop {
+    display: flex;
+  }
+}
+
+.nav-link {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  padding: 6px 2px;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover {
+    color: var(--text-primary);
+  }
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.header-cta {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .header-cta {
+    display: inline-flex;
+  }
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.icon-btn:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .icon-btn:hover {
+    border-color: var(--border-strong);
+    background-color: var(--bg-elevated);
+  }
+}
+
+.nav-toggle {
+  display: inline-flex;
+}
+
+@media (min-width: 768px) {
+  .nav-toggle {
+    display: none;
+  }
+}
+
+.mobile-nav {
+  position: fixed;
+  top: 68px;
+  left: 0;
+  right: 0;
+  z-index: var(--z-drawer);
+  background-color: var(--bg-canvas);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 16px 20px 24px;
+}
+
+@media (min-width: 768px) {
+  .mobile-nav {
+    display: none !important;
+  }
+}
+
+.mobile-nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mobile-nav-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 4px;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.mobile-nav-cta {
+  margin-top: 16px;
+  width: 100%;
+}
+
+/* Pills & Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 12px 24px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  font-family: var(--font-base);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+
+.btn--compact {
+  min-height: 36px;
+  padding: 8px 16px;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn--ember {
+  background-color: var(--accent-ember);
+  color: var(--on-ember);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn--ember:hover {
+    background-color: var(--accent-ember-hover);
+  }
+}
+
+.btn--mint {
+  background-color: var(--accent-mint);
+  color: var(--on-mint);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn--mint:hover {
+    background-color: var(--accent-mint-hover);
+  }
+}
+
+.btn--outline {
+  background-color: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn--outline:hover {
+    border-color: var(--text-primary);
+  }
+}
+
+/* Shared Section Rhythm */
+section[aria-labelledby] {
+  scroll-margin-top: 72px;
+}
+
+.section {
+  padding-block: clamp(4rem, 7vw, 6.5rem);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.section-header {
+  max-width: 40rem;
+  margin-bottom: 3rem;
+}
+
+.section-title {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+  font-weight: 300;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+
+.section-sub {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  max-width: 58ch;
+}
+
+.mono-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hero */
+.hero {
+  padding-top: clamp(2.5rem, 5vw, 4.25rem);
+  padding-bottom: 0;
+}
+
+.hero-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.hero-title {
+  margin: 0 0 1.25rem;
+  font-size: clamp(2.5rem, 5.6vw, 4.75rem);
+  font-weight: 300;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  max-width: 16ch;
+}
+
+.hero-sub {
+  margin: 0 0 2rem;
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  max-width: 52ch;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: clamp(2.5rem, 5vw, 3.75rem);
+}
+
+/* Full-bleed 6-color Spectrogram Waveform */
+.spectrogram {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  align-items: end;
+  gap: 4px;
+  height: 160px;
+  padding-inline: 1.25rem;
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .spectrogram {
+    grid-template-columns: repeat(48, minmax(0, 1fr));
+    gap: 6px;
+    height: 204px;
+    padding-inline: 2rem;
+  }
+}
+
+.spec-bar {
+  width: 100%;
+  height: var(--h, 48%);
+  border-radius: var(--radius-sharp);
+  transform-origin: bottom center;
+  transform: scaleY(1);
+  transition: transform var(--dur-norm) var(--ease-out), opacity var(--dur-norm) var(--ease-out);
+  min-width: 0;
+}
+
+.spec-bar:nth-child(n + 25) {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .spec-bar:nth-child(n + 25) {
+    display: block;
+  }
+}
+
+.spec-bar--blue { background-color: var(--spec-blue); }
+.spec-bar--pink { background-color: var(--spec-pink); }
+.spec-bar--yellow { background-color: var(--spec-yellow); }
+.spec-bar--violet { background-color: var(--spec-violet); }
+.spec-bar--mint { background-color: var(--spec-mint); }
+.spec-bar--ember { background-color: var(--spec-ember); }
+
+.spectrogram.is-live .spec-bar {
+  animation: spec-pulse 1100ms var(--ease-out) infinite alternate;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes spec-pulse {
+  from { transform: scaleY(0.45); }
+  to { transform: scaleY(1); }
+}
+
+/* Features Grid (3 Cards) */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (min-width: 768px) {
+  .features-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.feature-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sharp);
+  min-width: 0;
+}
+
+.feature-top {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.feature-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-inner);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.feature-title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+.feature-desc {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.feature-metric {
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* How It Works (Stacked Step Rows) */
+.steps-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.step-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding-block: 24px;
+  border-bottom: 1px solid var(--border-subtle);
+  align-items: start;
+}
+
+@media (min-width: 768px) {
+  .step-row {
+    grid-template-columns: 140px minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: center;
+  }
+}
+
+.step-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.step-num {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.step-copy {
+  min-width: 0;
+}
+
+.step-title {
+  margin: 0 0 6px;
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.step-desc {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+
+.step-code {
+  margin: 0;
+  padding: 12px 14px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sharp);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--text-primary);
+  overflow-x: auto;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+
+/* Testimonials (2+1 Bento) */
+.bento-quotes {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (min-width: 768px) {
+  .bento-quotes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .quote-card--lead {
+    grid-column: span 2;
+  }
+}
+
+.quote-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sharp);
+  min-width: 0;
+}
+
+.quote-card--lead {
+  background-color: var(--bg-elevated);
+}
+
+.quote-text {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.quote-card--lead .quote-text {
+  font-size: 1.25rem;
+  font-weight: 300;
+  line-height: 1.4;
+}
+
+.quote-author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.quote-monogram {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sharp);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-canvas);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  flex-shrink: 0;
+}
+
+.quote-name {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.quote-role {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+/* Pricing (3 Tiers, Middle Featured) */
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+@media (min-width: 768px) {
+  .pricing-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.tier-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sharp);
+  min-width: 0;
+}
+
+.tier-card--featured,
+:root[data-theme="dark"] .tier-card--featured {
+  background-color: var(--bg-elevated);
+  border-color: var(--accent-ember);
+}
+
+.tier-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tier-name {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.tier-badge {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--accent-ember);
+  background-color: var(--ember-tint);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.tier-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tier-price {
+  font-size: 2.25rem;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+
+.tier-unit {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.tier-desc {
+  margin: 12px 0 0;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+
+.tier-list {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tier-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9375rem;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.tier-check {
+  color: var(--accent-ember);
+  flex-shrink: 0;
+}
+
+.tier-cta {
+  width: 100%;
+}
+
+/* FAQ Accordion */
+.faq-list {
+  border-top: 1px solid var(--border-subtle);
+  max-width: 52rem;
+}
+
+.faq-item {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.faq-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  padding-block: 16px;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq-summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-chevron {
+  color: var(--text-secondary);
+  transition: transform var(--dur-fast) var(--ease-out);
+  flex-shrink: 0;
+}
+
+.faq-item[open] .faq-chevron {
+  transform: rotate(180deg);
+}
+
+.faq-answer {
+  margin: 0;
+  padding-bottom: 20px;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  max-width: 64ch;
+}
+
+/* Final CTA Band */
+.cta-band {
+  text-align: center;
+}
+
+.cta-band-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cta-band-title {
+  margin: 0 0 1rem;
+  font-size: clamp(2rem, 4.5vw, 3.25rem);
+  font-weight: 300;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  max-width: 18ch;
+}
+
+.cta-band-sub {
+  margin: 0 0 2rem;
+  font-size: 1rem;
+  color: var(--text-secondary);
+  max-width: 48ch;
+}
+
+.cta-pair {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* Footer */
+.site-footer {
+  border-top: 1px solid var(--border-subtle);
+  padding-block: 36px;
+}
+
+.footer-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+@media (min-width: 768px) {
+  .footer-inner {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.footer-link {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .footer-link:hover {
+    color: var(--text-primary);
+  }
+}
+
+.footer-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sharp);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .social-link:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+}
+
+.copyright {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Progressive Reveal */
+.has-reveal [data-reveal] {
+  opacity: 0;
+  transform: translateY(10px) scale(0.98);
+  transition: opacity var(--dur-norm) var(--ease-out), transform var(--dur-norm) var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.has-reveal [data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spectrogram.is-live .spec-bar {
+    animation: none;
+  }
+
+  .has-reveal [data-reveal],
+  .has-reveal [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+    transition: opacity 150ms var(--ease-out);
+    transition-delay: 0ms;
+  }
+
+  .btn,
+  .icon-btn,
+  .faq-chevron,
+  .spec-bar {
+    transition: opacity 150ms var(--ease-out);
+  }
+
+  .btn:active,
+  .icon-btn:active {
+    transform: none;
+  }
+}
+</style>
 <style id="pd-icon-fix">.material-symbols-rounded{font-family:'Material Symbols Rounded'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
-<nav class="nav">
-  <div class="container nav-inner">
-    <a class="brand" href="#">Nimbus</a>
-    <ul class="nav-links" id="nav-links">
-      <li><a href="#features">Features</a></li>
-      <li><a href="#how">How</a></li>
-      <li><a href="#pricing">Pricing</a></li>
-      <li><a href="#faq">FAQ</a></li>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand-mark" href="#">
+      <span class="brand-glyph" aria-hidden="true">
+        <span class="material-symbols-rounded">graphic_eq</span>
+      </span>
+      <span>KESTREL</span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="Primary navigation">
+      <a class="nav-link" href="#features">Architecture</a>
+      <a class="nav-link" href="#workflow">Workflow</a>
+      <a class="nav-link" href="#pricing">Pricing</a>
+      <a class="nav-link" href="#faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="btn btn--ember btn--compact header-cta" href="#cta">
+        <span>Start Building</span>
+        <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+      </a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+        <span id="theme-icon" class="material-symbols-rounded" aria-hidden="true">dark_mode</span>
+      </button>
+      <button id="nav-toggle" class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+        <span id="nav-icon" class="material-symbols-rounded" aria-hidden="true">menu</span>
+      </button>
+    </div>
+  </div>
+
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+    <ul class="mobile-nav-list">
+      <li><a class="mobile-nav-link" href="#features">Architecture</a></li>
+      <li><a class="mobile-nav-link" href="#workflow">Workflow</a></li>
+      <li><a class="mobile-nav-link" href="#pricing">Pricing</a></li>
+      <li><a class="mobile-nav-link" href="#faq">FAQ</a></li>
     </ul>
-    <div class="nav-actions">
-      <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
-        <span class="material-symbols-rounded">menu</span>
-      </button>
-      <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
-        <span class="material-symbols-rounded" id="theme-icon">dark_mode</span>
-      </button>
-      <a class="btn btn-ember" href="#demo">Demo</a>
-      <a class="btn btn-mint" href="#signup">Sign Up</a>
-    </div>
-  </div>
-</nav>
+    <a class="btn btn--ember mobile-nav-cta" href="#cta">
+      <span>Start Building</span>
+      <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+    </a>
+  </nav>
+</header>
 
-<section class="hero section">
-  <div class="container">
-    <h1>Build voice agents that sound human</h1>
-    <p>Nimbus gives developers the APIs, tooling, and observability to ship production voice AI in days, not quarters.</p>
-    <div class="hero-ctas">
-      <a class="btn btn-ember" href="#demo">Request a Demo <span class="material-symbols-rounded">arrow_forward</span></a>
-      <a class="btn btn-mint" href="#signup">Sign Up</a>
+<main id="main">
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="container hero-inner">
+      <h1 id="hero-heading" class="hero-title">Voice infrastructure<br>for real-time agents.</h1>
+      <p class="hero-sub">Deploy sub-second voice pipelines with deterministic turn detection, streaming synthesis, and live telephony routing.</p>
+      <div class="hero-actions">
+        <a class="btn btn--ember" href="#cta">
+          <span>Start Building</span>
+          <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+        </a>
+        <button id="stream-toggle" class="btn btn--mint" type="button" aria-pressed="false">
+          <span id="stream-icon" class="material-symbols-rounded" aria-hidden="true">play_arrow</span>
+          <span id="stream-label">Stream Sample</span>
+        </button>
+      </div>
     </div>
-    <div class="spectrogram" aria-hidden="true">
-      <!-- bars generated by JS -->
+
+    <div id="spectrogram" class="spectrogram" role="img" aria-label="Six-band audio spectrogram waveform">
+      <span class="spec-bar spec-bar--blue" style="--h:24%;--d:0ms"></span>
+      <span class="spec-bar spec-bar--violet" style="--h:38%;--d:40ms"></span>
+      <span class="spec-bar spec-bar--mint" style="--h:52%;--d:80ms"></span>
+      <span class="spec-bar spec-bar--ember" style="--h:34%;--d:120ms"></span>
+      <span class="spec-bar spec-bar--pink" style="--h:68%;--d:160ms"></span>
+      <span class="spec-bar spec-bar--yellow" style="--h:44%;--d:200ms"></span>
+      <span class="spec-bar spec-bar--blue" style="--h:78%;--d:240ms"></span>
+      <span class="spec-bar spec-bar--mint" style="--h:60%;--d:280ms"></span>
+      <span class="spec-bar spec-bar--violet" style="--h:88%;--d:320ms"></span>
+      <span class="spec-bar spec-bar--ember" style="--h:54%;--d:360ms"></span>
+      <span class="spec-bar spec-bar--yellow" style="--h:72%;--d:400ms"></span>
+      <span class="spec-bar spec-bar--pink" style="--h:94%;--d:440ms"></span>
+      <span class="spec-bar spec-bar--blue" style="--h:64%;--d:480ms"></span>
+      <span class="spec-bar spec-bar--mint" style="--h:82%;--d:520ms"></span>
+      <span class="spec-bar spec-bar--ember" style="--h:46%;--d:560ms"></span>
+      <span class="spec-bar spec-bar--violet" style="--h:74%;--d:600ms"></span>
+      <span class="spec-bar spec-bar--yellow" style="--h:58%;--d:640ms"></span>
+      <span class="spec-bar spec-bar--pink" style="--h:90%;--d:680ms"></span>
+      <span class="spec-bar spec-bar--blue" style="--h:62%;--d:720ms"></span>
+      <span class="spec-bar spec-bar--mint" style="--h:48%;--d:760ms"></span>
+      <span class="spec-bar spec-bar--ember" style="--h:76%;--d:800ms"></span>
+      <span class="spec-bar spec-bar--violet" style="--h:40%;--d:840ms"></span>
+      <span class="spec-bar spec-bar--yellow" style="--h:66%;--d:880ms"></span>
+      <span class="spec-bar spec-bar--pink" style="--h:30%;--d:920ms"></span>
+      <span class="spec-bar spec-bar--blue" style="--h:46%;--d:60ms"></span>
+      <span class="spec-bar spec-bar--mint" style="--h:72%;--d:100ms"></span>
+      <span class="spec-bar spec-bar--ember" style="--h:84%;--d:140ms"></span>
+      <span class="spec-bar spec-bar--violet" style="--h:56%;--d:180ms"></span>
+      <span class="spec-bar spec-bar--yellow" style="--h:92%;--d:220ms"></span>
+      <span class="spec-bar spec-bar--pink" style="--h:66%;--d:260ms"></span>
+      <span class="spec-bar spec-bar--blue" style="--h:48%;--d:300ms"></span>
+      <span class="spec-bar spec-bar--mint" style="--h:80%;--d:340ms"></span>
+      <span class="spec-bar spec-bar--ember" style="--h:62%;--d:380ms"></span>
+      <span class="spec-bar spec-bar--violet" style="--h:86%;--d:420ms"></span>
+      <span class="spec-bar spec-bar--yellow" style="--h:50%;--d:460ms"></span>
+      <span class="spec-bar spec-bar--pink" style="--h:74%;--d:500ms"></span>
+      <span class="spec-bar spec-bar--blue" style="--h:96%;--d:540ms"></span>
+      <span class="spec-bar spec-bar--mint" style="--h:58%;--d:580ms"></span>
+      <span class="spec-bar spec-bar--ember" style="--h:70%;--d:620ms"></span>
+      <span class="spec-bar spec-bar--violet" style="--h:42%;--d:660ms"></span>
+      <span class="spec-bar spec-bar--yellow" style="--h:64%;--d:700ms"></span>
+      <span class="spec-bar spec-bar--pink" style="--h:48%;--d:740ms"></span>
+      <span class="spec-bar spec-bar--blue" style="--h:78%;--d:780ms"></span>
+      <span class="spec-bar spec-bar--mint" style="--h:52%;--d:820ms"></span>
+      <span class="spec-bar spec-bar--ember" style="--h:36%;--d:860ms"></span>
+      <span class="spec-bar spec-bar--violet" style="--h:60%;--d:900ms"></span>
+      <span class="spec-bar spec-bar--yellow" style="--h:38%;--d:940ms"></span>
+      <span class="spec-bar spec-bar--pink" style="--h:24%;--d:980ms"></span>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="features" class="section">
-  <div class="container">
-    <h2>Features</h2>
-    <div class="grid-3">
-      <article class="card"><h3>Low Latency</h3><p>Sub-300ms round trips with edge routing.</p></article>
-      <article class="card"><h3>Tool Calling</h3><p>Connect agents to your APIs securely.</p></article>
-      <article class="card"><h3>Observability</h3><p>Transcripts, metrics, and traces in one place.</p></article>
+  <section id="features" class="section" aria-labelledby="features-heading">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="features-heading" class="section-title">Built for low-latency audio</h2>
+        <p class="section-sub">Every stage runs on dedicated media workers close to your callers.</p>
+      </div>
+      <div class="features-grid">
+        <article class="feature-card" data-reveal style="--reveal-delay:0ms">
+          <div class="feature-top">
+            <span class="feature-icon" aria-hidden="true">
+              <span class="material-symbols-rounded">graphic_eq</span>
+            </span>
+            <h3 class="feature-title">Acoustic turn detection</h3>
+            <p class="feature-desc">Distinguish natural pauses from caller interruptions before your model begins generating.</p>
+          </div>
+          <div class="feature-metric">320 ms p95 turn boundary</div>
+        </article>
+
+        <article class="feature-card" data-reveal style="--reveal-delay:50ms">
+          <div class="feature-top">
+            <span class="feature-icon" aria-hidden="true">
+              <span class="material-symbols-rounded">route</span>
+            </span>
+            <h3 class="feature-title">Edge SIP routing</h3>
+            <p class="feature-desc">Terminate carrier trunks across regional points of presence with automatic codec negotiation.</p>
+          </div>
+          <div class="feature-metric">16 kHz / 48 kHz PCM</div>
+        </article>
+
+        <article class="feature-card" data-reveal style="--reveal-delay:100ms">
+          <div class="feature-top">
+            <span class="feature-icon" aria-hidden="true">
+              <span class="material-symbols-rounded">shield_lock</span>
+            </span>
+            <h3 class="feature-title">Scoped audio redaction</h3>
+            <p class="feature-desc">Mask payment digits and sensitive spoken fields in flight before transcripts reach storage.</p>
+          </div>
+          <div class="feature-metric">SOC 2 Type II audited</div>
+        </article>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="how" class="section">
-  <div class="container">
-    <h2>How it works</h2>
-    <div class="steps">
-      <div><span class="step-label">Step 01</span><h3>Define</h3><p>Write prompts and tools in code.</p></div>
-      <div><span class="step-label">Step 02</span><h3>Test</h3><p>Run simulations across voices.</p></div>
-      <div><span class="step-label">Step 03</span><h3>Deploy</h3><p>Ship to production with analytics.</p></div>
+  <section id="workflow" class="section" aria-labelledby="workflow-heading">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="workflow-heading" class="section-title">From socket to voice in three steps</h2>
+        <p class="section-sub">Connect an audio stream, bind your inference endpoint, and inspect every frame live.</p>
+      </div>
+      <div class="steps-list">
+        <div class="step-row" data-reveal style="--reveal-delay:0ms">
+          <div class="step-meta">
+            <span class="step-num">01</span>
+            <span class="mono-label">Ingest</span>
+          </div>
+          <div class="step-copy">
+            <h3 class="step-title">Open a media stream</h3>
+            <p class="step-desc">Accept inbound SIP calls or browser WebRTC sessions through a single regional endpoint.</p>
+          </div>
+          <pre class="step-code"><code>wss://edge.kestrel.audio/v1/stream</code></pre>
+        </div>
+
+        <div class="step-row" data-reveal style="--reveal-delay:50ms">
+          <div class="step-meta">
+            <span class="step-num">02</span>
+            <span class="mono-label">Orchestrate</span>
+          </div>
+          <div class="step-copy">
+            <h3 class="step-title">Bind your model hooks</h3>
+            <p class="step-desc">Route transcripts to your LLM backend while streaming synthesized audio chunks back mid-sentence.</p>
+          </div>
+          <pre class="step-code"><code>turn.end -&gt; llm.stream -&gt; tts.chunk</code></pre>
+        </div>
+
+        <div class="step-row" data-reveal style="--reveal-delay:100ms">
+          <div class="step-meta">
+            <span class="step-num">03</span>
+            <span class="mono-label">Dispatch</span>
+          </div>
+          <div class="step-copy">
+            <h3 class="step-title">Verify call telemetry</h3>
+            <p class="step-desc">Inspect frame-level latency, barge-in events, and fallback transitions from one timeline.</p>
+          </div>
+          <pre class="step-code"><code>p95: 340 ms | jitter: 12 ms</code></pre>
+        </div>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="section">
-  <div class="container">
-    <h2>Testimonials</h2>
-    <div class="testimonials">
-      <article class="card"><p>"Nimbus cut our voice rollout from months to weeks."</p><p class="step-label">Avery Chen, CTO, Fieldline</p></article>
-      <article class="card"><p>"The observability alone saved us hours every week."</p><p class="step-label">Jordan Reyes, Lead Engineer, Northstar</p></article>
+  <section id="testimonials" class="section" aria-labelledby="testimonials-heading">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="testimonials-heading" class="section-title">Trusted by engineering teams</h2>
+        <p class="section-sub">Production voice teams rely on predictable turn timing and clear call diagnostics.</p>
+      </div>
+      <div class="bento-quotes">
+        <blockquote class="quote-card quote-card--lead" data-reveal style="--reveal-delay:0ms">
+          <p class="quote-text">&ldquo;Moving our scheduling line to Kestrel cut dead-air pauses by half and gave our engineers frame-level audio traces on every call.&rdquo;</p>
+          <footer class="quote-author">
+            <span class="quote-monogram" aria-hidden="true">ML</span>
+            <span>
+              <span class="quote-name">Maya Lin</span>
+              <span class="quote-role">VP Engineering, Harborside Health</span>
+            </span>
+          </footer>
+        </blockquote>
+
+        <blockquote class="quote-card" data-reveal style="--reveal-delay:50ms">
+          <p class="quote-text">&ldquo;Replacing brittle Asterisk scripts with typed WebSocket hooks let two engineers ship multilingual support in ten days.&rdquo;</p>
+          <footer class="quote-author">
+            <span class="quote-monogram" aria-hidden="true">DB</span>
+            <span>
+              <span class="quote-name">Devon Brooks</span>
+              <span class="quote-role">Principal Architect, Freightline Ops</span>
+            </span>
+          </footer>
+        </blockquote>
+
+        <blockquote class="quote-card" data-reveal style="--reveal-delay:100ms">
+          <p class="quote-text">&ldquo;Redacting card numbers at the media edge removed our entire call recording server from PCI scope.&rdquo;</p>
+          <footer class="quote-author">
+            <span class="quote-monogram" aria-hidden="true">TA</span>
+            <span>
+              <span class="quote-name">Tariq Al-Mansoor</span>
+              <span class="quote-role">CTO, Clearledger</span>
+            </span>
+          </footer>
+        </blockquote>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="pricing" class="section">
-  <div class="container">
-    <h2>Pricing</h2>
-    <div class="pricing">
-      <article class="tier"><h3>Starter</h3><p>$49/mo</p><a class="btn btn-mint" href="#signup">Start</a></article>
-      <article class="tier featured"><h3>Pro</h3><p>$199/mo</p><a class="btn btn-ember" href="#signup">Choose Pro</a></article>
-      <article class="tier"><h3>Enterprise</h3><p>Custom</p><a class="btn btn-mint" href="#demo">Talk to us</a></article>
+  <section id="pricing" class="section" aria-labelledby="pricing-heading">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="pricing-heading" class="section-title">Transparent per-minute pricing</h2>
+        <p class="section-sub">Start with free sandbox minutes, then scale to dedicated concurrency without platform lock-in.</p>
+      </div>
+      <div class="pricing-grid">
+        <article class="tier-card" data-reveal style="--reveal-delay:0ms">
+          <div>
+            <div class="tier-head">
+              <h3 class="tier-name">Developer</h3>
+            </div>
+            <div class="tier-price-row">
+              <span class="tier-price">$0</span>
+              <span class="tier-unit">/ month</span>
+            </div>
+            <p class="tier-desc">Includes 500 sandbox minutes, WebRTC testing, and full transcript traces.</p>
+            <ul class="tier-list">
+              <li class="tier-item"><span class="material-symbols-rounded tier-check" aria-hidden="true">check</span>10 concurrent calls</li>
+              <li class="tier-item"><span class="material-symbols-rounded tier-check" aria-hidden="true">check</span>Standard regional routing</li>
+              <li class="tier-item"><span class="material-symbols-rounded tier-check" aria-hidden="true">check</span>Community support</li>
+            </ul>
+          </div>
+          <a class="btn btn--outline tier-cta" href="#cta">Start Free</a>
+        </article>
+
+        <article class="tier-card tier-card--featured" data-reveal style="--reveal-delay:50ms">
+          <div>
+            <div class="tier-head">
+              <h3 class="tier-name">Production</h3>
+              <span class="tier-badge">Recommended</span>
+            </div>
+            <div class="tier-price-row">
+              <span class="tier-price">$290</span>
+              <span class="tier-unit">/ month</span>
+            </div>
+            <p class="tier-desc">Includes 10,000 voice minutes, edge SIP trunks, and custom voice cloning.</p>
+            <ul class="tier-list">
+              <li class="tier-item"><span class="material-symbols-rounded tier-check" aria-hidden="true">check</span>100 concurrent calls</li>
+              <li class="tier-item"><span class="material-symbols-rounded tier-check" aria-hidden="true">check</span>Multi-region failover</li>
+              <li class="tier-item"><span class="material-symbols-rounded tier-check" aria-hidden="true">check</span>Edge PII redaction</li>
+            </ul>
+          </div>
+          <a class="btn btn--ember tier-cta" href="#cta">
+            <span>Start Building</span>
+            <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+          </a>
+        </article>
+
+        <article class="tier-card" data-reveal style="--reveal-delay:100ms">
+          <div>
+            <div class="tier-head">
+              <h3 class="tier-name">Enterprise</h3>
+            </div>
+            <div class="tier-price-row">
+              <span class="tier-price">Custom</span>
+              <span class="tier-unit">annual</span>
+            </div>
+            <p class="tier-desc">Dedicated media clusters, custom SLAs, and private peering with your cloud VPC.</p>
+            <ul class="tier-list">
+              <li class="tier-item"><span class="material-symbols-rounded tier-check" aria-hidden="true">check</span>Unlimited concurrency</li>
+              <li class="tier-item"><span class="material-symbols-rounded tier-check" aria-hidden="true">check</span>Private VPC peering</li>
+              <li class="tier-item"><span class="material-symbols-rounded tier-check" aria-hidden="true">check</span>Dedicated solutions engineer</li>
+            </ul>
+          </div>
+          <a class="btn btn--outline tier-cta" href="#cta">Contact Sales</a>
+        </article>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="faq" class="section faq">
-  <div class="container">
-    <h2>FAQ</h2>
-    <details><summary>Can I use my own voice?</summary><p>Yes, bring your own voice provider.</p></details>
-    <details><summary>Is there a free tier?</summary><p>Yes, for development and testing.</p></details>
-    <details><summary>How is billing handled?</summary><p>Usage-based with monthly caps.</p></details>
-  </div>
-</section>
+  <section id="faq" class="section" aria-labelledby="faq-heading">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="faq-heading" class="section-title">Frequently asked questions</h2>
+        <p class="section-sub">Practical details on media transport, model compatibility, and compliance.</p>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Which speech and language models can I connect?</span>
+            <span class="material-symbols-rounded faq-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-answer">Connect any OpenAI-compatible streaming LLM alongside your choice of ASR and TTS providers, or bring self-hosted weights over gRPC.</p>
+        </details>
 
-<section class="section">
-  <div class="container" style="text-align:center">
-    <h2>Ready to ship voice AI?</h2>
-    <div class="hero-ctas">
-      <a class="btn btn-ember" href="#demo">Request a Demo</a>
-      <a class="btn btn-mint" href="#signup">Sign Up</a>
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>How does turn detection handle background noise?</span>
+            <span class="material-symbols-rounded faq-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-answer">Our acoustic model scores prosody, breath cadence, and semantic completion together so street noise or short backchannels do not cut off the caller.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Can we deploy media workers inside our own VPC?</span>
+            <span class="material-symbols-rounded faq-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-answer">Yes. Enterprise plans include single-tenant media workers deployed in AWS, GCP, or bare-metal regions with zero audio egress.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>How are partial transcripts billed?</span>
+            <span class="material-symbols-rounded faq-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-answer">Billing is measured strictly per connected audio minute in one-second increments. Setup, silence padding, and webhook retries carry no fee.</p>
+        </details>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<footer class="footer">
-  <div class="container">
+  <section id="cta" class="section cta-band" aria-labelledby="cta-heading">
+    <div class="container cta-band-inner">
+      <h2 id="cta-heading" class="cta-band-title">Ship voice agents in one afternoon.</h2>
+      <p class="cta-band-sub">Provision a SIP number, wire your endpoint, and place a live test call in minutes.</p>
+      <div class="cta-pair">
+        <a class="btn btn--ember" href="#pricing">
+          <span>Start Building</span>
+          <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+        </a>
+        <a class="btn btn--mint" href="#workflow">
+          <span class="material-symbols-rounded" aria-hidden="true">terminal</span>
+          <span>View Workflow</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
     <div class="footer-links">
-      <a href="#">Privacy</a>
-      <a href="#">Terms</a>
-      <a href="#">Docs</a>
+      <span class="brand-mark">KESTREL</span>
+      <a class="footer-link" href="#features">Architecture</a>
+      <a class="footer-link" href="#workflow">Workflow</a>
+      <a class="footer-link" href="#pricing">Pricing</a>
+      <a class="footer-link" href="#faq">FAQ</a>
     </div>
-    <p>&copy; 2026 Nimbus. All rights reserved.</p>
+    <div class="footer-right">
+      <a class="social-link" href="#main" aria-label="Kestrel GitHub">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.09.68-.22.68-.49 0-.24-.01-1.05-.01-1.91-2.78.62-3.37-1.21-3.37-1.21-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.36-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05a9.3 9.3 0 0 1 5 0c1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.81 0 .27.18.59.69.49A10.22 10.22 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z"/>
+        </svg>
+      </a>
+      <a class="social-link" href="#main" aria-label="Kestrel X">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23Zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64Z"/>
+        </svg>
+      </a>
+      <p class="copyright">&copy; 2026 Kestrel Audio Inc.</p>
+    </div>
   </div>
 </footer>
 
 <script>
-(function() {
-  const spectrogram = document.querySelector('.spectrogram');
-  const colors = ['var(--color-spectrogram-blue)','var(--color-spectrogram-pink)','var(--color-spectrogram-yellow)','var(--color-spectrogram-violet)','var(--color-mint-pulse)','var(--color-ember-orange)'];
-  for (let i = 0; i < 80; i++) {
-    const bar = document.createElement('div');
-    bar.className = 'bar';
-    bar.style.height = (20 + Math.random() * 90) + 'px';
-    bar.style.background = colors[i % colors.length];
-    spectrogram.appendChild(bar);
+(function () {
+  var root = document.documentElement;
+  var toggleBtn = document.getElementById("theme-toggle");
+  var themeIcon = document.getElementById("theme-icon");
+
+  function syncThemeUI(theme) {
+    if (!toggleBtn || !themeIcon) return;
+    var isDark = theme === "dark";
+    toggleBtn.setAttribute("aria-pressed", String(isDark));
+    toggleBtn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+    themeIcon.textContent = isDark ? "light_mode" : "dark_mode";
   }
 
-  const toggle = document.getElementById('theme-toggle');
-  const icon = document.getElementById('theme-icon');
-  function applyTheme(theme) {
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem('theme', theme);
-    toggle.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
-    toggle.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
-    icon.textContent = theme === 'dark' ? 'light_mode' : 'dark_mode';
-  }
-  const initial = document.documentElement.dataset.theme || 'light';
-  applyTheme(initial);
-  toggle.addEventListener('click', function() {
-    applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
-  });
+  syncThemeUI(root.dataset.theme === "dark" ? "dark" : "light");
 
-  const menuBtn = document.getElementById('menu-btn');
-  const navLinks = document.getElementById('nav-links');
-  menuBtn.addEventListener('click', function() {
-    const open = navLinks.classList.toggle('open');
-    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  });
-  navLinks.querySelectorAll('a').forEach(function(link) {
-    link.addEventListener('click', function() {
-      navLinks.classList.remove('open');
-      menuBtn.setAttribute('aria-expanded', 'false');
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", function () {
+      var next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem("theme", next);
+      } catch (e) {}
+      syncThemeUI(next);
     });
+  }
+})();
+
+(function () {
+  var navBtn = document.getElementById("nav-toggle");
+  var navIcon = document.getElementById("nav-icon");
+  var mobileNav = document.getElementById("mobile-nav");
+  if (!navBtn || !mobileNav || !navIcon) return;
+
+  function setMenu(open) {
+    mobileNav.hidden = !open;
+    navBtn.setAttribute("aria-expanded", String(open));
+    navBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    navIcon.textContent = open ? "close" : "menu";
+  }
+
+  navBtn.addEventListener("click", function () {
+    setMenu(mobileNav.hidden);
   });
-  document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
-      navLinks.classList.remove('open');
-      menuBtn.setAttribute('aria-expanded', 'false');
+
+  mobileNav.addEventListener("click", function (e) {
+    if (e.target.closest("a")) {
+      setMenu(false);
     }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !mobileNav.hidden) {
+      setMenu(false);
+      navBtn.focus();
+    }
+  });
+
+  document.addEventListener("click", function (e) {
+    if (!mobileNav.hidden && !mobileNav.contains(e.target) && !navBtn.contains(e.target)) {
+      setMenu(false);
+    }
+  });
+})();
+
+(function () {
+  var streamBtn = document.getElementById("stream-toggle");
+  var streamIcon = document.getElementById("stream-icon");
+  var streamLabel = document.getElementById("stream-label");
+  var spec = document.getElementById("spectrogram");
+  if (!streamBtn || !streamIcon || !streamLabel || !spec) return;
+
+  streamBtn.addEventListener("click", function () {
+    var live = spec.classList.toggle("is-live");
+    streamBtn.setAttribute("aria-pressed", String(live));
+    streamIcon.textContent = live ? "pause" : "play_arrow";
+    streamLabel.textContent = live ? "Pause Sample" : "Stream Sample";
+  });
+})();
+
+(function () {
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced || !("IntersectionObserver" in window)) return;
+  document.documentElement.classList.add("has-reveal");
+  var targets = document.querySelectorAll("[data-reveal]");
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  targets.forEach(function (el) {
+    observer.observe(el);
   });
 })();
 </script>

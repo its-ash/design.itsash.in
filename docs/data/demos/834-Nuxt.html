@@ -1,971 +1,2026 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nimbus</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
-<style>
-:root {
-  --color-void-canvas: #020618;
-  --color-midnight-panel: #080e21;
-  --color-deep-slate: #0f172b;
-  --color-steel-outline: #1d293d;
-  --color-blue-steel: #314158;
-  --color-muted-fog: #90a1b9;
-  --color-pale-frost: #e2e8f0;
-  --color-signal-white: #ffffff;
-  --color-signal-green: #00dc82;
-  --color-link-a: #42b883;
-  --color-link-b: #a156fe;
-  --color-link-c: #fb848e;
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kestrel - Edge-First Full-Stack Web Framework</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0,0&display=swap" rel="stylesheet">
+  <script>
+    (() => {
+      try {
+        const stored = localStorage.getItem("theme");
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const theme = (stored === "dark" || stored === "light") ? stored : (prefersDark ? "dark" : "light");
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.classList.toggle("dark", theme === "dark");
+      } catch (e) {
+        document.documentElement.dataset.theme = "dark";
+        document.documentElement.classList.add("dark");
+      }
+    })();
+  </script>
+  <style>
+    @layer tokens, base, layout, components, utilities;
 
-  --bg-primary: var(--color-void-canvas);
-  --bg-secondary: var(--color-midnight-panel);
-  --bg-tertiary: var(--color-deep-slate);
-  --text-primary: var(--color-signal-white);
-  --text-secondary: var(--color-muted-fog);
-  --text-success: #22c55e;
-  --text-error: #f87171;
-  --primary: var(--color-signal-green);
-  --secondary: var(--color-pale-frost);
-  --border-default: var(--color-steel-outline);
-  --border-subtle: var(--color-blue-steel);
-  --border-error: var(--text-error);
-  --border-success: var(--text-success);
+    @layer tokens {
+      :root {
+        color-scheme: light;
+        --color-void-canvas: #f3f6fb;
+        --color-midnight-panel: #fcfdff;
+        --color-deep-slate: #e6ecf5;
+        --color-steel-outline: #cbd5e1;
+        --color-blue-steel: #94a3b8;
+        --color-muted-fog: #475569;
+        --color-pale-frost: #1e293b;
+        --color-signal-white: #0b1120;
+        --color-signal-green: #00dc82;
+        --color-signal-green-ink: #007a47;
+        --color-on-signal-green: #091326;
+        --color-link-a: #158055;
+        --color-link-b: #6d28d9;
+        --color-link-c: #be123c;
+        --color-scrim: rgba(243, 246, 251, 0.9);
+        --color-code-key: #0369a1;
+        --color-code-str: #047857;
+        --color-code-fn: #6d28d9;
 
-  --font-public-sans: "Public Sans", system-ui, sans-serif;
-  --font-base: var(--font-public-sans);
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        --bg-primary: var(--color-void-canvas);
+        --bg-secondary: var(--color-midnight-panel);
+        --bg-tertiary: var(--color-deep-slate);
+        --text-primary: var(--color-signal-white);
+        --text-secondary: var(--color-muted-fog);
+        --text-emphasis: var(--color-pale-frost);
+        --primary: var(--color-signal-green);
+        --primary-ink: var(--color-signal-green-ink);
+        --on-primary: var(--color-on-signal-green);
+        --secondary: var(--color-pale-frost);
+        --border-default: var(--color-steel-outline);
+        --border-subtle: var(--color-blue-steel);
+        --text-success: #15803d;
+        --text-error: #b91c1c;
+        --border-success: #15803d;
+        --border-error: #b91c1c;
 
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 8px;
-  --shadow-sm: 0 0 0 1px var(--border-default);
-  --shadow-md: 0 0 0 1px var(--border-subtle);
-  --spacing-gap: 8px;
-  --transition-fast: 120ms ease-out;
-  --transition-normal: 200ms ease-out;
-  --ease-standard: ease-out;
-  --z-dropdown: 20;
-  --z-modal: 40;
-  --z-toast: 60;
+        --font-public-sans: "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-base: var(--font-public-sans);
+        --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --space-10: 40px;
-  --space-11: 44px;
-  --space-12: 48px;
-  --space-16: 64px;
-  --space-20: 80px;
-  --space-24: 96px;
-  --space-32: 128px;
+        --radius-sm: 6px;
+        --radius-md: 8px;
+        --radius-pill: 16777200px;
+        --shadow-sm: 0 0 0 1px var(--border-default);
+        --shadow-md: 0 0 0 1px var(--border-subtle);
+        --spacing-gap: 16px;
+        --transition-fast: 150ms;
+        --transition-normal: 220ms;
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+        --ease-standard: var(--ease-out);
+        --z-header: 40;
+        --z-dropdown: 50;
+        --z-modal: 60;
+        --z-toast: 70;
+      }
 
-  color-scheme: dark;
-}
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          color-scheme: dark;
+          --color-void-canvas: #020618;
+          --color-midnight-panel: #080e21;
+          --color-deep-slate: #0f172b;
+          --color-steel-outline: #1d293d;
+          --color-blue-steel: #314158;
+          --color-muted-fog: #90a1b9;
+          --color-pale-frost: #e2e8f0;
+          --color-signal-white: #ffffff;
+          --color-signal-green: #00dc82;
+          --color-signal-green-ink: #00dc82;
+          --color-on-signal-green: #0f172b;
+          --color-link-a: #42b883;
+          --color-link-b: #a156fe;
+          --color-link-c: #fb848e;
+          --color-scrim: rgba(2, 6, 24, 0.88);
+          --color-code-key: #7dd3fc;
+          --color-code-str: #34d399;
+          --color-code-fn: #c4b5fd;
+          --text-success: #22c55e;
+          --text-error: #f87171;
+          --border-success: #22c55e;
+          --border-error: #f87171;
+        }
+      }
 
-:root[data-theme="light"] {
-  --bg-primary: #f6f8fc;
-  --bg-secondary: #ffffff;
-  --bg-tertiary: #eef2f8;
-  --text-primary: #0b1220;
-  --text-secondary: #445066;
-  --text-success: #15803d;
-  --text-error: #dc2626;
-  --primary: #00a86b;
-  --secondary: #0b1220;
-  --border-default: #c7d0df;
-  --border-subtle: #d9e1ee;
-  --border-error: #dc2626;
-  --border-success: #15803d;
-  color-scheme: light;
-}
+      :root[data-theme="dark"],
+      :root.dark {
+        color-scheme: dark;
+        --color-void-canvas: #020618;
+        --color-midnight-panel: #080e21;
+        --color-deep-slate: #0f172b;
+        --color-steel-outline: #1d293d;
+        --color-blue-steel: #314158;
+        --color-muted-fog: #90a1b9;
+        --color-pale-frost: #e2e8f0;
+        --color-signal-white: #ffffff;
+        --color-signal-green: #00dc82;
+        --color-signal-green-ink: #00dc82;
+        --color-on-signal-green: #0f172b;
+        --color-link-a: #42b883;
+        --color-link-b: #a156fe;
+        --color-link-c: #fb848e;
+        --color-scrim: rgba(2, 6, 24, 0.88);
+        --color-code-key: #7dd3fc;
+        --color-code-str: #34d399;
+        --color-code-fn: #c4b5fd;
+        --text-success: #22c55e;
+        --text-error: #f87171;
+        --border-success: #22c55e;
+        --border-error: #f87171;
+      }
+    }
 
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  margin: 0;
-  font-family: var(--font-base);
-  background: var(--bg-primary);
-  color: var(--text-secondary);
-  line-height: 1.5;
-}
-img { max-width: 100%; display: block; }
-a { color: inherit; text-decoration: none; }
-button, input, textarea { font: inherit; }
-[hidden] { display: none !important; }
+    @layer base {
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
 
-.container {
-  width: min(1440px, calc(100% - 2.5rem));
-  margin-inline: auto;
-}
-@media (min-width: 768px) {
-  .container { width: min(1440px, calc(100% - 4rem)); }
-}
+      html {
+        font-size: 16px;
+        scroll-behavior: smooth;
+        overflow-x: hidden;
+        max-width: 100%;
+      }
 
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: var(--z-dropdown);
-  height: 64px;
-  display: flex;
-  align-items: center;
-  background: var(--bg-primary);
-  border-bottom: 1px solid var(--border-default);
-}
-.header-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  width: 100%;
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--text-primary);
-  font-weight: 700;
-  font-size: 18px;
-}
-.brand-mark {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-sm);
-  background: var(--primary);
-  color: var(--color-deep-slate);
-  display: grid;
-  place-items: center;
-  font-weight: 700;
-}
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: var(--space-6);
-}
-.nav-links a {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-secondary);
-}
-.nav-links a:hover { color: var(--text-primary); }
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-.repo-count {
-  font-size: 12px;
-  color: var(--text-secondary);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-sm);
-  padding: 6px 10px;
-}
-.theme-toggle {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-default);
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-.theme-toggle:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-.menu-button {
-  display: none;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-default);
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-  place-items: center;
-}
-@media (max-width: 767px) {
-  .nav-links { display: none; }
-  .menu-button { display: grid; }
-  .nav-links.open {
-    display: flex;
-    position: absolute;
-    top: 64px;
-    left: 0;
-    right: 0;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: var(--space-4);
-    background: var(--bg-primary);
-    border-bottom: 1px solid var(--border-default);
-  }
-}
+      body {
+        margin: 0;
+        background-color: var(--bg-primary);
+        color: var(--text-secondary);
+        font-family: var(--font-base);
+        font-size: 16px;
+        font-weight: 400;
+        line-height: 1.5;
+        overflow-x: hidden;
+        max-width: 100%;
+        -webkit-font-smoothing: antialiased;
+      }
 
-.btn {
-  min-height: 44px;
-  padding: 10px 16px;
-  border-radius: var(--radius-sm);
-  border: 1px solid transparent;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: 16px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: var(--transition-normal);
-}
-.btn-primary {
-  background: var(--primary);
-  color: var(--color-deep-slate);
-  border-color: var(--primary);
-}
-.btn-primary:hover { filter: brightness(1.08); }
-.btn-secondary {
-  background: var(--bg-tertiary);
-  color: var(--secondary);
-  border: 1px solid var(--border-subtle);
-}
-.btn-secondary:hover { background: var(--bg-secondary); }
-.btn:active { transform: scale(0.97); }
-.btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.btn:disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; }
+      img, svg, pre, code {
+        max-width: 100%;
+      }
 
-.release-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 16777200px;
-  background: var(--bg-tertiary);
-  border: 1px solid var(--border-default);
-  color: var(--primary);
-  font-size: 12px;
-  font-weight: 600;
-  margin-bottom: var(--space-4);
-}
-.release-pill .material-symbols-rounded { font-size: 14px; }
+      h1, h2, h3, h4, p, ul, ol, figure, blockquote {
+        margin: 0;
+      }
 
-.hero {
-  padding: var(--space-16) 0;
-}
-.hero-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-8);
-  align-items: center;
-}
-@media (min-width: 900px) {
-  .hero-grid { grid-template-columns: 1.05fr 0.95fr; }
-}
-.hero h1 {
-  font-size: clamp(2.25rem, 5vw, 4.5rem);
-  line-height: 1;
-  letter-spacing: -0.025em;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin: 0 0 var(--space-4);
-}
-.hero h1 .accent { color: var(--primary); }
-.hero p {
-  max-width: 65ch;
-  margin: 0 0 var(--space-6);
-}
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-}
-.command-snippet {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: 8px 12px;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-sm);
-  background: var(--bg-primary);
-  font-family: var(--font-mono);
-  font-size: 14px;
-  color: var(--secondary);
-}
-.copy-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-default);
-  background: var(--bg-secondary);
-  color: var(--text-secondary);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
+      ul, ol {
+        padding: 0;
+        list-style: none;
+      }
 
-.editor-panel {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-}
-.editor-tabs {
-  display: flex;
-  gap: var(--space-2);
-  padding: var(--space-3);
-  border-bottom: 1px solid var(--border-default);
-}
-.editor-tab {
-  border-radius: var(--radius-sm);
-  padding: 6px 10px;
-  font-size: 14px;
-  color: var(--text-secondary);
-  background: transparent;
-  border: 1px solid transparent;
-  cursor: pointer;
-}
-.editor-tab.active {
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
-}
-.editor-body {
-  padding: var(--space-4);
-  font-family: var(--font-mono);
-  font-size: 14px;
-  line-height: 1.71;
-  color: var(--secondary);
-}
-.editor-body .comment { color: var(--text-secondary); }
-.editor-body .key { color: var(--primary); }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
 
-.section {
-  padding: var(--space-16) 0;
-}
-.section-header {
-  margin-bottom: var(--space-8);
-}
-.section-header h2 {
-  font-size: clamp(1.75rem, 4vw, 3rem);
-  line-height: 1;
-  letter-spacing: -0.025em;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin: 0 0 var(--space-3);
-}
-.section-header p {
-  max-width: 65ch;
-  margin: 0;
-}
+      button, input {
+        font-family: inherit;
+      }
 
-.card {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  padding: var(--space-3);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  transition: var(--transition-normal);
-}
-.card:hover { transform: translateY(-2px); }
-.card:focus-within { border-color: var(--primary); }
-.card-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--secondary);
-}
-.card-copy {
-  font-size: 14px;
-  color: var(--text-secondary);
-}
-.icon-green {
-  color: var(--primary);
-  font-size: 20px;
-}
+      :focus-visible {
+        outline: 2px solid var(--primary-ink);
+        outline-offset: 2px;
+      }
 
-.features-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-4);
-}
-@media (min-width: 768px) {
-  .features-grid { grid-template-columns: repeat(3, 1fr); }
-}
+      section[id] {
+        scroll-margin-top: 80px;
+      }
 
-.steps-grid {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-}
-@media (min-width: 768px) {
-  .steps-grid { flex-direction: row; }
-}
-.step {
-  flex: 1;
-  display: flex;
-  gap: var(--space-3);
-  align-items: flex-start;
-}
-.step-marker {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-tertiary);
-  border: 1px solid var(--border-default);
-  color: var(--primary);
-  display: grid;
-  place-items: center;
-  font-weight: 700;
-  flex-shrink: 0;
-}
-.step h3 {
-  margin: 0 0 var(--space-1);
-  color: var(--text-primary);
-  font-size: 16px;
-  font-weight: 600;
-}
-.step p { margin: 0; font-size: 14px; }
+      .material-symbols-outlined {
+        font-family: "Material Symbols Outlined";
+        font-weight: normal;
+        font-style: normal;
+        font-size: 20px;
+        line-height: 1;
+        letter-spacing: normal;
+        text-transform: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        word-wrap: normal;
+        direction: ltr;
+        -webkit-font-smoothing: antialiased;
+        user-select: none;
+        flex-shrink: 0;
+      }
+    }
 
-.testimonials-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-4);
-}
-@media (min-width: 768px) {
-  .testimonials-grid { grid-template-columns: repeat(3, 1fr); }
-}
-.testimonial-quote {
-  font-size: 14px;
-  color: var(--text-secondary);
-  margin: 0 0 var(--space-3);
-}
-.testimonial-author {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-tertiary);
-  color: var(--secondary);
-  display: grid;
-  place-items: center;
-  font-size: 12px;
-  font-weight: 600;
-}
-.author-name { color: var(--text-primary); font-size: 14px; font-weight: 600; }
-.author-role { color: var(--text-secondary); font-size: 12px; }
+    @layer layout {
+      .container {
+        width: 100%;
+        max-width: 1200px;
+        margin-inline: auto;
+        padding-inline: 20px;
+      }
 
-.pricing-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-4);
-}
-@media (min-width: 768px) {
-  .pricing-grid { grid-template-columns: repeat(3, 1fr); }
-}
-.pricing-card.recommended {
-  border-color: var(--primary);
-}
-.pricing-name {
-  color: var(--text-primary);
-  font-size: 16px;
-  font-weight: 600;
-}
-.pricing-price {
-  color: var(--text-primary);
-  font-size: 32px;
-  font-weight: 700;
-  margin: var(--space-2) 0;
-}
-.pricing-features {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-.pricing-features li {
-  font-size: 14px;
-  color: var(--text-secondary);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.pricing-features .material-symbols-rounded {
-  color: var(--primary);
-  font-size: 16px;
-}
+      .section {
+        padding-block: 64px;
+      }
 
-.faq-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-.faq-item {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  padding: var(--space-3);
-}
-.faq-item summary {
-  cursor: pointer;
-  color: var(--text-primary);
-  font-weight: 600;
-  list-style: none;
-}
-.faq-item summary::-webkit-details-marker { display: none; }
-.faq-item p {
-  margin: var(--space-3) 0 0;
-  color: var(--text-secondary);
-  font-size: 14px;
-}
+      .section--hero {
+        padding-block: clamp(2rem, 3.5vw, 3.5rem);
+      }
 
-.final-cta {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  padding: var(--space-8);
-  text-align: center;
-}
-.final-cta h2 {
-  color: var(--text-primary);
-  font-size: clamp(1.75rem, 4vw, 3rem);
-  margin: 0 0 var(--space-3);
-}
-.final-cta p { margin: 0 0 var(--space-6); }
+      .section-header {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-width: 640px;
+        margin-bottom: 32px;
+      }
 
-.footer {
-  border-top: 1px solid var(--border-default);
-  padding: var(--space-8) 0;
-}
-.footer-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-6);
-}
-@media (min-width: 768px) {
-  .footer-grid { grid-template-columns: 2fr 1fr 1fr; }
-}
-.footer h4 {
-  color: var(--text-primary);
-  font-size: 14px;
-  margin: 0 0 var(--space-2);
-}
-.footer a {
-  display: block;
-  color: var(--text-secondary);
-  font-size: 14px;
-  margin-bottom: 6px;
-}
-.newsletter {
-  display: flex;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-}
-.input {
-  min-height: 44px;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-default);
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  flex: 1;
-}
-.input:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
-.form-group { display: flex; flex-direction: column; gap: 6px; }
-.form-label { font-size: 12px; color: var(--text-secondary); }
-.form-error { font-size: 12px; color: var(--text-error); }
-.accordion-skeleton {
-  height: 12px;
-  background: var(--bg-tertiary);
-  border-radius: 4px;
-  margin-top: 8px;
-}
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(2,6,24,0.7);
-  display: none;
-  align-items: center;
-  justify-content: center;
-  z-index: var(--z-modal);
-}
-.modal-backdrop.open { display: flex; }
-.modal {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  padding: var(--space-6);
-  width: min(480px, calc(100% - 2rem));
-}
-.modal-close {
-  float: right;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-default);
-  background: var(--bg-tertiary);
-  color: var(--text-secondary);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-.toast {
-  position: fixed;
-  right: 16px;
-  bottom: 16px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  padding: var(--space-3);
-  z-index: var(--z-toast);
-  display: none;
-}
-.toast.show { display: block; }
-.carousel-dots {
-  display: flex;
-  gap: 6px;
-  margin-top: var(--space-4);
-}
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--border-default);
-}
-.dot.active { background: var(--text-primary); }
+      .section-header--center {
+        margin-inline: auto;
+        text-align: center;
+        align-items: center;
+      }
 
-@media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .editor-panel, .card, .modal { backdrop-filter: none; }
-}
-</style>
-<style id="pd-icon-fix">.material-symbols-rounded{font-family:'Material Symbols Rounded'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
+      .section-eyebrow {
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.4;
+        color: var(--primary-ink);
+      }
+
+      .section-title {
+        font-size: clamp(2rem, 4vw, 3rem);
+        font-weight: 700;
+        line-height: 1.05;
+        letter-spacing: -0.025em;
+        color: var(--text-primary);
+        text-wrap: balance;
+      }
+
+      .section-sub {
+        font-size: 16px;
+        line-height: 1.5;
+        color: var(--text-secondary);
+        max-width: 60ch;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .grid-3 > *,
+      .bento > *,
+      .hero-grid > *,
+      .steps-row > *,
+      .footer-grid > * {
+        min-width: 0;
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        gap: 32px;
+        align-items: center;
+      }
+
+      .steps-row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px;
+        position: relative;
+      }
+
+      .bento {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        grid-template-rows: auto auto;
+        gap: 16px;
+      }
+
+      .bento__lead {
+        grid-row: 1 / 3;
+      }
+
+      .footer-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 0.7fr)) minmax(0, 1.3fr);
+        gap: 32px;
+      }
+
+      @media (min-width: 768px) {
+        .container {
+          padding-inline: 32px;
+        }
+      }
+
+      @media (max-width: 960px) {
+        .hero-grid {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 24px;
+        }
+
+        .footer-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 767px) {
+        .section {
+          padding-block: 48px;
+        }
+
+        .grid-3,
+        .steps-row,
+        .bento,
+        .footer-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .bento__lead {
+          grid-row: auto;
+        }
+      }
+    }
+
+    @layer components {
+      .skip-link {
+        position: absolute;
+        left: 16px;
+        top: -64px;
+        z-index: var(--z-toast);
+        padding: 10px 16px;
+        border-radius: var(--radius-sm);
+        background-color: var(--primary);
+        color: var(--on-primary);
+        font-weight: 600;
+        font-size: 14px;
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .skip-link:focus {
+        top: 12px;
+      }
+
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: var(--z-header);
+        width: 100%;
+        height: 64px;
+        border-radius: 0;
+        background-color: var(--color-scrim);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .header-inner {
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text-primary);
+        font-weight: 700;
+        font-size: 18px;
+        letter-spacing: -0.02em;
+        min-height: 44px;
+        flex-shrink: 0;
+      }
+
+      .brand-mark {
+        width: 28px;
+        height: 28px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--radius-sm);
+        background-color: var(--primary);
+        color: var(--on-primary);
+      }
+
+      .nav-list {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .nav-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        padding: 0 12px;
+        border-radius: var(--radius-sm);
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        transition: color var(--transition-fast) var(--ease-out), background-color var(--transition-fast) var(--ease-out);
+      }
+
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .repo-stat {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 36px;
+        padding: 0 10px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-default);
+        background-color: var(--bg-secondary);
+        color: var(--text-emphasis);
+        font-size: 12px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-default);
+        background-color: var(--bg-secondary);
+        color: var(--text-emphasis);
+        cursor: pointer;
+        transition: transform var(--transition-fast) var(--ease-out), border-color var(--transition-fast) var(--ease-out), background-color var(--transition-fast) var(--ease-out);
+      }
+
+      .icon-btn:active {
+        transform: scale(0.97);
+      }
+
+      .menu-toggle {
+        display: none;
+      }
+
+      .mobile-nav {
+        position: fixed;
+        top: 64px;
+        left: 0;
+        right: 0;
+        z-index: var(--z-dropdown);
+        background-color: var(--bg-secondary);
+        border-bottom: 1px solid var(--border-default);
+        padding: 16px 20px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .mobile-nav__link {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 12px;
+        border-radius: var(--radius-sm);
+        font-size: 16px;
+        font-weight: 500;
+        color: var(--text-emphasis);
+        border: 1px solid transparent;
+      }
+
+      @media (max-width: 767px) {
+        .nav-desktop,
+        .repo-stat,
+        .header-cta {
+          display: none;
+        }
+
+        .menu-toggle {
+          display: inline-flex;
+        }
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0 16px;
+        border-radius: var(--radius-sm);
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.4;
+        white-space: nowrap;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: transform var(--transition-fast) var(--ease-out), background-color var(--transition-fast) var(--ease-out), border-color var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+      }
+
+      .btn--compact {
+        min-height: 36px;
+        padding: 0 12px;
+      }
+
+      .btn--primary {
+        background-color: var(--primary);
+        color: var(--on-primary);
+        font-weight: 600;
+      }
+
+      .btn--secondary {
+        background-color: var(--bg-tertiary);
+        color: var(--text-emphasis);
+        border-color: var(--border-subtle);
+      }
+
+      .btn--outline {
+        background-color: var(--bg-secondary);
+        color: var(--text-emphasis);
+        border-color: var(--border-default);
+      }
+
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn[disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 12px;
+        border-radius: var(--radius-pill);
+        border: 1px solid color-mix(in oklch, var(--primary) 38%, var(--border-default));
+        background-color: color-mix(in oklch, var(--primary) 12%, transparent);
+        color: var(--primary-ink);
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.33;
+        width: fit-content;
+      }
+
+      .hero-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .hero-title {
+        font-size: clamp(2.5rem, 4.6vw, 4.5rem);
+        font-weight: 700;
+        line-height: 1.02;
+        letter-spacing: -0.025em;
+        color: var(--text-primary);
+        text-wrap: balance;
+      }
+
+      .hero-title__accent {
+        color: var(--primary-ink);
+      }
+
+      .hero-sub {
+        font-size: 16px;
+        line-height: 1.5;
+        color: var(--text-secondary);
+        max-width: 50ch;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-top: 4px;
+      }
+
+      .cmd-snippet {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        max-width: 100%;
+        padding: 6px 8px 6px 12px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-default);
+        background-color: var(--bg-secondary);
+        width: fit-content;
+      }
+
+      .cmd-snippet__code {
+        font-family: var(--font-mono);
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--text-emphasis);
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+
+      .cmd-snippet__btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        min-height: 32px;
+        min-width: 32px;
+        padding: 0 8px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-default);
+        background-color: var(--bg-tertiary);
+        color: var(--text-emphasis);
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: transform var(--transition-fast) var(--ease-out), border-color var(--transition-fast) var(--ease-out);
+      }
+
+      .cmd-snippet__btn:active {
+        transform: scale(0.97);
+      }
+
+      .editor-panel {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .editor-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .tab-track {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-default);
+        background-color: var(--bg-primary);
+        max-width: 100%;
+        overflow-x: auto;
+      }
+
+      .editor-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        min-height: 32px;
+        border-radius: var(--radius-sm);
+        border: 1px solid transparent;
+        background-color: transparent;
+        color: var(--text-secondary);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 500;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color var(--transition-fast) var(--ease-out), color var(--transition-fast) var(--ease-out);
+      }
+
+      .editor-tab[aria-selected="true"] {
+        background-color: var(--bg-tertiary);
+        color: var(--text-primary);
+        border-color: var(--border-subtle);
+      }
+
+      .carousel-dots {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .carousel-dot {
+        width: 8px;
+        height: 8px;
+        padding: 0;
+        border-radius: var(--radius-pill);
+        border: 0;
+        background-color: var(--border-default);
+        cursor: pointer;
+        transition: background-color var(--transition-fast) var(--ease-out), transform var(--transition-fast) var(--ease-out);
+      }
+
+      .carousel-dot.is-active {
+        background-color: var(--text-primary);
+      }
+
+      .code-frame {
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-default);
+        background-color: var(--bg-primary);
+        padding: 14px;
+        overflow-x: auto;
+      }
+
+      .code-block {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 14px;
+        line-height: 1.71;
+        color: var(--text-emphasis);
+        tab-size: 2;
+      }
+
+      .tok-k {
+        color: var(--color-code-key);
+      }
+
+      .tok-s {
+        color: var(--color-code-str);
+      }
+
+      .tok-f {
+        color: var(--color-code-fn);
+      }
+
+      .editor-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-size: 12px;
+        color: var(--text-secondary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .editor-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--primary-ink);
+        font-weight: 500;
+      }
+
+      .card {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+        padding: 16px;
+        transition: transform var(--transition-normal) var(--ease-out), border-color var(--transition-fast) var(--ease-out);
+      }
+
+      .card--featured {
+        border-color: var(--primary-ink);
+      }
+
+      :root[data-theme="dark"] .card--featured {
+        border-color: var(--primary);
+      }
+
+      .card__icon {
+        width: 32px;
+        height: 32px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-default);
+        background-color: var(--bg-tertiary);
+        color: var(--primary-ink);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .card__title {
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.43;
+        color: var(--text-emphasis);
+      }
+
+      .card__body {
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--text-secondary);
+      }
+
+      .capability-strip {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px;
+        margin-top: 24px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border-default);
+      }
+
+      .capability-item {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .capability-item__head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-emphasis);
+      }
+
+      .capability-item__head .material-symbols-outlined {
+        color: var(--primary-ink);
+      }
+
+      @media (max-width: 767px) {
+        .capability-strip {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 16px;
+        }
+      }
+
+      .step-item {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 16px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-default);
+        background-color: var(--bg-secondary);
+      }
+
+      .step-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: var(--radius-sm);
+        background-color: color-mix(in oklch, var(--primary) 14%, transparent);
+        border: 1px solid color-mix(in oklch, var(--primary) 40%, var(--border-default));
+        color: var(--primary-ink);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .step-title {
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.4;
+        color: var(--text-primary);
+      }
+
+      .step-code {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--text-emphasis);
+        background-color: var(--bg-primary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-sm);
+        padding: 8px 10px;
+        overflow-x: auto;
+      }
+
+      .quote-card {
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .quote-card--lead {
+        padding: 20px;
+        background-color: var(--bg-tertiary);
+      }
+
+      .quote-text {
+        font-size: 16px;
+        line-height: 1.55;
+        color: var(--text-emphasis);
+      }
+
+      .quote-card--lead .quote-text {
+        font-size: 18px;
+        line-height: 1.55;
+      }
+
+      .quote-author {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .author-meta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .monogram {
+        width: 36px;
+        height: 36px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-subtle);
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+        font-size: 12px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .author-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .author-role {
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+
+      .billing-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 24px;
+      }
+
+      .seg-control {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-default);
+        background-color: var(--bg-secondary);
+      }
+
+      .seg-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 36px;
+        padding: 0 12px;
+        border-radius: var(--radius-sm);
+        border: 1px solid transparent;
+        background-color: transparent;
+        color: var(--text-secondary);
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color var(--transition-fast) var(--ease-out), color var(--transition-fast) var(--ease-out);
+      }
+
+      .seg-btn[aria-pressed="true"] {
+        background-color: var(--bg-tertiary);
+        color: var(--text-primary);
+        border-color: var(--border-subtle);
+      }
+
+      .pricing-card {
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .pricing-head {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .pricing-tier-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .pricing-tier {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .pricing-amount {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .pricing-value {
+        font-size: 36px;
+        font-weight: 700;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+      }
+
+      .pricing-period {
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+
+      .pricing-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding-block: 12px;
+        border-top: 1px solid var(--border-default);
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .pricing-list li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        color: var(--text-emphasis);
+      }
+
+      .pricing-list .material-symbols-outlined {
+        font-size: 18px;
+        color: var(--primary-ink);
+      }
+
+      .faq-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-width: 820px;
+      }
+
+      .faq-item {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+      }
+
+      .faq-trigger {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 16px;
+        min-height: 48px;
+        font-size: 16px;
+        font-weight: 500;
+        color: var(--text-primary);
+        cursor: pointer;
+        list-style: none;
+      }
+
+      .faq-trigger::-webkit-details-marker {
+        display: none;
+      }
+
+      .faq-chevron {
+        color: var(--text-secondary);
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .faq-item[open] .faq-chevron {
+        transform: rotate(180deg);
+      }
+
+      .faq-body {
+        padding: 0 16px 16px;
+        font-size: 14px;
+        line-height: 1.55;
+        color: var(--text-secondary);
+        max-width: 68ch;
+      }
+
+      .cta-band {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+        padding: clamp(24px, 4vw, 48px);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        flex-wrap: wrap;
+      }
+
+      .cta-band__copy {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-width: 560px;
+      }
+
+      .cta-band__actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .site-footer {
+        border-top: 1px solid var(--border-default);
+        padding-block: 48px 32px;
+      }
+
+      .footer-col-title {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-emphasis);
+        margin-bottom: 12px;
+      }
+
+      .footer-links {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .footer-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 28px;
+        font-size: 14px;
+        color: var(--text-secondary);
+        transition: color var(--transition-fast) var(--ease-out);
+      }
+
+      .newsletter-form {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .input-label {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-emphasis);
+      }
+
+      .inline-form-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+      }
+
+      .input-field {
+        flex: 1;
+        min-width: 0;
+        height: 44px;
+        padding: 0 12px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-subtle);
+        background-color: var(--bg-secondary);
+        color: var(--text-primary);
+        font-size: 16px;
+        transition: border-color var(--transition-fast) var(--ease-out);
+      }
+
+      .input-field::placeholder {
+        color: var(--text-secondary);
+      }
+
+      .input-field[aria-invalid="true"] {
+        border-color: var(--border-error);
+      }
+
+      .form-feedback {
+        min-height: 20px;
+        font-size: 12px;
+        line-height: 1.4;
+      }
+
+      .form-feedback--error {
+        color: var(--text-error);
+      }
+
+      .form-feedback--success {
+        color: var(--text-success);
+      }
+
+      .footer-bottom {
+        margin-top: 32px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-default);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+
+      .eco-links {
+        display: inline-flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .eco-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-emphasis);
+      }
+
+      .eco-swatch {
+        width: 8px;
+        height: 8px;
+        border-radius: var(--radius-pill);
+      }
+
+      .eco-swatch--a { background-color: var(--color-link-a); }
+      .eco-swatch--b { background-color: var(--color-link-b); }
+      .eco-swatch--c { background-color: var(--color-link-c); }
+
+      @media (hover: hover) and (pointer: fine) {
+        .nav-link:hover,
+        .mobile-nav__link:hover {
+          color: var(--text-primary);
+          background-color: var(--bg-tertiary);
+        }
+
+        .icon-btn:hover,
+        .cmd-snippet__btn:hover,
+        .btn--outline:hover,
+        .btn--secondary:hover {
+          border-color: var(--text-emphasis);
+        }
+
+        .btn--primary:hover {
+          opacity: 0.92;
+        }
+
+        .card:hover {
+          transform: translateY(-2px);
+          border-color: var(--border-subtle);
+        }
+
+        .card--featured:hover {
+          border-color: var(--primary);
+        }
+
+        .footer-link:hover {
+          color: var(--text-primary);
+        }
+      }
+
+      .reveal-ready [data-reveal] {
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+      }
+
+      .reveal-ready [data-reveal].is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        *, *::before, *::after {
+          transition-duration: 120ms !important;
+          animation-duration: 1ms !important;
+        }
+
+        .reveal-ready [data-reveal] {
+          transform: none;
+        }
+      }
+
+      @media (prefers-reduced-transparency: reduce) {
+        .site-header {
+          backdrop-filter: none;
+          background-color: var(--bg-primary);
+        }
+      }
+    }
+
+    @layer utilities {
+      [hidden] {
+        display: none !important;
+      }
+
+      .tabular {
+        font-variant-numeric: tabular-nums;
+      }
+    }
+  </style>
+<style id="pd-icon-fix">.material-symbols-outlined{font-family:'Material Symbols Outlined'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
-<header class="site-header">
-  <div class="container header-inner">
-    <div class="brand"><span class="brand-mark">N</span>Nimbus</div>
-    <nav class="nav-links" id="nav-links" aria-label="Primary">
-      <a href="#features">Features</a>
-      <a href="#how">How it works</a>
-      <a href="#pricing">Pricing</a>
-      <a href="#faq">FAQ</a>
-    </nav>
-    <div class="header-actions">
-      <span class="repo-count">12.4k stars</span>
-      <button class="menu-button" id="menu-button" aria-expanded="false" aria-controls="nav-links"><span class="material-symbols-rounded">menu</span></button>
-      <button id="theme-toggle" type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch to dark mode"><span class="material-symbols-rounded" id="theme-icon">dark_mode</span></button>
-    </div>
-  </div>
-</header>
+  <a class="skip-link" href="#main-content">Skip to content</a>
 
-<main>
-<section class="hero">
-  <div class="container hero-grid">
-    <div>
-      <span class="release-pill"><span class="material-symbols-rounded">rocket_launch</span> Release 2.4</span>
-      <h1>Build faster with <span class="accent">Nimbus</span> workflows</h1>
-      <p>Nimbus helps product teams ship reliable releases with shared workflows, clear ownership, and fewer handoffs.</p>
-      <div class="hero-actions">
-        <button class="btn btn-primary">Start free</button>
-        <button class="btn btn-secondary">View docs</button>
-      </div>
-      <div class="command-snippet">
-        <span>npm create nimbus@latest</span>
-        <button class="copy-icon" aria-label="Copy command"><span class="material-symbols-rounded">content_copy</span></button>
-      </div>
-    </div>
-    <div class="editor-panel">
-      <div class="editor-tabs">
-        <button class="editor-tab active">index.ts</button>
-        <button class="editor-tab">config.ts</button>
-      </div>
-      <div class="editor-body">
-        <div><span class="comment">// Nimbus workflow</span></div>
-        <div><span class="key">const</span> flow = createFlow({</div>
-        <div>&nbsp;&nbsp;name: "release",</div>
-        <div>&nbsp;&nbsp;steps: 3</div>
-        <div>});</div>
-      </div>
-    </div>
-  </div>
-</section>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Kestrel home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M2 12L8 3L14 12H10.5L8 8L5.5 12H2Z" fill="currentColor"/>
+          </svg>
+        </span>
+        <span>Kestrel</span>
+      </a>
 
-<section id="features" class="section">
-  <div class="container">
-    <div class="section-header">
-      <h2>Features that keep teams aligned</h2>
-      <p>Shared context, clear ownership, and repeatable delivery.</p>
-    </div>
-    <div class="features-grid">
-      <article class="card">
-        <span class="material-symbols-rounded icon-green">bolt</span>
-        <h3 class="card-title">Fast setup</h3>
-        <p class="card-copy">Start a workspace in minutes with guided defaults.</p>
-      </article>
-      <article class="card">
-        <span class="material-symbols-rounded icon-green">groups</span>
-        <h3 class="card-title">Team roles</h3>
-        <p class="card-copy">Assign owners and reviewers without extra tools.</p>
-      </article>
-      <article class="card">
-        <span class="material-symbols-rounded icon-green">monitoring</span>
-        <h3 class="card-title">Release health</h3>
-        <p class="card-copy">Track status, blockers, and approvals in one place.</p>
-      </article>
-    </div>
-  </div>
-</section>
+      <nav class="nav-desktop" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#features">Features</a></li>
+          <li><a class="nav-link" href="#workflow">Workflow</a></li>
+          <li><a class="nav-link" href="#pricing">Pricing</a></li>
+          <li><a class="nav-link" href="#faq">FAQ</a></li>
+        </ul>
+      </nav>
 
-<section id="how" class="section">
-  <div class="container">
-    <div class="section-header">
-      <h2>How it works</h2>
-      <p>Three steps from plan to release.</p>
-    </div>
-    <div class="steps-grid">
-      <div class="step">
-        <div class="step-marker">1</div>
-        <div>
-          <h3>Plan the release</h3>
-          <p>Define scope, owners, and target date.</p>
-        </div>
-      </div>
-      <div class="step">
-        <div class="step-marker">2</div>
-        <div>
-          <h3>Run the workflow</h3>
-          <p>Move tasks through review and approval.</p>
-        </div>
-      </div>
-      <div class="step">
-        <div class="step-marker">3</div>
-        <div>
-          <h3>Ship with confidence</h3>
-          <p>Publish and monitor the final result.</p>
-        </div>
+      <div class="nav-actions">
+        <span class="repo-stat" aria-label="18.4 thousand GitHub stars">
+          <span class="material-symbols-outlined" aria-hidden="true">star</span>
+          <span>18.4k</span>
+        </span>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+          <span id="theme-icon" class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+        </button>
+        <a class="btn btn--primary btn--compact header-cta" href="#cta">Get started</a>
+        <button id="menu-toggle" class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open navigation menu">
+          <span id="menu-icon" class="material-symbols-outlined" aria-hidden="true">menu</span>
+        </button>
       </div>
     </div>
-  </div>
-</section>
+  </header>
 
-<section class="section">
-  <div class="container">
-    <div class="section-header">
-      <h2>Trusted by product teams</h2>
-      <p>Real feedback from daily users.</p>
-    </div>
-    <div class="testimonials-grid">
-      <article class="card">
-        <p class="testimonial-quote">"Nimbus cut our release prep time in half."</p>
-        <div class="testimonial-author">
-          <div class="avatar">AM</div>
-          <div>
-            <div class="author-name">Avery Morgan</div>
-            <div class="author-role">Product lead, Lattice</div>
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+    <a class="mobile-nav__link" href="#features">Features</a>
+    <a class="mobile-nav__link" href="#workflow">Workflow</a>
+    <a class="mobile-nav__link" href="#pricing">Pricing</a>
+    <a class="mobile-nav__link" href="#faq">FAQ</a>
+    <a class="btn btn--primary" href="#cta">Get started</a>
+  </nav>
+
+  <main id="main-content">
+    <section id="top" class="section section--hero" aria-labelledby="hero-heading">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="pill">
+            <span class="material-symbols-outlined" aria-hidden="true">bolt</span>
+            <span>Hybrid Edge Streaming Runtime</span>
+          </div>
+          <h1 id="hero-heading" class="hero-title">
+            Ship web apps at <span class="hero-title__accent">edge speed</span>
+          </h1>
+          <p class="hero-sub">
+            Type-safe routing, hybrid rendering, and zero-config edge builds in a single compact TypeScript toolkit.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn--primary" href="#cta">Get started</a>
+            <a class="btn btn--secondary" href="#workflow">Read docs</a>
+          </div>
+          <div class="cmd-snippet" role="group" aria-label="Install command">
+            <code id="cli-text" class="cmd-snippet__code">npx create-kestrel@latest</code>
+            <button id="copy-cli" class="cmd-snippet__btn" type="button" aria-label="Copy install command">
+              <span id="copy-icon" class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+              <span id="copy-label">Copy</span>
+            </button>
           </div>
         </div>
-      </article>
-      <article class="card">
-        <p class="testimonial-quote">"Everyone knows the next step now."</p>
-        <div class="testimonial-author">
-          <div class="avatar">JR</div>
-          <div>
-            <div class="author-name">Jordan Reyes</div>
-            <div class="author-role">Engineering manager, Northwind</div>
+
+        <div class="editor-panel" aria-label="Interactive framework code demonstration">
+          <div class="editor-topbar">
+            <div class="tab-track" role="tablist" aria-label="Project source files">
+              <button class="editor-tab" type="button" role="tab" id="tab-config" aria-selected="true" aria-controls="panel-config" data-slide="0">kestrel.config.ts</button>
+              <button class="editor-tab" type="button" role="tab" id="tab-route" aria-selected="false" aria-controls="panel-route" data-slide="1">routes/edge.ts</button>
+              <button class="editor-tab" type="button" role="tab" id="tab-view" aria-selected="false" aria-controls="panel-view" data-slide="2">pages/index.tsx</button>
+            </div>
+            <div class="carousel-dots" aria-label="File switcher dots">
+              <button class="carousel-dot is-active" type="button" aria-label="Show kestrel.config.ts" data-slide="0"></button>
+              <button class="carousel-dot" type="button" aria-label="Show routes/edge.ts" data-slide="1"></button>
+              <button class="carousel-dot" type="button" aria-label="Show pages/index.tsx" data-slide="2"></button>
+            </div>
           </div>
-        </div>
-      </article>
-      <article class="card">
-        <p class="testimonial-quote">"The workflow view is clear and calm."</p>
-        <div class="testimonial-author">
-          <div class="avatar">SK</div>
-          <div>
-            <div class="author-name">Sofia Kim</div>
-            <div class="author-role">Designer, Fieldnote</div>
-          </div>
-        </div>
-      </article>
-    </div>
-  </div>
-</section>
 
-<section id="pricing" class="section">
-  <div class="container">
-    <div class="section-header">
-      <h2>Pricing for every team</h2>
-      <p>Start free and upgrade when needed.</p>
-    </div>
-    <div class="pricing-grid">
-      <article class="card">
-        <div class="pricing-name">Starter</div>
-        <div class="pricing-price">$0</div>
-        <ul class="pricing-features">
-          <li><span class="material-symbols-rounded">check</span>3 workflows</li>
-          <li><span class="material-symbols-rounded">check</span>Basic roles</li>
-          <li><span class="material-symbols-rounded">check</span>Email support</li>
-        </ul>
-        <button class="btn btn-secondary">Choose starter</button>
-      </article>
-      <article class="card recommended">
-        <div class="pricing-name">Team</div>
-        <div class="pricing-price">$29</div>
-        <ul class="pricing-features">
-          <li><span class="material-symbols-rounded">check</span>Unlimited workflows</li>
-          <li><span class="material-symbols-rounded">check</span>Advanced roles</li>
-          <li><span class="material-symbols-rounded">check</span>Priority support</li>
-        </ul>
-        <button class="btn btn-primary">Choose team</button>
-      </article>
-      <article class="card">
-        <div class="pricing-name">Enterprise</div>
-        <div class="pricing-price">$99</div>
-        <ul class="pricing-features">
-          <li><span class="material-symbols-rounded">check</span>SSO and audit logs</li>
-          <li><span class="material-symbols-rounded">check</span>Dedicated support</li>
-          <li><span class="material-symbols-rounded">check</span>Custom terms</li>
-        </ul>
-        <button class="btn btn-secondary">Contact sales</button>
-      </article>
-    </div>
-  </div>
-</section>
+          <div id="panel-config" class="code-frame" role="tabpanel" aria-labelledby="tab-config">
+            <pre class="code-block"><code><span class="tok-k">import</span> { defineConfig } <span class="tok-k">from</span> <span class="tok-s">'kestrel/config'</span>
 
-<section id="faq" class="section">
-  <div class="container">
-    <div class="section-header">
-      <h2>Frequently asked questions</h2>
-      <p>Answers to common setup questions.</p>
-    </div>
-    <div class="faq-list">
-      <details class="faq-item">
-        <summary>Can I import existing tasks?</summary>
-        <p>Yes. Import CSV files or connect your current tracker.</p>
-      </details>
-      <details class="faq-item">
-        <summary>Does Nimbus support SSO?</summary>
-        <p>SSO is available on the Enterprise plan.</p>
-      </details>
-      <details class="faq-item">
-        <summary>Can I invite clients?</summary>
-        <p>Yes. Invite guests with limited permissions.</p>
-      </details>
-      <details class="faq-item">
-        <summary>Is there a free trial?</summary>
-        <p>The Starter plan is free for small teams.</p>
-      </details>
-      <details class="faq-item">
-        <summary>How do I cancel?</summary>
-        <p>Cancel anytime from billing settings.</p>
-      </details>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="container">
-    <div class="final-cta">
-      <h2>Ready to ship your next release?</h2>
-      <p>Start with Nimbus and keep every handoff clear.</p>
-      <div class="hero-actions" style="justify-content:center">
-        <button class="btn btn-primary">Start free</button>
-        <button class="btn btn-secondary">Book a demo</button>
-      </div>
-    </div>
-  </div>
-</section>
-</main>
-
-<footer class="footer">
-  <div class="container footer-grid">
-    <div>
-      <div class="brand"><span class="brand-mark">N</span>Nimbus</div>
-      <p style="margin-top:8px">Release workflows for modern product teams.</p>
-    </div>
-    <div>
-      <h4>Product</h4>
-      <a href="#features">Features</a>
-      <a href="#pricing">Pricing</a>
-      <a href="#faq">FAQ</a>
-    </div>
-    <div>
-      <h4>Stay updated</h4>
-      <form class="newsletter" onsubmit="return false;">
-        <div class="form-group">
-          <label class="form-label" for="email">Email</label>
-          <input id="email" class="input" type="email" placeholder="you@example.com">
-          <span class="form-error" id="email-error"></span>
-        </div>
-        <button class="btn btn-primary" type="submit">Subscribe</button>
-      </form>
-    </div>
-  </div>
-  <div class="container" style="margin-top:24px">
-    <p>&copy; 2026 Nimbus. All rights reserved.</p>
-  </div>
-</footer>
-
-<script>
-(function () {
-  const root = document.documentElement;
-  const toggle = document.getElementById('theme-toggle');
-  const icon = document.getElementById('theme-icon');
-  const menuButton = document.getElementById('menu-button');
-  const navLinks = document.getElementById('nav-links');
-
-  function applyTheme(theme) {
-    root.dataset.theme = theme;
-    const dark = theme === 'dark';
-    toggle.setAttribute('aria-pressed', String(dark));
-    toggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-    icon.textContent = dark ? 'light_mode' : 'dark_mode';
+<span class="tok-k">export default</span> <span class="tok-f">defineConfig</span>({
+  <span class="tok-k">runtime</span>: <span class="tok-s">'edge'</span>,
+  <span class="tok-k">streaming</span>: <span class="tok-k">true</span>,
+  <span class="tok-k">routes</span>: {
+    <span class="tok-s">'/docs/**'</span>: { <span class="tok-k">prerender</span>: <span class="tok-k">true</span> },
+    <span class="tok-s">'/api/**'</span>: { <span class="tok-k">cacheTtl</span>: <span class="tok-s">60</span> }
   }
+})</code></pre>
+          </div>
 
-  const stored = localStorage.getItem('theme');
-  const preferred = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  applyTheme(stored === 'dark' || stored === 'light' ? stored : preferred);
+          <div id="panel-route" class="code-frame" role="tabpanel" aria-labelledby="tab-route" hidden>
+            <pre class="code-block"><code><span class="tok-k">import</span> { defineHandler } <span class="tok-k">from</span> <span class="tok-s">'kestrel/server'</span>
 
-  toggle.addEventListener('click', function () {
-    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    localStorage.setItem('theme', next);
-    applyTheme(next);
-  });
+<span class="tok-k">export default</span> <span class="tok-f">defineHandler</span>(<span class="tok-k">async</span> (ctx) =&gt; {
+  <span class="tok-k">const</span> region = ctx.geo.region ?? <span class="tok-s">'iad1'</span>
+  <span class="tok-k">const</span> metrics = <span class="tok-k">await</span> ctx.kv.<span class="tok-f">get</span>(<span class="tok-s">`stats:${region}`</span>)
+  <span class="tok-k">return</span> ctx.<span class="tok-f">json</span>({ region, metrics })
+})</code></pre>
+          </div>
 
-  menuButton.addEventListener('click', function () {
-    const open = navLinks.classList.toggle('open');
-    menuButton.setAttribute('aria-expanded', String(open));
-  });
+          <div id="panel-view" class="code-frame" role="tabpanel" aria-labelledby="tab-view" hidden>
+            <pre class="code-block"><code><span class="tok-k">import</span> { useEdgeData } <span class="tok-k">from</span> <span class="tok-s">'kestrel/client'</span>
 
-  navLinks.querySelectorAll('a').forEach(function (link) {
-    link.addEventListener('click', function () {
-      navLinks.classList.remove('open');
-      menuButton.setAttribute('aria-expanded', 'false');
-    });
-  });
+<span class="tok-k">export function</span> <span class="tok-f">Overview</span>() {
+  <span class="tok-k">const</span> { data } = <span class="tok-f">useEdgeData</span>(<span class="tok-s">'/api/edge'</span>)
+  <span class="tok-k">return</span> &lt;main&gt;Region: {data.region}&lt;/main&gt;
+}</code></pre>
+          </div>
 
-  document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape') {
-      navLinks.classList.remove('open');
-      menuButton.setAttribute('aria-expanded', 'false');
-    }
-  });
-})();
-</script>
+          <div class="editor-footer">
+            <span class="editor-status">
+              <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+              <span>Typecheck clean in 140ms</span>
+            </span>
+            <span>Bundle: 18.2 kB gzipped</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section" aria-labelledby="features-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Architecture</span>
+          <h2 id="features-heading" class="section-title">Built for fast builds and predictable deploys</h2>
+          <p class="section-sub">Every layer compiles cleanly into lightweight edge workers or static assets with zero hidden glue.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card" data-reveal>
+            <span class="card__icon" aria-hidden="true">
+              <span class="material-symbols-outlined">route</span>
+            </span>
+            <h3 class="card__title">File-based typed routing</h3>
+            <p class="card__body">Generate parameter types and route guards directly from your directory layout without manual schemas.</p>
+          </article>
+
+          <article class="card" data-reveal>
+            <span class="card__icon" aria-hidden="true">
+              <span class="material-symbols-outlined">layers</span>
+            </span>
+            <h3 class="card__title">Per-route render modes</h3>
+            <p class="card__body">Mix static prerendering, streaming server output, and cached edge JSON inside one project tree.</p>
+          </article>
+
+          <article class="card" data-reveal>
+            <span class="card__icon" aria-hidden="true">
+              <span class="material-symbols-outlined">terminal</span>
+            </span>
+            <h3 class="card__title">Instant local dev server</h3>
+            <p class="card__body">Hot module replacement preserves server state and updates browser tabs in under forty milliseconds.</p>
+          </article>
+        </div>
+
+        <div class="capability-strip">
+          <div class="capability-item" data-reveal>
+            <div class="capability-item__head">
+              <span class="material-symbols-outlined" aria-hidden="true">shield</span>
+              <span>Strict CSP headers</span>
+            </div>
+            <p class="card__body">Automatic nonce injection and strict transport defaults on every production response.</p>
+          </div>
+
+          <div class="capability-item" data-reveal>
+            <div class="capability-item__head">
+              <span class="material-symbols-outlined" aria-hidden="true">speed</span>
+              <span>Zero runtime bloat</span>
+            </div>
+            <p class="card__body">Tree-shaken client hydration ships only interactive islands while static markup stays pure HTML.</p>
+          </div>
+
+          <div class="capability-item" data-reveal>
+            <div class="capability-item__head">
+              <span class="material-symbols-outlined" aria-hidden="true">hub</span>
+              <span>Adapter portability</span>
+            </div>
+            <p class="card__body">Deploy the exact same build artifact to Cloudflare Workers, Node containers, or static CDNs.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow" class="section" aria-labelledby="workflow-heading">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="workflow-heading" class="section-title">From repository to edge in three steps</h2>
+          <p class="section-sub">Standard TypeScript conventions keep onboarding short and production pipelines deterministic.</p>
+        </div>
+
+        <ol class="steps-row">
+          <li class="step-item" data-reveal>
+            <span class="step-num">01</span>
+            <h3 class="step-title">Scaffold your workspace</h3>
+            <p class="card__body">Initialize a typed starter with Vite bundling, ESLint rules, and route generation preconfigured.</p>
+            <code class="step-code">npx create-kestrel@latest my-app</code>
+          </li>
+
+          <li class="step-item" data-reveal>
+            <span class="step-num">02</span>
+            <h3 class="step-title">Author pages and handlers</h3>
+            <p class="card__body">Write server endpoints beside page components with shared validation and zero client waterfalls.</p>
+            <code class="step-code">kestrel dev --port 3000</code>
+          </li>
+
+          <li class="step-item" data-reveal>
+            <span class="step-num">03</span>
+            <h3 class="step-title">Ship immutable builds</h3>
+            <p class="card__body">Compile a self-contained edge bundle and push directly to your preferred global provider.</p>
+            <code class="step-code">kestrel build --target edge</code>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="testimonials" class="section" aria-labelledby="testimonials-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Engineering teams</span>
+          <h2 id="testimonials-heading" class="section-title">Trusted in high-traffic production stacks</h2>
+        </div>
+
+        <div class="bento">
+          <article class="card quote-card quote-card--lead" data-reveal>
+            <blockquote class="quote-text">
+              &ldquo;Migrating our storefront checkout to Kestrel cut cold-start latency by 62% and trimmed our CI build pipeline from nine minutes down to ninety seconds.&rdquo;
+            </blockquote>
+            <div class="quote-author">
+              <div class="author-meta">
+                <span class="monogram" aria-hidden="true">NP</span>
+                <div>
+                  <div class="author-name">Nadia Patel</div>
+                  <div class="author-role">Principal Architect, Northbeam Retail</div>
+                </div>
+              </div>
+              <span class="material-symbols-outlined" aria-hidden="true">verified</span>
+            </div>
+          </article>
+
+          <article class="card quote-card" data-reveal>
+            <blockquote class="quote-text">
+              &ldquo;Typed route params caught twelve broken internal links before they ever reached staging.&rdquo;
+            </blockquote>
+            <div class="quote-author">
+              <div class="author-meta">
+                <span class="monogram" aria-hidden="true">MK</span>
+                <div>
+                  <div class="author-name">Marcus Kowalski</div>
+                  <div class="author-role">Staff Frontend Lead, Freightline</div>
+                </div>
+              </div>
+              <span class="material-symbols-outlined" aria-hidden="true">code</span>
+            </div>
+          </article>
+
+          <article class="card quote-card" data-reveal>
+            <blockquote class="quote-text">
+              &ldquo;Our documentation and live API playground run from one config file with zero server maintenance.&rdquo;
+            </blockquote>
+            <div class="quote-author">
+              <div class="author-meta">
+                <span class="monogram" aria-hidden="true">SR</span>
+                <div>
+                  <div class="author-name">Sora Takahashi</div>
+                  <div class="author-role">DX Engineer, LedgerGrid</div>
+                </div>
+              </div>
+              <span class="material-symbols-outlined" aria-hidden="true">dns</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section" aria-labelledby="pricing-heading">
+      <div class="container">
+        <div class="billing-bar">
+          <div class="section-header" style="margin-bottom: 0;">
+            <h2 id="pricing-heading" class="section-title">Simple, predictable pricing</h2>
+            <p class="section-sub">The open-source framework is always free. Upgrade only for managed edge previews and telemetry.</p>
+          </div>
+
+          <div class="seg-control" role="group" aria-label="Billing interval">
+            <button id="bill-monthly" class="seg-btn" type="button" aria-pressed="true">Monthly</button>
+            <button id="bill-annual" class="seg-btn" type="button" aria-pressed="false">Annual (Save 20%)</button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <article class="card pricing-card" data-reveal>
+            <div class="pricing-head">
+              <div class="pricing-tier-row">
+                <h3 class="pricing-tier">Starter</h3>
+              </div>
+              <div class="pricing-amount">
+                <span class="pricing-value tabular" data-monthly="$0" data-annual="$0">$0</span>
+                <span class="pricing-period">/ month</span>
+              </div>
+              <p class="card__body">Core framework, CLI, and unlimited self-hosted deployments.</p>
+            </div>
+            <ul class="pricing-list">
+              <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>MIT licensed open-source core</span></li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Typed routes and server handlers</span></li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Community forum support</span></li>
+            </ul>
+            <a class="btn btn--outline" href="#cta">Start free</a>
+          </article>
+
+          <article class="card card--featured pricing-card" data-reveal>
+            <div class="pricing-head">
+              <div class="pricing-tier-row">
+                <h3 class="pricing-tier">Team</h3>
+                <span class="pill">Recommended</span>
+              </div>
+              <div class="pricing-amount">
+                <span class="pricing-value tabular" data-monthly="$29" data-annual="$23">$29</span>
+                <span class="pricing-period">/ seat / month</span>
+              </div>
+              <p class="card__body">Instant pull-request edge previews and real-time route tracing.</p>
+            </div>
+            <ul class="pricing-list">
+              <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Unlimited branch preview URLs</span></li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Distributed build cache across CI</span></li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>P95 latency and hydration telemetry</span></li>
+            </ul>
+            <a class="btn btn--primary" href="#cta">Start Team trial</a>
+          </article>
+
+          <article class="card pricing-card" data-reveal>
+            <div class="pricing-head">
+              <div class="pricing-tier-row">
+                <h3 class="pricing-tier">Enterprise</h3>
+              </div>
+              <div class="pricing-amount">
+                <span class="pricing-value tabular" data-monthly="$149" data-annual="$119">$149</span>
+                <span class="pricing-period">/ org / month</span>
+              </div>
+              <p class="card__body">Dedicated build runners, SAML SSO, and migration engineering.</p>
+            </div>
+            <ul class="pricing-list">
+              <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Isolated single-tenant edge clusters</span></li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Audit logs and SOC 2 compliance pack</span></li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Dedicated Slack engineering channel</span></li>
+            </ul>
+            <a class="btn btn--secondary" href="#cta">Contact sales</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section" aria-labelledby="faq-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Questions</span>
+          <h2 id="faq-heading" class="section-title">Frequently asked questions</h2>
+        </div>
+
+        <div class="faq-stack">
+          <details class="faq-item" name="kestrel-faq" open>
+            <summary class="faq-trigger">
+              <span>Can I host Kestrel applications on my own infrastructure?</span>
+              <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-body">
+              Yes. Kestrel compiles standard output presets for Node.js, Bun, Docker containers, static CDNs, and edge worker runtimes without vendor lock-in.
+            </div>
+          </details>
+
+          <details class="faq-item" name="kestrel-faq">
+            <summary class="faq-trigger">
+              <span>How does Kestrel handle TypeScript route validation?</span>
+              <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-body">
+              The dev server watches your routes directory and regenerates a lightweight declaration file automatically, flagging missing parameters or broken links in your IDE.
+            </div>
+          </details>
+
+          <details class="faq-item" name="kestrel-faq">
+            <summary class="faq-trigger">
+              <span>Can static pages and dynamic APIs share one deployment?</span>
+              <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-body">
+              Yes. Define prerendered paths, stale-while-revalidate rules, and dynamic edge handlers side by side in your config map.
+            </div>
+          </details>
+
+          <details class="faq-item" name="kestrel-faq">
+            <summary class="faq-trigger">
+              <span>Does the Team plan require migrating away from GitHub Actions?</span>
+              <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-body">
+              No. Keep your existing GitHub Actions or GitLab CI workflows and plug in the remote build cache flag with one environment token.
+            </div>
+          </details>
+
+          <details class="faq-item" name="kestrel-faq">
+            <summary class="faq-trigger">
+              <span>What happens if I downgrade from a paid tier?</span>
+              <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-body">
+              Your codebase continues building and deploying through the open-source CLI with zero changes to your application code.
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="cta" class="section" aria-labelledby="cta-heading">
+      <div class="container">
+        <div class="cta-band">
+          <div class="cta-band__copy">
+            <h2 id="cta-heading" class="section-title">Start your first edge build today</h2>
+            <p class="section-sub">Spin up a production-ready workspace in under a minute with zero configuration overhead.</p>
+          </div>
+          <div class="cta-band__actions">
+            <a class="btn btn--primary" href="#top">Create project</a>
+            <a class="btn btn--secondary" href="#workflow">Explore guide</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="hero-copy">
+          <a class="brand" href="#top">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M2 12L8 3L14 12H10.5L8 8L5.5 12H2Z" fill="currentColor"/>
+              </svg>
+            </span>
+            <span>Kestrel</span>
+          </a>
+          <p class="card__body">Compact full-stack TypeScript framework built for fast edge workloads.</p>
+        </div>
+
+        <div>
+          <h3 class="footer-col-title">Platform</h3>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="#features">Routing engine</a></li>
+            <li><a class="footer-link" href="#workflow">Build adapters</a></li>
+            <li><a class="footer-link" href="#pricing">Cloud previews</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-col-title">Resources</h3>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="#workflow">Documentation</a></li>
+            <li><a class="footer-link" href="#faq">Release notes</a></li>
+            <li><a class="footer-link" href="#testimonials">Case studies</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-col-title">Company</h3>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="#cta">Security</a></li>
+            <li><a class="footer-link" href="#pricing">Enterprise</a></li>
+            <li><a class="footer-link" href="#cta">Contact</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <form id="newsletter-form" class="newsletter-form" novalidate>
+            <label class="input-label" for="newsletter-email">Release dispatch</label>
+            <div class="inline-form-row">
+              <input id="newsletter-email" class="input-field" type="email" name="email" autocomplete="email" placeholder="you@company.dev" required>
+              <button class="btn btn--secondary" type="submit">Subscribe</button>
+            </div>
+            <p id="newsletter-feedback" class="form-feedback" aria-live="polite" hidden></p>
+          </form>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Kestrel Labs Inc. All rights reserved.</span>
+        <div class="eco-links" aria-label="Ecosystem modules">
+          <a class="eco-link" href="#features">
+            <span class="eco-swatch eco-swatch--a" aria-hidden="true"></span>
+            <span>Edge SDK</span>
+          </a>
+          <a class="eco-link" href="#workflow">
+            <span class="eco-swatch eco-swatch--b" aria-hidden="true"></span>
+            <span>CLI Core</span>
+          </a>
+          <a class="eco-link" href="#pricing">
+            <span class="eco-swatch eco-swatch--c" aria-hidden="true"></span>
+            <span>Trace Kit</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const themeToggle = document.getElementById("theme-toggle");
+      const themeIcon = document.getElementById("theme-icon");
+
+      const syncThemeUI = (theme) => {
+        const isDark = theme === "dark";
+        root.dataset.theme = theme;
+        root.classList.toggle("dark", isDark);
+        themeToggle.setAttribute("aria-pressed", String(isDark));
+        themeToggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+        themeIcon.textContent = isDark ? "light_mode" : "dark_mode";
+      };
+
+      syncThemeUI(root.dataset.theme === "dark" ? "dark" : "light");
+
+      themeToggle.addEventListener("click", () => {
+        const nextTheme = root.dataset.theme === "dark" ? "light" : "dark";
+        try {
+          localStorage.setItem("theme", nextTheme);
+        } catch (e) {}
+        syncThemeUI(nextTheme);
+      });
+
+      const menuToggle = document.getElementById("menu-toggle");
+      const menuIcon = document.getElementById("menu-icon");
+      const mobileNav = document.getElementById("mobile-nav");
+
+      const setMenuOpen = (open, restoreFocus) => {
+        menuToggle.setAttribute("aria-expanded", String(open));
+        menuToggle.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+        menuIcon.textContent = open ? "close" : "menu";
+        mobileNav.hidden = !open;
+        if (!open && restoreFocus) {
+          menuToggle.focus();
+        }
+      };
+
+      menuToggle.addEventListener("click", () => {
+        const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+        setMenuOpen(!isOpen, false);
+      });
+
+      mobileNav.addEventListener("click", (event) => {
+        if (event.target.closest("a")) {
+          setMenuOpen(false, false);
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !mobileNav.hidden) {
+          setMenuOpen(false, true);
+        }
+      });
+
+      document.addEventListener("click", (event) => {
+        if (!mobileNav.hidden && !mobileNav.contains(event.target) && !menuToggle.contains(event.target)) {
+          setMenuOpen(false, false);
+        }
+      });
+
+      const tabs = Array.from(document.querySelectorAll(".editor-tab"));
+      const panels = [
+        document.getElementById("panel-config"),
+        document.getElementById("panel-route"),
+        document.getElementById("panel-view")
+      ];
+      const dots = Array.from(document.querySelectorAll(".carousel-dot"));
+
+      const selectSlide = (index) => {
+        tabs.forEach((tab, idx) => {
+          tab.setAttribute("aria-selected", String(idx === index));
+        });
+        panels.forEach((panel, idx) => {
+          panel.hidden = idx !== index;
+        });
+        dots.forEach((dot, idx) => {
+          dot.classList.toggle("is-active", idx === index);
+        });
+      };
+
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => selectSlide(Number(tab.dataset.slide)));
+      });
+
+      dots.forEach((dot) => {
+        dot.addEventListener("click", () => selectSlide(Number(dot.dataset.slide)));
+      });
+
+      const copyBtn = document.getElementById("copy-cli");
+      const copyIcon = document.getElementById("copy-icon");
+      const copyLabel = document.getElementById("copy-label");
+      const cliText = document.getElementById("cli-text").textContent.trim();
+      let copyTimer = null;
+
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(cliText);
+        } catch (e) {}
+        copyIcon.textContent = "check";
+        copyLabel.textContent = "Copied";
+        window.clearTimeout(copyTimer);
+        copyTimer = window.setTimeout(() => {
+          copyIcon.textContent = "content_copy";
+          copyLabel.textContent = "Copy";
+        }, 1800);
+      });
+
+      const billMonthly = document.getElementById("bill-monthly");
+      const billAnnual = document.getElementById("bill-annual");
+      const priceValues = Array.from(document.querySelectorAll(".pricing-value"));
+
+      const setBilling = (annual) => {
+        billMonthly.setAttribute("aria-pressed", String(!annual));
+        billAnnual.setAttribute("aria-pressed", String(annual));
+        priceValues.forEach((el) => {
+          el.textContent = annual ? el.dataset.annual : el.dataset.monthly;
+        });
+      };
+
+      billMonthly.addEventListener("click", () => setBilling(false));
+      billAnnual.addEventListener("click", () => setBilling(true));
+
+      const newsletterForm = document.getElementById("newsletter-form");
+      const newsletterEmail = document.getElementById("newsletter-email");
+      const newsletterFeedback = document.getElementById("newsletter-feedback");
+
+      newsletterForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const value = newsletterEmail.value.trim();
+        const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+        newsletterFeedback.hidden = false;
+        if (!valid) {
+          newsletterEmail.setAttribute("aria-invalid", "true");
+          newsletterFeedback.className = "form-feedback form-feedback--error";
+          newsletterFeedback.textContent = "Enter a valid email address to subscribe.";
+          return;
+        }
+
+        newsletterEmail.removeAttribute("aria-invalid");
+        newsletterFeedback.className = "form-feedback form-feedback--success";
+        newsletterFeedback.textContent = "Subscribed to monthly Kestrel release notes.";
+        newsletterForm.reset();
+      });
+
+      const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const revealEls = Array.from(document.querySelectorAll("[data-reveal]"));
+      if (!prefersReduced && "IntersectionObserver" in window) {
+        root.classList.add("reveal-ready");
+        const observer = new IntersectionObserver((entries, obs) => {
+          entries.forEach((entry, idx) => {
+            if (entry.isIntersecting) {
+              window.setTimeout(() => {
+                entry.target.classList.add("is-visible");
+              }, Math.min(idx * 45, 180));
+              obs.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        revealEls.forEach((el) => observer.observe(el));
+      }
+    })();
+  </script>
 </body>
 </html>

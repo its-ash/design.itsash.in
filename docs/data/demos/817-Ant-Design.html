@@ -1,640 +1,2029 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AntOps - Enterprise Operations Console</title>
-<script>try{var t=localStorage.getItem("theme");if(t!=="dark"&&t!=="light"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AntOps | Enterprise Operations and Release Control Console</title>
+<meta name="description" content="Centralize rollout gates, audit logs, and service quotas inside one typed control plane built for platform teams.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap">
+<script>
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem("theme"); } catch (e) {}
+  var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  var theme = (saved === "dark" || saved === "light") ? saved : (prefersDark ? "dark" : "light");
+  document.documentElement.dataset.theme = theme;
+  if (theme === "dark") { document.documentElement.classList.add("dark"); }
+  document.documentElement.classList.add("js-reveal");
+})();
+</script>
 <style>
-/* ===== Tokens ===== */
-:root{
-  color-scheme:light;
-  --primary:#1677ff;--primary-hover:#4096ff;--primary-active:#0958d9;--on-primary:#ffffff;
-  --secondary:#13c2c2;
-  --bg-primary:#f5f5f5;--bg-secondary:#fefefe;--bg-surface-strong:#fafafa;
-  --text-primary:#1f1f1f;--text-secondary:#595959;
-  --text-success:#237804;--text-error:#cf1322;
-  --border-default:#d9d9d9;--border-subtle:#f0f0f0;
-  --border-success:#52c41a;--border-error:#ff4d4f;
-  --primary-tint-bg:#e6f4ff;--primary-tint-border:#91caff;
-  --success-bg:#f6ffed;--error-bg:#fff1f0;
-  --radius-sm:4px;--radius-md:6px;--radius-lg:8px;--radius-pill:999px;
-  --shadow-sm:0 1px 2px rgba(0,0,0,.05);--shadow-md:0 2px 8px rgba(0,0,0,.08);--shadow-lg:0 6px 16px rgba(0,0,0,.1);
-  --focus-ring:0 0 0 3px rgba(22,119,255,.16);
-  --text-xs:.75rem;--text-sm:.8125rem;--text-base:.875rem;--text-lg:1rem;--text-xl:1.25rem;--text-2xl:1.5rem;--text-3xl:1.875rem;--text-4xl:2.375rem;--text-5xl:3rem;
-  --space-1:.25rem;--space-2:.5rem;--space-3:.75rem;--space-4:1rem;--space-5:1.25rem;--space-6:1.5rem;--space-8:2rem;--space-10:2.5rem;--space-12:3rem;--space-16:4rem;--space-24:6rem;
-  --spacing-gap:1rem;
-  --font-base:'Inter',-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
-  --font-display:'Inter',-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
-  --font-mono:'JetBrains Mono',-apple-system,'Segoe UI',monospace;
-  --ease-standard:cubic-bezier(.645,.045,.355,1);
-  --transition-fast:.15s var(--ease-standard);--transition-normal:.25s var(--ease-standard);
-  --z-header:900;--z-dropdown:1000;--z-modal:1050;--z-toast:1100;
+@layer tokens, base, layout, components, sections, utilities;
+
+@layer tokens {
+  :root {
+    color-scheme: light;
+    --primary: #1677ff;
+    --primary-hover: #4096ff;
+    --primary-active: #0958d9;
+    --primary-solid: #0f62da;
+    --primary-text: #0958d9;
+    --on-primary: #fefefe;
+    --secondary: #13c2c2;
+    --bg-primary: #f5f5f5;
+    --bg-secondary: #fefefe;
+    --bg-surface-strong: #fafafa;
+    --text-primary: #1f1f1f;
+    --text-secondary: #595959;
+    --text-success: #237804;
+    --text-error: #cf1322;
+    --border-default: #d9d9d9;
+    --border-subtle: #f0f0f0;
+    --border-success: #52c41a;
+    --border-error: #ff4d4f;
+    --primary-tint-bg: #e6f4ff;
+    --primary-tint-border: #91caff;
+    --success-bg: #f6ffed;
+    --error-bg: #fff1f0;
+    --focus-ring: 0 0 0 3px rgba(22, 119, 255, 0.22);
+    --inset-ring: rgba(0, 0, 0, 0.06);
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --radius-pill: 999px;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 2px 8px rgba(15, 23, 42, 0.08);
+    --shadow-lg: 0 6px 16px rgba(15, 23, 42, 0.1);
+    --spacing-gap: 1rem;
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-12: 3rem;
+    --space-16: 4rem;
+    --font-base: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --transition-fast: 150ms var(--ease-out);
+    --transition-normal: 220ms var(--ease-out);
+    --z-header: 900;
+    --z-dropdown: 1000;
+    --z-modal: 1050;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --primary: #1677ff;
+    --primary-hover: #69b1ff;
+    --primary-active: #0958d9;
+    --primary-solid: #1668dc;
+    --primary-text: #69b1ff;
+    --on-primary: #fefefe;
+    --secondary: #13c2c2;
+    --bg-primary: #0f0f0f;
+    --bg-secondary: #141414;
+    --bg-surface-strong: #1f1f1f;
+    --text-primary: rgba(255, 255, 255, 0.88);
+    --text-secondary: rgba(255, 255, 255, 0.65);
+    --text-success: #73d13d;
+    --text-error: #ff7875;
+    --border-default: #424242;
+    --border-subtle: #303030;
+    --border-success: #49aa61;
+    --border-error: #dc4446;
+    --primary-tint-bg: #111a2c;
+    --primary-tint-border: #15325b;
+    --success-bg: #162312;
+    --error-bg: #2a1215;
+    --focus-ring: 0 0 0 3px rgba(22, 119, 255, 0.38);
+    --inset-ring: rgba(255, 255, 255, 0.08);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 6px 16px rgba(0, 0, 0, 0.52);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --primary: #1677ff;
+      --primary-hover: #69b1ff;
+      --primary-active: #0958d9;
+      --primary-solid: #1668dc;
+      --primary-text: #69b1ff;
+      --on-primary: #fefefe;
+      --secondary: #13c2c2;
+      --bg-primary: #0f0f0f;
+      --bg-secondary: #141414;
+      --bg-surface-strong: #1f1f1f;
+      --text-primary: rgba(255, 255, 255, 0.88);
+      --text-secondary: rgba(255, 255, 255, 0.65);
+      --text-success: #73d13d;
+      --text-error: #ff7875;
+      --border-default: #424242;
+      --border-subtle: #303030;
+      --border-success: #49aa61;
+      --border-error: #dc4446;
+      --primary-tint-bg: #111a2c;
+      --primary-tint-border: #15325b;
+      --success-bg: #162312;
+      --error-bg: #2a1215;
+      --focus-ring: 0 0 0 3px rgba(22, 119, 255, 0.38);
+      --inset-ring: rgba(255, 255, 255, 0.08);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+      --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 6px 16px rgba(0, 0, 0, 0.52);
+    }
+  }
 }
-:root[data-theme="dark"]{
-  color-scheme:dark;
-  --primary-hover:#69b1ff;--on-primary:#0b1526;
-  --bg-primary:#0f0f0f;--bg-secondary:#141414;--bg-surface-strong:#1f1f1f;
-  --text-primary:rgba(255,255,255,.88);--text-secondary:rgba(255,255,255,.65);
-  --text-success:#49aa61;--text-error:#dc4446;
-  --border-default:#424242;--border-subtle:#303030;
-  --border-success:#49aa61;--border-error:#dc4446;
-  --primary-tint-bg:#111a2c;--primary-tint-border:#15325b;
-  --success-bg:#162312;--error-bg:#2a1215;
-  --shadow-sm:0 1px 2px rgba(0,0,0,.4);--shadow-md:0 2px 8px rgba(0,0,0,.45);--shadow-lg:0 6px 16px rgba(0,0,0,.5);
-  --focus-ring:0 0 0 3px rgba(22,119,255,.35);
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-base);
+    font-size: 0.875rem;
+    line-height: 1.5715;
+    color: var(--text-primary);
+    background-color: var(--bg-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, p, ul, ol, figure, blockquote {
+    margin: 0;
+  }
+
+  ul, ol {
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  img, svg, pre, code {
+    max-width: 100%;
+  }
+
+  button, input {
+    font: inherit;
+    color: inherit;
+  }
+
+  [id] {
+    scroll-margin-top: 5.5rem;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: var(--z-modal);
+    padding: 0.625rem 1rem;
+    border-radius: var(--radius-md);
+    background: var(--primary-solid);
+    color: var(--on-primary);
+    font-weight: 600;
+    transition: transform var(--transition-fast);
+  }
+
+  .skip-link:focus {
+    top: 0.75rem;
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  .material-symbols-outlined {
+    font-family: "Material Symbols Outlined";
+    font-weight: 400;
+    font-style: normal;
+    font-size: 20px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    user-select: none;
+    flex-shrink: 0;
+  }
 }
-/* ===== Base ===== */
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-[hidden]{display:none!important}
-html{scroll-behavior:smooth}
-body{font-family:var(--font-base);font-size:var(--text-base);line-height:1.6;color:var(--text-primary);background:var(--bg-primary);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-h1,h2,h3{font-family:var(--font-display);line-height:1.2;letter-spacing:-.02em;color:var(--text-primary)}
-h1{font-size:clamp(2rem,4.5vw,3rem);font-weight:700}
-h2{font-size:clamp(1.5rem,3vw,2.25rem);font-weight:700}
-h3{font-size:var(--text-xl);font-weight:600}
-a{color:var(--primary);text-decoration:none;transition:color var(--transition-fast)}
-a:hover{color:var(--primary-hover)}
-a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--radius-sm)}
-.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;font-size:1.25rem;line-height:1}
-.container{max-width:1152px;margin-inline:auto;padding-inline:var(--space-4)}
-.section{padding-block:clamp(4rem,8vw,6.5rem);scroll-margin-top:5rem}
-.section__head{max-width:44rem;margin-bottom:var(--space-10)}
-.section__lead{color:var(--text-secondary);font-size:var(--text-lg);margin-top:var(--space-3);max-width:60ch}
-.skip{position:absolute;left:-9999px;top:0;background:var(--primary);color:var(--on-primary);padding:var(--space-3) var(--space-4);z-index:var(--z-toast)}
-.skip:focus{left:var(--space-3);top:var(--space-3)}
-/* ===== Buttons ===== */
-.btn{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:0 var(--space-5);font:400 var(--text-base)/1 var(--font-base);border-radius:var(--radius-md);border:1px solid var(--border-default);background:var(--bg-secondary);color:var(--text-primary);cursor:pointer;transition:all var(--transition-fast);white-space:nowrap}
-.btn:not(:disabled):hover{color:var(--primary);border-color:var(--primary)}
-.btn:not(:disabled):active{transform:scale(.97)}
-.btn:disabled{opacity:.5;filter:grayscale(.6);cursor:not-allowed}
-.btn--primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
-.btn--primary:not(:disabled):hover{background:var(--primary-hover);border-color:var(--primary-hover);color:var(--on-primary)}
-.btn--primary:not(:disabled):active{background:var(--primary-active);border-color:var(--primary-active)}
-.btn--danger{background:var(--error-bg);border-color:var(--border-error);color:var(--text-error)}
-.btn--success{border-color:var(--border-success);color:var(--text-success)}
-.btn--error{border-color:var(--border-error);color:var(--text-error)}
-.btn--loading{pointer-events:none}
-.btn--loading .material-symbols-outlined{animation:spin 1s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-/* ===== Badge ===== */
-.badge{display:inline-flex;align-items:center;gap:.4rem;padding:.25rem .75rem;font-size:var(--text-xs);font-weight:500;border-radius:var(--radius-pill);background:var(--primary-tint-bg);border:1px solid var(--primary-tint-border);color:var(--primary)}
-.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--primary)}
-.badge--success{background:var(--success-bg);border-color:var(--border-success);color:var(--text-success)}
-.badge--success::before{background:var(--border-success)}
-.badge--error{background:var(--error-bg);border-color:var(--border-error);color:var(--text-error)}
-.badge--error::before{background:var(--border-error)}
-/* ===== Cards ===== */
-.card{display:flex;flex-direction:column;align-items:flex-start;background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);padding:var(--space-6)}
-.card--interactive{transition:box-shadow var(--transition-normal),transform var(--transition-normal),border-color var(--transition-normal)}
-@media (hover:hover) and (pointer:fine){
-  .card--interactive:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}
+
+@layer layout {
+  .container {
+    width: 100%;
+    max-width: 1152px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .container {
+      padding-inline: 2rem;
+    }
+  }
+
+  .section {
+    padding-block: clamp(3.5rem, 6vw, 5.5rem);
+  }
+
+  .section--surface {
+    background-color: var(--bg-secondary);
+    border-top: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .section--tint {
+    background-color: var(--primary-tint-bg);
+    border-top: 1px solid var(--primary-tint-border);
+    border-bottom: 1px solid var(--primary-tint-border);
+  }
+
+  .section-head {
+    max-width: 40rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .section-head--center {
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.625rem, 3vw, 2.25rem);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+
+  .section-sub {
+    margin-top: 0.75rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    max-width: 60ch;
+  }
+
+  .section-head--center .section-sub {
+    margin-inline: auto;
+  }
 }
-.card--interactive:focus-within{border-color:var(--primary);box-shadow:var(--focus-ring)}
-.card--featured{border-color:var(--primary);box-shadow:var(--shadow-lg);position:relative}
-/* ===== Header ===== */
-.header{position:sticky;top:0;z-index:var(--z-header);background:var(--bg-secondary);border-bottom:1px solid var(--border-subtle)}
-.nav{display:flex;align-items:center;gap:var(--space-6);height:64px}
-.nav__brand{display:flex;align-items:center;gap:.5rem;font-weight:700;font-size:var(--text-lg);color:var(--text-primary)}
-.nav__brand .material-symbols-outlined{color:var(--primary);font-size:1.75rem}
-.nav__links{display:none;align-items:center;gap:var(--space-6);margin-left:auto}
-.nav__links a{color:var(--text-secondary);font-weight:500}
-.nav__links a:hover{color:var(--primary)}
-.nav__actions{display:flex;align-items:center;gap:var(--space-3);margin-left:auto}
-.nav__toggle,.nav__menu-btn{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--bg-secondary);color:var(--text-primary);cursor:pointer;transition:all var(--transition-fast)}
-.nav__toggle:hover,.nav__menu-btn:hover{color:var(--primary);border-color:var(--primary)}
-.nav__cta{display:none}
-.mobile-panel{display:none;position:absolute;top:64px;left:0;right:0;background:var(--bg-secondary);border-bottom:1px solid var(--border-default);box-shadow:var(--shadow-lg);z-index:var(--z-dropdown);flex-direction:column;align-items:stretch;padding:var(--space-4);gap:var(--space-2)}
-.mobile-panel--open{display:flex}
-.mobile-panel a{display:flex;align-items:center;min-height:44px;padding:0 var(--space-3);border-radius:var(--radius-md);color:var(--text-primary);font-weight:500}
-.mobile-panel a:hover{background:var(--bg-surface-strong);color:var(--primary)}
-@media(min-width:768px){
-  .nav__links{display:flex}
-  .nav__actions{margin-left:0}
-  .nav__cta{display:flex}
-  .nav__menu-btn{display:none}
+
+@layer components {
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    width: 100%;
+    border-radius: 0;
+    background-color: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 68px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-weight: 600;
+    font-size: 1.0625rem;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+    min-height: 44px;
+    flex-shrink: 0;
+  }
+
+  .brand__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-md);
+    background-color: var(--primary-tint-bg);
+    border: 1px solid var(--primary-tint-border);
+    color: var(--primary-text);
+  }
+
+  .nav-desktop {
+    display: none;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    transition: transform var(--transition-fast);
+  }
+
+  .nav-link:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    box-shadow: var(--focus-ring);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nav-link:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-surface-strong);
+    }
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .header-cta {
+    display: none;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: transform var(--transition-fast);
+  }
+
+  .icon-btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    box-shadow: var(--focus-ring);
+  }
+
+  .icon-btn:active {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .icon-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary-text);
+    }
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+
+  @media (min-width: 768px) {
+    .nav-desktop {
+      display: flex;
+    }
+
+    .header-cta {
+      display: inline-flex;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+  }
+
+  .mobile-nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: var(--z-dropdown);
+    background-color: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-default);
+    box-shadow: var(--shadow-lg);
+    padding: 1rem 1.25rem 1.25rem;
+  }
+
+  .mobile-nav__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .mobile-nav__link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-md);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .mobile-nav__link:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  .mobile-nav__cta {
+    margin-top: 0.75rem;
+    width: 100%;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.625rem 1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--transition-fast), opacity var(--transition-fast);
+  }
+
+  .btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    box-shadow: var(--focus-ring);
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn[disabled] {
+    opacity: 0.5;
+    filter: grayscale(1);
+    cursor: not-allowed;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn--default:hover {
+      border-color: var(--primary);
+      color: var(--primary-text);
+    }
+  }
+
+  .btn--primary {
+    background-color: var(--primary-solid);
+    border-color: var(--primary-solid);
+    color: var(--on-primary);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn--primary:hover {
+      background-color: var(--primary-active);
+      border-color: var(--primary-active);
+    }
+  }
+
+  .btn--full {
+    width: 100%;
+  }
+
+  .btn--loading {
+    pointer-events: none;
+  }
+
+  .btn__spinner {
+    display: none;
+    animation: ant-spin 800ms linear infinite;
+  }
+
+  .btn--loading .btn__spinner {
+    display: inline-flex;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.1875rem 0.625rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.5;
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-surface-strong);
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background-color: currentColor;
+    flex-shrink: 0;
+  }
+
+  .badge--primary {
+    background-color: var(--primary-tint-bg);
+    border-color: var(--primary-tint-border);
+    color: var(--primary-text);
+  }
+
+  .badge--success {
+    background-color: var(--success-bg);
+    border-color: var(--border-success);
+    color: var(--text-success);
+  }
+
+  .badge--error {
+    background-color: var(--error-bg);
+    border-color: var(--border-error);
+    color: var(--text-error);
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    padding: var(--space-6);
+    transition: transform var(--transition-normal), opacity var(--transition-normal);
+  }
+
+  .card:focus-within {
+    border-color: var(--primary);
+    box-shadow: var(--focus-ring);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card--interactive:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary-tint-border);
+    }
+  }
+
+  .card--featured {
+    border-color: var(--primary);
+    box-shadow: var(--shadow-md);
+  }
+
+  :root[data-theme="dark"] .card--featured {
+    border-color: var(--primary);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .card--tint {
+    background-color: var(--primary-tint-bg);
+    border-color: var(--primary-tint-border);
+  }
+
+  .card--strong {
+    background-color: var(--bg-surface-strong);
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-width: 0;
+  }
+
+  .input-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .input-control {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 1rem;
+    line-height: 1.5;
+    box-shadow: inset 0 1px 1px var(--inset-ring);
+  }
+
+  @media (min-width: 768px) {
+    .input-control {
+      font-size: 0.875rem;
+    }
+  }
+
+  .input-control::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.85;
+  }
+
+  .input-control:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+    box-shadow: var(--focus-ring);
+  }
+
+  .input-control[aria-invalid="true"] {
+    border-color: var(--border-error);
+  }
+
+  .input-helper {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+  }
+
+  .form-status {
+    min-height: 1.375rem;
+    margin-top: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  .form-status--error {
+    color: var(--text-error);
+  }
+
+  .form-status--success {
+    color: var(--text-success);
+  }
 }
-/* ===== Hero ===== */
-.hero{padding-block:clamp(3rem,6vw,5rem)}
-.hero__row{display:flex;flex-direction:column;align-items:center;gap:var(--space-10)}
-.hero__copy{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-5);flex:1 1 26rem;min-width:0}
-.hero__sub{color:var(--text-secondary);font-size:var(--text-lg);max-width:52ch}
-.hero__ctas{display:flex;flex-wrap:wrap;gap:var(--space-3)}
-.hero__trust{color:var(--text-secondary);font-size:var(--text-sm)}
-.hero__visual{flex:1 1 30rem;min-width:0;width:100%;max-width:36rem}
-@media(min-width:1024px){.hero__row{flex-direction:row}}
-/* Console preview */
-.console{width:100%;padding:0;overflow:hidden}
-.console__head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:var(--space-4) var(--space-5);border-bottom:1px solid var(--border-subtle)}
-.console__title{font-weight:600;font-size:var(--text-base)}
-.console__toolbar{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-5);border-bottom:1px solid var(--border-subtle)}
-.console__search{display:flex;align-items:center;gap:.5rem;flex:1;border:1px solid var(--border-default);border-radius:var(--radius-md);padding:.5rem .75rem;color:var(--text-secondary);font-size:var(--text-sm);background:var(--bg-surface-strong)}
-.console__table-wrap{overflow-x:auto}
-.console__table{width:100%;border-collapse:collapse;font-size:var(--text-sm)}
-.console__table th{text-align:left;font-weight:500;color:var(--text-secondary);background:var(--bg-surface-strong);border-bottom:1px solid var(--border-default);padding:var(--space-2) var(--space-3)}
-.console__table td{padding:var(--space-2) var(--space-3);border-bottom:1px solid var(--border-subtle);color:var(--text-primary)}
-.console__table tbody tr:hover{background:var(--bg-surface-strong)}
-.console__mono{font-family:var(--font-mono);font-size:var(--text-xs);color:var(--text-secondary)}
-/* ===== Features ===== */
-.features__grid{display:flex;flex-direction:column;gap:var(--spacing-gap)}
-@media(min-width:768px){.features__grid{flex-direction:row}.features__grid>.card{flex:1 1 0}}
-.feature__icon{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:var(--radius-md);background:var(--primary-tint-bg);border:1px solid var(--primary-tint-border);color:var(--primary);margin-bottom:var(--space-4)}
-.feature__icon .material-symbols-outlined{font-size:1.5rem}
-.card p{color:var(--text-secondary);margin-top:var(--space-2)}
-.card__link{display:inline-flex;align-items:center;gap:.35rem;margin-top:var(--space-4);font-weight:500;min-height:44px}
-/* ===== Steps ===== */
-.steps__row{display:flex;flex-direction:column;gap:var(--space-8);position:relative}
-.step{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-3);flex:1;position:relative}
-.step__num{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--primary-tint-bg);border:1px solid var(--primary-tint-border);color:var(--primary);font-weight:700;font-size:var(--text-lg)}
-.step p{color:var(--text-secondary)}
-@media(min-width:768px){
-  .steps__row{flex-direction:row;gap:var(--space-10)}
-  .steps__row::before{content:"";position:absolute;top:22px;left:5%;right:5%;height:1px;background:var(--border-default);z-index:0}
-  .step{z-index:1}
+
+@layer sections {
+  .hero {
+    padding-block: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: center;
+  }
+
+  @media (min-width: 960px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      gap: 3rem;
+    }
+  }
+
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.125rem;
+    min-width: 0;
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 4vw, 3.25rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+
+  .hero-sub {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    max-width: 48ch;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.25rem;
+  }
+
+  .console-shell {
+    min-width: 0;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+
+  .console-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.875rem 1.25rem;
+    background-color: var(--bg-surface-strong);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .console-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .console-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .console-search {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.625rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-primary);
+    color: var(--text-secondary);
+    font-size: 0.8125rem;
+    min-width: 0;
+  }
+
+  .console-meta {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .console-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .console-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .console-table th {
+    text-align: left;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background-color: var(--bg-surface-strong);
+    border-bottom: 1px solid var(--border-default);
+    padding: 0.625rem 1rem;
+    white-space: nowrap;
+  }
+
+  .console-table td {
+    padding: 0.6875rem 1rem;
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+
+  .console-table th:last-child,
+  .console-table td:last-child {
+    text-align: right;
+  }
+
+  .console-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .mono-id {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .features-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .feature-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    background-color: var(--primary-tint-bg);
+    border: 1px solid var(--primary-tint-border);
+    color: var(--primary-text);
+    margin-bottom: 1rem;
+  }
+
+  .feature-title {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+  }
+
+  .feature-desc {
+    color: var(--text-secondary);
+    margin-bottom: 1.25rem;
+    flex-grow: 1;
+  }
+
+  .feature-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 44px;
+    font-weight: 500;
+    color: var(--primary-text);
+  }
+
+  .feature-link:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  .steps-list {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 2rem;
+  }
+
+  @media (min-width: 768px) {
+    .steps-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2.5rem;
+    }
+
+    .steps-list::before {
+      content: "";
+      position: absolute;
+      top: 22px;
+      left: 22px;
+      right: calc(33.333% - 1rem);
+      height: 1px;
+      background-color: var(--border-default);
+      z-index: 0;
+    }
+  }
+
+  .step-item {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.875rem;
+    min-width: 0;
+  }
+
+  .step-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background-color: var(--bg-secondary);
+    padding-right: 0.75rem;
+  }
+
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-pill);
+    background-color: var(--primary-tint-bg);
+    border: 1px solid var(--primary-tint-border);
+    color: var(--primary-text);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .step-icon {
+    color: var(--text-secondary);
+  }
+
+  .step-title {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .step-desc {
+    color: var(--text-secondary);
+    max-width: 36ch;
+  }
+
+  .bento-quotes {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .bento-quotes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bento-quotes__lead {
+      grid-row: span 2;
+      justify-content: space-between;
+    }
+  }
+
+  .quote-icon {
+    color: var(--primary-text);
+    margin-bottom: 0.75rem;
+  }
+
+  .quote-text {
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    color: var(--text-primary);
+  }
+
+  .bento-quotes__lead .quote-text {
+    font-size: 1.0625rem;
+  }
+
+  .quote-divider {
+    height: 1px;
+    background-color: var(--border-subtle);
+    margin-block: 1.25rem;
+  }
+
+  .quote-author {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .avatar-monogram {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-surface-strong);
+    border: 1px solid var(--border-default);
+    color: var(--primary-text);
+    font-size: 0.75rem;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .card--tint .avatar-monogram {
+    background-color: var(--bg-secondary);
+  }
+
+  .author-name {
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .author-role {
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+  }
+
+  .billing-switch-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 2rem;
+  }
+
+  .segmented {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px;
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-default);
+    gap: 4px;
+  }
+
+  .segmented__btn {
+    min-height: 38px;
+    padding: 0.375rem 0.875rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform var(--transition-fast);
+  }
+
+  .segmented__btn[aria-checked="true"] {
+    background-color: var(--bg-secondary);
+    border-color: var(--border-default);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .segmented__btn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 1.5rem;
+    align-items: stretch;
+  }
+
+  @media (min-width: 768px) {
+    .pricing-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .tier-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .tier-name {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .tier-price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.375rem;
+    margin-bottom: 0.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .price__amount {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+  }
+
+  .price__unit {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  .tier-desc {
+    color: var(--text-secondary);
+    margin-bottom: 1.25rem;
+  }
+
+  .tier-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    margin-bottom: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-subtle);
+    flex-grow: 1;
+  }
+
+  .tier-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    color: var(--text-primary);
+  }
+
+  .tier-list .material-symbols-outlined {
+    color: var(--text-success);
+    font-size: 18px;
+    margin-top: 2px;
+  }
+
+  .faq-list {
+    max-width: 768px;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .faq-item {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .faq-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 52px;
+    padding: 0.875rem 1.25rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-summary:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+    border-radius: var(--radius-lg);
+  }
+
+  .faq-chevron {
+    color: var(--text-secondary);
+    transition: transform var(--transition-fast);
+  }
+
+  .faq-item[open] .faq-chevron {
+    transform: rotate(180deg);
+  }
+
+  .faq-body {
+    padding: 0 1.25rem 1.125rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 0.875rem;
+  }
+
+  .cta-card {
+    max-width: 38rem;
+    margin-inline: auto;
+    text-align: left;
+  }
+
+  .cta-form {
+    margin-top: 1.5rem;
+  }
+
+  .cta-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    align-items: stretch;
+  }
+
+  @media (min-width: 640px) {
+    .cta-row {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+
+    .cta-row .input-group {
+      flex: 1 1 auto;
+    }
+
+    .cta-submit {
+      margin-top: 1.75rem;
+    }
+  }
+
+  .site-footer {
+    background-color: var(--bg-secondary);
+    border-top: 1px solid var(--border-default);
+    padding-top: 3.5rem;
+    padding-bottom: 2rem;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 2rem;
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  @media (min-width: 768px) {
+    .footer-grid {
+      grid-template-columns: minmax(0, 1.5fr) repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .footer-blurb {
+    margin-top: 0.75rem;
+    color: var(--text-secondary);
+    max-width: 30ch;
+  }
+
+  .footer-col-title {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.75rem;
+  }
+
+  .footer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .footer-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    color: var(--text-secondary);
+  }
+
+  .footer-links a:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .footer-links a:hover {
+      color: var(--primary-text);
+    }
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.5rem;
+    color: var(--text-secondary);
+    font-size: 0.8125rem;
+  }
+
+  .footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .footer-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 32px;
+  }
+
+  .social-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    min-height: 36px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-default);
+    color: var(--text-secondary);
+  }
+
+  .social-link:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
 }
-/* ===== Testimonials ===== */
-.quotes__grid{display:flex;flex-direction:column;gap:var(--spacing-gap)}
-@media(min-width:768px){.quotes__grid{flex-direction:row}.quotes__grid>.card{flex:1 1 0}}
-.quote__icon{color:var(--primary);font-size:1.75rem}
-.quote__text{margin-top:var(--space-3);color:var(--text-primary);font-size:var(--text-lg)}
-.quote__divider{width:100%;border:none;border-top:1px solid var(--border-subtle);margin-block:var(--space-4)}
-.quote__author{display:flex;align-items:center;gap:var(--space-3)}
-.quote__avatar{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--primary-tint-bg);border:1px solid var(--primary-tint-border);color:var(--primary)}
-.quote__name{font-weight:600;font-size:var(--text-sm)}
-.quote__role{color:var(--text-secondary);font-size:var(--text-sm)}
-/* ===== Pricing ===== */
-.pricing__grid{display:flex;flex-direction:column;gap:var(--spacing-gap)}
-@media(min-width:768px){.pricing__grid{flex-direction:row;align-items:stretch}.pricing__grid>.card{flex:1 1 0}}
-.pricing__flag{position:absolute;top:-13px;left:50%;transform:translateX(-50%)}
-.pricing__price{font-size:var(--text-3xl);font-weight:700;margin-top:var(--space-3)}
-.pricing__per{color:var(--text-secondary);font-size:var(--text-sm);font-weight:400}
-.pricing__list{list-style:none;display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-2);margin-block:var(--space-5);width:100%}
-.pricing__list li{display:flex;align-items:center;gap:.5rem;color:var(--text-secondary);font-size:var(--text-sm)}
-.pricing__list .material-symbols-outlined{color:var(--text-success);font-size:1.1rem}
-.pricing__grid .btn{width:100%;margin-top:auto}
-/* ===== FAQ ===== */
-.faq__list{display:flex;flex-direction:column;gap:var(--space-3);max-width:48rem}
-.faq__item{background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-lg);overflow:hidden}
-.faq__item summary{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);width:100%;min-height:44px;padding:var(--space-4) var(--space-5);cursor:pointer;font-weight:600;font-size:var(--text-base);list-style:none;transition:color var(--transition-fast)}
-.faq__item summary::-webkit-details-marker{display:none}
-.faq__item summary:hover{color:var(--primary)}
-.faq__item summary .material-symbols-outlined{transition:transform var(--transition-normal);color:var(--text-secondary);flex-shrink:0}
-.faq__item[open] summary .material-symbols-outlined{transform:rotate(180deg)}
-.faq__body{padding:0 var(--space-5) var(--space-4);color:var(--text-secondary)}
-/* ===== Final CTA ===== */
-.cta-band{background:var(--primary-tint-bg);border-block:1px solid var(--primary-tint-border)}
-.cta-band__inner{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--space-4)}
-.cta-band__sub{color:var(--text-secondary);max-width:52ch}
-.cta-form{width:100%;max-width:34rem;margin-top:var(--space-4)}
-.input-group{display:flex;flex-direction:column;align-items:stretch;gap:var(--space-2);text-align:left}
-.input-group label{font-weight:600;font-size:var(--text-sm)}
-.input-group__row{display:flex;flex-direction:column;gap:var(--space-3)}
-@media(min-width:640px){.input-group__row{flex-direction:row}.input-group__row .input{flex:1}}
-.input{min-height:44px;padding:0 var(--space-3);border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--bg-secondary);color:var(--text-primary);font:400 var(--text-base)/1 var(--font-base);transition:border-color var(--transition-fast),box-shadow var(--transition-fast);width:100%}
-.input::placeholder{color:var(--text-secondary)}
-.input:focus{outline:none;border-color:var(--primary);box-shadow:var(--focus-ring)}
-.input--invalid{border-color:var(--border-error)}
-.input--invalid:focus{box-shadow:0 0 0 3px rgba(255,77,79,.16)}
-.input--valid{border-color:var(--border-success)}
-.input-group__helper{color:var(--text-secondary);font-size:var(--text-sm)}
-.form-feedback{display:flex;align-items:center;gap:.4rem;font-size:var(--text-sm);min-height:1.4rem}
-.form-feedback--error{color:var(--text-error)}
-.form-feedback--success{color:var(--text-success)}
-/* ===== Footer ===== */
-.footer{background:var(--bg-secondary);border-top:1px solid var(--border-subtle)}
-.footer__top{display:flex;flex-direction:column;gap:var(--space-8);padding-block:var(--space-12)}
-@media(min-width:768px){.footer__top{flex-direction:row;align-items:flex-start}.footer__brand{flex:1 1 16rem}}
-.footer__brand{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-3)}
-.footer__brand p{color:var(--text-secondary);font-size:var(--text-sm);max-width:32ch}
-.footer__cols{display:flex;flex-wrap:wrap;gap:var(--space-8);flex:2}
-.footer__col{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-2);min-width:8rem}
-.footer__col h3{font-size:var(--text-sm);text-transform:uppercase;letter-spacing:.05em;color:var(--text-secondary);margin-bottom:var(--space-2)}
-.footer__col a{color:var(--text-secondary);font-size:var(--text-sm);min-height:32px;display:flex;align-items:center}
-.footer__col a:hover{color:var(--primary)}
-.footer__bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-3);padding-block:var(--space-4);border-top:1px solid var(--border-subtle);color:var(--text-secondary);font-size:var(--text-sm)}
-.footer__meta{display:flex;align-items:center;gap:var(--space-4)}
-.footer__meta a{display:flex;align-items:center;gap:.35rem;color:var(--text-secondary)}
-.footer__meta a:hover{color:var(--primary)}
-/* ===== Utilities ===== */
-.reveal{opacity:0;transform:translateY(12px);transition:opacity .4s var(--ease-standard),transform .4s var(--ease-standard)}
-.reveal--in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *,*::before,*::after{animation:none!important;transition:opacity .2s ease!important;transform:none!important}
-  .reveal{opacity:1;transform:none}
+
+@layer utilities {
+  [hidden] {
+    display: none !important;
+  }
+
+  .js-reveal [data-reveal] {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out);
+  }
+
+  .js-reveal [data-reveal].is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @keyframes ant-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *, *::before, *::after {
+      transition: opacity 200ms linear !important;
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+    }
+
+    .js-reveal [data-reveal] {
+      transform: none;
+    }
+
+    .faq-item[open] .faq-chevron,
+    .btn:active,
+    .card--interactive:hover {
+      transform: none;
+    }
+  }
 }
-@media (prefers-reduced-transparency:reduce){.header{backdrop-filter:none}}
-@media (prefers-contrast:more){.card,.faq__item{border-color:var(--text-secondary)}}
 </style>
+<style id="pd-icon-fix">.material-symbols-outlined{font-family:'Material Symbols Outlined'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 
-<header class="header">
-  <div class="container">
-    <nav class="nav" aria-label="Primary">
-      <a class="nav__brand" href="#top"><span class="material-symbols-outlined" aria-hidden="true">deployed_code</span>AntOps</a>
-      <div class="nav__links">
-        <a href="#features">Features</a>
-        <a href="#how">How It Works</a>
-        <a href="#pricing">Pricing</a>
-        <a href="#faq">FAQ</a>
-      </div>
-      <div class="nav__actions">
-        <button class="nav__toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark theme">
-          <span class="material-symbols-outlined" id="theme-icon" aria-hidden="true">dark_mode</span>
-        </button>
-        <a class="btn btn--primary nav__cta" href="#cta">Get started</a>
-        <button class="nav__menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-panel" aria-label="Open menu">
-          <span class="material-symbols-outlined" aria-hidden="true">menu</span>
-        </button>
-      </div>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="#main-content">
+      <span class="brand__mark" aria-hidden="true">
+        <span class="material-symbols-outlined">hub</span>
+      </span>
+      <span>AntOps</span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="Primary">
+      <a class="nav-link" href="#features">Features</a>
+      <a class="nav-link" href="#how-it-works">How It Works</a>
+      <a class="nav-link" href="#pricing">Pricing</a>
+      <a class="nav-link" href="#faq">FAQ</a>
     </nav>
+
+    <div class="header-actions">
+      <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+        <span id="theme-icon" class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="btn btn--primary header-cta" href="#cta">Get started</a>
+      <button id="menu-toggle" class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open navigation menu">
+        <span id="menu-icon" class="material-symbols-outlined" aria-hidden="true">menu</span>
+      </button>
+    </div>
   </div>
-  <div class="mobile-panel" id="mobile-panel">
-    <a href="#features">Features</a>
-    <a href="#how">How It Works</a>
-    <a href="#pricing">Pricing</a>
-    <a href="#faq">FAQ</a>
-    <a href="#cta">Get started</a>
-  </div>
+
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+    <div class="mobile-nav__list">
+      <a class="mobile-nav__link" href="#features">Features</a>
+      <a class="mobile-nav__link" href="#how-it-works">How It Works</a>
+      <a class="mobile-nav__link" href="#pricing">Pricing</a>
+      <a class="mobile-nav__link" href="#faq">FAQ</a>
+      <a class="btn btn--primary mobile-nav__cta" href="#cta">Get started</a>
+    </div>
+  </nav>
 </header>
 
-<main id="main">
-  <!-- Hero -->
-  <section class="hero" id="top" aria-labelledby="hero-title">
-    <div class="container hero__row">
-      <div class="hero__copy">
-        <span class="badge">New · AntOps 2.0 is generally available</span>
-        <h1 id="hero-title">Run every operation from one console</h1>
-        <p class="hero__sub">AntOps unifies incident queues, deployment pipelines, and audit trails into a single dense workspace built for enterprise platform teams.</p>
-        <div class="hero__ctas">
+<main id="main-content">
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="badge badge--primary">Enterprise Operations Console</span>
+        <h1 id="hero-heading" class="hero-title">Ship verified releases across every cluster</h1>
+        <p class="hero-sub">Centralize rollout gates, audit logs, and service quotas inside one typed control plane built for platform teams.</p>
+        <div class="hero-actions">
           <a class="btn btn--primary" href="#cta">Start free trial</a>
-          <a class="btn" href="#pricing">Book a demo</a>
+          <a class="btn btn--default" href="#how-it-works">Book a demo</a>
         </div>
-        <p class="hero__trust">No credit card · 14-day trial · SOC 2 Type II certified</p>
       </div>
-      <div class="hero__visual">
-        <div class="card console" aria-label="AntOps console preview">
-          <div class="console__head">
-            <span class="console__title">Production · Service health</span>
-            <span class="badge badge--success">All systems nominal</span>
+
+      <div class="console-shell" aria-label="AntOps production rollout queue preview">
+        <div class="console-head">
+          <span class="console-title">Production Rollout Queue</span>
+          <span class="badge badge--success">Cluster Synced</span>
+        </div>
+        <div class="console-toolbar">
+          <div class="console-search" aria-hidden="true">
+            <span class="material-symbols-outlined">search</span>
+            <span>Filter service or region</span>
           </div>
-          <div class="console__toolbar">
-            <span class="console__search"><span class="material-symbols-outlined" aria-hidden="true">search</span>Filter services…</span>
-            <span class="badge">us-east-1</span>
-          </div>
-          <div class="console__table-wrap">
-            <table class="console__table">
-              <thead><tr><th>Service</th><th>Latency p99</th><th>Error rate</th><th>Status</th></tr></thead>
-              <tbody>
-                <tr><td>payments-api</td><td class="console__mono">182 ms</td><td class="console__mono">0.02%</td><td><span class="badge badge--success">Healthy</span></td></tr>
-                <tr><td>search-indexer</td><td class="console__mono">240 ms</td><td class="console__mono">0.11%</td><td><span class="badge badge--success">Healthy</span></td></tr>
-                <tr><td>notify-worker</td><td class="console__mono">1.4 s</td><td class="console__mono">2.31%</td><td><span class="badge badge--error">Degraded</span></td></tr>
-                <tr><td>billing-sync</td><td class="console__mono">96 ms</td><td class="console__mono">0.00%</td><td><span class="badge badge--success">Healthy</span></td></tr>
-              </tbody>
-            </table>
-          </div>
+          <span class="console-meta">4 active pipelines</span>
+        </div>
+        <div class="console-table-wrap">
+          <table class="console-table">
+            <thead>
+              <tr>
+                <th scope="col">Service</th>
+                <th scope="col">Region</th>
+                <th scope="col">Gate Status</th>
+                <th scope="col">p99 Latency</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="mono-id">auth-gateway</span></td>
+                <td>us-east-1</td>
+                <td><span class="badge badge--success">Approved</span></td>
+                <td>18 ms</td>
+              </tr>
+              <tr>
+                <td><span class="mono-id">billing-ledger</span></td>
+                <td>eu-central-1</td>
+                <td><span class="badge badge--success">Approved</span></td>
+                <td>42 ms</td>
+              </tr>
+              <tr>
+                <td><span class="mono-id">edge-router</span></td>
+                <td>ap-south-1</td>
+                <td><span class="badge badge--success">Approved</span></td>
+                <td>12 ms</td>
+              </tr>
+              <tr>
+                <td><span class="mono-id">search-indexer</span></td>
+                <td>us-west-2</td>
+                <td><span class="badge badge--error">Blocked</span></td>
+                <td>194 ms</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Features -->
-  <section class="section" id="features" aria-labelledby="features-title">
+  <section id="features" class="section" aria-labelledby="features-heading">
     <div class="container">
-      <div class="section__head">
-        <h2 id="features-title">Built for the work platform teams actually do</h2>
-        <p class="section__lead">Dense tables, composable workflows, and audit-grade controls in one consistent interface.</p>
+      <div class="section-head">
+        <h2 id="features-heading" class="section-title">Built for high-volume operational rigor</h2>
+        <p class="section-sub">Typed schemas, automated policy checks, and immutable event trails keep every production release predictable.</p>
       </div>
-      <div class="features__grid">
-        <article class="card card--interactive reveal">
-          <span class="feature__icon"><span class="material-symbols-outlined" aria-hidden="true">table_chart</span></span>
-          <h3>Operational data grids</h3>
-          <p>Sortable, filterable tables over 40+ resource types with saved views, bulk actions, and CSV export. Render 50,000 rows without pagination lag.</p>
-          <a class="card__link" href="#cta">Learn more<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
+      <div class="features-grid">
+        <article class="card card--interactive" data-reveal>
+          <div class="feature-icon" aria-hidden="true">
+            <span class="material-symbols-outlined">table_chart</span>
+          </div>
+          <h3 class="feature-title">Structured Audit Tables</h3>
+          <p class="feature-desc">Inspect deployment diffs, approval timestamps, and owner records in dense filterable grids with instant CSV export.</p>
+          <a class="feature-link" href="#cta">
+            <span>Learn more</span>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </a>
         </article>
-        <article class="card card--interactive reveal">
-          <span class="feature__icon"><span class="material-symbols-outlined" aria-hidden="true">bolt</span></span>
-          <h3>Automated runbooks</h3>
-          <p>Turn runbook steps into one-click actions with approval gates. Teams cut median incident resolution from 47 to 12 minutes in the first quarter.</p>
-          <a class="card__link" href="#cta">Learn more<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
+
+        <article class="card card--interactive" data-reveal>
+          <div class="feature-icon" aria-hidden="true">
+            <span class="material-symbols-outlined">bolt</span>
+          </div>
+          <h3 class="feature-title">Automated Gate Policies</h3>
+          <p class="feature-desc">Enforce latency thresholds, canary error budgets, and regional freeze windows before traffic shifts to new builds.</p>
+          <a class="feature-link" href="#cta">
+            <span>Learn more</span>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </a>
         </article>
-        <article class="card card--interactive reveal">
-          <span class="feature__icon"><span class="material-symbols-outlined" aria-hidden="true">verified_user</span></span>
-          <h3>Audit and access control</h3>
-          <p>Every action is logged with actor, timestamp, and diff. Role-based access maps to your SAML groups, so least-privilege is the default, not a project.</p>
-          <a class="card__link" href="#cta">Learn more<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
+
+        <article class="card card--interactive" data-reveal>
+          <div class="feature-icon" aria-hidden="true">
+            <span class="material-symbols-outlined">verified_user</span>
+          </div>
+          <h3 class="feature-title">Scoped Access Control</h3>
+          <p class="feature-desc">Map SAML groups directly to environment roles with time-bound elevation and cryptographic action signing.</p>
+          <a class="feature-link" href="#cta">
+            <span>Learn more</span>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </a>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- How it works -->
-  <section class="section" id="how" aria-labelledby="how-title">
+  <section id="how-it-works" class="section section--surface" aria-labelledby="how-heading">
     <div class="container">
-      <div class="section__head">
-        <h2 id="how-title">From signup to first deploy in an afternoon</h2>
-        <p class="section__lead">Three steps, no professional services engagement required.</p>
+      <div class="section-head">
+        <h2 id="how-heading" class="section-title">From cluster connection to verified rollout</h2>
+        <p class="section-sub">Deploy a lightweight collector and enforce deterministic release gates in three straightforward steps.</p>
       </div>
-      <div class="steps__row">
-        <div class="step reveal">
-          <span class="step__num">1</span>
-          <h3>Connect your stack</h3>
-          <p>Link AWS, GCP, or Azure plus your CI system with read-only credentials. Discovery finishes in under 10 minutes.</p>
-        </div>
-        <div class="step reveal">
-          <span class="step__num">2</span>
-          <h3>Map teams and roles</h3>
-          <p>Import groups from Okta or Entra ID. AntOps assigns default roles that your admins can refine per service.</p>
-        </div>
-        <div class="step reveal">
-          <span class="step__num">3</span>
-          <h3>Automate the routine</h3>
-          <p>Pick from 60+ runbook templates for rollbacks, scaling, and key rotation, then tune thresholds to your SLOs.</p>
-        </div>
+      <ol class="steps-list">
+        <li class="step-item" data-reveal>
+          <div class="step-head">
+            <span class="step-num">1</span>
+            <span class="material-symbols-outlined step-icon" aria-hidden="true">schema</span>
+          </div>
+          <h3 class="step-title">Connect cluster agents</h3>
+          <p class="step-desc">Deploy the read-only collector in Kubernetes or bare metal using a single signed Helm manifest.</p>
+        </li>
+        <li class="step-item" data-reveal>
+          <div class="step-head">
+            <span class="step-num">2</span>
+            <span class="material-symbols-outlined step-icon" aria-hidden="true">rule</span>
+          </div>
+          <h3 class="step-title">Define rollout rules</h3>
+          <p class="step-desc">Set error-rate ceilings, quorum reviewers, and staged traffic percentages per environment.</p>
+        </li>
+        <li class="step-item" data-reveal>
+          <div class="step-head">
+            <span class="step-num">3</span>
+            <span class="material-symbols-outlined step-icon" aria-hidden="true">shield</span>
+          </div>
+          <h3 class="step-title">Verify every release</h3>
+          <p class="step-desc">Monitor live p99 telemetry and roll back automatically if any service breaches policy.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="testimonials" class="section" aria-labelledby="testimonials-heading">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="testimonials-heading" class="section-title">Trusted by platform engineering leaders</h2>
+        <p class="section-sub">Production teams rely on AntOps to standardize change control across hundreds of microservices.</p>
+      </div>
+      <div class="bento-quotes">
+        <article class="card card--tint bento-quotes__lead" data-reveal>
+          <div>
+            <span class="material-symbols-outlined quote-icon" aria-hidden="true">format_quote</span>
+            <blockquote class="quote-text">"AntOps cut our release approval time from 45 minutes to under 6 minutes while giving security auditors an immutable ledger for every production deploy."</blockquote>
+          </div>
+          <div>
+            <div class="quote-divider" aria-hidden="true"></div>
+            <div class="quote-author">
+              <span class="avatar-monogram" aria-hidden="true">RK</span>
+              <div>
+                <div class="author-name">Rohan Kulkarni</div>
+                <div class="author-role">VP of Infrastructure, FinClear Systems</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-reveal>
+          <span class="material-symbols-outlined quote-icon" aria-hidden="true">format_quote</span>
+          <blockquote class="quote-text">"Having dense quota tables and automated p99 gates in one console ended our reliance on fragile release scripts."</blockquote>
+          <div class="quote-divider" aria-hidden="true"></div>
+          <div class="quote-author">
+            <span class="avatar-monogram" aria-hidden="true">ML</span>
+            <div>
+              <div class="author-name">Mei Lin</div>
+              <div class="author-role">Principal SRE, CargoPulse</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card card--strong" data-reveal>
+          <span class="material-symbols-outlined quote-icon" aria-hidden="true">format_quote</span>
+          <blockquote class="quote-text">"SAML group mapping worked out of the box and saved three weeks of internal tooling maintenance."</blockquote>
+          <div class="quote-divider" aria-hidden="true"></div>
+          <div class="quote-author">
+            <span class="avatar-monogram" aria-hidden="true">AP</span>
+            <div>
+              <div class="author-name">Anna Petrov</div>
+              <div class="author-role">Head of Platform, Northgrid Cloud</div>
+            </div>
+          </div>
+        </article>
       </div>
     </div>
   </section>
 
-  <!-- Testimonials -->
-  <section class="section" id="testimonials" aria-labelledby="quotes-title">
+  <section id="pricing" class="section section--surface" aria-labelledby="pricing-heading">
     <div class="container">
-      <div class="section__head">
-        <h2 id="quotes-title">Trusted by teams running critical infrastructure</h2>
+      <div class="section-head section-head--center">
+        <h2 id="pricing-heading" class="section-title">Predictable plans for every release scale</h2>
+        <p class="section-sub">Start with core cluster visibility for free, then add policy automation and compliance retention as your team grows.</p>
       </div>
-      <div class="quotes__grid">
-        <article class="card reveal">
-          <span class="material-symbols-outlined quote__icon" aria-hidden="true">format_quote</span>
-          <p class="quote__text">We replaced three internal tools with AntOps. On-call handoffs now take five minutes instead of a full meeting.</p>
-          <hr class="quote__divider">
-          <div class="quote__author">
-            <span class="quote__avatar"><span class="material-symbols-outlined" aria-hidden="true">person</span></span>
-            <div><div class="quote__name">Priya Ramanathan</div><div class="quote__role">Director of Platform Engineering, Meridian Logistics</div></div>
-          </div>
-        </article>
-        <article class="card reveal">
-          <span class="material-symbols-outlined quote__icon" aria-hidden="true">format_quote</span>
-          <p class="quote__text">The audit trail sold our compliance team in one demo. Every production change now has a paper trail by default.</p>
-          <hr class="quote__divider">
-          <div class="quote__author">
-            <span class="quote__avatar"><span class="material-symbols-outlined" aria-hidden="true">person</span></span>
-            <div><div class="quote__name">Tomasz Kowalczyk</div><div class="quote__role">VP of Infrastructure, Northbank Financial</div></div>
-          </div>
-        </article>
-        <article class="card reveal">
-          <span class="material-symbols-outlined quote__icon" aria-hidden="true">format_quote</span>
-          <p class="quote__text">Runbook automation paid for itself in the first month. Our error budget burn dropped 38% quarter over quarter.</p>
-          <hr class="quote__divider">
-          <div class="quote__author">
-            <span class="quote__avatar"><span class="material-symbols-outlined" aria-hidden="true">person</span></span>
-            <div><div class="quote__name">Amara Osei</div><div class="quote__role">SRE Lead, Fieldnote Health</div></div>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
 
-  <!-- Pricing -->
-  <section class="section" id="pricing" aria-labelledby="pricing-title">
-    <div class="container">
-      <div class="section__head">
-        <h2 id="pricing-title">Pricing that scales with your team</h2>
-        <p class="section__lead">Start free, upgrade when you need SSO and audit retention. All plans include unlimited services.</p>
+      <div class="billing-switch-wrap">
+        <div class="segmented" role="radiogroup" aria-label="Billing interval">
+          <button id="bill-monthly" class="segmented__btn" type="button" role="radio" aria-checked="true">Monthly</button>
+          <button id="bill-annual" class="segmented__btn" type="button" role="radio" aria-checked="false">Annual (Save 20%)</button>
+        </div>
       </div>
-      <div class="pricing__grid">
-        <article class="card reveal">
-          <h3>Starter</h3>
-          <p class="pricing__price">$0 <span class="pricing__per">/ user / month</span></p>
-          <ul class="pricing__list">
-            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Up to 5 team members</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Core dashboards and alerting</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>7-day audit retention</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Community support</li>
+
+      <div class="pricing-grid" aria-live="polite">
+        <article class="card" data-reveal>
+          <div class="tier-head">
+            <h3 class="tier-name">Starter</h3>
+          </div>
+          <div class="tier-price">
+            <span class="price__amount">$0</span>
+            <span class="price__unit">per user / mo</span>
+          </div>
+          <p class="tier-desc">Core deployment visibility for early-stage engineering teams.</p>
+          <ul class="tier-list">
+            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span>Up to 3 connected clusters</span></li>
+            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span>7-day searchable audit log</span></li>
+            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span>Community forum support</span></li>
           </ul>
-          <a class="btn" href="#cta">Start free</a>
+          <a class="btn btn--default btn--full" href="#cta">Start free</a>
         </article>
-        <article class="card card--featured reveal">
-          <span class="badge pricing__flag">Most popular</span>
-          <h3>Business</h3>
-          <p class="pricing__price">$29 <span class="pricing__per">/ user / month</span></p>
-          <ul class="pricing__list">
-            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Unlimited team members</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Runbook automation with approvals</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>SAML SSO and SCIM provisioning</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>1-year audit retention</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>99.9% uptime SLA</li>
-          </ul>
-          <a class="btn btn--primary" href="#cta">Start free trial</a>
-        </article>
-        <article class="card reveal">
-          <h3>Enterprise</h3>
-          <p class="pricing__price">Custom <span class="pricing__per">annual agreement</span></p>
-          <ul class="pricing__list">
-            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>EU or US data residency</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Unlimited audit retention</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Dedicated support engineer</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>99.99% uptime SLA</li>
-          </ul>
-          <a class="btn" href="#cta">Contact sales</a>
-        </article>
-      </div>
-    </div>
-  </section>
 
-  <!-- FAQ -->
-  <section class="section" id="faq" aria-labelledby="faq-title">
-    <div class="container">
-      <div class="section__head">
-        <h2 id="faq-title">Frequently asked questions</h2>
-      </div>
-      <div class="faq__list">
-        <details class="faq__item">
-          <summary>Does AntOps support SSO and SAML?<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary>
-          <div class="faq__body">Yes. Business and Enterprise plans include SAML 2.0 SSO with Okta, Entra ID, and Google Workspace, plus SCIM user provisioning. Role mappings sync automatically from your identity provider groups.</div>
-        </details>
-        <details class="faq__item">
-          <summary>Where is our data hosted?<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary>
-          <div class="faq__body">You choose US or EU residency at workspace creation. Enterprise plans can pin storage to a specific region, and all data is encrypted at rest with AES-256 and in transit with TLS 1.3.</div>
-        </details>
-        <details class="faq__item">
-          <summary>How do we migrate from our current tooling?<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary>
-          <div class="faq__body">AntOps imports dashboards, alert rules, and runbooks from common monitoring and ticketing tools through a guided wizard. Most teams complete migration in under a week, and our team reviews the plan with you at no charge.</div>
-        </details>
-        <details class="faq__item">
-          <summary>What support response times do you guarantee?<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary>
-          <div class="faq__body">Business plans include a 4-business-hour first response. Enterprise plans add a named support engineer with a 1-hour response for severity-one incidents, 24 hours a day, 365 days a year.</div>
-        </details>
-        <details class="faq__item">
-          <summary>What uptime do you commit to?<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary>
-          <div class="faq__body">Business carries a 99.9% monthly uptime SLA and Enterprise 99.99%, both backed by service credits. Our live status page publishes 90 days of history and post-incident reports.</div>
-        </details>
-        <details class="faq__item">
-          <summary>How does billing work as we grow?<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary>
-          <div class="faq__body">You pay per active user per month, prorated to the day. Annual agreements receive two months free, and you can move between plans at any time without losing data or configuration.</div>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <!-- Final CTA -->
-  <section class="section cta-band" id="cta" aria-labelledby="cta-title">
-    <div class="container cta-band__inner">
-      <h2 id="cta-title">Get your workspace in minutes</h2>
-      <p class="cta-band__sub">Enter your work email and we will send a link to your new AntOps workspace, preloaded with a sample environment.</p>
-      <form class="card cta-form" id="cta-form" novalidate>
-        <div class="input-group">
-          <label for="cta-email">Work email</label>
-          <div class="input-group__row">
-            <input class="input" id="cta-email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required aria-describedby="cta-helper cta-feedback">
-            <button class="btn btn--primary" id="cta-submit" type="submit"><span class="material-symbols-outlined" id="cta-btn-icon" aria-hidden="true" hidden>progress_activity</span><span id="cta-btn-text">Send my link</span></button>
+        <article class="card card--featured" data-reveal>
+          <div class="tier-head">
+            <h3 class="tier-name">Business</h3>
+            <span class="badge badge--primary">Most popular</span>
           </div>
-          <p class="input-group__helper" id="cta-helper">We only use this to create your workspace. No marketing emails.</p>
-          <p class="form-feedback" id="cta-feedback" role="status" aria-live="polite"></p>
-        </div>
-      </form>
+          <div class="tier-price">
+            <span id="business-price" class="price__amount" data-monthly="$29" data-annual="$23">$29</span>
+            <span id="business-unit" class="price__unit">per user / mo</span>
+          </div>
+          <p class="tier-desc">Automated policy gates and enterprise SSO for growing platform orgs.</p>
+          <ul class="tier-list">
+            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span>Unlimited clusters and pipelines</span></li>
+            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span>SAML 2.0 SSO and role scoping</span></li>
+            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span>1-year immutable audit retention</span></li>
+          </ul>
+          <a class="btn btn--primary btn--full" href="#cta">Start 14-day trial</a>
+        </article>
+
+        <article class="card" data-reveal>
+          <div class="tier-head">
+            <h3 class="tier-name">Enterprise</h3>
+          </div>
+          <div class="tier-price">
+            <span class="price__amount">Custom</span>
+            <span class="price__unit">annual contract</span>
+          </div>
+          <p class="tier-desc">Dedicated single-tenant isolation with contractual uptime guarantees.</p>
+          <ul class="tier-list">
+            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span>Dedicated regional control plane</span></li>
+            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span>7-year compliance archive export</span></li>
+            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span>99.99% SLA and 24/7 escalation</span></li>
+          </ul>
+          <a class="btn btn--default btn--full" href="#cta">Contact sales</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="section" aria-labelledby="faq-heading">
+    <div class="container">
+      <div class="section-head section-head--center">
+        <h2 id="faq-heading" class="section-title">Frequently asked questions</h2>
+        <p class="section-sub">Technical details on identity federation, residency, migration, and support commitments.</p>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Which SSO and SAML identity providers are supported?</span>
+            <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-body">AntOps supports SAML 2.0 and OIDC federation with Okta, Microsoft Entra ID, Google Workspace, and Ping Identity, including automated SCIM group provisioning.</div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Where can we pin regional data residency for audit logs?</span>
+            <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-body">You can pin control-plane metadata and audit logs to US East, Frankfurt EU, or Singapore APAC storage regions with zero cross-region replication.</div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>How fast can we migrate existing CI/CD rollout pipelines?</span>
+            <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-body">Our CLI imports GitHub Actions, GitLab CI, and Argo Rollouts manifests into typed AntOps policy definitions in under 15 minutes without pausing active deployments.</div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>What support SLAs come with Business and Enterprise plans?</span>
+            <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-body">Business includes 4-hour business-day response targets. Enterprise provides 24/7 PagerDuty escalation with a 15-minute critical incident SLA and a dedicated solutions architect.</div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>What uptime SLA does the AntOps control plane carry?</span>
+            <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-body">Enterprise plans carry a financially backed 99.99% availability SLA. Cluster agents fail open during network partitions so your runtime traffic is never interrupted.</div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>How does seat-based billing handle mid-cycle team changes?</span>
+            <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-body">Seats added mid-month are prorated automatically to the day, and deactivated user accounts never count toward your active billing quota.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="cta" class="section section--tint" aria-labelledby="cta-heading">
+    <div class="container">
+      <div class="card cta-card">
+        <h2 id="cta-heading" class="section-title">Provision your workspace in minutes</h2>
+        <p class="section-sub">Enter your work email to receive a direct onboarding link and sandbox cluster token.</p>
+        <form id="cta-form" class="cta-form" novalidate>
+          <div class="cta-row">
+            <div class="input-group">
+              <label class="input-label" for="work-email">Work email</label>
+              <input id="work-email" class="input-control" name="email" type="email" autocomplete="email" placeholder="alex@company.com" aria-describedby="email-helper cta-status" required>
+              <span id="email-helper" class="input-helper">14-day full-featured trial. No card required.</span>
+            </div>
+            <button id="cta-submit" class="btn btn--primary cta-submit" type="submit">
+              <span class="material-symbols-outlined btn__spinner" aria-hidden="true">progress_activity</span>
+              <span id="cta-btn-label">Get workspace link</span>
+            </button>
+          </div>
+          <div id="cta-status" class="form-status" aria-live="polite"></div>
+        </form>
+      </div>
     </div>
   </section>
 </main>
 
-<footer class="footer">
+<footer class="site-footer">
   <div class="container">
-    <div class="footer__top">
-      <div class="footer__brand">
-        <a class="nav__brand" href="#top"><span class="material-symbols-outlined" aria-hidden="true">deployed_code</span>AntOps</a>
-        <p>The operations console for enterprise platform teams. Built with Ant Design principles.</p>
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="#main-content">
+          <span class="brand__mark" aria-hidden="true">
+            <span class="material-symbols-outlined">hub</span>
+          </span>
+          <span>AntOps</span>
+        </a>
+        <p class="footer-blurb">Deterministic release gates, audit tables, and access controls for enterprise platform teams.</p>
       </div>
-      <div class="footer__cols">
-        <div class="footer__col">
-          <h3>Product</h3>
-          <a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#">Changelog</a><a href="#">Status</a>
-        </div>
-        <div class="footer__col">
-          <h3>Company</h3>
-          <a href="#">About</a><a href="#">Careers</a><a href="#">Customers</a><a href="#">Press kit</a>
-        </div>
-        <div class="footer__col">
-          <h3>Resources</h3>
-          <a href="#">Documentation</a><a href="#">API reference</a><a href="#">Runbook library</a><a href="#">Community</a>
-        </div>
-        <div class="footer__col">
-          <h3>Legal</h3>
-          <a href="#">Privacy</a><a href="#">Terms</a><a href="#">Security</a><a href="#">DPA</a>
-        </div>
+
+      <div>
+        <div class="footer-col-title">Product</div>
+        <ul class="footer-links">
+          <li><a href="#features">Audit Tables</a></li>
+          <li><a href="#features">Gate Policies</a></li>
+          <li><a href="#how-it-works">Cluster Agent</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Resources</div>
+        <ul class="footer-links">
+          <li><a href="#faq">Documentation</a></li>
+          <li><a href="#faq">SAML Setup Guide</a></li>
+          <li><a href="#faq">Migration CLI</a></li>
+          <li><a href="#cta">Sandbox Access</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Company</div>
+        <ul class="footer-links">
+          <li><a href="#testimonials">Customers</a></li>
+          <li><a href="#cta">Contact Sales</a></li>
+          <li><a href="#faq">Support SLA</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Legal</div>
+        <ul class="footer-links">
+          <li><a href="#faq">Privacy Policy</a></li>
+          <li><a href="#faq">Terms of Service</a></li>
+          <li><a href="#faq">Security Posture</a></li>
+        </ul>
       </div>
     </div>
-    <div class="footer__bottom">
-      <span>© 2026 AntOps Systems, Inc. All rights reserved.</span>
-      <div class="footer__meta">
-        <a href="mailto:hello@antops.example"><span class="material-symbols-outlined" aria-hidden="true">mail</span>Contact</a>
-        <a href="#"><span class="material-symbols-outlined" aria-hidden="true">language</span>English</a>
+
+    <div class="footer-bottom">
+      <span>© 2026 AntOps Inc. All rights reserved.</span>
+      <div class="footer-meta">
+        <a class="footer-meta-item" href="mailto:security@antops.example">
+          <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+          <span>security@antops.example</span>
+        </a>
+        <span class="footer-meta-item">
+          <span class="material-symbols-outlined" aria-hidden="true">language</span>
+          <span>English (US)</span>
+        </span>
+        <a class="social-link" href="#cta" aria-label="AntOps on GitHub">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.36 6.84 9.71.5.09.68-.22.68-.49 0-.24-.01-1.04-.01-1.89-2.78.62-3.37-1.21-3.37-1.21-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.36-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.25 10.25 0 0 0 22 12.23C22 6.58 17.52 2 12 2z"/></svg>
+        </a>
       </div>
     </div>
   </div>
 </footer>
 
 <script>
-(function(){
-  "use strict";
-  /* Theme toggle */
-  var root=document.documentElement,toggle=document.getElementById("theme-toggle"),icon=document.getElementById("theme-icon");
-  function applyTheme(t){
-    root.dataset.theme=t;
-    var dark=t==="dark";
-    toggle.setAttribute("aria-pressed",String(dark));
-    toggle.setAttribute("aria-label",dark?"Switch to light theme":"Switch to dark theme");
-    icon.textContent=dark?"light_mode":"dark_mode";
-  }
-  applyTheme(root.dataset.theme==="dark"?"dark":"light");
-  toggle.addEventListener("click",function(){
-    var next=root.dataset.theme==="dark"?"light":"dark";
-    try{localStorage.setItem("theme",next)}catch(e){}
-    applyTheme(next);
-  });
+(function () {
+  var root = document.documentElement;
+  var toggleBtn = document.getElementById("theme-toggle");
+  var themeIcon = document.getElementById("theme-icon");
 
-  /* Mobile menu */
-  var menuBtn=document.getElementById("menu-btn"),panel=document.getElementById("mobile-panel");
-  function closeMenu(){panel.classList.remove("mobile-panel--open");menuBtn.setAttribute("aria-expanded","false");menuBtn.setAttribute("aria-label","Open menu")}
-  menuBtn.addEventListener("click",function(){
-    var open=panel.classList.toggle("mobile-panel--open");
-    menuBtn.setAttribute("aria-expanded",String(open));
-    menuBtn.setAttribute("aria-label",open?"Close menu":"Open menu");
-  });
-  panel.addEventListener("click",function(e){if(e.target.closest("a"))closeMenu()});
-  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeMenu()});
-
-  /* Reveal on scroll */
-  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var items=document.querySelectorAll(".reveal");
-  if(reduced||!("IntersectionObserver" in window)){
-    items.forEach(function(el){el.classList.add("reveal--in")});
-  }else{
-    var io=new IntersectionObserver(function(entries){
-      entries.forEach(function(en,i){
-        if(en.isIntersecting){
-          var el=en.target;
-          setTimeout(function(){el.classList.add("reveal--in")},(i%3)*70);
-          io.unobserve(el);
-        }
-      });
-    },{threshold:.15});
-    items.forEach(function(el){io.observe(el)});
+  function syncThemeUI(theme) {
+    var isDark = theme === "dark";
+    root.dataset.theme = theme;
+    root.classList.toggle("dark", isDark);
+    if (toggleBtn) {
+      toggleBtn.setAttribute("aria-pressed", String(isDark));
+      toggleBtn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+    }
+    if (themeIcon) {
+      themeIcon.textContent = isDark ? "light_mode" : "dark_mode";
+    }
   }
 
-  /* CTA form */
-  var form=document.getElementById("cta-form"),email=document.getElementById("cta-email"),
-      feedback=document.getElementById("cta-feedback"),submit=document.getElementById("cta-submit"),
-      btnIcon=document.getElementById("cta-btn-icon"),btnText=document.getElementById("cta-btn-text");
-  var emailRe=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  function setFeedback(msg,type){
-    feedback.textContent=msg;
-    feedback.className="form-feedback"+(type?" form-feedback--"+type:"");
+  syncThemeUI(root.dataset.theme === "dark" ? "dark" : "light");
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", function () {
+      var next = root.dataset.theme === "dark" ? "light" : "dark";
+      try { localStorage.setItem("theme", next); } catch (e) {}
+      syncThemeUI(next);
+    });
   }
-  email.addEventListener("input",function(){
-    email.classList.remove("input--invalid","input--valid");
-    submit.classList.remove("btn--success","btn--error");
-    setFeedback("","");
+})();
+
+(function () {
+  var menuBtn = document.getElementById("menu-toggle");
+  var menuIcon = document.getElementById("menu-icon");
+  var mobileNav = document.getElementById("mobile-nav");
+  if (!menuBtn || !mobileNav) return;
+
+  function setMenuOpen(open) {
+    mobileNav.hidden = !open;
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+    if (menuIcon) menuIcon.textContent = open ? "close" : "menu";
+  }
+
+  menuBtn.addEventListener("click", function () {
+    setMenuOpen(mobileNav.hidden);
   });
-  form.addEventListener("submit",function(e){
+
+  mobileNav.addEventListener("click", function (e) {
+    if (e.target.closest("a")) setMenuOpen(false);
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !mobileNav.hidden) {
+      setMenuOpen(false);
+      menuBtn.focus();
+    }
+  });
+
+  document.addEventListener("click", function (e) {
+    if (!mobileNav.hidden && !mobileNav.contains(e.target) && !menuBtn.contains(e.target)) {
+      setMenuOpen(false);
+    }
+  });
+})();
+
+(function () {
+  var monthlyBtn = document.getElementById("bill-monthly");
+  var annualBtn = document.getElementById("bill-annual");
+  var priceEl = document.getElementById("business-price");
+  var unitEl = document.getElementById("business-unit");
+  if (!monthlyBtn || !annualBtn || !priceEl) return;
+
+  function setIntervalMode(annual) {
+    monthlyBtn.setAttribute("aria-checked", String(!annual));
+    annualBtn.setAttribute("aria-checked", String(annual));
+    priceEl.textContent = annual ? priceEl.dataset.annual : priceEl.dataset.monthly;
+    if (unitEl) {
+      unitEl.textContent = annual ? "per user / mo, billed annually" : "per user / mo";
+    }
+  }
+
+  monthlyBtn.addEventListener("click", function () { setIntervalMode(false); });
+  annualBtn.addEventListener("click", function () { setIntervalMode(true); });
+})();
+
+(function () {
+  var form = document.getElementById("cta-form");
+  var emailInput = document.getElementById("work-email");
+  var submitBtn = document.getElementById("cta-submit");
+  var btnLabel = document.getElementById("cta-btn-label");
+  var statusBox = document.getElementById("cta-status");
+  if (!form || !emailInput || !submitBtn || !statusBox) return;
+
+  function renderStatus(kind, iconName, text) {
+    statusBox.className = "form-status " + (kind === "error" ? "form-status--error" : "form-status--success");
+    statusBox.textContent = "";
+    var icon = document.createElement("span");
+    icon.className = "material-symbols-outlined";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = iconName;
+    var msg = document.createElement("span");
+    msg.textContent = text;
+    statusBox.appendChild(icon);
+    statusBox.appendChild(msg);
+  }
+
+  emailInput.addEventListener("input", function () {
+    emailInput.removeAttribute("aria-invalid");
+    if (statusBox.classList.contains("form-status--error")) {
+      statusBox.textContent = "";
+      statusBox.className = "form-status";
+    }
+  });
+
+  form.addEventListener("submit", function (e) {
     e.preventDefault();
-    var val=email.value.trim();
-    if(!emailRe.test(val)){
-      email.classList.add("input--invalid");
-      submit.classList.add("btn--error");
-      setFeedback("Enter a valid work email, for example you@company.com.","error");
-      email.focus();
+    var val = emailInput.value.trim();
+    var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+    if (!valid) {
+      emailInput.setAttribute("aria-invalid", "true");
+      renderStatus("error", "error", "Enter a valid work email address.");
+      emailInput.focus();
       return;
     }
-    submit.classList.add("btn--loading");
-    submit.setAttribute("aria-busy","true");
-    submit.disabled=true;
-    btnIcon.hidden=false;
-    btnText.textContent="Sending…";
-    setFeedback("","");
-    setTimeout(function(){
-      submit.classList.remove("btn--loading");
-      submit.removeAttribute("aria-busy");
-      btnIcon.hidden=true;
-      if(val.toLowerCase().indexOf("fail@")===0){
-        submit.disabled=false;
-        submit.classList.add("btn--error");
-        btnText.textContent="Try again";
-        email.classList.add("input--invalid");
-        setFeedback("We could not reach that address. Check it and try again.","error");
-      }else{
-        submit.classList.remove("btn--error");
-        submit.classList.add("btn--success");
-        btnText.textContent="Link sent";
-        email.classList.add("input--valid");
-        email.readOnly=true;
-        setFeedback("Check your inbox for your workspace link. It expires in 24 hours.","success");
-      }
-    },1200);
+
+    emailInput.setAttribute("aria-invalid", "false");
+    submitBtn.classList.add("btn--loading");
+    submitBtn.disabled = true;
+    btnLabel.textContent = "Sending link...";
+    statusBox.textContent = "";
+
+    window.setTimeout(function () {
+      submitBtn.classList.remove("btn--loading");
+      submitBtn.disabled = false;
+      btnLabel.textContent = "Get workspace link";
+      renderStatus("success", "check_circle", "Check your inbox for your workspace link.");
+    }, 1100);
   });
+})();
+
+(function () {
+  var items = document.querySelectorAll("[data-reveal]");
+  if (!items.length) return;
+  if (!("IntersectionObserver" in window)) {
+    items.forEach(function (el) { el.classList.add("is-visible"); });
+    return;
+  }
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      var siblings = entry.target.parentElement ? Array.prototype.slice.call(entry.target.parentElement.children) : [];
+      var idx = Math.max(0, siblings.indexOf(entry.target));
+      window.setTimeout(function () {
+        entry.target.classList.add("is-visible");
+      }, Math.min(idx * 50, 200));
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.12 });
+
+  items.forEach(function (el) { observer.observe(el); });
 })();
 </script>
 </body>

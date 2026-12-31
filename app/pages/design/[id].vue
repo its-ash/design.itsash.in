@@ -5,7 +5,18 @@ const id = computed(() => String(route.params.id));
 const library = await useLibrary();
 const meta = computed(() => library.value.index.find((i) => i.id === id.value));
 const { data: promptData } = await useAsyncData(`prompt-${id.value}`, () => fetchPrompt(id.value));
+const { data: commonData } = await useAsyncData('prompt-common', () => fetchCommonPrompt());
 const prompt = computed(() => promptData.value ?? '');
+const commonPrompt = computed(() => commonData.value ?? '');
+const fullPrompt = computed(() =>
+  commonPrompt.value && prompt.value
+    ? `${commonPrompt.value.trim()}\n\n---\n\n${prompt.value.trim()}\n`
+    : prompt.value
+);
+const promptTab = ref<'theme' | 'common' | 'full'>('theme');
+const displayedPrompt = computed(() =>
+  promptTab.value === 'common' ? commonPrompt.value : promptTab.value === 'full' ? fullPrompt.value : prompt.value
+);
 const notFound = computed(() => library.value.index.length > 0 && !meta.value);
 const demoSrc = computed(() => `/data/demos/${id.value}.html`);
 const hasDemo = computed(() => meta.value?.hasDemo ?? false);
@@ -22,14 +33,25 @@ onMounted(() => {
 });
 
 const copied = ref(false);
+const copiedActive = ref(false);
 
 async function copy() {
-  if (!prompt.value) return;
+  if (!fullPrompt.value) return;
   const { copyText } = await import('~/composables/useCopy');
-  const ok = await copyText(prompt.value);
+  const ok = await copyText(fullPrompt.value);
   if (ok) {
     copied.value = true;
     setTimeout(() => (copied.value = false), 1800);
+  }
+}
+
+async function copyActive() {
+  if (!displayedPrompt.value) return;
+  const { copyText } = await import('~/composables/useCopy');
+  const ok = await copyText(displayedPrompt.value);
+  if (ok) {
+    copiedActive.value = true;
+    setTimeout(() => (copiedActive.value = false), 1800);
   }
 }
 
@@ -40,14 +62,12 @@ const escHandler = (e: KeyboardEvent) => {
 onMounted(() => window.addEventListener('keydown', escHandler));
 onUnmounted(() => window.removeEventListener('keydown', escHandler));
 
-const promptSize = computed(() => {
-  const len = prompt.value.length;
-  if (!len) return '';
-  const kb = len / 1024;
-  return `${kb.toFixed(1)} KB`;
-});
-
-const words = computed(() => (prompt.value ? prompt.value.trim().split(/\s+/).length : 0));
+const formatSize = (text: string) => (text ? `${(text.length / 1024).toFixed(1)} KB` : '');
+const countWords = (text: string) => (text ? text.trim().split(/\s+/).length : 0);
+const promptSize = computed(() => formatSize(prompt.value));
+const fullPromptSize = computed(() => formatSize(fullPrompt.value));
+const words = computed(() => countWords(prompt.value));
+const fullWords = computed(() => countWords(fullPrompt.value));
 
 const { siteUrl, siteName } = useRuntimeConfig().public;
 const pageUrl = computed(() => `${siteUrl}/design/${id.value}/`);
@@ -197,19 +217,69 @@ useHead(() => ({
               <dd>{{ meta.era || '-' }}</dd>
             </div>
             <div class="vv__row">
-              <dt>Prompt</dt>
+              <dt>Theme</dt>
               <dd class="mono">{{ promptSize }} &middot; {{ words }} words</dd>
+            </div>
+            <div v-if="commonPrompt" class="vv__row">
+              <dt>Full</dt>
+              <dd class="mono">{{ fullPromptSize }} &middot; {{ fullWords }} words</dd>
             </div>
           </dl>
 
-          <pre class="vv__prompt mono">{{ prompt || 'Prompt is being generated.' }}</pre>
+          <div v-if="commonPrompt" class="vv__prompttabs" role="tablist" aria-label="Prompt section">
+            <button
+              type="button"
+              role="tab"
+              class="vv__tab mono"
+              :class="{ 'vv__tab--on': promptTab === 'theme' }"
+              :aria-selected="promptTab === 'theme'"
+              @click="promptTab = 'theme'"
+            >
+              Theme
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="vv__tab mono"
+              :class="{ 'vv__tab--on': promptTab === 'common' }"
+              :aria-selected="promptTab === 'common'"
+              @click="promptTab = 'common'"
+            >
+              Common
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="vv__tab mono"
+              :class="{ 'vv__tab--on': promptTab === 'full' }"
+              :aria-selected="promptTab === 'full'"
+              @click="promptTab = 'full'"
+            >
+              Full
+            </button>
+          </div>
+
+          <pre class="vv__prompt mono">{{ displayedPrompt || 'Prompt is being generated.' }}</pre>
 
           <div class="vv__actions">
             <button type="button" class="vv__copy" :disabled="!meta.ready" @click="copy">
               <span class="material-symbols-rounded" aria-hidden="true">
                 {{ copied ? 'check' : 'content_copy' }}
               </span>
-              {{ copied ? 'Copied' : 'Copy prompt' }}
+              {{ copied ? 'Copied' : commonPrompt ? 'Copy full prompt' : 'Copy prompt' }}
+            </button>
+            <button
+              v-if="commonPrompt && promptTab !== 'full'"
+              type="button"
+              class="vv__copy-sec mono"
+              :disabled="!displayedPrompt"
+              :aria-label="`Copy ${promptTab} prompt only`"
+              @click="copyActive"
+            >
+              <span class="material-symbols-rounded" aria-hidden="true">
+                {{ copiedActive ? 'check' : 'content_copy' }}
+              </span>
+              {{ copiedActive ? 'Copied' : promptTab === 'theme' ? 'Theme' : 'Common' }}
             </button>
           </div>
         </aside>
@@ -263,7 +333,7 @@ useHead(() => ({
 }
 
 .vv__demourl {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--text-faint);
   white-space: nowrap;
   overflow: hidden;
@@ -298,7 +368,7 @@ useHead(() => ({
   width: 100%;
   min-height: 0;
   border: 0;
-  background: #fff;
+  background: var(--n-light-raised);
 }
 
 .vv__frame--empty {
@@ -353,10 +423,10 @@ useHead(() => ({
 
 .vv__name {
   font-family: var(--font-display);
-  font-size: 2rem;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  line-height: 1.05;
+  font-size: 1.625rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
   text-wrap: balance;
 }
 
@@ -407,24 +477,62 @@ useHead(() => ({
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font-family: var(--font-mono);
-  font-size: 0.7188rem;
-  line-height: 1.7;
+  font-size: 0.75rem;
+  line-height: 1.65;
   color: var(--text-dim);
+}
+
+.vv__prompttabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-muted);
+}
+
+.vv__tab {
+  flex: 1;
+  min-height: 32px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-faint);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    background-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.vv__tab--on {
+  background: var(--bg-raised);
+  color: var(--text);
+  box-shadow: 0 1px 2px var(--shadow-card);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .vv__tab:not(.vv__tab--on):hover {
+    color: var(--text);
+  }
 }
 
 .vv__actions {
   display: flex;
+  gap: 0.5rem;
 }
 
 .vv__copy {
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  width: 100%;
   min-height: 44px;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--accent);
   color: var(--accent-ink);
   font: inherit;
@@ -432,8 +540,47 @@ useHead(() => ({
   font-weight: 600;
   cursor: pointer;
   transition:
-    filter var(--transition-fast),
+    background-color var(--transition-fast),
     transform var(--transition-fast);
+}
+
+.vv__copy-sec {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 44px;
+  padding: 0 0.875rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    background-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.vv__copy-sec .material-symbols-rounded {
+  font-size: 16px;
+}
+
+.vv__copy-sec:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .vv__copy-sec:not(:disabled):hover {
+    color: var(--text);
+    background: var(--bg-hover);
+  }
+}
+
+.vv__copy-sec:not(:disabled):active {
+  transform: scale(0.98);
 }
 
 .vv__copy:disabled {
@@ -443,7 +590,7 @@ useHead(() => ({
 
 @media (hover: hover) and (pointer: fine) {
   .vv__copy:not(:disabled):hover {
-    filter: brightness(1.06);
+    background: var(--accent-hover);
   }
 }
 

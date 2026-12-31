@@ -1,69 +1,37 @@
-# Coding AI Prompt — Apple-Inspired Landing Page (Fictional Brand)
+# THEME: Apple Watch Series 12 Inspired
+> Extends `common.md`. Theme rules override `common.md` on conflict.
 
-## 1. Project Overview
-Build a complete, responsive landing page for a **fictional** consumer-electronics brand. The visual language is inspired by the provided Apple style reference, but you must invent a fictional brand name, product name, logo mark, and all user-facing copy. Never use the real brand name "Apple", its logo, trademarks, or product names (Apple Watch, SF Pro, etc.) anywhere in the page. All copy must be written in English.
+## IDENTITY
+- vibe: Dark gallery stage (`#000000` -> `#111111` surface steps) contrasted with crisp Paper `#ffffff` merchandising cards and precision health/battery telemetry
+- brand: Invent fictional consumer-electronics brand, product name, logo mark, and English copy; forbid "Apple", Apple logo, trademarks, "Apple Watch", or "SF Pro"
 
-Deliverables: separate `index.html`, `style.css`, and `script.js` files. No inline `<script>` blocks beyond a single deferred entry-point reference.
+## TOKENS
+- light: `--color-gallery-black:#000000`; `--color-charcoal-stage:#111111`; `--color-ink:#1d1d1f`; `--color-porcelain:#f5f5f7`; `--color-paper:#ffffff` (use `#fefefe` where near-white needed; do not default light page bg to pure `#ffffff`); `--color-steel:#86868b`; `--color-graphite:#6e6e73`; `--color-control-charcoal:#333336`; `--color-cloud-gray:#e8e8ed`; `--color-apple-blue:#0071e3` (purchase/focus only); `--color-link-blue:#0066cc` (inline links only); `--color-pulse-red:#ff3037` (health metrics only); `--color-vital-green:#00d959` (battery/health metrics only); `--color-signal-orange:#ff791b` (availability badge text); `--color-new-orange:#b64400` (new-item badge text on light); `--color-burnt-badge-wash:#311400` (badge bg); nav glyph icons `#cccccc`, labels 80% white; map to semantic `--primary/--secondary/--bg-*/--text-*/--border-*`
+- dark: `@media (prefers-color-scheme: dark)` and/or `.dark` class; contrast pairing enforced both themes
+- shape: `4px` base unit; scale `4/8/12/16/20/24/28/32/40/48/52/76/80/120/144/208` px; section gap `24px`; card padding `16px`; element gap `4px`; radius: cards `28px`, links `10px`, badges `5px`, inputs `980px`, buttons `9999px`, utility controls `36px`; no drop shadows (hierarchy via `#000000` -> `#111111` surface steps + `28px` corners; single subtle shadow `rgb(245,245,247) 0px -1px 0px 0px` where needed)
+- motion: `--transition-fast`, `--transition-normal`, `--ease-standard`, `--z-dropdown`, `--z-modal`, `--z-toast`
 
-## 2. Architecture & Styling Rules
-- **CSS-First, Zero Inline CSS:** All styling lives in `style.css`. No `style="..."` attributes in HTML. Target elements via class/ID selectors only. Keep HTML semantic and styling-agnostic.
-- **CSS Variables:** Define all tokens in `:root` and theme classes. Required tokens: `--primary`, `--secondary`, `--bg-primary`, `--bg-secondary`, `--text-primary`, `--text-secondary`, `--text-success`, `--text-error`, `--border-default`, `--border-error`, `--border-success`, `--radius-sm`, `--radius-md`, `--radius-lg`, `--shadow-sm`, `--shadow-md`, `--spacing-gap`, `--transition-fast`, `--transition-normal`, `--ease-standard`, `--z-dropdown`, `--z-modal`, `--z-toast`. Map the provided color/spacing/radius tokens onto these variables plus the named brand tokens (e.g. `--color-gallery-black`, `--color-charcoal-stage`, etc.).
-- **Contrast Pairing:** Every light background token pairs with a dark text token; every dark background token pairs with a light text token, in both themes.
-- **Light Mode Background:** Do not default to pure white; use `#fefefe` where near-white is needed.
-- **Dark Mode Mandatory:** Provide dark tokens under `@media (prefers-color-scheme: dark)` and/or a `.dark` class. Theme choice persists via `localStorage`, falling back to `prefers-color-scheme` on first visit. Include a visible toggle with correct `aria-pressed`/`aria-label`.
-- **Flexbox Layout:** Use `display: flex` for all layout structures. Every flex container defaults to `align-items: center` unless explicitly justified. Mobile-first: convert rows to columns on small viewports; no horizontal scrolling.
-- **Framework:** Tailwind CSS (or clean custom CSS via `@layer`/`@apply`) mapping utilities to CSS variables and reusable classes (`.btn`, `.card`, `.input-group`).
-- **Typography & Icons:** Google Fonts only. Use Inter as the substitute for SF Pro Display/Text. Include Google Material Symbols/Icons via `<link>`; forbid raw inline SVGs or local icon files. Bind fonts to `--font-base` (and `--font-display`/`--font-text`).
+## TYPOGRAPHY & ICONS
+- fonts: Google Fonts `Inter` (SF Pro Display/Text substitute) bound to `--font-base` / `--font-display` / `--font-text`
+- scale: Display wt600 at `19/21/28/48/56/64/80px` (`-1.2px` at 80px/84px hero, `-0.576px` at 64px, `-0.28px` at 56px/60px, `-0.144px` at 48px); Text wt400/600 at `10/12/14/17/20/26/34/44px`; nav `12px/400` `-0.12px`; brand `17px/600`; tokens `--text-nav`, `--text-body`, `--text-hero-display`
+- icons: Google Material Symbols/Icons via `<link>`; no inline SVGs or local icon files
 
-## 3. Design Tokens (Apple-Inspired, Fictional Brand)
-Apply the following visual system:
+## COMPONENT OVERRIDES
+- btn: `#0071e3` `9999px` purchase pill (purchase/focus only); `#0066cc` inline text links only
+- card: Black Feature Media Cards (`#000000`, `28px` radius, no shadow); White Merchandising Cards (`#ffffff`, `28px` radius, no shadow, Ink `#1d1d1f` text)
+- other: Control Charcoal `#333336` financing capsule; Pill Select Input (`rgba(255,255,255,0.04)` fill, `1px` `#6e6e73` outline, `#f5f5f7` text, `980px` radius); Availability Badge (`#311400` bg, `#ff791b` text, `5px` radius, `4px 6px` padding)
 
-**Colors:** Gallery Black `#000000`, Charcoal Stage `#111111`, Ink `#1d1d1f`, Porcelain `#f5f5f7`, Paper `#ffffff`, Steel `#86868b`, Graphite `#6e6e73`, Control Charcoal `#333336`, Cloud Gray `#e8e8ed`, Apple Blue `#0071e3` (purchase/focus only), Link Blue `#0066cc` (inline links only), Pulse Red `#ff3037` (health metrics only), Vital Green `#00d959` (battery/health metrics only), Signal Orange `#ff791b` (availability badge text), New Orange `#b64400` (new-item badge text on light), Burnt Badge Wash `#311400` (badge bg).
+## SECTIONS
+- header: Global nav `44px` `#111111`, `12px/400` `-0.12px` 80% white labels, `17px/600` fictional brand name, `#cccccc` glyphs, dark-mode toggle; Local product nav `52px` dark bar, `#f5f5f7` product text, single `#0071e3` purchase pill
+- hero: Full-bleed Gallery Black `#000000`, large isolated hardware render center-right, Porcelain `#f5f5f7` `80px/600` (`84px` lh, `-1.2px` tracking) lower-left headline, floating `#333336` financing capsule with `#0071e3` trailing purchase pill, no borders/shadows
+- features: 3 Black Feature Media Cards (`#000000`, `28px` radius, no shadow), Porcelain `17px/600` copy + product render; `#ff3037` / `#00d959` reserved for quantified health/battery metrics
+- how_it_works: 3 steps in Charcoal Stage `#111111` comparison module (`28px` corners), Porcelain `56px/600` (`60px` lh) lead statement, 3 Gallery Black `#000000` `28px` metric tiles per row (`16px` padding, Steel `#86868b` labels, optional `#00d959`/`#ff3037` values)
+- testimonials: White Merchandising Cards (`#ffffff`, `28px` radius, no shadow, Ink `#1d1d1f` text), avatar placeholder, quote, name, role
+- pricing: 3 tiers in White Merchandising Cards (Ink text), highlighted tier uses `#0071e3` pill, feature lists, price, CTA, Pill Select Input where needed
+- faq: Smooth CSS accordion with `aria-expanded`, Ink on Paper or Porcelain on dark
+- cta: Gallery Black `#000000` stage, Porcelain display headline, `#0071e3` purchase pill, Availability Badge where applicable
+- footer: Dark field, secondary links in Steel `#86868b` / Link Blue `#0066cc`, compact Inter sizes
 
-**Typography (Inter substitute):** Display 600 weight at 19/21/28/48/56/64/80px with tight negative tracking (-1.2px at 80px, -0.576px at 64px, -0.28px at 56px, -0.144px at 48px); Text 400/600 at 10/12/14/17/20/26/34/44px. Use the provided type-scale tokens (`--text-nav`, `--text-body`, `--text-hero-display`, etc.) with exact line-heights and letter-spacing.
-
-**Spacing:** 4px base unit; scale 4/8/12/16/20/24/28/32/40/48/52/76/80/120/144/208. Section gap 24px, card padding 16px, element gap 4px.
-
-**Shapes:** Cards 28px radius; links 10px; badges 5px; inputs 980px; buttons 9999px; utility controls 36px. No drop shadows — hierarchy via surface steps (`#000000` → `#111111`) and 28px corners. Single subtle shadow token `rgb(245,245,247) 0px -1px 0px 0px` where needed.
-
-## 4. Component & Section Specifications
-
-**Global Navigation Bar:** 44px tall, `#111111` background, SF Pro Text substitute 12px/400 at -0.12px tracking, 80% white labels. Brand name in 17px/600. Glyph icons in `#cccccc`. Include a dark-mode toggle.
-
-**Local Product Navigation:** 52px bar beneath global nav, dark field, `#f5f5f7` product text, single Apple Blue purchase pill for the buy route.
-
-**Hero:** Full-bleed Gallery Black. Large isolated hardware render (placeholder image) center-right. Porcelain headline in display 80px/600, 84px line-height, -1.2px tracking at lower left. Floating Control Charcoal financing capsule with Apple Blue purchase pill at trailing edge. No container borders/shadows.
-
-**Features (3 cards):** Black Feature Media Cards — `#000000` fill, 28px radius, no shadow. Pair Porcelain 17px/600 copy with product render. Reserve Pulse Red and Vital Green for quantified health/battery metrics only.
-
-**How It Works (3 steps):** Charcoal Stage comparison module, 28px corners. Lead statement in Porcelain display 56px/600, 60px line-height. Three Gallery Black 28px metric tiles per row, 16px padding, Steel labels, optional Vital Green/Pulse Red values.
-
-**Testimonials:** White Merchandising Cards — Paper `#ffffff`, 28px radius, no shadow. Ink text. Include avatar placeholder, quote, name, role.
-
-**Pricing (3 tiers):** White Merchandising Cards with Ink text. Highlighted tier uses Apple Blue purchase pill. Include feature lists, price, CTA. Use Pill Select Input (`rgba(255,255,255,0.04)` fill, 1px Graphite outline, `#f5f5f7` text, 980px radius) where a selector is needed.
-
-**FAQ:** Accordion items with smooth CSS transitions, keyboard accessible, `aria-expanded` states. Ink text on Paper or Porcelain on dark depending on section.
-
-**Final CTA:** Gallery Black stage with Porcelain display headline and Apple Blue purchase pill. Availability Badge (Burnt Badge Wash bg, Signal Orange text, 5px radius, 4px 6px padding) where applicable.
-
-**Footer:** Dark field with secondary links in Steel/Link Blue, small SF Pro Text substitute sizes, compact tracking.
-
-## 5. Component State Requirements
-- **Buttons:** Default (flex, center, gap 0.5rem, min 44x44px), Hover (brightness/shadow, cursor pointer), Focus (distinct ring via CSS vars), Active (scale 0.97), Loading (disabled, spinner, no dimension change), Disabled (opacity 0.5, greyscale, not-allowed), Success/Error (temporary `--text-success`/`--text-error`).
-- **Cards:** Default, Hover (translateY -2px), Focus-within (border highlight), Loading skeleton (shimmer), Empty state (icon + guidance text).
-- **Forms/Inputs:** Empty, Focused, Filled, Valid, Invalid (error border/text/icon), Disabled, Read-only. Flex wrapper with label, input, error container.
-- **Modals:** Opening/Open/Loading/Success/Error/Closing animated via CSS. Centered flex, backdrop, Google Icon close button, focus trapping, Esc/overlay close.
-
-## 6. UX & Accessibility
-- Responsive by default, fluid sizing, no horizontal overflow.
-- CSS transitions on all state changes (`transition: var(--transition-normal)`), respecting `prefers-reduced-motion`.
-- Sufficient contrast in both themes; never rely on color alone for state. Semantic HTML5, correct ARIA roles/labels, logical focus order, full keyboard operability, `aria-live` regions for dynamic feedback.
-- Mandatory visual feedback on every click/hover/submission.
-- Destructive actions visually distinct in both themes.
-
-## 7. Naming & Deliverables
-- One consistent class-naming convention (BEM) across the entire deliverable; never mix conventions.
-- No lorem-ipsum-only submissions where real copy is supplied; placeholders only where content is genuinely unspecified.
-- No new HTML elements beyond what the section structure requires; work within existing markup when editing.
-
-Generate the complete landing page now.
+## DO / DONT
+- do: Use `#fefefe` near-white in light mode; build hierarchy via `#000000`/`#111111` steps + `28px` radius; reserve `#ff3037`/`#00d959` for health/battery metrics and `#0071e3` for purchase/focus; invent fictional copy
+- dont: No drop shadows on cards; no pure `#ffffff` default light page bg; no inline SVGs; no real "Apple"/"Apple Watch"/"SF Pro" names or trademarks; no lorem-ipsum-only where real copy is expected

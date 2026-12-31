@@ -66,6 +66,10 @@ Before building, decide silently: page kind, audience, vibe, and what makes THIS
 - Material Symbols has NO brand/social icons (twitter, x, github, linkedin, facebook, instagram, discord, youtube). Use small inline SVG marks for social links.
 - Copyright year 2026. No scroll cues. No em-dashes anywhere in visible text, title or aria-labels.
 - Declare each script variable once with const/let inside an IIFE; all inline scripts share global scope.
+- Mobile menu button MUST be `display: none` at `>=768px` and shown only `<768px`; desktop header has max 1 CTA button and is full-width square (`border-radius: 0`) by default unless the theme mandates floating.
+- Zero `transition: all`; animate only GPU properties (`transform`, `opacity`, `clip-path`) `<300ms` with `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)`.
+- Zero `font-size` in `em` (use `rem`/`px`); zero raw hex colors in component rules outside `:root` / `[data-theme]` token blocks; mandatory `font-variant-numeric: tabular-nums` on prices, tables, and KPIs.
+- Anti-slop bans (unless the theme spec explicitly mandates): zero `border-left`/`border-right > 1px` accent stripes on cards/callouts, zero `background-clip: text` gradient headings, zero nested cards, zero 1-word italic colored accents in `h1`, zero double-hyphens (`--`) in copy; use concentric radii (`inner = max(0, outer - pad)`) and `repeat(n, minmax(0, 1fr))` with `min-width: 0`.
 
 ## 9. Pre-flight (check before output)
 Hero in viewport with real visual / nav one line / 4+ layout families / one accent / one radius system / AA contrast both modes / toggle works and persists / no empty grid cells or blank boxes / mobile single-column at 390px, no horizontal scroll / reduced-motion handled / no banned copy / every script variable declared once / valid HTML from <!DOCTYPE html> to </html>.

@@ -1,136 +1,37 @@
-# Coding-AI Prompt: Aaron Poe & Co Landing Page
+# THEME: Aaron Poe & Co (Minimalist Editorial)
+> Extends `common.md`. Theme rules override `common.md` on conflict.
 
-## 1. Project Overview & Style Reuse
-Build a complete, responsive landing page for a **fictional brand** (invent a fictional name, product, and copy — do not use "Aaron Poe & Co", its logo, trademarks, or product names anywhere in the output). Reuse only the visual style system described below. All user-facing copy must be in English.
+## IDENTITY
+- vibe: Gallery-white editorial minimalism with ~80% whitespace, `100-120px` dividerless section gaps, tight negative tracking, floating top pill nav, hairline borders, and single Coral Rose `#ea587d` accent.
+- brand: Fictional brand name, product, and meaningful English copy (no lorem-ipsum-only). Never use "Aaron Poe & Co", its logo, trademarks, or product names.
 
-## 2. File Structure & Architecture
-- Deliver three separate files: `index.html`, `style.css`, `script.js`. No inline `<script>` blocks beyond a single deferred entry-point reference.
-- Zero inline CSS (`style="..."` forbidden). All styling lives in `style.css` via class/ID selectors.
-- Use Tailwind CSS utilities mapped to CSS variables, or clean custom CSS driven by Tailwind `@layer`/`@apply`. All utility classes must map back to CSS variables or reusable class names (`.btn`, `.card`, `.input-group`).
-- Enforce one consistent class-naming convention (BEM) across the entire deliverable.
-- No lorem-ipsum-only submissions; invent real, meaningful copy for all sections.
+## TOKENS
+- light: `--color-coral-rose: #ea587d` (active nav dot, headings, category labels, section border, recommended tier border; never button fill); `--color-pure-white: #fefefe` (canvas/cards; `#fefefe` instead of `#ffffff`); `--color-cloud: #f2f2f2` (pill nav bg, inset shadow divider); `--color-bone: #d9d8d4`; `--color-char: #282828` (body/nav/bio text); `--color-ink: #121212` (project tile title); `--color-black: #000000` (wordmark); `--color-fog: #b3b3b3`; `--color-mist: #cccccc` / `#e5e5e5` (card borders). Contrast pairing enforced.
+- dark: `.dark` and `@media (prefers-color-scheme: dark)` invert canvas to `#121212` and text to `#fefefe`; coral accent remains `#ea587d`.
+- shape: `--page-max-width: 720px` centered; `--spacing-gap: 16px`; `--section-gap: 120px` (`100-120px`, no visible dividers); `--card-padding: 24px`. Radii: `--radius-sm: 4px`, `--radius-md: 4px`, `--radius-lg: 24px` (pill nav). Flat: no drop shadows; `--shadow-subtle: rgb(242, 242, 242) 0px 0px 0px 1px inset`. `--z-dropdown: 100`, `--z-modal: 200`, `--z-toast: 300`.
+- motion: `--transition-fast: 150ms ease`; `--transition-normal: 250ms ease`; `--ease-standard: cubic-bezier(0.4, 0, 0.2, 1)`.
 
-## 3. CSS Variables & Theme Tokens (`:root`)
-Define all tokens in `:root`:
+## TYPOGRAPHY & ICONS
+- fonts: Google Font `Geist` (weights 300, 400, 500; `--font-base` / `--font-display`, OpenType `"ss02", "lnum"`, fallback `Inter, Satoshi, General Sans, sans-serif`); `--font-body` system stack (`-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`). Negative letter-spacing at all sizes.
+- scale: micro `8px` (lh `1.00`, ls `-0.056em`); `--text-caption-sm: 10px` (lh `1.17`, ls `-0.037em`); `--text-body: 16px` (lh `1.38`, ls `-0.025em`); `--text-subheading: 18px` (lh `2.67` bio/subheading, ls `-0.011em`); `--text-heading: 30px` (lh `1.07`, ls `-0.033em` / `-0.99px` @24-30px).
+- icons: Google Material Symbols/Icons for any icons (no raw inline SVGs or local files); wordmark has no icon.
 
-**Colors:**
-- `--color-coral-rose: #ea587d;`
-- `--color-pure-white: #fefefe;` (use `#fefefe` instead of `#ffffff` for white/near-white backgrounds)
-- `--color-cloud: #f2f2f2;`
-- `--color-bone: #d9d8d4;`
-- `--color-char: #282828;`
-- `--color-ink: #121212;`
-- `--color-black: #000000;`
-- `--color-fog: #b3b3b3;`
-- `--color-mist: #cccccc;`
+## COMPONENT OVERRIDES
+- btn: Ghost Button ("Start a Project"): text-only in pill nav, `12-14px` weight 400 `#282828`, no default fill/border; hover `#f2f2f2` bg or `1px solid #282828` border. Never `#ea587d` fill.
+- card: Hairline Card (`#fefefe`, `1px solid #e5e5e5` or `#cccccc`, `4px` radius, `24px` pad, no drop shadow, optional `rgb(242,242,242) 0px 0px 0px 1px inset`). Project Tile (`4px` radius, `1px` border, `32-48px` pad, Geist 500 `16px` `#121212` title, Geist 400 `14px` `#282828` desc, `#ea587d` category label).
+- other: Wordmark bold text-only `#000000`/`#282828` `18-20px` tight tracking flush-left. Bio Text Block centered `520-640px` max-w, Geist `16-18px` 400 `#282828`, lh `1.38-1.5` (or `2.67`), 2 paragraphs with 1 blank line, no decoration. Section Heading `#ea587d` Geist 300-500 `24-30px` (`-0.99px` ls, lh `1.07`), optional `1px solid #ea587d` border-bottom `24px` below. Inset Border Divider (`1px` inset `#f2f2f2`).
 
-**Typography:**
-- `--font-base: 'Geist', Inter, Satoshi, General Sans, sans-serif;`
-- `--font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;`
-- `--font-display: 'Geist', Inter, sans-serif;`
-- `--text-caption-sm: 10px; --text-body: 16px; --text-subheading: 18px; --text-heading: 30px;`
+## SECTIONS
+- header: Top-left wordmark with generous left margin; centered floating horizontal Pill Nav (`#f2f2f2` bg, `24px` radius, `8px` pad, `~40px` h, no shadow, 3 items `~16px` gap in Geist `12px` 400 `#282828` `-0.4px` ls, `8px 16px` item pad; active item prefixed with `6px` `#ea587d` dot `8px` left of text with `2px` gap, no bold/bg/underline shift) + Ghost Button.
+- hero: Top-left wordmark, centered floating pill nav, centered Bio Text Block `~200px` from top, vast whitespace.
+- features: 3 Hairline Cards in responsive flex row (stack mobile).
+- how_it_works: 3 steps with numbered `#ea587d` labels and tight tracking.
+- testimonials: Centered Geist quotes inside Hairline Card containers.
+- pricing: 3 Hairline Card tiers, `#ea587d` accent border on recommended tier.
+- faq: Semantic `<details>/<summary>` expandable items with hairline borders.
+- cta: Centered `#ea587d` heading + Ghost Button.
+- footer: Minimal secondary links + wordmark.
 
-**Spacing & Shapes:**
-- `--radius-sm: 4px; --radius-md: 4px; --radius-lg: 24px;`
-- `--shadow-subtle: rgb(242, 242, 242) 0px 0px 0px 1px inset;`
-- `--spacing-gap: 16px; --section-gap: 120px; --card-padding: 24px;`
-- `--page-max-width: 720px;`
-- `--transition-fast: 150ms ease; --transition-normal: 250ms ease; --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);`
-- `--z-dropdown: 100; --z-modal: 200; --z-toast: 300;`
-
-**Contrast Pairing:** Every light background token must pair with a dark text token and vice versa. Enforce for every theme.
-
-## 4. Mandatory Dark Mode
-- Provide dark mode color tokens under `@media (prefers-color-scheme: dark)` and a `.dark` class selector.
-- In dark mode, invert the canvas to `#121212` (Inverted surface) and text to `#fefefe`; coral accent remains `#ea587d`.
-- Persist user theme choice via `localStorage`, falling back to `prefers-color-scheme` on first visit.
-- Include a visible toggle control with correct `aria-pressed`/`aria-label` state.
-
-## 5. Typography & Icons
-- Load Google Fonts: Geist (weights 300, 400, 500) via `<link>` or `@import`. Bind to `--font-base`.
-- Use Google Material Symbols/Icons for any icons. Forbid raw inline SVGs or local icon files.
-- Apply OpenType features `"ss02", "lnum"` on Geist.
-- Negative letter-spacing at all sizes: `-0.056em` at 8px, `-0.037em` at 10px, `-0.025em` at 16px, `-0.011em` at 18px, `-0.033em` at 30px.
-- Line heights: 1.00 (micro), 1.17 (caption), 1.38 (body), 2.67 (subheading/bio), 1.07 (heading).
-
-## 6. Layout & Flexbox Rules
-- All layout structures use Flexbox (`display: flex`). Every flex container defaults to `align-items: center` unless explicitly justified.
-- Mobile-first responsive: convert rows to columns on small viewports. Prevent horizontal scrolling.
-- Page max-width 720px, centered, with 120px section gaps.
-- ~80% whitespace; sections separated by 100–120px with no visible dividers.
-
-## 7. Component Specifications
-
-**Wordmark Logo:** Bold text-only mark in `#000000` or `#282828`, 18–20px, tight tracking, flush-left with generous left margin. No icon.
-
-**Pill Navigation Bar:** Floating horizontal pill, centered at top. Background `#f2f2f2`, border-radius 24px, padding 8px, height ~40px. Three nav items spaced ~16px. No shadow. Items: Geist 12px weight 400, `#282828`, letter-spacing -0.4px.
-
-**Nav Item Default:** No background, no border, padding 8px 16px.
-
-**Nav Item Active:** Prefixed with 6px coral pink dot (`#ea587d`), 8px left of text, 2px gap. No bold change, no background shift, no underline.
-
-**Ghost Button (Start a Project):** Text-only in pill nav, 12–14px weight 400, `#282828`. No fill/border default. Hover: `#f2f2f2` background or 1px `#282828` border.
-
-**Bio Text Block:** Centered, max-width 520–640px, Geist 16–18px weight 400, `#282828`, line-height 1.38–1.5 (or 2.67 for generous rhythm). Two paragraphs, one blank line between. No decoration.
-
-**Section Heading with Coral Border:** Text in `#ea587d`, Geist 24–30px weight 300–500, letter-spacing -0.99px, line-height 1.07. Optional 1px solid `#ea587d` border-bottom, 24px below text.
-
-**Hairline Card:** White surface `#fefefe`, 1px solid `#e5e5e5` or `#cccccc`, border-radius 4px, padding 24px. No drop shadow. Optional inset shadow `rgb(242,242,242) 0px 0px 0px 1px inset`.
-
-**Project Tile:** Larger card variant, border-radius 4px, 1px border, padding 32–48px. Project title Geist 16px weight 500 `#121212`, description Geist 14px weight 400 `#282828`, coral-pink category label.
-
-**Inset Border Divider:** 1px inset shadow using `#f2f2f2`.
-
-## 8. Component State Requirements
-
-**Buttons (all states via CSS classes):**
-- Default: flex, align-items center, justify-content center, gap 0.5rem, min 44x44px touch target.
-- Hover: brightness/shadow shift, cursor pointer.
-- Focus: distinct focus ring via CSS variables.
-- Active/Pressed: transform scale(0.97).
-- Loading: disables interactions, CSS spinner or animated Google Icon, no dimension distortion.
-- Disabled: opacity 0.5, greyscale, cursor not-allowed.
-- Success/Error: temporary styles via `--text-success`/`--text-error`.
-
-**Cards (if interactive):**
-- Default: flex layout, subtle borders, elevation via `--bg-secondary`.
-- Hover: shadow shift or translateY(-2px).
-- Focus-within: highlight borders.
-- Loading (Skeleton): shimmer animation in CSS.
-- Empty State: Google Icon + guidance text.
-
-**Forms/Inputs:**
-- States: Empty, Focused (outline ring), Filled, Valid, Invalid (error border, red text, error icon), Disabled, Read-only.
-- Structure: flex container wrapping label, input, error feedback container.
-
-**Modals (if used):**
-- States: Opening, Open, Loading, Success/Error, Closing (CSS transitions).
-- UX: centered flex container, backdrop overlay, Google Icon close button, Esc/overlay close, focus trapping.
-
-## 9. Core UX & Micro-Interactions
-- Smooth CSS transitions on all state changes (`transition: var(--transition-normal)`), respecting `prefers-reduced-motion`.
-- Accessibility: sufficient contrast in both light/dark modes. Never rely solely on color for state. Semantic HTML5, correct ARIA roles/labels, logical DOM/focus order, full keyboard operability, `aria-live` regions for dynamic feedback.
-- Mandatory visual feedback on every click/hover/submission.
-- Destructive actions visually distinct in both themes.
-- No drop shadows on cards, buttons, or nav — flat system. No `#ea587d` as button fill. No positive letter-spacing. No new chromatic colors. No dark mode as default.
-
-## 10. Landing Page Sections
-Build these sections in order: Hero, Features (3 cards), How It Works (3 steps), Testimonials, Pricing (3 tiers), FAQ, Final CTA, Footer with secondary links.
-
-- **Hero:** Wordmark logo top-left, pill nav floating centered, centered bio text block ~200px from top, vast whitespace.
-- **Features:** 3 Hairline Cards in a responsive flex row (stack on mobile).
-- **How It Works:** 3 steps with numbered coral-pink labels and tight tracking.
-- **Testimonials:** Centered quote text in Geist, hairline card containers.
-- **Pricing:** 3 tiers as Hairline Cards, coral-pink accent on recommended tier border.
-- **FAQ:** Expandable items using semantic details/summary, hairline borders.
-- **Final CTA:** Centered heading in coral pink, ghost button.
-- **Footer:** Secondary links, wordmark, minimal.
-
-## 11. Deliverable Notes
-- Invent a fictional brand name, product, and all copy. Never reference "Aaron Poe & Co".
-- All copy in English.
-- CSS variable names, class names, file names in English/ASCII.
-- No unrequested placeholders where real copy is supplied.
-
-## 12. Edit Mode (if modifying existing markup)
-If targeting existing markup: no new HTML tags/components/DOM nodes; CSS classes only for existing elements; no JS for validation/popups/utilities (ask user instead); clarify before assuming if markup changes needed.
+## DO / DONT
+- do: Maintain ~80% whitespace and `100-120px` dividerless section gaps; negative letter-spacing at all sizes; Geist `"ss02", "lnum"`; `#ea587d` for active dot, headings, labels, borders. If modifying existing markup: no new DOM nodes/HTML tags, CSS classes only, ask user before adding JS.
+- dont: No drop shadows on cards/buttons/nav; never use `#ea587d` as button fill; no positive letter-spacing; no new chromatic colors; no dark mode as default.

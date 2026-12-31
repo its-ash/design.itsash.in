@@ -55,6 +55,14 @@ const sort = computed<Sort>(() => {
 });
 const sortOptions = computed(() => SORTS.filter((o) => o.value !== 'match' || ts.value.length));
 
+const density = ref<'comfortable' | 'compact'>('comfortable');
+const setDensity = (mode: 'comfortable' | 'compact') => {
+  density.value = mode;
+  try {
+    localStorage.setItem('pd-density', mode);
+  } catch {}
+};
+
 const build = (patch: Record<string, string | undefined>): LocationQueryRaw => {
   const next: Record<string, string | undefined> = {
     q: text.value.trim() || undefined,
@@ -150,6 +158,13 @@ const active = computed(() => [
 ]);
 const filterCount = computed(() => (cat.value ? 1 : 0) + (era.value ? 1 : 0) + tags.value.length);
 
+const surpriseMe = () => {
+  const pool = results.value.length ? results.value.map((h) => h.r.item) : library.value.index;
+  if (!pool.length) return;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  if (pick) navigateTo(`/design/${pick.id}/`);
+};
+
 const limit = ref(PAGE);
 const shown = computed(() => results.value.slice(0, limit.value));
 const rest = computed(() => results.value.length - shown.value.length);
@@ -218,7 +233,7 @@ const onSheetClick = (e: MouseEvent) => {
 const toast = ref('');
 let tTimer: ReturnType<typeof setTimeout> | undefined;
 const onCopied = (name: string, ok: boolean) => {
-  toast.value = ok ? `Prompt copied: ${name}` : `Could not copy. Open ${name} to copy the prompt.`;
+  toast.value = ok ? `Full prompt copied: ${name}` : `Could not copy. Open ${name} to copy the prompt.`;
   clearTimeout(tTimer);
   tTimer = setTimeout(() => (toast.value = ''), 2600);
 };
@@ -233,6 +248,10 @@ const directory = computed(() =>
 );
 
 onMounted(() => {
+  try {
+    const saved = localStorage.getItem('pd-density');
+    if (saved === 'compact' || saved === 'comfortable') density.value = saved;
+  } catch {}
   io = new IntersectionObserver(([e]) => e?.isIntersecting && more(), { rootMargin: '800px 0px' });
   if (sentinel.value) io.observe(sentinel.value);
   window.addEventListener('keydown', onKey);
@@ -291,101 +310,140 @@ useHead({
 
 <template>
   <div class="pg">
-    <SiteHeader :search="false" />
+    <SiteHeader :search="false" :count="fmt(total)" />
 
     <main class="pg__main">
-      <section class="mast" aria-labelledby="mast-title">
-        <div class="mast__lede">
-          <p class="mast__eyebrow mono">Interface style index</p>
-          <h1 id="mast-title" class="mast__title">
-            A field guide to <em>{{ fmt(total) }}</em> interface styles
-          </h1>
-          <p class="mast__sub">
-            Each style comes with a live demo and a build prompt. Find one you like, copy the prompt, and paste it into
-            your coding agent.
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero__copy">
+          <h1 id="hero-title" class="hero__title">UI theme prompts with live demos</h1>
+          <p class="hero__sub">
+            Browse {{ fmt(total) }} interface styles, inspect the live page, and copy the complete build prompt into your AI coding agent.
           </p>
         </div>
-        <dl class="mast__facts mono">
-          <div>
+
+        <dl class="hero__stats mono">
+          <div class="hero__stat">
             <dt>Styles</dt>
             <dd>{{ fmt(total) }}</dd>
           </div>
-          <div>
+          <div class="hero__stat">
             <dt>Categories</dt>
             <dd>{{ cats.length }}</dd>
           </div>
-          <div v-if="span">
-            <dt>Eras</dt>
+          <div v-if="span" class="hero__stat">
+            <dt>Span</dt>
             <dd>{{ span }}</dd>
           </div>
-          <div v-if="updated">
+          <div v-if="updated" class="hero__stat">
             <dt>Updated</dt>
-            <dd>
-              <time :datetime="library.generatedAt">{{ updated }}</time>
-            </dd>
+            <dd><time :datetime="library.generatedAt">{{ updated }}</time></dd>
           </div>
         </dl>
       </section>
 
       <div class="tb">
-        <div class="tb__row">
-          <form class="tb__search" role="search" @submit.prevent="field?.blur()">
-            <label for="q" class="sr-only">Search styles</label>
-            <span class="material-symbols-rounded tb__icon" aria-hidden="true">search</span>
-            <input
-              id="q"
-              ref="field"
-              v-model="text"
-              class="tb__input"
-              type="search"
-              placeholder="Search name, mood, era, keyword"
-              autocomplete="off"
-              spellcheck="false"
-              maxlength="80"
-              enterkeyhint="search"
-              aria-describedby="q-hint"
-              @keydown.esc.prevent="onEsc"
-            />
-            <span id="q-hint" class="sr-only">Press slash or Control K to jump here.</span>
-            <button v-if="text" type="button" class="tb__clear" aria-label="Clear search" @click="clear">
-              <span class="material-symbols-rounded" aria-hidden="true">close</span>
-            </button>
-            <kbd v-else class="tb__kbd mono" aria-hidden="true">/</kbd>
-          </form>
+        <div class="tb__inner">
+          <div class="tb__row">
+            <form class="tb__search" role="search" @submit.prevent="field?.blur()">
+              <label for="q" class="sr-only">Search styles</label>
+              <span class="material-symbols-rounded tb__icon" aria-hidden="true">search</span>
+              <input
+                id="q"
+                ref="field"
+                v-model="text"
+                class="tb__input"
+                type="search"
+                placeholder="Search by name, mood, era, or keyword"
+                autocomplete="off"
+                spellcheck="false"
+                maxlength="80"
+                enterkeyhint="search"
+                aria-describedby="q-hint"
+                @keydown.esc.prevent="onEsc"
+              />
+              <span id="q-hint" class="sr-only">Press slash or Command K to jump to search.</span>
+              <button v-if="text" type="button" class="tb__clear" aria-label="Clear search" @click="clear">
+                <span class="material-symbols-rounded" aria-hidden="true">close</span>
+              </button>
+              <span v-else class="tb__kbds" aria-hidden="true">
+                <kbd class="tb__kbd mono">/</kbd>
+                <kbd class="tb__kbd mono">⌘K</kbd>
+              </span>
+            </form>
 
-          <p class="tb__count mono">
-            <strong>{{ fmt(results.length) }}</strong>
-            <span class="tb__of"> of {{ fmt(total) }}</span>
-          </p>
+            <p class="tb__count mono">
+              <strong>{{ fmt(results.length) }}</strong>
+              <span class="tb__of"> / {{ fmt(total) }}</span>
+            </p>
 
-          <label class="tb__sort">
-            <span class="tb__sortlabel mono">Sort</span>
-            <select class="tb__select" :value="sort" @change="setSort(($event.target as HTMLSelectElement).value)">
-              <option v-for="o in sortOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
-            </select>
-            <span class="material-symbols-rounded tb__caret" aria-hidden="true">expand_more</span>
-          </label>
+            <div class="tb__controls">
+              <button
+                type="button"
+                class="tb__random"
+                aria-label="Open a random style"
+                title="Surprise me"
+                @click="surpriseMe"
+              >
+                <span class="material-symbols-rounded" aria-hidden="true">shuffle</span>
+                <span class="tb__randomtxt">Surprise me</span>
+              </button>
 
-          <button type="button" class="tb__filters" aria-haspopup="dialog" @click="openSheet">
-            <span class="material-symbols-rounded" aria-hidden="true">tune</span>
-            Filters
-            <span v-if="filterCount" class="tb__badge mono">{{ filterCount }}</span>
-          </button>
+              <div class="tb__seg" role="group" aria-label="Grid density">
+                <button
+                  type="button"
+                  class="tb__segbtn"
+                  :class="{ 'tb__segbtn--on': density === 'comfortable' }"
+                  :aria-pressed="density === 'comfortable'"
+                  aria-label="Comfortable 3 column grid"
+                  title="Comfortable view"
+                  @click="setDensity('comfortable')"
+                >
+                  <span class="material-symbols-rounded" aria-hidden="true">grid_view</span>
+                </button>
+                <button
+                  type="button"
+                  class="tb__segbtn"
+                  :class="{ 'tb__segbtn--on': density === 'compact' }"
+                  :aria-pressed="density === 'compact'"
+                  aria-label="Compact 4 column grid"
+                  title="Compact view"
+                  @click="setDensity('compact')"
+                >
+                  <span class="material-symbols-rounded" aria-hidden="true">view_comfy_alt</span>
+                </button>
+              </div>
+
+              <label class="tb__sort">
+                <span class="sr-only">Sort styles</span>
+                <select class="tb__select" :value="sort" @change="setSort(($event.target as HTMLSelectElement).value)">
+                  <option v-for="o in sortOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
+                </select>
+                <span class="material-symbols-rounded tb__caret" aria-hidden="true">expand_more</span>
+              </label>
+
+              <button type="button" class="tb__filters" aria-haspopup="dialog" @click="openSheet">
+                <span class="material-symbols-rounded" aria-hidden="true">tune</span>
+                <span>Filters</span>
+                <span v-if="filterCount" class="tb__badge mono">{{ filterCount }}</span>
+              </button>
+            </div>
+          </div>
+
+          <nav class="tb__cats" aria-label="Categories">
+            <NuxtLink
+              v-for="c in [facets.all, ...facets.cats]"
+              :key="c.slug"
+              :to="c.to"
+              class="tb__cat"
+              :class="{ 'tb__cat--on': c.on }"
+              :aria-current="c.on ? 'true' : undefined"
+              :prefetch="false"
+            >
+              <span>{{ c.label }}</span>
+              <span class="mono">{{ c.count }}</span>
+            </NuxtLink>
+          </nav>
         </div>
-
-        <nav class="tb__cats" aria-label="Categories">
-          <NuxtLink
-            v-for="c in [facets.all, ...facets.cats]"
-            :key="c.slug"
-            :to="c.to"
-            class="tb__cat"
-            :class="{ 'tb__cat--on': c.on }"
-            :aria-current="c.on ? 'true' : undefined"
-            :prefetch="false"
-          >
-            {{ c.label }} <span class="mono">{{ c.count }}</span>
-          </NuxtLink>
-        </nav>
       </div>
 
       <div class="lib">
@@ -401,7 +459,7 @@ useHead({
           <ul v-if="active.length" class="lib__active" aria-label="Active filters">
             <li v-for="a in active" :key="a.key">
               <NuxtLink :to="a.to" class="lib__pill" :aria-label="`Remove filter ${a.label}`" :prefetch="false">
-                {{ a.label }}
+                <span>{{ a.label }}</span>
                 <span class="material-symbols-rounded" aria-hidden="true">close</span>
               </NuxtLink>
             </li>
@@ -410,21 +468,20 @@ useHead({
             </li>
           </ul>
 
-          <ul v-if="shown.length" class="grid">
+          <ul v-if="shown.length" class="grid" :class="`grid--${density}`">
             <li v-for="(h, i) in shown" :key="h.r.item.id" class="grid__cell">
               <DesignCard :item="h.r.item" :eager="i < 4" @copied="onCopied" />
             </li>
           </ul>
 
           <div v-else class="empty">
-            <p class="empty__mark mono" aria-hidden="true">0</p>
-            <h3 class="empty__title">No styles match that.</h3>
+            <span class="material-symbols-rounded empty__icon" aria-hidden="true">search_off</span>
+            <h3 class="empty__title">No styles match that query</h3>
             <p class="empty__text">
-              Try a broader word, check the spelling, or remove a filter. Searches cover names, moods, eras and
-              descriptions.
+              Try a broader term, check spelling, or clear a filter. Search covers titles, moods, eras, and descriptions.
             </p>
             <div class="empty__acts">
-              <NuxtLink to="/" class="btn btn--ink" :prefetch="false">Clear search and filters</NuxtLink>
+              <NuxtLink to="/" class="btn btn--primary" :prefetch="false">Clear search and filters</NuxtLink>
               <NuxtLink
                 v-for="s in ['brutalist', 'glass', 'editorial', 'retro']"
                 :key="s"
@@ -440,8 +497,8 @@ useHead({
           <div ref="sentinel" class="lib__sentinel" aria-hidden="true"></div>
 
           <div v-if="rest > 0" class="lib__more">
-            <button type="button" class="btn btn--ink" @click="showMore">
-              Show {{ Math.min(PAGE, rest) }} more
+            <button type="button" class="btn btn--primary" @click="showMore">
+              Load {{ Math.min(PAGE, rest) }} more
             </button>
             <span class="lib__progress mono">{{ fmt(shown.length) }} of {{ fmt(results.length) }} shown</span>
           </div>
@@ -452,14 +509,19 @@ useHead({
     </main>
 
     <footer class="ft">
-      <p class="ft__brand">UI<em>-Prompt</em></p>
-      <p class="ft__note">Demos are generated from each prompt. Review the output before you ship it.</p>
-      <a href="#mast-title" class="ft__top">Back to top</a>
+      <div class="ft__inner">
+        <p class="ft__brand">design-x</p>
+        <p class="ft__note">Demos are generated from each prompt. Review the output before shipping to production.</p>
+        <a href="#hero-title" class="ft__top">Back to top</a>
+      </div>
     </footer>
 
     <p class="sr-only" role="status">{{ announce }}</p>
     <div class="toast" role="status" aria-live="polite">
-      <p v-if="toast" class="toast__msg">{{ toast }}</p>
+      <p v-if="toast" class="toast__msg">
+        <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
+        <span>{{ toast }}</span>
+      </p>
     </div>
 
     <dialog ref="sheet" class="sheet" aria-labelledby="sheet-h" @close="sheetOpen = false" @click="onSheetClick">
@@ -472,7 +534,7 @@ useHead({
         </div>
         <div class="sheet__body">
           <label class="sheet__sort">
-            <span class="tb__sortlabel mono">Sort</span>
+            <span class="sheet__sortlbl">Sort by</span>
             <span class="sheet__selwrap">
               <select class="tb__select" :value="sort" @change="setSort(($event.target as HTMLSelectElement).value)">
                 <option v-for="o in sortOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
@@ -486,7 +548,7 @@ useHead({
           <NuxtLink v-if="filterCount" :to="to({ cat: undefined, era: undefined, tag: undefined })" class="btn" :prefetch="false">
             Reset
           </NuxtLink>
-          <button type="button" class="btn btn--ink sheet__done" @click="closeSheet">
+          <button type="button" class="btn btn--primary sheet__done" @click="closeSheet">
             Show {{ fmt(results.length) }} {{ results.length === 1 ? 'style' : 'styles' }}
           </button>
         </div>
@@ -498,7 +560,7 @@ useHead({
 <style scoped>
 .pg {
   --pad: clamp(1rem, 3vw, 2rem);
-  --tb-h: 72px;
+  --tb-h: 64px;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -509,92 +571,75 @@ useHead({
   width: 100%;
   max-width: 1680px;
   margin: 0 auto;
-  padding: 0 var(--pad) 3rem;
+  padding: 0 var(--pad) 2rem;
 }
 
-.mast {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.75rem;
-  padding: clamp(2rem, 5vw, 4rem) 0 clamp(1.5rem, 3vw, 2.5rem);
+/* Compact hero */
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem 0 1.25rem;
 }
 
-.mast__eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-faint);
+.hero__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
 }
 
-.mast__eyebrow::before {
-  content: '';
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: 2px;
-  background: var(--accent);
-}
-
-.mast__title {
-  margin-top: 0.875rem;
-  max-width: 15ch;
+.hero__title {
   font-family: var(--font-display);
-  font-size: clamp(2.75rem, 7.2vw, 6.25rem);
-  font-weight: 400;
-  line-height: 0.95;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.5rem, 2.6vw, 2.125rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
   text-wrap: balance;
+  color: var(--text);
 }
 
-.mast__title em {
-  color: var(--accent);
-  font-variant-numeric: lining-nums;
-}
-
-.mast__sub {
-  margin-top: 1.25rem;
-  max-width: 52ch;
-  font-size: clamp(1rem, 1.3vw, 1.125rem);
+.hero__sub {
+  max-width: 62ch;
+  font-size: 0.9375rem;
+  line-height: 1.5;
   color: var(--text-dim);
 }
 
-.mast__facts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 1px solid var(--text);
-  align-self: end;
-}
-
-.mast__facts > div {
+.hero__stats {
   display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
 }
 
-.mast__facts dt {
-  font-size: 0.6875rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+.hero__stat {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+}
+
+.hero__stat dt {
+  font-size: 0.75rem;
   color: var(--text-faint);
 }
 
-.mast__facts dd {
-  font-size: 0.9375rem;
+.hero__stat dd {
+  font-size: 0.8125rem;
+  font-weight: 500;
   color: var(--text);
 }
+
+/* Sticky command toolbar */
 
 .tb {
   position: sticky;
   top: 0;
   z-index: 20;
   margin: 0 calc(var(--pad) * -1);
-  padding: 0.75rem var(--pad);
+  padding: 0.625rem var(--pad);
   border-block: 1px solid var(--border);
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  background: color-mix(in oklch, var(--bg) 88%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
@@ -603,13 +648,20 @@ useHead({
   .tb {
     background: var(--bg);
     backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
+}
+
+.tb__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
 }
 
 .tb__row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: 'search filters';
+  grid-template-areas: 'search controls';
   align-items: center;
   gap: 0.5rem 0.75rem;
 }
@@ -619,22 +671,23 @@ useHead({
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  height: 48px;
-  padding: 0 0.375rem 0 0.875rem;
-  border: 1px solid var(--border-ui);
+  height: 44px;
+  padding: 0 0.5rem 0 0.75rem;
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   background: var(--bg-raised);
-  transition: border-color var(--transition-fast);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .tb__search:focus-within {
-  border-color: var(--text);
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .tb__icon {
-  font-size: 22px;
+  font-size: 20px;
   color: var(--text-faint);
 }
 
@@ -659,36 +712,37 @@ useHead({
   appearance: none;
 }
 
+.tb__kbds {
+  display: none;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
 .tb__kbd {
   display: grid;
   place-items: center;
-  min-width: 1.75rem;
-  height: 1.75rem;
-  margin-right: 0.375rem;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  font-size: 0.8125rem;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.3125rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--bg-muted);
+  font-size: 0.75rem;
   color: var(--text-faint);
 }
 
 .tb__clear {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
   border-radius: var(--radius-sm);
   color: var(--text-dim);
 }
 
 .tb__clear .material-symbols-rounded {
-  font-size: 20px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .tb__clear:hover {
-    background: var(--bg-hover);
-    color: var(--text);
-  }
+  font-size: 18px;
 }
 
 .tb__count {
@@ -699,84 +753,155 @@ useHead({
 }
 
 .tb__count strong {
-  font-weight: 500;
+  font-weight: 600;
   color: var(--text);
 }
 
-.tb__sort {
-  grid-area: sort;
-  position: relative;
-  display: none;
+.tb__controls {
+  grid-area: controls;
+  display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
-.tb__sortlabel {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+.tb__random {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 0.625rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.tb__random .material-symbols-rounded {
+  font-size: 18px;
+  color: var(--accent);
+}
+
+.tb__randomtxt {
+  display: none;
+}
+
+.tb__random:active {
+  transform: scale(0.97);
+}
+
+/* Filled segmented control with concentric radii (outer 10px, pad 3px, inner 7px -> using 12px/4px/8px) */
+.tb__seg {
+  display: none;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-muted);
+}
+
+.tb__segbtn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 30px;
+  border-radius: var(--radius-md);
   color: var(--text-faint);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.tb__segbtn .material-symbols-rounded {
+  font-size: 18px;
+}
+
+.tb__segbtn--on {
+  background: var(--bg-raised);
+  color: var(--text);
+  box-shadow: 0 1px 2px var(--shadow-card);
+}
+
+.tb__sort {
+  position: relative;
+  display: none;
+  align-items: center;
 }
 
 .tb__select {
   appearance: none;
-  height: 44px;
-  padding: 0 2.25rem 0 0.75rem;
-  border: 1px solid var(--border-ui);
+  height: 40px;
+  padding: 0 2rem 0 0.75rem;
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   background: var(--bg-raised);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text);
   cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
 }
 
 .tb__caret {
   position: absolute;
   right: 0.5rem;
-  font-size: 20px;
-  color: var(--text-dim);
+  font-size: 18px;
+  color: var(--text-faint);
   pointer-events: none;
 }
 
 .tb__filters {
-  grid-area: filters;
-  justify-self: start;
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.375rem;
   height: 44px;
-  padding: 0 0.875rem;
-  border: 1px solid var(--border-ui);
+  padding: 0 0.75rem;
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   background: var(--bg-raised);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
+  color: var(--text);
 }
 
 .tb__filters .material-symbols-rounded {
-  font-size: 20px;
+  font-size: 18px;
 }
 
 .tb__badge {
   display: grid;
   place-items: center;
-  min-width: 1.375rem;
-  height: 1.375rem;
+  min-width: 1.25rem;
+  height: 1.25rem;
   padding: 0 0.25rem;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background: var(--accent);
   color: var(--accent-ink);
   font-size: 0.75rem;
 }
 
+/* Mobile/tablet category strip */
 .tb__cats {
   display: flex;
   gap: 0.375rem;
-  margin: 0.625rem calc(var(--pad) * -1) 0;
-  padding: 0 var(--pad) 0.125rem;
+  margin: 0 calc(var(--pad) * -1);
+  padding: 0 var(--pad);
   overflow-x: auto;
   scrollbar-width: none;
   scroll-padding-inline: var(--pad);
-  mask-image: linear-gradient(90deg, #000 85%, transparent);
+  mask-image: linear-gradient(90deg, black 88%, transparent);
 }
 
 .tb__cats::-webkit-scrollbar {
@@ -788,13 +913,20 @@ useHead({
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  min-height: 40px;
+  min-height: 36px;
   padding: 0 0.75rem;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  font-size: 0.8438rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--bg-raised);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-dim);
   white-space: nowrap;
   text-decoration: none;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
 }
 
 .tb__cat .mono {
@@ -803,20 +935,23 @@ useHead({
 }
 
 .tb__cat--on {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--ink-on);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
   font-weight: 600;
 }
 
 .tb__cat--on .mono {
   color: inherit;
+  opacity: 0.85;
 }
+
+/* Library layout */
 
 .lib {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 2rem;
+  gap: 1.5rem;
   padding-top: 1.25rem;
 }
 
@@ -836,7 +971,7 @@ useHead({
 }
 
 .lib__h strong {
-  font-weight: 500;
+  font-weight: 600;
   color: var(--text);
 }
 
@@ -853,37 +988,41 @@ useHead({
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  min-height: 36px;
+  min-height: 32px;
   max-width: 100%;
   padding: 0 0.5rem 0 0.75rem;
-  border-radius: var(--radius-md);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-pill);
   background: var(--accent-soft);
-  color: var(--text);
-  font-size: 0.875rem;
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-weight: 600;
   text-decoration: none;
   overflow-wrap: anywhere;
 }
 
 .lib__pill .material-symbols-rounded {
-  font-size: 18px;
-  color: var(--accent);
+  font-size: 16px;
 }
 
 .lib__reset {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-height: 32px;
   padding: 0 0.5rem;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
   color: var(--text-dim);
   text-underline-offset: 3px;
 }
 
+/* Grid */
+
 .grid {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 158px), 1fr));
-  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
 }
 
 .grid__cell {
@@ -900,13 +1039,15 @@ useHead({
   align-items: center;
   justify-content: center;
   gap: 0.75rem 1.25rem;
-  padding: 2rem 0 1rem;
+  padding: 2rem 0 0.5rem;
 }
 
 .lib__progress {
   font-size: 0.8125rem;
   color: var(--text-faint);
 }
+
+/* Buttons */
 
 .btn {
   display: inline-flex;
@@ -915,45 +1056,59 @@ useHead({
   gap: 0.5rem;
   min-height: 44px;
   padding: 0 1.125rem;
-  border: 1px solid var(--border-ui);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   background: var(--bg-raised);
   color: var(--text);
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
   transition:
     background-color var(--transition-fast),
+    border-color var(--transition-fast),
     color var(--transition-fast),
-    scale var(--transition-fast);
+    transform var(--transition-fast);
 }
 
-.btn--ink {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--ink-on);
+.btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .btn:active {
-  scale: 0.97;
+  transform: scale(0.98);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .btn:hover {
+  .tb__clear:hover {
     background: var(--bg-hover);
+    color: var(--text);
   }
 
-  .btn--ink:hover {
-    background: var(--accent);
-    border-color: var(--accent);
+  .tb__random:hover,
+  .tb__filters:hover,
+  .tb__select:hover,
+  .btn:hover {
+    background: var(--bg-hover);
+    border-color: var(--border-ui);
+  }
+
+  .btn--primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
     color: var(--accent-ink);
   }
 
-  .tb__cat:not(.tb__cat--on):hover,
-  .tb__filters:hover,
-  .tb__select:hover {
+  .tb__segbtn:not(.tb__segbtn--on):hover {
+    color: var(--text);
+  }
+
+  .tb__cat:not(.tb__cat--on):hover {
     background: var(--bg-hover);
+    border-color: var(--border-strong);
+    color: var(--text);
   }
 
   .lib__reset:hover {
@@ -961,30 +1116,38 @@ useHead({
   }
 }
 
+/* Empty state */
+
 .empty {
   display: grid;
   justify-items: start;
-  gap: 0.75rem;
-  max-width: 40rem;
-  padding: clamp(2rem, 6vw, 4rem) 0;
+  gap: 0.625rem;
+  max-width: 38rem;
+  padding: 2.5rem 0;
 }
 
-.empty__mark {
-  font-size: 0.75rem;
-  padding: 0.25rem 0.5rem;
-  border-radius: var(--radius-sm);
-  background: var(--accent);
-  color: var(--accent-ink);
+.empty__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-raised);
+  font-size: 22px;
+  color: var(--text-faint);
 }
 
 .empty__title {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: 400;
-  line-height: 1;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
 .empty__text {
+  font-size: 0.9375rem;
   color: var(--text-dim);
 }
 
@@ -995,25 +1158,31 @@ useHead({
   margin-top: 0.5rem;
 }
 
+/* Footer */
+
 .ft {
+  border-top: 1px solid var(--border);
+  background: var(--bg-raised);
+}
+
+.ft__inner {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem 1.5rem;
-  padding: 1.5rem var(--pad) 6rem;
-  border-top: 1px solid var(--border);
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 1.25rem var(--pad) 2rem;
   font-size: 0.875rem;
   color: var(--text-dim);
 }
 
 .ft__brand {
   font-family: var(--font-display);
-  font-size: 1.375rem;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--text);
-}
-
-.ft__brand em {
-  color: var(--accent);
 }
 
 .ft__note {
@@ -1024,9 +1193,18 @@ useHead({
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  font-weight: 500;
   color: var(--text);
-  text-underline-offset: 3px;
+  text-decoration: none;
 }
+
+@media (hover: hover) and (pointer: fine) {
+  .ft__top:hover {
+    color: var(--accent);
+  }
+}
+
+/* Toast */
 
 .toast {
   position: fixed;
@@ -1040,16 +1218,24 @@ useHead({
 }
 
 .toast__msg {
-  padding: 0.75rem 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   background: var(--ink);
   color: var(--ink-on);
   font-size: 0.875rem;
   font-weight: 500;
-  box-shadow: 0 12px 30px -12px var(--shadow);
+  box-shadow: 0 14px 32px -12px var(--shadow);
   transition:
-    opacity 200ms var(--ease-standard),
-    translate 200ms var(--ease-standard);
+    opacity 180ms var(--ease-out),
+    translate 180ms var(--ease-out);
+}
+
+.toast__msg .material-symbols-rounded {
+  font-size: 18px;
 }
 
 @starting-style {
@@ -1059,6 +1245,8 @@ useHead({
   }
 }
 
+/* Mobile filter dialog */
+
 .sheet {
   width: 100%;
   max-width: 100%;
@@ -1066,11 +1254,12 @@ useHead({
   margin: auto 0 0;
   padding: 0;
   border: 0;
-  border-radius: 12px 12px 0 0;
+  border-top: 1px solid var(--border);
+  border-radius: 16px 16px 0 0;
   background: var(--bg);
   color: var(--text);
   transition:
-    translate 260ms var(--ease-standard),
+    translate 260ms var(--ease-drawer),
     overlay 260ms allow-discrete,
     display 260ms allow-discrete;
   translate: 0 100%;
@@ -1087,12 +1276,12 @@ useHead({
 }
 
 .sheet::backdrop {
-  background: rgb(10 9 7 / 0.5);
+  background: oklch(0.1 0.01 255 / 0.52);
   opacity: 0;
   transition:
-    opacity 260ms var(--ease-standard),
-    overlay 260ms allow-discrete,
-    display 260ms allow-discrete;
+    opacity 240ms var(--ease-out),
+    overlay 240ms allow-discrete,
+    display 240ms allow-discrete;
 }
 
 .sheet[open]::backdrop {
@@ -1121,9 +1310,9 @@ useHead({
 
 .sheet__title {
   font-family: var(--font-display);
-  font-size: 1.75rem;
-  font-weight: 400;
-  line-height: 1;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .sheet__x {
@@ -1147,6 +1336,7 @@ useHead({
   gap: 0.5rem;
   padding: 0.75rem 1.25rem max(0.75rem, env(safe-area-inset-bottom));
   border-top: 1px solid var(--border);
+  background: var(--bg-raised);
 }
 
 .sheet__done {
@@ -1158,7 +1348,13 @@ useHead({
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 1.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.sheet__sortlbl {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-dim);
 }
 
 .sheet__selwrap {
@@ -1167,15 +1363,26 @@ useHead({
   align-items: center;
 }
 
-@media (min-width: 640px) {
+@media (pointer: coarse) {
+  .tb__cat,
+  .lib__pill,
+  .lib__reset {
+    min-height: 44px;
+  }
+
+  .tb__select {
+    height: 44px;
+  }
+}
+
+@media (min-width: 600px) {
   .grid {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 232px), 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .tb__row {
-    grid-template-columns: minmax(0, 1fr) auto auto auto;
-    grid-template-areas: 'search count filters sort';
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: 'search count controls';
   }
 
   .tb__count {
@@ -1183,8 +1390,26 @@ useHead({
     grid-area: count;
   }
 
+  .tb__kbds {
+    display: flex;
+  }
+
   .tb__sort {
     display: flex;
+  }
+
+  .tb__search {
+    height: 40px;
+  }
+
+  .tb__input {
+    font-size: 0.875rem;
+  }
+
+  .tb__random,
+  .tb__filters {
+    height: 40px;
+    min-width: 40px;
   }
 
   .lib__h {
@@ -1199,37 +1424,47 @@ useHead({
   .sheet__sort {
     display: none;
   }
-
-  .mast__facts {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    column-gap: 1.25rem;
-  }
 }
 
 @media (min-width: 1024px) {
-  .mast {
-    grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
-    align-items: end;
-    gap: 3rem;
-  }
-
-  .mast__facts {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .mast__facts > div {
+  .hero {
     flex-direction: row;
+    align-items: flex-end;
     justify-content: space-between;
-    align-items: baseline;
+    gap: 2rem;
+    padding: 1.5rem 0 1.25rem;
+  }
+
+  .hero__stats {
+    flex-shrink: 0;
+    gap: 1.5rem;
+    padding-bottom: 0.125rem;
+  }
+
+  .hero__stat {
+    flex-direction: column;
+    gap: 0.125rem;
   }
 
   .tb__row {
-    grid-template-columns: minmax(0, 40rem) 1fr auto;
-    grid-template-areas: 'search count sort';
+    grid-template-columns: minmax(0, 34rem) 1fr auto;
+    grid-template-areas: 'search count controls';
   }
 
   .tb__count {
     justify-self: start;
+  }
+
+  .tb__randomtxt {
+    display: inline;
+  }
+
+  .tb__random {
+    padding: 0 0.75rem;
+  }
+
+  .tb__seg {
+    display: inline-flex;
   }
 
   .tb__filters,
@@ -1239,8 +1474,8 @@ useHead({
 
   .lib {
     grid-template-columns: 15.5rem minmax(0, 1fr);
-    gap: 2.5rem;
-    padding-top: 1.5rem;
+    gap: 2rem;
+    padding-top: 1.25rem;
   }
 
   .lib__side {
@@ -1253,6 +1488,26 @@ useHead({
     overscroll-behavior: contain;
     padding-right: 0.25rem;
     scrollbar-width: thin;
+  }
+
+  .grid--comfortable {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .grid--compact {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.875rem;
+  }
+}
+
+@media (min-width: 1520px) {
+  .grid--comfortable {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .grid--compact {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 
@@ -1286,8 +1541,9 @@ useHead({
     }
   }
 
-  .btn:active {
-    scale: none;
+  .btn:active,
+  .tb__random:active {
+    transform: none;
   }
 }
 </style>

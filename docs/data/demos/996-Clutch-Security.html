@@ -1,410 +1,1957 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vaultline - Identity security for modern teams</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kestrel | Autonomous Posture for Non-Human Identities</title>
+<meta name="description" content="Continuous discovery, secret lineage mapping, and automated least-privilege enforcement for every service account, API key, and workload identity.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    if (saved !== "light" && saved !== "dark") {
+      saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    document.documentElement.dataset.theme = saved;
+  } catch (e) {
+    document.documentElement.dataset.theme = "light";
+  }
+})();
+</script>
 <style>
-:root {
-  --color-electric-cobalt: #004dff;
-  --color-periwinkle-wash: #d9e4ff;
-  --color-lavender-veil: #e6c5f7;
-  --color-obsidian: #000000;
-  --color-graphite: #6e6e6e;
-  --color-stone: #c9c9c9;
-  --color-ash: #d9d9d9;
-  --color-pewter: #dfdfdf;
-  --color-slate-mist: #e5e7eb;
-  --color-fog: #f9fafb;
-  --color-canvas: #ffffff;
-  --primary: var(--color-electric-cobalt);
-  --secondary: var(--color-graphite);
-  --bg-primary: var(--color-canvas);
-  --bg-secondary: #fefefe;
-  --text-primary: var(--color-obsidian);
-  --text-secondary: var(--color-graphite);
-  --text-success: #1a7f37;
-  --text-error: #d1242f;
-  --border-default: var(--color-slate-mist);
-  --border-error: var(--text-error);
-  --border-success: var(--text-success);
-  --font-display: 'Space Grotesk', sans-serif;
-  --font-base: 'Inter', sans-serif;
-  --text-caption: 10px;
-  --text-body: 16px;
-  --text-subheading: 20px;
-  --text-heading-sm: 26px;
-  --text-heading: 38px;
-  --text-heading-lg: 56px;
-  --text-display: 68px;
-  --spacing-8: 8px; --spacing-16: 16px; --spacing-24: 24px; --spacing-32: 32px;
-  --spacing-40: 40px; --spacing-48: 48px; --spacing-64: 64px; --spacing-72: 72px;
-  --spacing-80: 80px; --spacing-88: 88px; --spacing-96: 96px;
-  --spacing-gap: 16px;
-  --radius-sm: 6px; --radius-md: 6px; --radius-lg: 80px;
-  --shadow-sm: rgba(0,0,0,0.16) 0px 2px 6px 0px;
-  --transition-fast: 150ms ease-out; --transition-normal: 250ms ease-out;
-  --ease-standard: cubic-bezier(0.2,0,0,1);
-  --z-dropdown: 100; --z-modal: 200; --z-toast: 300;
+@layer tokens, base, layout, components, utilities;
+
+@layer tokens {
+  :root {
+    color-scheme: light;
+    --color-electric-cobalt: #004dff;
+    --color-periwinkle-wash: #d9e4ff;
+    --color-lavender-veil: #e6c5f7;
+    --color-obsidian: #000000;
+    --color-graphite: #6e6e6e;
+    --color-stone: #c9c9c9;
+    --color-ash: #d9d9d9;
+    --color-pewter: #dfdfdf;
+    --color-slate-mist: #e5e7eb;
+    --color-fog: #f9fafb;
+    --color-canvas: #ffffff;
+    --color-canvas-alt: #fefefe;
+
+    --primary: var(--color-obsidian);
+    --on-primary: #ffffff;
+    --secondary: var(--color-electric-cobalt);
+    --on-secondary: #ffffff;
+    --bg-primary: var(--color-canvas);
+    --bg-secondary: var(--color-canvas-alt);
+    --bg-subtle: var(--color-fog);
+    --bg-wash: var(--color-periwinkle-wash);
+    --bg-lavender: var(--color-lavender-veil);
+    --text-primary: var(--color-obsidian);
+    --text-secondary: var(--color-graphite);
+    --text-on-wash: var(--color-obsidian);
+    --text-on-wash-muted: #3b4252;
+    --text-success: #0f6b3a;
+    --text-error: #b91c1c;
+    --border-default: var(--color-pewter);
+    --border-subtle: var(--color-slate-mist);
+    --border-accent: var(--color-electric-cobalt);
+    --border-success: #0f6b3a;
+    --border-error: #b91c1c;
+    --focus-ring: var(--color-electric-cobalt);
+    --header-surface: rgba(255, 255, 255, 0.92);
+    --backdrop-scrim: rgba(0, 0, 0, 0.48);
+
+    --sphere-surface: radial-gradient(circle at 32% 28%, #343434 0%, #111111 48%, #000000 100%);
+    --sphere-ring: rgba(0, 0, 0, 0.12);
+    --orbit-stage-bg: radial-gradient(circle at 50% 50%, #f9fafb 0%, #fefefe 72%);
+
+    --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+    --font-base: "Inter", system-ui, -apple-system, sans-serif;
+
+    --text-caption: 10px;
+    --text-badge: 12px;
+    --text-ui: 14px;
+    --text-body: 16px;
+    --text-lead: 17px;
+    --text-subheading: 20px;
+    --text-heading-sm: 26px;
+    --text-heading: 38px;
+    --text-heading-lg: 56px;
+    --text-display: 68px;
+
+    --spacing-8: 8px;
+    --spacing-16: 16px;
+    --spacing-24: 24px;
+    --spacing-32: 32px;
+    --spacing-40: 40px;
+    --spacing-48: 48px;
+    --spacing-64: 64px;
+    --spacing-72: 72px;
+    --spacing-80: 80px;
+    --spacing-gap: 16px;
+
+    --radius-sm: 6px;
+    --radius-md: 6px;
+    --radius-lg: 80px;
+    --radius-full: 9999px;
+
+    --shadow-sm: rgba(0, 0, 0, 0.16) 0px 2px 6px 0px;
+    --shadow-md: rgba(0, 0, 0, 0.18) 0px 10px 28px 0px;
+
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-standard: cubic-bezier(0.23, 1, 0.32, 1);
+    --transition-fast: 150ms;
+    --transition-normal: 240ms;
+
+    --z-header: 40;
+    --z-dropdown: 50;
+    --z-modal: 70;
+    --z-toast: 80;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --primary: #f5f5f5;
+    --on-primary: #0a0a0a;
+    --secondary: #004dff;
+    --on-secondary: #ffffff;
+    --bg-primary: #0a0a0a;
+    --bg-secondary: #141414;
+    --bg-subtle: #141414;
+    --bg-wash: #0e172e;
+    --bg-lavender: #e6c5f7;
+    --text-primary: #f5f5f5;
+    --text-secondary: #a0a0a0;
+    --text-on-wash: #f5f5f5;
+    --text-on-wash-muted: #b8c2d8;
+    --text-success: #4ade80;
+    --text-error: #f87171;
+    --border-default: #2a2a2a;
+    --border-subtle: #2a2a2a;
+    --border-accent: #3b76ff;
+    --border-success: #4ade80;
+    --border-error: #f87171;
+    --focus-ring: #6694ff;
+    --header-surface: rgba(10, 10, 10, 0.92);
+    --backdrop-scrim: rgba(0, 0, 0, 0.72);
+
+    --sphere-surface: radial-gradient(circle at 32% 28%, #2e2e2e 0%, #141414 55%, #050505 100%);
+    --sphere-ring: rgba(255, 255, 255, 0.14);
+    --orbit-stage-bg: radial-gradient(circle at 50% 50%, #161616 0%, #111111 75%);
+    --shadow-sm: rgba(0, 0, 0, 0.45) 0px 2px 8px 0px;
+    --shadow-md: rgba(0, 0, 0, 0.6) 0px 12px 32px 0px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --primary: #f5f5f5;
+      --on-primary: #0a0a0a;
+      --secondary: #004dff;
+      --on-secondary: #ffffff;
+      --bg-primary: #0a0a0a;
+      --bg-secondary: #141414;
+      --bg-subtle: #141414;
+      --bg-wash: #0e172e;
+      --bg-lavender: #e6c5f7;
+      --text-primary: #f5f5f5;
+      --text-secondary: #a0a0a0;
+      --text-on-wash: #f5f5f5;
+      --text-on-wash-muted: #b8c2d8;
+      --text-success: #4ade80;
+      --text-error: #f87171;
+      --border-default: #2a2a2a;
+      --border-subtle: #2a2a2a;
+      --border-accent: #3b76ff;
+      --border-success: #4ade80;
+      --border-error: #f87171;
+      --focus-ring: #6694ff;
+      --header-surface: rgba(10, 10, 10, 0.92);
+      --backdrop-scrim: rgba(0, 0, 0, 0.72);
+
+      --sphere-surface: radial-gradient(circle at 32% 28%, #2e2e2e 0%, #141414 55%, #050505 100%);
+      --sphere-ring: rgba(255, 255, 255, 0.14);
+      --orbit-stage-bg: radial-gradient(circle at 50% 50%, #161616 0%, #111111 75%);
+      --shadow-sm: rgba(0, 0, 0, 0.45) 0px 2px 8px 0px;
+      --shadow-md: rgba(0, 0, 0, 0.6) 0px 12px 32px 0px;
+    }
+  }
 }
-:root[data-theme="dark"] {
-  --color-canvas: #0a0a0a;
-  --color-fog: #141414;
-  --color-slate-mist: #2a2a2a;
-  --color-pewter: #2a2a2a;
-  --color-ash: #2a2a2a;
-  --color-stone: #3a3a3a;
-  --color-graphite: #a0a0a0;
-  --color-obsidian: #f5f5f5;
-  --bg-primary: #0a0a0a;
-  --bg-secondary: #141414;
-  --text-primary: #f5f5f5;
-  --text-secondary: #a0a0a0;
-  --border-default: #2a2a2a;
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-base);
+    font-size: var(--text-body);
+    line-height: 1.5;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    background-color: var(--bg-primary);
+    overflow-x: hidden;
+    max-width: 100%;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4, p, ul, ol, figure {
+    margin: 0;
+  }
+
+  ul, ol {
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button, input {
+    font: inherit;
+    color: inherit;
+  }
+
+  img, svg, pre, code {
+    max-width: 100%;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  section[id] {
+    scroll-margin-top: 84px;
+  }
+
+  .material-symbols-outlined {
+    font-family: "Material Symbols Outlined";
+    font-weight: 400;
+    font-style: normal;
+    font-size: 20px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --color-canvas:#0a0a0a; --color-fog:#141414; --color-slate-mist:#2a2a2a; --color-pewter:#2a2a2a; --color-graphite:#a0a0a0; --color-obsidian:#f5f5f5; --bg-primary:#0a0a0a; --bg-secondary:#141414; --text-primary:#f5f5f5; --text-secondary:#a0a0a0; --border-default:#2a2a2a; }
+
+@layer layout {
+  .container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
+
+  @media (min-width: 768px) {
+    .container {
+      padding-inline: 32px;
+    }
+  }
+
+  .section {
+    padding-block: var(--spacing-64);
+  }
+
+  @media (min-width: 768px) {
+    .section {
+      padding-block: var(--spacing-80);
+    }
+  }
+
+  .section-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--spacing-16);
+    margin-bottom: var(--spacing-48);
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    text-wrap: balance;
+    max-width: 22ch;
+  }
+
+  .section-title strong {
+    font-weight: 600;
+  }
+
+  .section-subtitle {
+    font-size: var(--text-lead);
+    line-height: 1.5;
+    color: var(--text-secondary);
+    max-width: 56ch;
+    text-wrap: pretty;
+  }
 }
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin:0; font-family: var(--font-base); background: var(--bg-primary); color: var(--text-primary); -webkit-font-smoothing: antialiased; }
-a { color: inherit; text-decoration: none; }
-img { max-width: 100%; display: block; }
-.container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
-@media (max-width: 768px) { .container { padding: 0 1.25rem; } }
-section { padding: var(--spacing-80) 0; }
-h1,h2,h3,h4 { font-family: var(--font-display); margin: 0; letter-spacing: -0.01em; }
-p { margin: 0; line-height: 1.6; color: var(--text-secondary); max-width: 65ch; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 20px; border-radius: var(--radius-md); font-family: var(--font-base); font-size: 14px; font-weight: 500; cursor: pointer; border: 1px solid transparent; transition: transform var(--transition-fast), filter var(--transition-fast), background var(--transition-fast), color var(--transition-fast); }
-.btn:active { transform: scale(0.97); }
-.btn:focus-visible { outline: 2px solid var(--color-electric-cobalt); outline-offset: 2px; }
-.btn--black { background: var(--color-obsidian); color: var(--color-canvas); }
-.btn--black:hover { filter: brightness(0.85); }
-.btn--cobalt { background: var(--color-electric-cobalt); color: #fff; }
-.btn--cobalt:hover { filter: brightness(0.9); }
-.btn--outline { background: transparent; border-color: var(--color-obsidian); color: var(--color-obsidian); }
-.btn--outline:hover { background: var(--color-fog); }
-.btn:disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; }
-.nav { position: sticky; top: 0; z-index: var(--z-dropdown); background: var(--bg-primary); height: 72px; display: flex; align-items: center; }
-.nav__inner { display: flex; align-items: center; justify-content: space-between; width: 100%; }
-.nav__links { display: flex; gap: 28px; align-items: center; }
-.nav__links a { font-size: 14px; color: var(--text-primary); }
-.nav__right { display: flex; align-items: center; gap: 12px; }
-.theme-toggle { width: 44px; height: 44px; border-radius: var(--radius-md); border: 1px solid var(--border-default); background: var(--bg-secondary); color: var(--text-primary); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
-.theme-toggle .material-symbols-outlined { font-size: 20px; }
-.hero { padding-top: 80px; }
-.hero__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
-.hero__title { font-size: var(--text-display); line-height: 1.1; font-weight: 400; }
-.hero__title strong { font-weight: 600; }
-.hero__sub { font-size: 17px; margin-top: 16px; }
-.hero__ctas { margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap; }
-.orb { width: 100%; aspect-ratio: 1; border-radius: var(--radius-lg); background: radial-gradient(circle at 30% 30%, var(--color-lavender-veil), var(--color-periwinkle-wash)); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
-.orb__sphere { width: 40%; aspect-ratio: 1; border-radius: 50%; background: var(--color-obsidian); display: flex; align-items: center; justify-content: center; color: var(--color-lavender-veil); font-family: var(--font-display); font-weight: 600; font-size: 24px; }
-.orb__token { position: absolute; width: 48px; height: 48px; border-radius: 50%; background: var(--bg-primary); border: 1px solid var(--color-pewter); display: flex; align-items: center; justify-content: center; color: var(--text-primary); }
-.section-title { font-size: var(--text-heading-lg); line-height: 1.1; text-align: center; }
-.section-title strong { font-weight: 600; }
-.section-sub { text-align: center; margin: 12px auto 0; }
-.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; margin-top: 48px; }
-.card { background: var(--bg-primary); border: 1px solid var(--border-default); border-radius: var(--radius-md); padding: 24px; display: flex; flex-direction: column; gap: 16px; }
-.card__icon { font-size: 48px; color: var(--text-primary); }
-.card__title { font-family: var(--font-display); font-size: var(--text-heading-sm); font-weight: 600; }
-.card__body { font-size: var(--text-body); }
-.badge { align-self: flex-start; background: var(--color-fog); color: var(--text-secondary); padding: 4px 10px; border-radius: var(--radius-md); font-size: 12px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; font-family: var(--font-display); }
-.steps { display: flex; gap: 32px; margin-top: 48px; align-items: flex-start; }
-.step { flex: 1; display: flex; flex-direction: column; gap: 12px; }
-.step__num { width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--color-obsidian); color: var(--color-canvas); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 600; }
-.step__title { font-family: var(--font-display); font-size: var(--text-subheading); font-weight: 600; }
-.step__desc { font-size: var(--text-body); }
-.testimonials { display: grid; grid-template-columns: repeat(2,1fr); gap: 24px; margin-top: 48px; }
-.tcard { background: var(--bg-primary); border: 1px solid var(--border-default); border-radius: var(--radius-md); padding: 24px; display: flex; flex-direction: column; gap: 16px; }
-.tcard__quote { font-size: 17px; color: var(--text-secondary); }
-.tcard__name { font-weight: 500; color: var(--text-primary); }
-.tcard__role { font-size: 14px; color: var(--text-secondary); }
-.pricing { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; margin-top: 48px; }
-.pcard { background: var(--bg-primary); border: 1px solid var(--border-default); border-radius: var(--radius-md); padding: 24px; display: flex; flex-direction: column; gap: 16px; }
-.pcard--highlight { background: var(--color-periwinkle-wash); border-color: var(--color-electric-cobalt); }
-.pcard__tier { font-family: var(--font-display); font-size: var(--text-subheading); font-weight: 600; }
-.pcard__price { font-family: var(--font-display); font-size: var(--text-heading-lg); font-weight: 600; line-height: 1; }
-.pcard__period { font-size: 14px; color: var(--text-secondary); }
-.pcard__features { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
-.pcard__features li { display: flex; align-items: center; gap: 8px; font-size: var(--text-body); }
-.pcard__features .material-symbols-outlined { color: var(--color-electric-cobalt); font-size: 18px; }
-.faq { margin-top: 48px; display: flex; flex-direction: column; }
-.faq details { border-bottom: 1px solid var(--border-default); padding: 20px 0; }
-.faq summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-family: var(--font-display); font-size: var(--text-subheading); font-weight: 500; list-style: none; }
-.faq summary::-webkit-details-marker { display: none; }
-.faq__answer { margin-top: 12px; color: var(--text-secondary); }
-.cta-band { text-align: center; padding: var(--spacing-96) 0; }
-.cta-band__title { font-size: var(--text-heading-lg); }
-.cta-band__sub { margin: 12px auto 24px; }
-.footer { border-top: 1px solid var(--border-default); padding: var(--spacing-64) 0; }
-.footer__grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; gap: 32px; }
-.footer__col h4 { font-family: var(--font-display); font-size: 14px; margin-bottom: 12px; }
-.footer__col a { display: block; font-size: 14px; color: var(--text-secondary); margin-bottom: 8px; }
-.footer__col a:hover { color: var(--text-primary); }
-.footer__bottom { margin-top: 48px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--text-secondary); }
-.social { display: flex; gap: 12px; }
-.social a { color: var(--text-secondary); }
-.reveal { opacity: 0; transform: translateY(12px); transition: opacity 300ms ease-out, transform 300ms ease-out; }
-.reveal.is-visible { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: opacity 200ms ease; } }
-@media (max-width: 768px) {
-  .hero__grid { grid-template-columns: 1fr; }
-  .grid-3 { grid-template-columns: 1fr; }
-  .steps { flex-direction: column; }
-  .testimonials { grid-template-columns: 1fr; }
-  .pricing { grid-template-columns: 1fr; }
-  .footer__grid { grid-template-columns: 1fr 1fr; }
-  .nav__links { display: none; }
-  .nav__links.is-open { display: flex; flex-direction: column; position: absolute; top: 72px; left: 0; right: 0; background: var(--bg-primary); padding: 16px; border-bottom: 1px solid var(--border-default); }
+
+@layer components {
+  .skip-link {
+    position: absolute;
+    left: 16px;
+    top: -100px;
+    z-index: var(--z-toast);
+    padding: 10px 16px;
+    background-color: var(--primary);
+    color: var(--on-primary);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-ui);
+    font-weight: 500;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .skip-link:focus {
+    top: 16px;
+  }
+
+  /* Header */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    width: 100%;
+    height: 68px;
+    border-radius: 0;
+    background-color: var(--header-surface);
+    backdrop-filter: blur(10px);
+  }
+
+  .header-inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    flex-shrink: 0;
+  }
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    background-color: var(--primary);
+    color: var(--on-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .brand-mark .material-symbols-outlined {
+    font-size: 18px;
+  }
+
+  .nav-desktop {
+    display: none;
+    align-items: center;
+    gap: var(--spacing-32);
+  }
+
+  .nav-link {
+    font-size: var(--text-ui);
+    font-weight: 500;
+    color: var(--text-secondary);
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .nav-link:active {
+    transform: scale(0.98);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    flex-shrink: 0;
+  }
+
+  .header-cta {
+    display: none;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .icon-btn:active {
+    transform: scale(0.97);
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+
+  @media (min-width: 768px) {
+    .nav-desktop {
+      display: flex;
+    }
+
+    .header-cta {
+      display: inline-flex;
+    }
+
+    .menu-toggle {
+      display: none !important;
+    }
+  }
+
+  /* Mobile nav drawer */
+  .mobile-nav {
+    position: fixed;
+    inset: 68px 0 0 0;
+    z-index: var(--z-dropdown);
+    background-color: var(--bg-primary);
+    border-top: 1px solid var(--border-subtle);
+    padding: var(--spacing-24) 20px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+  }
+
+  @media (min-width: 768px) {
+    .mobile-nav {
+      display: none !important;
+    }
+  }
+
+  .mobile-nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+  }
+
+  .mobile-nav-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 12px;
+    font-size: var(--text-body);
+    font-weight: 500;
+    color: var(--text-primary);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 10px 20px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-base);
+    font-size: var(--text-ui);
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn--primary {
+    background-color: var(--primary);
+    color: var(--on-primary);
+    border-color: var(--primary);
+  }
+
+  .btn--accent {
+    background-color: var(--secondary);
+    color: var(--on-secondary);
+    border-color: var(--secondary);
+  }
+
+  .btn--outline {
+    background-color: transparent;
+    color: var(--text-primary);
+    border-color: var(--text-primary);
+  }
+
+  .btn--full {
+    width: 100%;
+  }
+
+  /* Hero */
+  .hero {
+    padding-top: var(--spacing-32);
+    padding-bottom: var(--spacing-64);
+    background-color: var(--bg-primary);
+  }
+
+  @media (min-width: 768px) {
+    .hero {
+      padding-top: var(--spacing-48);
+      padding-bottom: var(--spacing-72);
+    }
+  }
+
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--spacing-16);
+    margin-bottom: var(--spacing-32);
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 4.4vw, 4.125rem);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    max-width: 16ch;
+    text-wrap: balance;
+  }
+
+  .hero-title strong {
+    font-weight: 600;
+  }
+
+  .hero-sub {
+    font-size: var(--text-lead);
+    line-height: 1.5;
+    color: var(--text-secondary);
+    max-width: 58ch;
+    text-wrap: pretty;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-16);
+    margin-top: var(--spacing-8);
+  }
+
+  /* 80px-radius 3D orbital illustration */
+  .orbital-stage {
+    position: relative;
+    width: 100%;
+    height: clamp(250px, 34vh, 320px);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-default);
+    background: var(--orbit-stage-bg);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .orbital-ring {
+    position: absolute;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--sphere-ring);
+    pointer-events: none;
+  }
+
+  .orbital-ring--outer {
+    width: 520px;
+    height: 210px;
+  }
+
+  .orbital-ring--inner {
+    width: 340px;
+    height: 140px;
+  }
+
+  .obsidian-sphere {
+    position: relative;
+    z-index: 2;
+    width: 148px;
+    height: 148px;
+    border-radius: var(--radius-full);
+    background: var(--sphere-surface);
+    box-shadow: var(--shadow-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-default);
+  }
+
+  .sphere-emblem {
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-full);
+    background-color: var(--bg-lavender);
+    color: var(--color-obsidian);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sphere-emblem .material-symbols-outlined {
+    font-size: 28px;
+  }
+
+  .orbit-token {
+    position: absolute;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: var(--radius-full);
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-default);
+    box-shadow: var(--shadow-sm);
+    font-size: var(--text-ui);
+    font-weight: 500;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .orbit-token .material-symbols-outlined {
+    font-size: 18px;
+  }
+
+  .orbit-token--tl {
+    top: 42px;
+    left: 14%;
+  }
+
+  .orbit-token--tr {
+    top: 48px;
+    right: 14%;
+  }
+
+  .orbit-token--bl {
+    bottom: 42px;
+    left: 18%;
+  }
+
+  .orbit-token--br {
+    bottom: 46px;
+    right: 17%;
+  }
+
+  @media (max-width: 767px) {
+    .orbital-stage {
+      height: auto;
+      padding: var(--spacing-24) var(--spacing-16);
+      border-radius: 36px;
+      flex-direction: column;
+      gap: var(--spacing-16);
+    }
+
+    .orbital-ring {
+      display: none;
+    }
+
+    .obsidian-sphere {
+      width: 112px;
+      height: 112px;
+    }
+
+    .orbit-token-group {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--spacing-8);
+      width: 100%;
+    }
+
+    .orbit-token {
+      position: static;
+      justify-content: center;
+      padding: 8px 10px;
+      font-size: var(--text-badge);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .orbit-token-group {
+      display: contents;
+    }
+  }
+
+  /* Layout Family 1: 3-column architectural features grid */
+  .features-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-24);
+  }
+
+  @media (min-width: 768px) {
+    .features-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .feature-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-16);
+    min-width: 0;
+    padding: var(--spacing-24);
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    transition: transform var(--transition-normal) var(--ease-out);
+  }
+
+  .feature-icon {
+    font-size: 48px;
+    color: var(--text-primary);
+  }
+
+  .feature-title {
+    font-family: var(--font-display);
+    font-size: var(--text-heading-sm);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+
+  .feature-body {
+    font-size: var(--text-body);
+    color: var(--text-secondary);
+    line-height: 1.55;
+    flex-grow: 1;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    font-family: var(--font-display);
+    font-size: var(--text-badge);
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+
+  /* Layout Family 2: Horizontal connected 3-step workflow */
+  .steps-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-24);
+  }
+
+  @media (min-width: 768px) {
+    .steps-row {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+    }
+  }
+
+  .step-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+    min-width: 0;
+    padding: var(--spacing-24);
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  @media (min-width: 768px) {
+    .step-item {
+      border-top: none;
+      padding: 0 var(--spacing-24);
+    }
+  }
+
+  .step-head {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-16);
+  }
+
+  .step-num {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: var(--radius-sm);
+    background-color: var(--primary);
+    color: var(--on-primary);
+    font-family: var(--font-display);
+    font-size: var(--text-ui);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .step-connector {
+    display: none;
+    height: 1px;
+    flex-grow: 1;
+    background-color: var(--border-subtle);
+  }
+
+  @media (min-width: 768px) {
+    .step-connector {
+      display: block;
+    }
+  }
+
+  .step-title {
+    font-family: var(--font-display);
+    font-size: var(--text-subheading);
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--text-primary);
+  }
+
+  .step-desc {
+    font-size: var(--text-body);
+    color: var(--text-secondary);
+    line-height: 1.55;
+  }
+
+  /* Layout Family 3: Testimonials row */
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-24);
+  }
+
+  @media (min-width: 768px) {
+    .testimonials-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .quote-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--spacing-24);
+    min-width: 0;
+    padding: var(--spacing-24);
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+  }
+
+  .quote-text {
+    font-size: var(--text-lead);
+    line-height: 1.55;
+    color: var(--text-secondary);
+  }
+
+  .quote-author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .author-monogram {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: var(--radius-sm);
+    background-color: var(--primary);
+    color: var(--on-primary);
+    font-family: var(--font-display);
+    font-size: var(--text-ui);
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .author-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .author-name {
+    font-size: var(--text-ui);
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .author-role {
+    font-size: var(--text-ui);
+    color: var(--text-secondary);
+  }
+
+  /* Layout Family 4: 3-tier pricing row */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-24);
+    align-items: stretch;
+  }
+
+  @media (min-width: 768px) {
+    .pricing-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .pricing-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-24);
+    min-width: 0;
+    padding: var(--spacing-24);
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+  }
+
+  .pricing-card--featured {
+    background-color: var(--bg-wash);
+    border-color: var(--border-accent);
+  }
+
+  .pricing-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+  }
+
+  .tier-name {
+    font-family: var(--font-display);
+    font-size: var(--text-subheading);
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .pricing-card--featured .tier-name {
+    color: var(--text-on-wash);
+  }
+
+  .tier-price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .tier-price {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 4vw, 3.5rem);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+
+  .pricing-card--featured .tier-price {
+    color: var(--text-on-wash);
+  }
+
+  .tier-period {
+    font-size: var(--text-ui);
+    color: var(--text-secondary);
+  }
+
+  .pricing-card--featured .tier-period,
+  .pricing-card--featured .tier-summary {
+    color: var(--text-on-wash-muted);
+  }
+
+  .tier-summary {
+    font-size: var(--text-ui);
+    color: var(--text-secondary);
+  }
+
+  .tier-features {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex-grow: 1;
+    padding-top: var(--spacing-16);
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .tier-feature {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: var(--text-ui);
+    color: var(--text-primary);
+  }
+
+  .pricing-card--featured .tier-feature {
+    color: var(--text-on-wash);
+  }
+
+  .tier-feature .material-symbols-outlined {
+    font-size: 18px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* Layout Family 5: FAQ accordion */
+  .faq-list {
+    max-width: 780px;
+    margin-inline: auto;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .faq-item {
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .faq-summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    min-height: 64px;
+    padding-block: var(--spacing-16);
+    font-family: var(--font-display);
+    font-size: var(--text-subheading);
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+
+  .faq-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-chevron {
+    font-size: 24px;
+    flex-shrink: 0;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .faq-item[open] .faq-chevron {
+    transform: rotate(180deg);
+  }
+
+  .faq-answer {
+    padding-bottom: var(--spacing-24);
+    font-size: var(--text-body);
+    line-height: 1.6;
+    color: var(--text-secondary);
+    max-width: 65ch;
+  }
+
+  /* Final CTA Band */
+  .cta-band {
+    padding-block: var(--spacing-80);
+    background-color: var(--bg-primary);
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .cta-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--spacing-24);
+  }
+
+  .cta-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    max-width: 18ch;
+    text-wrap: balance;
+  }
+
+  .cta-title strong {
+    font-weight: 600;
+  }
+
+  /* Footer */
+  .site-footer {
+    background-color: var(--bg-primary);
+    border-top: 1px solid var(--border-subtle);
+    padding-top: var(--spacing-64);
+    padding-bottom: var(--spacing-32);
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-32);
+    padding-bottom: var(--spacing-48);
+  }
+
+  @media (min-width: 768px) {
+    .footer-grid {
+      grid-template-columns: 1.6fr repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .footer-brand {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+    min-width: 0;
+  }
+
+  .footer-tagline {
+    font-size: var(--text-ui);
+    color: var(--text-secondary);
+    max-width: 28ch;
+  }
+
+  .footer-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .footer-heading {
+    font-family: var(--font-display);
+    font-size: var(--text-ui);
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .footer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .footer-link {
+    font-size: var(--text-ui);
+    color: var(--text-secondary);
+    padding-block: 2px;
+    display: inline-block;
+  }
+
+  .footer-bottom {
+    padding-top: var(--spacing-24);
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+  }
+
+  .footer-copy {
+    font-size: var(--text-ui);
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .footer-socials {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+  }
+
+  .social-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    border: 1px solid transparent;
+  }
+
+  /* Demo Modal & Form */
+  .demo-dialog {
+    width: min(100% - 32px, 460px);
+    margin: auto;
+    padding: var(--spacing-24);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-md);
+  }
+
+  .demo-dialog::backdrop {
+    background-color: var(--backdrop-scrim);
+  }
+
+  .dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    margin-bottom: var(--spacing-16);
+  }
+
+  .dialog-title {
+    font-family: var(--font-display);
+    font-size: var(--text-heading-sm);
+    font-weight: 600;
+  }
+
+  .demo-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .input-label {
+    font-size: var(--text-ui);
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .input-field {
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-size: 16px;
+  }
+
+  .input-field[aria-invalid="true"] {
+    border-color: var(--border-error);
+  }
+
+  .form-feedback {
+    min-height: 20px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--text-ui);
+    color: var(--text-error);
+  }
+
+  .form-feedback--success {
+    color: var(--text-success);
+  }
+
+  /* Hover states gated for pointer devices */
+  @media (hover: hover) and (pointer: fine) {
+    .nav-link:hover,
+    .footer-link:hover,
+    .social-link:hover {
+      color: var(--text-primary);
+    }
+
+    .feature-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn:hover,
+    .icon-btn:hover {
+      transform: translateY(-1px);
+    }
+  }
+
+  /* Reveal animation driven by IntersectionObserver */
+  .reveal-ready [data-reveal] {
+    opacity: 0;
+    transform: scale(0.97) translateY(10px);
+    transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+  }
+
+  .reveal-ready [data-reveal].is-visible {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    .reveal-ready [data-reveal] {
+      transform: none;
+      transition: opacity 200ms linear;
+    }
+
+    .btn,
+    .icon-btn,
+    .feature-card,
+    .faq-chevron,
+    .nav-link {
+      transition: opacity 200ms linear;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .site-header {
+      backdrop-filter: none;
+      background-color: var(--bg-primary);
+    }
+  }
 }
-.menu-btn { display: none; }
-@media (max-width: 768px) { .menu-btn { display: inline-flex; } }
 </style>
 <style id="pd-icon-fix">.material-symbols-outlined{font-family:'Material Symbols Outlined'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
-<header class="nav">
-  <div class="container nav__inner">
-    <a href="#" style="font-family:var(--font-display);font-weight:600;font-size:18px;">Vaultline</a>
-    <nav class="nav__links" id="nav-links">
-      <a href="#platform">Platform</a>
-      <a href="#solutions">Solutions</a>
-      <a href="#usecases">Use Cases</a>
-      <a href="#resources">Resources</a>
-      <a href="#company">Company</a>
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="#top" aria-label="Kestrel home">
+      <span class="brand-mark" aria-hidden="true">
+        <span class="material-symbols-outlined">shield_lock</span>
+      </span>
+      <span>Kestrel</span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="Primary navigation">
+      <a class="nav-link" href="#platform">Platform</a>
+      <a class="nav-link" href="#workflow">Workflow</a>
+      <a class="nav-link" href="#pricing">Pricing</a>
+      <a class="nav-link" href="#faq">FAQ</a>
     </nav>
-    <div class="nav__right">
-      <button class="menu-btn btn btn--outline" id="menu-btn" aria-expanded="false" aria-controls="nav-links">Menu</button>
-      <button class="btn btn--black">Book a demo</button>
-      <button id="theme-toggle" type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch to dark mode">
-        <span class="material-symbols-outlined" id="theme-icon">dark_mode</span>
+
+    <div class="header-actions">
+      <button type="button" class="btn btn--primary header-cta" data-open-demo>Book a demo</button>
+      <button id="theme-toggle" type="button" class="icon-btn" aria-pressed="false" aria-label="Switch to dark mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <button id="menu-toggle" type="button" class="icon-btn menu-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+        <span class="material-symbols-outlined" aria-hidden="true">menu</span>
       </button>
     </div>
   </div>
 </header>
 
-<main>
-<section class="hero">
-  <div class="container hero__grid">
-    <div>
-      <h1 class="hero__title">Stop <strong>identity sprawl</strong> before it becomes a breach.</h1>
-      <p class="hero__sub">Vaultline maps every account, key, and permission across your stack, then removes what should not exist.</p>
-      <div class="hero__ctas">
-        <button class="btn btn--cobalt">Book a demo</button>
-        <button class="btn btn--outline">See Vaultline in Action →</button>
-      </div>
-    </div>
-    <div class="orb">
-      <div class="orb__sphere">V</div>
-      <div class="orb__token" style="top:12%;left:18%;"><span class="material-symbols-outlined">key</span></div>
-      <div class="orb__token" style="top:20%;right:14%;"><span class="material-symbols-outlined">shield</span></div>
-      <div class="orb__token" style="bottom:16%;left:22%;"><span class="material-symbols-outlined">group</span></div>
-      <div class="orb__token" style="bottom:12%;right:20%;"><span class="material-symbols-outlined">lock</span></div>
-    </div>
-  </div>
-</section>
+<nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+  <ul class="mobile-nav-list">
+    <li><a class="mobile-nav-link" href="#platform">Platform</a></li>
+    <li><a class="mobile-nav-link" href="#workflow">Workflow</a></li>
+    <li><a class="mobile-nav-link" href="#pricing">Pricing</a></li>
+    <li><a class="mobile-nav-link" href="#faq">FAQ</a></li>
+  </ul>
+  <button type="button" class="btn btn--primary btn--full" data-open-demo>Book a demo</button>
+</nav>
 
-<section id="platform">
-  <div class="container">
-    <h2 class="section-title">One platform, <strong>total identity control.</strong></h2>
-    <p class="section-sub">Discover, govern, and remediate across every cloud and SaaS tool.</p>
-    <div class="grid-3">
-      <div class="card reveal">
-        <span class="material-symbols-outlined card__icon">radar</span>
-        <h3 class="card__title">Continuous discovery</h3>
-        <p class="card__body">Find every human and machine identity across your environment in minutes.</p>
-        <span class="badge">Live</span>
-      </div>
-      <div class="card reveal">
-        <span class="material-symbols-outlined card__icon">rule</span>
-        <h3 class="card__title">Policy enforcement</h3>
-        <p class="card__body">Apply least-privilege rules automatically and block risky changes.</p>
-        <span class="badge">Automated</span>
-      </div>
-      <div class="card reveal">
-        <span class="material-symbols-outlined card__icon">healing</span>
-        <h3 class="card__title">Guided remediation</h3>
-        <p class="card__body">Remove unused access with one click and full audit trails.</p>
-        <span class="badge">Audited</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="solutions">
-  <div class="container">
-    <h2 class="section-title">How it <strong>works.</strong></h2>
-    <div class="steps">
-      <div class="step reveal">
-        <div class="step__num">1</div>
-        <h3 class="step__title">Connect</h3>
-        <p class="step__desc">Link your identity providers and cloud accounts in under an hour.</p>
-      </div>
-      <div class="step reveal">
-        <div class="step__num">2</div>
-        <h3 class="step__title">Map</h3>
-        <p class="step__desc">Vaultline builds a live graph of users, roles, and permissions.</p>
-      </div>
-      <div class="step reveal">
-        <div class="step__num">3</div>
-        <h3 class="step__title">Remediate</h3>
-        <p class="step__desc">Review findings and revoke risky access with one approval.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="usecases">
-  <div class="container">
-    <h2 class="section-title">Trusted by <strong>security teams.</strong></h2>
-    <div class="testimonials">
-      <div class="tcard reveal">
-        <p class="tcard__quote">“Vaultline cut our standing privileges by seventy percent in the first month.”</p>
-        <div>
-          <div class="tcard__name">Maya Chen</div>
-          <div class="tcard__role">Head of Security, Northwind</div>
+<main id="main-content">
+  <section id="top" class="hero" aria-labelledby="hero-heading">
+    <div class="container">
+      <div class="hero-copy">
+        <h1 id="hero-heading" class="hero-title">Autonomous <strong>posture</strong> for non-human identities</h1>
+        <p class="hero-sub">Discover every API key, service account, and workload token across cloud pipelines before lateral movement begins.</p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn--accent" data-open-demo>Book a demo</button>
+          <a class="btn btn--outline" href="#workflow">See Kestrel in action →</a>
         </div>
       </div>
-      <div class="tcard reveal">
-        <p class="tcard__quote">“Finally one view of who can reach what, across every tool we use.”</p>
-        <div>
-          <div class="tcard__name">Daniel Okafor</div>
-          <div class="tcard__role">CISO, Brightfield</div>
+
+      <div class="orbital-stage" role="img" aria-label="Kestrel identity graph connecting API keys, cloud roles, CI runners, and signed tokens around an encrypted core">
+        <div class="orbital-ring orbital-ring--outer" aria-hidden="true"></div>
+        <div class="orbital-ring orbital-ring--inner" aria-hidden="true"></div>
+        <div class="obsidian-sphere" aria-hidden="true">
+          <div class="sphere-emblem">
+            <span class="material-symbols-outlined">shield_lock</span>
+          </div>
+        </div>
+        <div class="orbit-token-group" aria-hidden="true">
+          <div class="orbit-token orbit-token--tl">
+            <span class="material-symbols-outlined">key</span>
+            <span>4,218 Keys</span>
+          </div>
+          <div class="orbit-token orbit-token--tr">
+            <span class="material-symbols-outlined">dns</span>
+            <span>19 Clusters</span>
+          </div>
+          <div class="orbit-token orbit-token--bl">
+            <span class="material-symbols-outlined">verified_user</span>
+            <span>Least Privilege</span>
+          </div>
+          <div class="orbit-token orbit-token--br">
+            <span class="material-symbols-outlined">hub</span>
+            <span>Zero Agents</span>
+          </div>
         </div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="resources">
-  <div class="container">
-    <h2 class="section-title">Simple, <strong>transparent pricing.</strong></h2>
-    <div class="pricing">
-      <div class="pcard reveal">
-        <div class="pcard__tier">Starter</div>
-        <div class="pcard__price">$490</div>
-        <div class="pcard__period">per month</div>
-        <ul class="pcard__features">
-          <li><span class="material-symbols-outlined">check</span>Up to 500 identities</li>
-          <li><span class="material-symbols-outlined">check</span>Core discovery</li>
-          <li><span class="material-symbols-outlined">check</span>Email support</li>
-        </ul>
-        <button class="btn btn--black">Get started</button>
+  <section id="platform" class="section" aria-labelledby="features-heading">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="features-heading" class="section-title">Complete <strong>visibility</strong> across machine credentials</h2>
+        <p class="section-subtitle">Map every secret, token scope, and runtime consumer in minutes without deploying host agents or proxy sidecars.</p>
       </div>
-      <div class="pcard pcard--highlight reveal">
-        <div class="pcard__tier">Growth</div>
-        <div class="pcard__price">$1,290</div>
-        <div class="pcard__period">per month</div>
-        <ul class="pcard__features">
-          <li><span class="material-symbols-outlined">check</span>Up to 5,000 identities</li>
-          <li><span class="material-symbols-outlined">check</span>Policy enforcement</li>
-          <li><span class="material-symbols-outlined">check</span>Priority support</li>
-        </ul>
-        <button class="btn btn--cobalt">Book a demo</button>
-      </div>
-      <div class="pcard reveal">
-        <div class="pcard__tier">Enterprise</div>
-        <div class="pcard__price">Custom</div>
-        <div class="pcard__period">annual contract</div>
-        <ul class="pcard__features">
-          <li><span class="material-symbols-outlined">check</span>Unlimited identities</li>
-          <li><span class="material-symbols-outlined">check</span>SSO and SCIM</li>
-          <li><span class="material-symbols-outlined">check</span>Dedicated success</li>
-        </ul>
-        <button class="btn btn--black">Contact sales</button>
+
+      <div class="features-grid">
+        <article class="feature-card" data-reveal>
+          <span class="material-symbols-outlined feature-icon" aria-hidden="true">radar</span>
+          <h3 class="feature-title">Lineage Inventory</h3>
+          <p class="feature-body">Trace where every service token is minted, stored, and consumed across AWS, Kubernetes, GitHub Actions, and SaaS integrations.</p>
+          <span class="status-pill">Live Telemetry</span>
+        </article>
+
+        <article class="feature-card" data-reveal>
+          <span class="material-symbols-outlined feature-icon" aria-hidden="true">policy</span>
+          <h3 class="feature-title">Scope Right-Sizing</h3>
+          <p class="feature-body">Compare granted IAM permissions against observed runtime calls to generate verified least-privilege policies with zero downtime.</p>
+          <span class="status-pill">Zero Agents</span>
+        </article>
+
+        <article class="feature-card" data-reveal>
+          <span class="material-symbols-outlined feature-icon" aria-hidden="true">bolt</span>
+          <h3 class="feature-title">Automated Rotation</h3>
+          <p class="feature-body">Expire stale credentials and issue short-lived OIDC workload tokens automatically through pull requests or vault hooks.</p>
+          <span class="status-pill">Policy Engine</span>
+        </article>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="company">
-  <div class="container">
-    <h2 class="section-title">Frequently asked <strong>questions.</strong></h2>
-    <div class="faq">
-      <details>
-        <summary>How long does setup take? <span class="material-symbols-outlined">expand_more</span></summary>
-        <p class="faq__answer">Most teams connect their first identity provider in under an hour.</p>
-      </details>
-      <details>
-        <summary>Does Vaultline store my credentials? <span class="material-symbols-outlined">expand_more</span></summary>
-        <p class="faq__answer">No. We use read-only, scoped tokens and never store raw secrets.</p>
-      </details>
-      <details>
-        <summary>Can I export audit logs? <span class="material-symbols-outlined">expand_more</span></summary>
-        <p class="faq__answer">Yes. Export to your SIEM or download as CSV at any time.</p>
-      </details>
+  <section id="workflow" class="section" aria-labelledby="workflow-heading">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="workflow-heading" class="section-title">From <strong>blind spots</strong> to verified control</h2>
+        <p class="section-subtitle">Three deterministic stages turn scattered machine secrets into audited, short-lived identity contracts.</p>
+      </div>
+
+      <ol class="steps-row">
+        <li class="step-item" data-reveal>
+          <div class="step-head">
+            <span class="step-num">01</span>
+            <span class="step-connector" aria-hidden="true"></span>
+          </div>
+          <h3 class="step-title">Connect Read-Only Providers</h3>
+          <p class="step-desc">Authorize cloud, CI/CD, and secret manager APIs in under ten minutes with read-only OIDC federation.</p>
+        </li>
+
+        <li class="step-item" data-reveal>
+          <div class="step-head">
+            <span class="step-num">02</span>
+            <span class="step-connector" aria-hidden="true"></span>
+          </div>
+          <h3 class="step-title">Correlate Blast Radius</h3>
+          <p class="step-desc">Kestrel builds a live graph linking dormant tokens, cross-account roles, and active production workloads.</p>
+        </li>
+
+        <li class="step-item" data-reveal>
+          <div class="step-head">
+            <span class="step-num">03</span>
+          </div>
+          <h3 class="step-title">Enforce Guardrails Safely</h3>
+          <p class="step-desc">Ship scoped Terraform diffs and rotation schedules directly to engineering owners with rollback guarantees.</p>
+        </li>
+      </ol>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="cta-band">
-  <div class="container">
-    <h2 class="cta-band__title">Ready to <strong>lock it down?</strong></h2>
-    <p class="cta-band__sub">Start a free assessment and see your identity risk in minutes.</p>
-    <button class="btn btn--cobalt">Book a demo</button>
-  </div>
-</section>
+  <section id="proof" class="section" aria-labelledby="testimonials-heading">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="testimonials-heading" class="section-title">Trusted by <strong>security teams</strong> shipping fast</h2>
+        <p class="section-subtitle">Infrastructure and AppSec leaders replace manual spreadsheet audits with continuous credential governance.</p>
+      </div>
+
+      <div class="testimonials-grid">
+        <article class="quote-card" data-reveal>
+          <p class="quote-text">“Kestrel surfaced three hundred orphaned CI tokens in our first scan and let us revoke them without breaking a single deploy.”</p>
+          <div class="quote-author">
+            <span class="author-monogram" aria-hidden="true">NR</span>
+            <div class="author-meta">
+              <span class="author-name">Nadia Rahman</span>
+              <span class="author-role">VP of Security, Finchpay</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="quote-card" data-reveal>
+          <p class="quote-text">“We cut over-privileged IAM roles by sixty-eight percent in one quarter because developers get exact Terraform patches.”</p>
+          <div class="quote-author">
+            <span class="author-monogram" aria-hidden="true">DK</span>
+            <div class="author-meta">
+              <span class="author-name">Daniel Kowalski</span>
+              <span class="author-role">Head of Platform, Northgrid</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="quote-card" data-reveal>
+          <p class="quote-text">“Auditors used to ask for six weeks of secret rotation logs. Now we export a verified posture report in thirty seconds.”</p>
+          <div class="quote-author">
+            <span class="author-monogram" aria-hidden="true">SL</span>
+            <div class="author-meta">
+              <span class="author-name">Sora Takahashi</span>
+              <span class="author-role">CISO, Verve Cloud</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" class="section" aria-labelledby="pricing-heading">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="pricing-heading" class="section-title">Predictable <strong>pricing</strong> per active workload</h2>
+        <p class="section-subtitle">Start with full cloud discovery and scale into automated policy remediation as your footprint grows.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <article class="pricing-card" data-reveal>
+          <div class="pricing-top">
+            <h3 class="tier-name">Core</h3>
+          </div>
+          <div class="tier-price-row">
+            <span class="tier-price">$490</span>
+            <span class="tier-period">/ month</span>
+          </div>
+          <p class="tier-summary">Up to 250 non-human identities across one cloud organization.</p>
+          <ul class="tier-features">
+            <li class="tier-feature">
+              <span class="material-symbols-outlined" aria-hidden="true">check</span>
+              <span>Continuous API key and token discovery</span>
+            </li>
+            <li class="tier-feature">
+              <span class="material-symbols-outlined" aria-hidden="true">check</span>
+              <span>Stale secret and expiry alerting</span>
+            </li>
+            <li class="tier-feature">
+              <span class="material-symbols-outlined" aria-hidden="true">check</span>
+              <span>Slack and Jira ticket routing</span>
+            </li>
+          </ul>
+          <button type="button" class="btn btn--primary btn--full" data-open-demo>Start Core</button>
+        </article>
+
+        <article class="pricing-card pricing-card--featured" data-reveal>
+          <div class="pricing-top">
+            <h3 class="tier-name">Scale</h3>
+            <span class="status-pill">Recommended</span>
+          </div>
+          <div class="tier-price-row">
+            <span class="tier-price">$1,450</span>
+            <span class="tier-period">/ month</span>
+          </div>
+          <p class="tier-summary">Up to 2,500 identities with runtime usage graph and PR remediation.</p>
+          <ul class="tier-features">
+            <li class="tier-feature">
+              <span class="material-symbols-outlined" aria-hidden="true">check</span>
+              <span>Multi-cloud and Kubernetes OIDC mapping</span>
+            </li>
+            <li class="tier-feature">
+              <span class="material-symbols-outlined" aria-hidden="true">check</span>
+              <span>Automated least-privilege Terraform PRs</span>
+            </li>
+            <li class="tier-feature">
+              <span class="material-symbols-outlined" aria-hidden="true">check</span>
+              <span>SOC 2 and ISO 27001 evidence exports</span>
+            </li>
+          </ul>
+          <button type="button" class="btn btn--accent btn--full" data-open-demo>Book a demo</button>
+        </article>
+
+        <article class="pricing-card" data-reveal>
+          <div class="pricing-top">
+            <h3 class="tier-name">Enterprise</h3>
+          </div>
+          <div class="tier-price-row">
+            <span class="tier-price">Custom</span>
+            <span class="tier-period">annual contract</span>
+          </div>
+          <p class="tier-summary">Unlimited identities, dedicated VPC deployment, and custom SLAs.</p>
+          <ul class="tier-features">
+            <li class="tier-feature">
+              <span class="material-symbols-outlined" aria-hidden="true">check</span>
+              <span>Self-hosted or single-tenant data plane</span>
+            </li>
+            <li class="tier-feature">
+              <span class="material-symbols-outlined" aria-hidden="true">check</span>
+              <span>Custom secret scanner and vault plugins</span>
+            </li>
+            <li class="tier-feature">
+              <span class="material-symbols-outlined" aria-hidden="true">check</span>
+              <span>Dedicated solutions engineer</span>
+            </li>
+          </ul>
+          <button type="button" class="btn btn--primary btn--full" data-open-demo>Contact sales</button>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="section" aria-labelledby="faq-heading">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="faq-heading" class="section-title">Technical <strong>questions</strong> answered</h2>
+        <p class="section-subtitle">Details on deployment footprint, credential privacy, and zero-downtime remediation.</p>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Does Kestrel store or read raw secret values?</span>
+            <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-answer">No. Kestrel inspects metadata, token identifiers, permission policies, and audit logs. Secret payloads remain encrypted inside your existing vault or cloud KMS.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Do we need to install kernel agents on production nodes?</span>
+            <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-answer">No host agents or network proxies are required. Integration runs through read-only cloud provider APIs, identity logs, and CI/CD repository webhooks.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>How does Kestrel avoid breaking active production pipelines?</span>
+            <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-answer">Policy recommendations rely on ninety days of observed API telemetry. Every permission trim ships as a reviewable pull request with automated dry-run validation.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Which cloud providers and vaults are supported out of the box?</span>
+            <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-answer">AWS, Google Cloud, Azure, Kubernetes, GitHub Actions, GitLab, Terraform Cloud, HashiCorp Vault, Snowflake, and Datadog are available on day one.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band" aria-labelledby="cta-heading">
+    <div class="container cta-inner">
+      <h2 id="cta-heading" class="cta-title">Eliminate <strong>shadow tokens</strong> across your stack</h2>
+      <p class="section-subtitle">See your live non-human identity graph in a focused thirty-minute architecture review.</p>
+      <div class="hero-actions">
+        <button type="button" class="btn btn--primary" data-open-demo>Book a demo</button>
+        <a class="btn btn--outline" href="#platform">Explore platform →</a>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer class="footer">
+<footer class="site-footer">
   <div class="container">
-    <div class="footer__grid">
-      <div>
-        <div style="font-family:var(--font-display);font-weight:600;font-size:18px;margin-bottom:8px;">Vaultline</div>
-        <p>Identity security for modern teams.</p>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="Kestrel home">
+          <span class="brand-mark" aria-hidden="true">
+            <span class="material-symbols-outlined">shield_lock</span>
+          </span>
+          <span>Kestrel</span>
+        </a>
+        <p class="footer-tagline">Autonomous non-human identity discovery and least-privilege governance for modern cloud teams.</p>
       </div>
-      <div class="footer__col"><h4>Product</h4><a href="#">Platform</a><a href="#">Pricing</a></div>
-      <div class="footer__col"><h4>Company</h4><a href="#">About</a><a href="#">Careers</a></div>
-      <div class="footer__col"><h4>Resources</h4><a href="#">Docs</a><a href="#">Blog</a></div>
-      <div class="footer__col"><h4>Legal</h4><a href="#">Privacy</a><a href="#">Terms</a></div>
+
+      <div class="footer-col">
+        <h3 class="footer-heading">Product</h3>
+        <ul class="footer-links">
+          <li><a class="footer-link" href="#platform">Lineage Inventory</a></li>
+          <li><a class="footer-link" href="#platform">Scope Right-Sizing</a></li>
+          <li><a class="footer-link" href="#workflow">Automated Rotation</a></li>
+          <li><a class="footer-link" href="#pricing">Pricing</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3 class="footer-heading">Company</h3>
+        <ul class="footer-links">
+          <li><a class="footer-link" href="#proof">Customers</a></li>
+          <li><a class="footer-link" href="#faq">Architecture</a></li>
+          <li><a class="footer-link" href="#top">Careers</a></li>
+          <li><a class="footer-link" href="#top">Contact</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3 class="footer-heading">Resources</h3>
+        <ul class="footer-links">
+          <li><a class="footer-link" href="#faq">Documentation</a></li>
+          <li><a class="footer-link" href="#workflow">API Reference</a></li>
+          <li><a class="footer-link" href="#platform">Security Brief</a></li>
+          <li><a class="footer-link" href="#top">Status</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3 class="footer-heading">Legal</h3>
+        <ul class="footer-links">
+          <li><a class="footer-link" href="#top">Privacy Policy</a></li>
+          <li><a class="footer-link" href="#top">Terms of Service</a></li>
+          <li><a class="footer-link" href="#top">SOC 2 Report</a></li>
+          <li><a class="footer-link" href="#top">DPA</a></li>
+        </ul>
+      </div>
     </div>
-    <div class="footer__bottom">
-      <span>© 2026 Vaultline. All rights reserved.</span>
-      <div class="social">
-        <a href="#" aria-label="Twitter"><span class="material-symbols-outlined">share</span></a>
-        <a href="#" aria-label="GitHub"><span class="material-symbols-outlined">code</span></a>
+
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2026 Kestrel Security Inc. All rights reserved.</p>
+      <div class="footer-socials" aria-label="External channels">
+        <a class="social-link" href="#top" aria-label="Website">
+          <span class="material-symbols-outlined" aria-hidden="true">language</span>
+        </a>
+        <a class="social-link" href="#workflow" aria-label="Developer CLI">
+          <span class="material-symbols-outlined" aria-hidden="true">terminal</span>
+        </a>
+        <a class="social-link" href="#faq" aria-label="Community">
+          <span class="material-symbols-outlined" aria-hidden="true">forum</span>
+        </a>
+        <a class="social-link" href="#top" aria-label="Email security team">
+          <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+        </a>
       </div>
     </div>
   </div>
 </footer>
 
+<dialog id="demo-dialog" class="demo-dialog" aria-labelledby="dialog-title">
+  <div class="dialog-head">
+    <h2 id="dialog-title" class="dialog-title">Schedule an architecture demo</h2>
+    <button id="dialog-close" type="button" class="icon-btn" aria-label="Close dialog">
+      <span class="material-symbols-outlined" aria-hidden="true">close</span>
+    </button>
+  </div>
+  <form id="demo-form" class="demo-form" novalidate>
+    <div class="input-group">
+      <label class="input-label" for="work-email">Work email</label>
+      <input id="work-email" name="email" type="email" class="input-field" autocomplete="email" required>
+    </div>
+    <div class="input-group">
+      <label class="input-label" for="cloud-count">Active cloud accounts</label>
+      <input id="cloud-count" name="accounts" type="text" class="input-field" inputmode="numeric" required>
+    </div>
+    <div id="form-feedback" class="form-feedback" aria-live="polite" hidden></div>
+    <button type="submit" class="btn btn--primary btn--full">Request session</button>
+  </form>
+</dialog>
+
 <script>
-(function(){
-  const root = document.documentElement;
-  const stored = localStorage.getItem('theme');
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const initial = stored === 'dark' || stored === 'light' ? stored : (prefersDark ? 'dark' : 'light');
-  root.dataset.theme = initial;
-  const toggle = document.getElementById('theme-toggle');
-  const icon = document.getElementById('theme-icon');
-  function apply(theme){
-    root.dataset.theme = theme;
-    toggle.setAttribute('aria-pressed', theme === 'dark');
-    toggle.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
-    icon.textContent = theme === 'dark' ? 'light_mode' : 'dark_mode';
+(function () {
+  var root = document.documentElement;
+  var themeToggle = document.getElementById("theme-toggle");
+  var themeIcon = themeToggle ? themeToggle.querySelector(".material-symbols-outlined") : null;
+
+  function applyTheme(mode) {
+    root.dataset.theme = mode;
+    if (themeToggle && themeIcon) {
+      var isDark = mode === "dark";
+      themeToggle.setAttribute("aria-pressed", String(isDark));
+      themeToggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+      themeIcon.textContent = isDark ? "light_mode" : "dark_mode";
+    }
   }
-  apply(initial);
-  toggle.addEventListener('click', function(){
-    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    localStorage.setItem('theme', next);
-    apply(next);
+
+  applyTheme(root.dataset.theme === "dark" ? "dark" : "light");
+
+  if (themeToggle) {
+    themeToggle.addEventListener("click", function () {
+      var next = root.dataset.theme === "dark" ? "light" : "dark";
+      applyTheme(next);
+      try {
+        localStorage.setItem("theme", next);
+      } catch (e) {}
+    });
+  }
+
+  var menuToggle = document.getElementById("menu-toggle");
+  var mobileNav = document.getElementById("mobile-nav");
+  var menuIcon = menuToggle ? menuToggle.querySelector(".material-symbols-outlined") : null;
+
+  function setMenuOpen(open) {
+    if (!menuToggle || !mobileNav) return;
+    menuToggle.setAttribute("aria-expanded", String(open));
+    menuToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    mobileNav.hidden = !open;
+    if (menuIcon) {
+      menuIcon.textContent = open ? "close" : "menu";
+    }
+    if (!open) {
+      menuToggle.focus();
+    }
+  }
+
+  if (menuToggle && mobileNav) {
+    menuToggle.addEventListener("click", function () {
+      var isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+      setMenuOpen(!isOpen);
+    });
+
+    mobileNav.addEventListener("click", function (event) {
+      if (event.target.closest("a, button")) {
+        setMenuOpen(false);
+      }
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
+        setMenuOpen(false);
+      }
+    });
+  }
+
+  var dialog = document.getElementById("demo-dialog");
+  var dialogClose = document.getElementById("dialog-close");
+  var demoForm = document.getElementById("demo-form");
+  var emailInput = document.getElementById("work-email");
+  var accountsInput = document.getElementById("cloud-count");
+  var feedback = document.getElementById("form-feedback");
+  var lastTrigger = null;
+
+  document.querySelectorAll("[data-open-demo]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (!dialog) return;
+      lastTrigger = btn;
+      if (feedback) {
+        feedback.hidden = true;
+        feedback.textContent = "";
+        feedback.classList.remove("form-feedback--success");
+      }
+      if (emailInput) emailInput.removeAttribute("aria-invalid");
+      if (accountsInput) accountsInput.removeAttribute("aria-invalid");
+      dialog.showModal();
+      if (emailInput) emailInput.focus();
+    });
   });
-  const menuBtn = document.getElementById('menu-btn');
-  const navLinks = document.getElementById('nav-links');
-  menuBtn.addEventListener('click', function(){
-    const open = navLinks.classList.toggle('is-open');
-    menuBtn.setAttribute('aria-expanded', open);
-  });
-  navLinks.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', function(){ navLinks.classList.remove('is-open'); menuBtn.setAttribute('aria-expanded','false'); }); });
-  const io = new IntersectionObserver(function(entries){
-    entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('is-visible'); io.unobserve(e.target); } });
-  }, { threshold: 0.1 });
-  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+
+  function closeDialog() {
+    if (dialog && dialog.open) {
+      dialog.close();
+      if (lastTrigger && typeof lastTrigger.focus === "function") {
+        lastTrigger.focus();
+      }
+    }
+  }
+
+  if (dialogClose) {
+    dialogClose.addEventListener("click", closeDialog);
+  }
+
+  if (dialog) {
+    dialog.addEventListener("click", function (event) {
+      if (event.target === dialog) {
+        closeDialog();
+      }
+    });
+  }
+
+  if (demoForm && emailInput && accountsInput && feedback) {
+    demoForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var emailVal = emailInput.value.trim();
+      var acctVal = accountsInput.value.trim();
+      var emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal);
+      var acctValid = acctVal.length > 0;
+
+      emailInput.setAttribute("aria-invalid", String(!emailValid));
+      accountsInput.setAttribute("aria-invalid", String(!acctValid));
+
+      if (!emailValid || !acctValid) {
+        feedback.classList.remove("form-feedback--success");
+        feedback.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">error</span><span>Enter a valid work email and account count.</span>';
+        feedback.hidden = false;
+        return;
+      }
+
+      feedback.classList.add("form-feedback--success");
+      feedback.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span>Request confirmed. A solutions architect will follow up shortly.</span>';
+      feedback.hidden = false;
+      demoForm.reset();
+    });
+  }
+
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.body.classList.add("reveal-ready");
+    var revealItems = document.querySelectorAll("[data-reveal]");
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          var delay = (Array.prototype.indexOf.call(entry.target.parentNode.children, entry.target) % 3) * 60;
+          entry.target.style.transitionDelay = delay + "ms";
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    revealItems.forEach(function (el) {
+      observer.observe(el);
+    });
+  }
 })();
 </script>
 </body>

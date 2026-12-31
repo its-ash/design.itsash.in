@@ -2,7 +2,24 @@ import type { LibraryIndex } from '~/types';
 
 const indexCache = '/data/library-index.json';
 const promptCache = new Map<string, string | null>();
+let commonPromptCache: string | null = null;
 const ID_RE = /^[\w.-]+$/;
+
+export async function fetchCommonPrompt(): Promise<string> {
+  if (import.meta.server) {
+    const fs = await import('node:fs');
+    const file = `${process.cwd()}/design/prompts/common.md`;
+    return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+  }
+  if (commonPromptCache !== null) return commonPromptCache;
+  try {
+    const res = await fetch('/data/prompts/common.md');
+    commonPromptCache = res.ok ? await res.text() : '';
+    return commonPromptCache;
+  } catch {
+    return '';
+  }
+}
 
 export async function fetchPrompt(id: string): Promise<string> {
   if (!ID_RE.test(id)) return '';

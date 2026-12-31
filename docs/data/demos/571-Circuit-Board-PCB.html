@@ -1,632 +1,2079 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Traceboard | Rapid PCB Prototyping Platform</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TraceForge | Rapid PCB Design and Bare-Board Prototyping</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
 <script>
-(function(){var t=localStorage.getItem("theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;})();
+(() => {
+  try {
+    const saved = localStorage.getItem("theme");
+    const theme = saved === "dark" || saved === "light"
+      ? saved
+      : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.dataset.theme = theme;
+  } catch (e) {
+    document.documentElement.dataset.theme = "light";
+  }
+})();
 </script>
 <style>
-:root{
-  --primary:#0F3B2C; --secondary:#C17817;
-  --bg-primary:#EAD0AC; --bg-secondary:#F2E3C8;
-  --surface:#E4C79C; --text-primary:#0F3B2C; --text-secondary:#2D5C4E;
-  --text-success:#1B6E4A; --text-error:#A93B26;
-  --border-default:rgba(193,120,23,0.45); --border-success:#1B6E4A; --border-error:#A93B26;
-  --on-primary:#EAD0AC; --glow:rgba(193,120,23,0.35);
-  --radius-sm:2px; --radius-md:4px; --radius-lg:8px;
-  --shadow-sm:3px 3px 0 rgba(15,59,44,0.18); --shadow-md:6px 6px 0 rgba(15,59,44,0.22);
-  --spacing-gap:1.5rem;
-  --transition-fast:150ms; --transition-normal:300ms;
-  --ease-standard:cubic-bezier(0.4,0,0.2,1);
-  --z-dropdown:100; --z-modal:200; --z-toast:300;
-  --font-base:'Inter',sans-serif; --font-heading:'Space Grotesk',sans-serif; --font-mono:'IBM Plex Mono',monospace;
+@layer tokens, base, layout, components, utilities;
+
+@layer tokens {
+  :root {
+    color-scheme: light;
+    --bg-primary: #EAD0AC;
+    --bg-secondary: #F2E3C8;
+    --bg-elevated: #F7ECDA;
+    --text-primary: #0F3B2C;
+    --text-secondary: #244F41;
+    --primary: #0F3B2C;
+    --primary-hover: #0A291F;
+    --on-primary: #F2E3C8;
+    --secondary: #C17817;
+    --accent-ink: #854B04;
+    --gold-badge-bg: #D89532;
+    --gold-badge-text: #0B291E;
+    --border-default: rgba(193, 120, 23, 0.45);
+    --border-strong: rgba(15, 59, 44, 0.35);
+    --border-gold: rgba(193, 120, 23, 0.9);
+    --text-success: #155B3D;
+    --text-error: #9E311E;
+    --border-success: rgba(21, 91, 61, 0.5);
+    --border-error: rgba(158, 49, 30, 0.55);
+    --surface-success: rgba(21, 91, 61, 0.1);
+    --surface-error: rgba(158, 49, 30, 0.1);
+    --surface-tint: rgba(15, 59, 44, 0.06);
+    --header-glass: rgba(234, 208, 172, 0.88);
+    --grid-line: rgba(15, 59, 44, 0.06);
+    --grid-dot: rgba(193, 120, 23, 0.18);
+    --trace-color: rgba(193, 120, 23, 0.72);
+    --trace-pulse: #0F3B2C;
+    --pin-color: rgba(193, 120, 23, 0.85);
+    --focus-ring: #0F3B2C;
+    --shadow-sm: 3px 3px 0 rgba(15, 59, 44, 0.14);
+    --shadow-md: 5px 5px 0 rgba(15, 59, 44, 0.18);
+    --glow-copper: 0 0 0 1px rgba(193, 120, 23, 0.65), 4px 4px 0 rgba(15, 59, 44, 0.18);
+    --radius-sm: 2px;
+    --radius-md: 4px;
+    --radius-lg: 8px;
+    --spacing-gap: 1.5rem;
+    --transition-fast: 150ms;
+    --transition-normal: 260ms;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --z-header: 40;
+    --z-dropdown: 50;
+    --z-modal: 60;
+    --z-toast: 70;
+    --font-heading: "Space Grotesk", system-ui, sans-serif;
+    --font-base: "Inter", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg-primary: #0F3B2C;
+    --bg-secondary: #2D5C4E;
+    --bg-elevated: #366B5B;
+    --text-primary: #EAD0AC;
+    --text-secondary: #DEC8A2;
+    --primary: #D98C53;
+    --primary-hover: #E39B64;
+    --on-primary: #0A291F;
+    --secondary: #B8BCC0;
+    --accent-ink: #F3C299;
+    --gold-badge-bg: #E5A94E;
+    --gold-badge-text: #0A291F;
+    --border-default: rgba(217, 140, 83, 0.42);
+    --border-strong: rgba(234, 208, 172, 0.32);
+    --border-gold: rgba(229, 169, 78, 0.92);
+    --text-success: #94DBA9;
+    --text-error: #F9B9AE;
+    --border-success: rgba(148, 219, 169, 0.55);
+    --border-error: rgba(249, 185, 174, 0.6);
+    --surface-success: rgba(148, 219, 169, 0.12);
+    --surface-error: rgba(249, 185, 174, 0.12);
+    --surface-tint: rgba(234, 208, 172, 0.08);
+    --header-glass: rgba(15, 59, 44, 0.9);
+    --grid-line: rgba(234, 208, 172, 0.05);
+    --grid-dot: rgba(217, 140, 83, 0.22);
+    --trace-color: rgba(217, 140, 83, 0.68);
+    --trace-pulse: #F3C299;
+    --pin-color: rgba(184, 188, 192, 0.85);
+    --focus-ring: #F3C299;
+    --shadow-sm: 3px 3px 0 rgba(5, 22, 16, 0.45);
+    --shadow-md: 5px 5px 0 rgba(5, 22, 16, 0.55);
+    --glow-copper: 0 0 18px rgba(217, 140, 83, 0.22), 4px 4px 0 rgba(5, 22, 16, 0.55);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg-primary: #0F3B2C;
+      --bg-secondary: #2D5C4E;
+      --bg-elevated: #366B5B;
+      --text-primary: #EAD0AC;
+      --text-secondary: #DEC8A2;
+      --primary: #D98C53;
+      --primary-hover: #E39B64;
+      --on-primary: #0A291F;
+      --secondary: #B8BCC0;
+      --accent-ink: #F3C299;
+      --gold-badge-bg: #E5A94E;
+      --gold-badge-text: #0A291F;
+      --border-default: rgba(217, 140, 83, 0.42);
+      --border-strong: rgba(234, 208, 172, 0.32);
+      --border-gold: rgba(229, 169, 78, 0.92);
+      --text-success: #94DBA9;
+      --text-error: #F9B9AE;
+      --border-success: rgba(148, 219, 169, 0.55);
+      --border-error: rgba(249, 185, 174, 0.6);
+      --surface-success: rgba(148, 219, 169, 0.12);
+      --surface-error: rgba(249, 185, 174, 0.12);
+      --surface-tint: rgba(234, 208, 172, 0.08);
+      --header-glass: rgba(15, 59, 44, 0.9);
+      --grid-line: rgba(234, 208, 172, 0.05);
+      --grid-dot: rgba(217, 140, 83, 0.22);
+      --trace-color: rgba(217, 140, 83, 0.68);
+      --trace-pulse: #F3C299;
+      --pin-color: rgba(184, 188, 192, 0.85);
+      --focus-ring: #F3C299;
+      --shadow-sm: 3px 3px 0 rgba(5, 22, 16, 0.45);
+      --shadow-md: 5px 5px 0 rgba(5, 22, 16, 0.55);
+      --glow-copper: 0 0 18px rgba(217, 140, 83, 0.22), 4px 4px 0 rgba(5, 22, 16, 0.55);
+    }
+  }
 }
-:root[data-theme="dark"]{
-  --primary:#D98C53; --secondary:#B8BCC0;
-  --bg-primary:#0F3B2C; --bg-secondary:#2D5C4E;
-  --surface:#1A4A38; --text-primary:#EAD0AC; --text-secondary:#C9B48E;
-  --text-success:#7BC496; --text-error:#E5735F;
-  --border-default:rgba(217,140,83,0.4); --border-success:#7BC496; --border-error:#E5735F;
-  --on-primary:#0F3B2C; --glow:rgba(217,140,83,0.45);
-  --shadow-sm:3px 3px 0 rgba(0,0,0,0.35); --shadow-md:6px 6px 0 rgba(0,0,0,0.4);
-}
-*{margin:0;padding:0;box-sizing:border-box}
-[hidden]{display:none!important}
-html{scroll-behavior:smooth}
-body{
-  font-family:var(--font-base);background:var(--bg-primary);color:var(--text-primary);
-  line-height:1.6;overflow-x:clip;transition:background var(--transition-normal) var(--ease-standard),color var(--transition-normal) var(--ease-standard);
-  background-image:radial-gradient(var(--border-default) 1px,transparent 1px);
-  background-size:28px 28px;
-}
-h1,h2,h3{font-family:var(--font-heading);letter-spacing:-0.02em;line-height:1.1}
-img,svg{max-width:100%}
-a{color:inherit}
-.container{max-width:1200px;margin:0 auto;padding:0 1.25rem}
-.mono{font-family:var(--font-mono)}
-.eyebrow{font-family:var(--font-mono);font-size:0.78rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--secondary);margin-bottom:1rem}
-.section{padding:clamp(4rem,8vw,7rem) 0}
-.section__head{max-width:65ch;margin-bottom:3rem}
-.section__head h2{font-size:clamp(1.75rem,3.5vw,2.5rem);margin-bottom:0.75rem}
-.section__head p{color:var(--text-secondary);font-size:1.05rem;max-width:60ch}
-.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none}
 
-/* ---------- Buttons ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;min-height:44px;padding:0.7rem 1.4rem;font-family:var(--font-heading);font-weight:600;font-size:0.95rem;border-radius:var(--radius-md);border:1px solid transparent;cursor:pointer;text-decoration:none;transition:all var(--transition-fast) var(--ease-standard);position:relative}
-.btn--primary{background:var(--primary);color:var(--on-primary)}
-.btn--secondary{background:transparent;color:var(--text-primary);border-color:var(--border-default)}
-.btn--danger{background:transparent;color:var(--text-error);border-color:var(--border-error)}
-.btn:active{transform:scale(0.97)}
-.btn:focus-visible{outline:2px solid var(--secondary);outline-offset:3px}
-.btn:disabled,.btn--disabled{opacity:0.5;filter:grayscale(0.6);cursor:not-allowed}
-.btn .spinner{animation:spin 1s linear infinite}
-@media (hover:hover) and (pointer:fine){
-  .btn--primary:hover{box-shadow:0 0 18px var(--glow),var(--shadow-sm);filter:brightness(1.08)}
-  .btn--secondary:hover{border-color:var(--secondary);background:var(--bg-secondary)}
-  .btn--danger:hover{background:var(--border-error);color:var(--bg-primary)}
-}
-@keyframes spin{to{transform:rotate(360deg)}}
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
 
-/* ---------- Header ---------- */
-.header{position:sticky;top:0;z-index:var(--z-dropdown);background:var(--bg-primary);border-bottom:1px solid var(--border-default);backdrop-filter:blur(8px)}
-.header__inner{display:flex;align-items:center;justify-content:space-between;height:68px;gap:1rem}
-.logo{display:flex;align-items:center;gap:0.55rem;text-decoration:none;font-family:var(--font-heading);font-weight:700;font-size:1.2rem}
-.logo__pad{width:14px;height:14px;border-radius:50%;background:var(--secondary);box-shadow:0 0 8px var(--glow);flex:none}
-.nav{display:flex;align-items:center;gap:1.75rem}
-.nav a{text-decoration:none;font-size:0.92rem;font-weight:500;color:var(--text-secondary);transition:color var(--transition-fast) var(--ease-standard)}
-@media (hover:hover){.nav a:hover{color:var(--secondary)}}
-.header__actions{display:flex;align-items:center;gap:0.75rem}
-.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:var(--radius-md);border:1px solid var(--border-default);background:transparent;color:var(--text-primary);cursor:pointer;transition:all var(--transition-fast) var(--ease-standard)}
-.icon-btn:focus-visible{outline:2px solid var(--secondary);outline-offset:2px}
-@media (hover:hover){.icon-btn:hover{border-color:var(--secondary);color:var(--secondary)}}
-.menu-btn{display:none}
-.theme-icon--sun{display:none}
-:root[data-theme="dark"] .theme-icon--sun{display:block}
-:root[data-theme="dark"] .theme-icon--moon{display:none}
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    max-width: 100%;
+  }
 
-/* ---------- Hero ---------- */
-.hero{position:relative;padding-top:clamp(3rem,6vw,5rem);padding-bottom:clamp(4rem,7vw,6rem);overflow:clip}
-.hero__grid{display:flex;align-items:center;gap:3rem}
-.hero__copy{flex:1 1 52%}
-.hero__copy h1{font-size:clamp(2.25rem,5vw,3.75rem);margin-bottom:1.1rem}
-.hero__copy p{color:var(--text-secondary);font-size:1.08rem;max-width:46ch;margin-bottom:1.75rem}
-.hero__ctas{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
-.hero__visual{flex:1 1 44%;display:flex;align-items:center;justify-content:center}
-.board{width:100%;max-width:460px;background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);padding:1.5rem;position:relative}
-.board__label{font-family:var(--font-mono);font-size:0.7rem;color:var(--text-secondary);letter-spacing:0.12em;margin-bottom:0.9rem;display:flex;justify-content:space-between}
-.board__chip{background:var(--surface);border:1px solid var(--border-default);border-radius:var(--radius-md);padding:1rem 1.1rem;margin-bottom:0.9rem;position:relative}
-.board__chip::before{content:"";position:absolute;top:-1px;left:14px;right:14px;height:1px;background:var(--secondary);opacity:0.6}
-.board__chip-title{font-family:var(--font-mono);font-size:0.72rem;color:var(--secondary);letter-spacing:0.1em;margin-bottom:0.3rem}
-.board__chip-text{font-size:0.88rem;color:var(--text-secondary)}
-.board__row{display:flex;gap:0.9rem}
-.board__row .board__chip{flex:1;margin-bottom:0}
-.traces{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-.traces path{stroke:var(--secondary);stroke-width:1.5;fill:none;opacity:0.55;stroke-dasharray:600;stroke-dashoffset:600;animation:draw 2.4s var(--ease-standard) forwards}
-.traces circle{fill:var(--secondary);opacity:0.7}
-.traces .pulse{fill:var(--secondary);opacity:0;animation:signal 3s linear infinite;filter:drop-shadow(0 0 4px var(--glow))}
-@keyframes draw{to{stroke-dashoffset:0}}
-@keyframes signal{0%{opacity:0;offset-distance:0%}8%{opacity:1}92%{opacity:1}100%{opacity:0;offset-distance:100%}}
+  body {
+    margin: 0;
+    font-family: var(--font-base);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text-primary);
+    background-color: var(--bg-primary);
+    background-image:
+      radial-gradient(circle, var(--grid-dot) 1px, transparent 1px),
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 24px 24px, 48px 48px, 48px 48px;
+    overflow-x: hidden;
+    max-width: 100%;
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+  }
 
-/* ---------- Cards (IC chips) ---------- */
-.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--spacing-gap)}
-.chip-card{display:flex;flex-direction:column;align-items:flex-start;gap:0.8rem;background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-md);padding:1.75rem 1.5rem;position:relative;box-shadow:var(--shadow-sm);transition:transform var(--transition-normal) var(--ease-standard),border-color var(--transition-normal) var(--ease-standard),box-shadow var(--transition-normal) var(--ease-standard)}
-/* pin notches via pseudo-elements */
-.chip-card::before{content:"";position:absolute;left:-1px;top:18%;bottom:18%;width:3px;background:repeating-linear-gradient(to bottom,var(--secondary) 0 6px,transparent 6px 14px);opacity:0.55;transition:opacity var(--transition-normal)}
-.chip-card::after{content:"";position:absolute;right:-1px;top:18%;bottom:18%;width:3px;background:repeating-linear-gradient(to bottom,var(--secondary) 0 6px,transparent 6px 14px);opacity:0.55;transition:opacity var(--transition-normal)}
-.chip-card__designator{font-family:var(--font-mono);font-size:0.7rem;letter-spacing:0.12em;color:var(--secondary);border:1px solid var(--border-default);border-radius:var(--radius-sm);padding:0.15rem 0.5rem}
-.chip-card__icon{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border:1px solid var(--border-default);border-radius:var(--radius-md);color:var(--secondary)}
-.chip-card h3{font-size:1.2rem}
-.chip-card p{color:var(--text-secondary);font-size:0.94rem}
-.chip-card:focus-within{border-color:var(--secondary)}
-@media (hover:hover){
-  .chip-card:hover{transform:translateY(-2px);border-color:var(--secondary);box-shadow:0 0 20px var(--glow),var(--shadow-md)}
-  .chip-card:hover::before,.chip-card:hover::after{opacity:1}
+  h1, h2, h3, h4 {
+    margin: 0;
+    font-family: var(--font-heading);
+    color: var(--text-primary);
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 0;
+    color: var(--text-secondary);
+    text-wrap: pretty;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  svg, img, pre, code {
+    max-width: 100%;
+  }
+
+  section[aria-labelledby] {
+    scroll-margin-top: 5rem;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
 }
 
-/* ---------- Steps ---------- */
-.steps{display:flex;align-items:stretch;gap:var(--spacing-gap);position:relative}
-.step{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:0.7rem;background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-md);padding:1.6rem 1.4rem;position:relative;z-index:1}
-.step__node{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;border:2px solid var(--secondary);background:var(--bg-primary);font-family:var(--font-mono);font-weight:600;color:var(--secondary);transition:box-shadow var(--transition-normal)}
-@media (hover:hover){.step:hover .step__node{box-shadow:0 0 14px var(--glow)}}
-.step h3{font-size:1.15rem;display:flex;align-items:center;gap:0.5rem}
-.step h3 .material-symbols-outlined{color:var(--secondary)}
-.step p{color:var(--text-secondary);font-size:0.93rem}
-.steps__trace{position:absolute;top:calc(1.6rem + 26px);left:8%;right:8%;height:2px;background:repeating-linear-gradient(to right,var(--secondary) 0 10px,transparent 10px 18px);opacity:0.5;z-index:0}
+@layer layout {
+  .container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
 
-/* ---------- Testimonials ---------- */
-.quote-card{display:flex;flex-direction:column;align-items:flex-start;gap:1rem;background:var(--bg-secondary);border:1px dashed var(--border-default);border-radius:var(--radius-md);padding:1.6rem 1.5rem}
-.quote-card .material-symbols-outlined{color:var(--secondary)}
-.quote-card blockquote{font-size:0.98rem;color:var(--text-primary)}
-.quote-card__attr{font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary);letter-spacing:0.06em}
-.quote-card__attr strong{color:var(--text-primary)}
+  .section {
+    position: relative;
+    padding-block: clamp(3.5rem, 6.5vw, 5.5rem);
+    overflow-x: clip;
+  }
 
-/* ---------- Pricing ---------- */
-.price-card{display:flex;flex-direction:column;align-items:flex-start;gap:1rem;background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-md);padding:2rem 1.6rem;box-shadow:var(--shadow-sm);position:relative}
-.price-card--featured{border:2px solid var(--secondary);box-shadow:0 0 24px var(--glow),var(--shadow-md)}
-:root[data-theme="dark"] .price-card--featured{border-color:var(--primary)}
-.price-card__badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-family:var(--font-mono);font-size:0.68rem;letter-spacing:0.14em;background:var(--secondary);color:var(--on-primary);padding:0.25rem 0.8rem;border-radius:var(--radius-sm)}
-:root[data-theme="dark"] .price-card__badge{background:var(--primary);color:var(--on-primary)}
-.price-card__tier{font-family:var(--font-mono);font-size:0.75rem;letter-spacing:0.12em;color:var(--secondary)}
-.price-card__price{font-family:var(--font-heading);font-size:2.4rem;font-weight:700}
-.price-card__price span{font-size:0.9rem;font-weight:400;color:var(--text-secondary)}
-.price-card ul{list-style:none;display:flex;flex-direction:column;align-items:flex-start;gap:0.55rem;margin-bottom:0.5rem}
-.price-card li{display:flex;align-items:center;gap:0.5rem;font-size:0.92rem;color:var(--text-secondary)}
-.price-card li .material-symbols-outlined{color:var(--text-success);font-size:1.1rem}
-.price-card .btn{width:100%;margin-top:auto}
+  .section--tinted {
+    background-color: var(--surface-tint);
+    border-top: 1px solid var(--border-default);
+    border-bottom: 1px solid var(--border-default);
+  }
 
-/* ---------- FAQ ---------- */
-.faq{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:0.75rem}
-.faq details{background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-md);overflow:hidden}
-.faq summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;cursor:pointer;padding:1.1rem 1.3rem;font-family:var(--font-heading);font-weight:600;font-size:1rem;list-style:none;min-height:44px}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary .material-symbols-outlined{color:var(--secondary);transition:transform var(--transition-normal) var(--ease-standard)}
-.faq details[open] summary .material-symbols-outlined{transform:rotate(180deg)}
-.faq summary:focus-visible{outline:2px solid var(--secondary);outline-offset:-2px}
-.faq__body{padding:0 1.3rem 1.2rem;color:var(--text-secondary);font-size:0.94rem}
+  .section-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    max-width: 40rem;
+    margin-bottom: 2.5rem;
+  }
 
-/* ---------- CTA ---------- */
-.cta{background:var(--bg-secondary);border-top:1px solid var(--border-default);border-bottom:1px solid var(--border-default);position:relative;overflow:clip}
-.cta__inner{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1.2rem;max-width:620px;margin:0 auto;position:relative;z-index:1}
-.cta h2{font-size:clamp(1.9rem,4vw,2.8rem)}
-.cta p{color:var(--text-secondary)}
-.cta__pad{width:18px;height:18px;border-radius:50%;background:var(--secondary);box-shadow:0 0 16px var(--glow)}
-.form{display:flex;flex-direction:column;align-items:stretch;gap:0.5rem;width:100%;max-width:440px}
-.form__label{font-family:var(--font-mono);font-size:0.72rem;letter-spacing:0.12em;color:var(--secondary);text-align:left}
-.form__row{display:flex;gap:0.6rem}
-.form__field{flex:1;display:flex;align-items:center;position:relative}
-.form input{flex:1;min-height:48px;padding:0 1rem;font-family:var(--font-base);font-size:0.95rem;color:var(--text-primary);background:var(--bg-primary);border:1px solid var(--border-default);border-radius:var(--radius-md);transition:border-color var(--transition-fast),box-shadow var(--transition-fast)}
-.form input::placeholder{color:var(--text-secondary);opacity:0.7}
-.form input:focus{outline:none;border-color:var(--secondary);box-shadow:0 0 0 3px var(--glow)}
-.form input.is-valid{border-color:var(--border-success)}
-.form input.is-invalid{border-color:var(--border-error)}
-.form__feedback{font-size:0.82rem;min-height:1.3em;text-align:left;display:flex;align-items:center;gap:0.35rem}
-.form__feedback--error{color:var(--text-error)}
-.form__feedback--success{color:var(--text-success)}
-.cta__traces{position:absolute;inset:0;pointer-events:none}
-.cta__traces path{stroke:var(--secondary);stroke-width:1.5;fill:none;opacity:0.4}
+  .section-head__title {
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-weight: 700;
+  }
 
-/* ---------- Footer ---------- */
-.footer{padding:3.5rem 0 2rem}
-.footer__grid{display:flex;align-items:flex-start;gap:2.5rem;flex-wrap:wrap}
-.footer__brand{flex:1 1 240px;display:flex;flex-direction:column;align-items:flex-start;gap:0.8rem}
-.footer__brand p{color:var(--text-secondary);font-size:0.9rem;max-width:34ch}
-.footer__col{flex:1 1 140px;display:flex;flex-direction:column;align-items:flex-start;gap:0.55rem}
-.footer__col h4{font-family:var(--font-mono);font-size:0.72rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--secondary);margin-bottom:0.3rem}
-.footer__col a{text-decoration:none;font-size:0.9rem;color:var(--text-secondary);transition:color var(--transition-fast)}
-@media (hover:hover){.footer__col a:hover{color:var(--secondary)}}
-.footer__bottom{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--border-default)}
-.footer__fine{font-family:var(--font-mono);font-size:0.72rem;letter-spacing:0.1em;color:var(--text-secondary)}
-.footer__social{display:flex;gap:0.5rem}
+  .section-head__sub {
+    font-size: 1rem;
+    max-width: 62ch;
+  }
 
-/* ---------- Reveal ---------- */
-.reveal{opacity:0;transform:translateY(14px);transition:opacity 500ms var(--ease-standard),transform 500ms var(--ease-standard)}
-.reveal.is-visible{opacity:1;transform:none}
+  .mono-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+  }
 
-/* ---------- Responsive ---------- */
-@media (max-width:900px){
-  .hero__grid{flex-direction:column;align-items:flex-start}
-  .hero__visual{width:100%}
-  .grid-3{grid-template-columns:1fr}
-  .steps{flex-direction:column}
-  .steps__trace{display:none}
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -100%;
+    z-index: var(--z-toast);
+    padding: 0.75rem 1rem;
+    background: var(--primary);
+    color: var(--on-primary);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .skip-link:focus {
+    top: 0.75rem;
+  }
+
+  @media (min-width: 768px) {
+    .container {
+      padding-inline: 2rem;
+    }
+  }
 }
-@media (max-width:768px){
-  .menu-btn{display:inline-flex}
-  .nav{position:absolute;top:68px;left:0;right:0;flex-direction:column;align-items:stretch;background:var(--bg-primary);border-bottom:1px solid var(--border-default);padding:1rem 1.25rem;gap:0.25rem;display:none}
-  .nav.is-open{display:flex}
-  .nav a{padding:0.7rem 0.25rem;font-size:1rem}
-  .header__cta{display:none}
-  .form__row{flex-direction:column}
+
+@layer components {
+  .material-symbols-outlined {
+    font-size: 1.25rem;
+    line-height: 1;
+    user-select: none;
+    flex-shrink: 0;
+  }
+
+  /* Header */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    width: 100%;
+    min-height: 68px;
+    border-radius: 0;
+    background-color: var(--header-glass);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 68px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1.125rem;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .brand__pad {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-gold);
+    color: var(--accent-ink);
+  }
+
+  .nav-panel {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    min-width: 0;
+  }
+
+  .nav-list {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nav-link:hover {
+      color: var(--text-primary);
+      background-color: var(--surface-tint);
+    }
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .icon-btn:active {
+    transform: scale(0.97);
+  }
+
+  .nav-toggle {
+    display: inline-flex;
+  }
+
+  @media (max-width: 767px) {
+    .nav-panel {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.75rem;
+      padding: 1rem 1.25rem 1.25rem;
+      background-color: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-md);
+      z-index: var(--z-dropdown);
+    }
+
+    .nav-panel.is-open {
+      display: flex;
+    }
+
+    .nav-list {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .nav-link {
+      width: 100%;
+    }
+
+    .nav-panel .btn {
+      width: 100%;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .nav-toggle {
+      display: none;
+    }
+
+    .nav-panel {
+      display: flex;
+    }
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.625rem 1.125rem;
+    font-family: var(--font-heading);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.1;
+    white-space: nowrap;
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .btn--primary {
+    background-color: var(--primary);
+    color: var(--on-primary);
+    border-color: var(--primary);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .btn--secondary {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    border-color: var(--border-gold);
+  }
+
+  .btn--danger {
+    background-color: var(--surface-error);
+    color: var(--text-error);
+    border-color: var(--border-error);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn--primary:hover {
+      background-color: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn--secondary:hover {
+      background-color: var(--bg-elevated);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn:hover {
+      background-color: var(--bg-elevated);
+      border-color: var(--border-gold);
+    }
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn[disabled] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .btn--loading {
+    pointer-events: none;
+  }
+
+  .btn--loading .btn__spin {
+    animation: spin-icon 0.9s linear infinite;
+  }
+
+  @keyframes spin-icon {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    padding-block: clamp(2.5rem, 5vw, 4.5rem);
+    min-height: calc(100dvh - 68px);
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: center;
+  }
+
+  @media (min-width: 960px) {
+    .hero__grid {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 3rem;
+    }
+  }
+
+  .hero__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+
+  .hero__title {
+    font-size: clamp(2.25rem, 4.3vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    max-width: 14ch;
+  }
+
+  .hero__sub {
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    max-width: 48ch;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.25rem;
+  }
+
+  /* Hero PCB Schematic Board Visual */
+  .pcb-board {
+    position: relative;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-gold);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    box-shadow: var(--shadow-md);
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .pcb-board__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border-default);
+    margin-bottom: 1rem;
+  }
+
+  .pcb-board__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-success);
+    color: var(--text-success);
+    border: 1px solid var(--border-success);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .pcb-board__canvas {
+    position: relative;
+    width: 100%;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-default);
+    padding: 0.75rem;
+  }
+
+  .pcb-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .trace-base {
+    fill: none;
+    stroke: var(--trace-color);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .trace-pulse {
+    fill: none;
+    stroke: var(--trace-pulse);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 18 160;
+    animation: trace-signal 2.8s linear infinite;
+  }
+
+  @keyframes trace-signal {
+    to {
+      stroke-dashoffset: -178;
+    }
+  }
+
+  .pcb-board__metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding-top: 0.875rem;
+    border-top: 1px solid var(--border-default);
+  }
+
+  .pcb-metric {
+    min-width: 0;
+  }
+
+  .pcb-metric__label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+  }
+
+  .pcb-metric__val {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 520px) {
+    .pcb-board__metrics {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* IC Chip Cards (Features & Pricing) */
+  .features-stage {
+    position: relative;
+  }
+
+  .bus-svg {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .bus-svg {
+      display: block;
+      width: 100%;
+      height: 54px;
+      margin-bottom: -10px;
+      pointer-events: none;
+    }
+  }
+
+  .chip-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .chip-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .chip {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    padding: 1.5rem;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    min-width: 0;
+    transition: transform var(--transition-normal) var(--ease-out), opacity var(--transition-normal) var(--ease-out);
+  }
+
+  .chip::before {
+    content: "";
+    position: absolute;
+    left: 1.25rem;
+    right: 1.25rem;
+    top: -4px;
+    bottom: -4px;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(90deg, var(--pin-color) 0 4px, transparent 4px 12px) top / 100% 4px no-repeat,
+      repeating-linear-gradient(90deg, var(--pin-color) 0 4px, transparent 4px 12px) bottom / 100% 4px no-repeat;
+  }
+
+  .chip::after {
+    content: "";
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1px solid var(--secondary);
+    background-color: var(--bg-primary);
+    pointer-events: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .chip:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-gold);
+      box-shadow: var(--glow-copper);
+    }
+  }
+
+  .chip__top {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-right: 1.25rem;
+  }
+
+  .chip__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-tint);
+    border: 1px solid var(--border-default);
+    color: var(--accent-ink);
+    flex-shrink: 0;
+  }
+
+  .chip__title {
+    font-size: 1.1875rem;
+    font-weight: 600;
+  }
+
+  .chip__desc {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  /* How It Works: Solder-Pad Bus Stepper */
+  .workflow-bus {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+
+  .workflow-trace-line {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .workflow-bus {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2rem;
+    }
+
+    .workflow-trace-line {
+      display: block;
+      position: absolute;
+      top: 22px;
+      left: calc(16.66% + 22px);
+      right: calc(16.66% + 22px);
+      height: 12px;
+      pointer-events: none;
+    }
+  }
+
+  .step-node {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.875rem;
+    min-width: 0;
+  }
+
+  .solder-pad {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: var(--bg-secondary);
+    border: 2px solid var(--secondary);
+    box-shadow: 0 0 0 4px var(--bg-primary);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .step-node:hover .solder-pad {
+      transform: scale(1.06);
+      border-color: var(--primary);
+    }
+  }
+
+  .step-node__title {
+    font-size: 1.1875rem;
+    font-weight: 600;
+  }
+
+  .step-node__body {
+    font-size: 0.9375rem;
+    max-width: 34ch;
+  }
+
+  /* Testimonials: Bento Test-Point Grid */
+  .bento-quotes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .bento-quotes {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    }
+
+    .test-point--featured {
+      grid-row: span 2;
+      justify-content: space-between;
+    }
+  }
+
+  .test-point {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 1.5rem;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    min-width: 0;
+  }
+
+  .test-point--featured {
+    background-color: var(--bg-elevated);
+    border-color: var(--border-gold);
+  }
+
+  .test-point__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .test-point__quote-icon {
+    color: var(--accent-ink);
+  }
+
+  .test-point__quote {
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--text-primary);
+  }
+
+  .test-point--featured .test-point__quote {
+    font-size: 1.1875rem;
+    line-height: 1.45;
+  }
+
+  .test-point__author {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-default);
+  }
+
+  .monogram {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-gold);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    flex-shrink: 0;
+  }
+
+  .author-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .author-meta__name {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .author-meta__role {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+  }
+
+  /* Pricing: Segmented Billing Control + Gold Pin Featured Tier */
+  .pricing-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .seg-track {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    gap: 4px;
+  }
+
+  .seg-btn {
+    min-height: 36px;
+    padding: 0.375rem 0.875rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .seg-btn[aria-pressed="true"] {
+    background-color: var(--primary);
+    color: var(--on-primary);
+    border-color: var(--primary);
+  }
+
+  .chip--gold {
+    border-color: var(--border-gold);
+    background-color: var(--bg-elevated);
+    box-shadow: var(--glow-copper);
+  }
+
+  :root[data-theme="dark"] .chip--gold {
+    border-color: var(--border-gold);
+    background-color: var(--bg-elevated);
+  }
+
+  .tier-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-right: 1.25rem;
+  }
+
+  .gold-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--gold-badge-bg);
+    color: var(--gold-badge-text);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .tier-price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.375rem;
+    padding-bottom: 0.875rem;
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .tier-price__num {
+    font-family: var(--font-heading);
+    font-size: 2.25rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tier-price__unit {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+  }
+
+  .tier-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex: 1;
+  }
+
+  .tier-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+  }
+
+  .tier-list .material-symbols-outlined {
+    color: var(--text-success);
+    font-size: 1.125rem;
+    margin-top: 0.125rem;
+  }
+
+  /* FAQ: Native Details/Summary Accordion */
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-width: 52rem;
+  }
+
+  .faq-item {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+  }
+
+  .faq-item__q {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 52px;
+    padding: 1rem 1.25rem;
+    font-family: var(--font-heading);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq-item__q::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item__chev {
+    color: var(--accent-ink);
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .faq-item[open] .faq-item__chev {
+    transform: rotate(180deg);
+  }
+
+  .faq-item__a {
+    padding: 0 1.25rem 1.125rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  /* Final CTA Band */
+  .cta-band {
+    position: relative;
+    padding: clamp(2rem, 4vw, 3.25rem);
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-gold);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+
+  .cta-band__traces {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  .cta-band__content {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+    align-items: end;
+  }
+
+  @media (min-width: 840px) {
+    .cta-band__content {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: 2.5rem;
+    }
+  }
+
+  .cta-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .input-group__label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+  }
+
+  .input-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 520px) {
+    .input-row {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+  }
+
+  .input-field {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.625rem 0.875rem;
+    font-family: var(--font-base);
+    font-size: 1rem;
+    color: var(--text-primary);
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+  }
+
+  .input-field::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.75;
+  }
+
+  .input-field.is-valid {
+    border-color: var(--border-success);
+  }
+
+  .input-field.is-invalid {
+    border-color: var(--border-error);
+  }
+
+  .input-feedback {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+  }
+
+  .input-feedback--success {
+    color: var(--text-success);
+  }
+
+  .input-feedback--error {
+    color: var(--text-error);
+  }
+
+  /* Footer */
+  .site-footer {
+    border-top: 1px solid var(--border-default);
+    padding-block: 3rem 2.25rem;
+    background-color: var(--bg-primary);
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    margin-bottom: 2.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .footer-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 960px) {
+    .footer-grid {
+      grid-template-columns: 1.4fr repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .footer-col__title {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    margin-bottom: 0.875rem;
+  }
+
+  .footer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .footer-links a {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .footer-links a:hover {
+      color: var(--text-primary);
+    }
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-default);
+  }
+
+  .social-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .social-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+  }
 }
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.15s!important}
-  .traces path{stroke-dashoffset:0;animation:none}
-  .traces .pulse{display:none}
-  .reveal{transition:opacity 200ms ease;transform:none!important}
-}
-@media (prefers-reduced-transparency:reduce){
-  .header{backdrop-filter:none}
-}
-@media (prefers-contrast:more){
-  :root{--border-default:rgba(120,70,5,0.8)}
-  :root[data-theme="dark"]{--border-default:rgba(230,170,110,0.85)}
+
+@layer utilities {
+  .js-reveal {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+  }
+
+  .js-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    .trace-pulse,
+    .btn--loading .btn__spin {
+      animation: none !important;
+    }
+
+    .js-reveal,
+    .js-reveal.is-visible {
+      opacity: 1;
+      transform: none;
+      transition: opacity 200ms linear;
+    }
+
+    .btn,
+    .chip,
+    .solder-pad,
+    .faq-item__chev {
+      transition: opacity 150ms linear;
+      transform: none !important;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .site-header {
+      backdrop-filter: none;
+      background-color: var(--bg-primary);
+    }
+  }
 }
 </style>
+<style id="pd-icon-fix">.material-symbols-outlined{font-family:'Material Symbols Outlined'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to content</a>
 
-<header class="header">
-  <div class="container header__inner">
-    <a class="logo" href="#top"><span class="logo__pad" aria-hidden="true"></span>Traceboard</a>
-    <button class="icon-btn menu-btn" id="menu-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Open menu">
-      <span class="material-symbols-outlined">menu</span>
-    </button>
-    <nav class="nav" id="main-nav" aria-label="Main navigation">
-      <a href="#features">Features</a>
-      <a href="#how">How It Works</a>
-      <a href="#pricing">Pricing</a>
-      <a href="#faq">FAQ</a>
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="#top" aria-label="TraceForge home">
+      <span class="brand__pad" aria-hidden="true">
+        <span class="material-symbols-outlined">developer_board</span>
+      </span>
+      <span>TraceForge</span>
+    </a>
+
+    <nav class="nav-panel" id="nav-panel" aria-label="Primary navigation">
+      <ul class="nav-list">
+        <li><a class="nav-link" href="#features">Features</a></li>
+        <li><a class="nav-link" href="#workflow">Workflow</a></li>
+        <li><a class="nav-link" href="#pricing">Pricing</a></li>
+        <li><a class="nav-link" href="#faq">FAQ</a></li>
+      </ul>
+      <a class="btn btn--primary" href="#cta">Start Board</a>
     </nav>
-    <div class="header__actions">
-      <button class="icon-btn" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
-        <span class="material-symbols-outlined theme-icon--moon">dark_mode</span>
-        <span class="material-symbols-outlined theme-icon--sun">light_mode</span>
+
+    <div class="header-actions">
+      <button
+        id="theme-toggle"
+        class="icon-btn"
+        type="button"
+        aria-pressed="false"
+        aria-label="Switch to dark mode"
+      >
+        <span class="material-symbols-outlined theme-icon" aria-hidden="true">dark_mode</span>
       </button>
-      <a class="btn btn--primary header__cta" href="#cta">Start Building</a>
+      <button
+        id="nav-toggle"
+        class="icon-btn nav-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="nav-panel"
+        aria-label="Toggle navigation menu"
+      >
+        <span class="material-symbols-outlined nav-icon" aria-hidden="true">menu</span>
+      </button>
     </div>
   </div>
 </header>
 
-<main id="top">
-
-  <!-- HERO -->
-  <section class="hero">
-    <svg class="traces" viewBox="0 0 1200 520" preserveAspectRatio="none" aria-hidden="true">
-      <path id="t1" d="M0,80 H300 L360,140 H700"/>
-      <path id="t2" d="M0,440 H220 L290,370 H640"/>
-      <path id="t3" d="M1200,120 H900 L830,190 H560"/>
-      <circle cx="300" cy="80" r="5"/><circle cx="290" cy="370" r="5"/><circle cx="900" cy="120" r="5"/>
-      <circle class="pulse" r="4" style="offset-path:path('M0,80 H300 L360,140 H700')"/>
-      <circle class="pulse" r="4" style="offset-path:path('M1200,120 H900 L830,190 H560');animation-delay:1.4s"/>
-    </svg>
+<main id="main-content">
+  <section class="hero" id="top" aria-labelledby="hero-title">
     <div class="container hero__grid">
       <div class="hero__copy">
-        <p class="eyebrow">// SYSTEM ONLINE, REV 2.4</p>
-        <h1>From schematic to shipped board in days.</h1>
-        <p>Traceboard pairs a constraint-driven PCB editor with same-week fabrication, so hardware teams iterate at software speed.</p>
-        <div class="hero__ctas">
-          <a class="btn btn--primary" href="#cta">Start Building</a>
-          <a class="btn btn--secondary" href="#how">See How It Works</a>
+        <span class="mono-label">// BUS READY: TRACEFORGE FAB</span>
+        <h1 class="hero__title" id="hero-title">Ship verified circuit boards in 48 hours</h1>
+        <p class="hero__sub">Route multi-layer layouts, run automated DRC checks, and send Gerber packages straight to bare-board fabrication.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="#cta">
+            <span>Start Board</span>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </a>
+          <a class="btn btn--secondary" href="#workflow">Inspect Bus Flow</a>
         </div>
       </div>
-      <div class="hero__visual">
-        <div class="board" role="img" aria-label="Stylized circuit board preview showing routed design blocks">
-          <div class="board__label"><span>TB-2040 MAIN</span><span>REV C</span></div>
-          <div class="board__chip">
-            <p class="board__chip-title">U1, ROUTER ENGINE</p>
-            <p class="board__chip-text">Auto-routed 1,204 nets. Zero rule violations across 6 layers.</p>
+
+      <div class="pcb-board" aria-label="Interactive schematic layout board preview">
+        <div class="pcb-board__header">
+          <span class="mono-label">BRD-04 // 4-LAYER FR-4</span>
+          <span class="pcb-board__badge">
+            <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+            <span>DRC PASS</span>
+          </span>
+        </div>
+
+        <div class="pcb-board__canvas">
+          <svg class="pcb-svg" viewBox="0 0 460 250" aria-hidden="true">
+            <path class="trace-base" d="M 32 58 H 136 L 160 82 H 212" />
+            <path class="trace-pulse" d="M 32 58 H 136 L 160 82 H 212" />
+            <path class="trace-base" d="M 32 125 H 126 L 146 105 H 212" />
+            <path class="trace-base" d="M 32 192 H 140 L 168 164 H 212" />
+            <path class="trace-pulse" d="M 32 192 H 140 L 168 164 H 212" />
+
+            <path class="trace-base" d="M 278 96 H 334 L 356 74 H 426" />
+            <path class="trace-pulse" d="M 278 96 H 334 L 356 74 H 426" />
+            <path class="trace-base" d="M 278 125 H 426" />
+            <path class="trace-base" d="M 278 154 H 334 L 356 176 H 426" />
+
+            <rect x="212" y="72" width="66" height="106" rx="4" fill="var(--bg-secondary)" stroke="var(--border-gold)" stroke-width="1.5" />
+            <circle cx="224" cy="84" r="3.5" fill="var(--secondary)" />
+            <text x="245" y="129" text-anchor="middle" fill="var(--text-primary)" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">U0-MCU</text>
+
+            <circle cx="32" cy="58" r="6" fill="var(--bg-secondary)" stroke="var(--secondary)" stroke-width="2" />
+            <circle cx="32" cy="125" r="6" fill="var(--bg-secondary)" stroke="var(--secondary)" stroke-width="2" />
+            <circle cx="32" cy="192" r="6" fill="var(--bg-secondary)" stroke="var(--secondary)" stroke-width="2" />
+            <circle cx="426" cy="74" r="6" fill="var(--bg-secondary)" stroke="var(--secondary)" stroke-width="2" />
+            <circle cx="426" cy="125" r="6" fill="var(--bg-secondary)" stroke="var(--secondary)" stroke-width="2" />
+            <circle cx="426" cy="176" r="6" fill="var(--bg-secondary)" stroke="var(--secondary)" stroke-width="2" />
+          </svg>
+        </div>
+
+        <div class="pcb-board__metrics">
+          <div class="pcb-metric">
+            <span class="pcb-metric__label">CLEARANCE</span>
+            <span class="pcb-metric__val">0.15 mm</span>
           </div>
-          <div class="board__row">
-            <div class="board__chip">
-              <p class="board__chip-title">DRC</p>
-              <p class="board__chip-text">Passed</p>
+          <div class="pcb-metric">
+            <span class="pcb-metric__label">IMPEDANCE</span>
+            <span class="pcb-metric__val">50.0 ohm</span>
+          </div>
+          <div class="pcb-metric">
+            <span class="pcb-metric__label">TURNAROUND</span>
+            <span class="pcb-metric__val">48 hrs</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tinted" id="features" aria-labelledby="features-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="section-head__title" id="features-title">Precision layout from schematic to bare copper</h2>
+        <p class="section-head__sub">Three tightly coupled IC modules eliminate manual Gerber exports and late fabrication surprises.</p>
+      </div>
+
+      <div class="features-stage">
+        <svg class="bus-svg" viewBox="0 0 1120 54" preserveAspectRatio="none" aria-hidden="true">
+          <path class="trace-base" d="M 560 0 V 26 M 186 26 H 934 M 186 26 V 54 M 560 26 V 54 M 934 26 V 54" />
+          <circle cx="560" cy="26" r="4" fill="var(--secondary)" />
+          <circle cx="186" cy="26" r="4" fill="var(--secondary)" />
+          <circle cx="934" cy="26" r="4" fill="var(--secondary)" />
+        </svg>
+
+        <div class="chip-grid">
+          <article class="chip js-reveal">
+            <div class="chip__top">
+              <span class="chip__icon" aria-hidden="true">
+                <span class="material-symbols-outlined">memory</span>
+              </span>
+              <div>
+                <span class="mono-label">U1 // FEAT-01</span>
+                <h3 class="chip__title">Constraint-Aware Router</h3>
+              </div>
             </div>
-            <div class="board__chip">
-              <p class="board__chip-title">FAB SLOT</p>
-              <p class="board__chip-text">Thu 09:00</p>
+            <p class="chip__desc">Lock differential pairs, match clock trace lengths within 0.05 mm, and pour split ground planes in real time.</p>
+          </article>
+
+          <article class="chip js-reveal">
+            <div class="chip__top">
+              <span class="chip__icon" aria-hidden="true">
+                <span class="material-symbols-outlined">verified</span>
+              </span>
+              <div>
+                <span class="mono-label">U2 // FEAT-02</span>
+                <h3 class="chip__title">Live Fabrication DRC</h3>
+              </div>
+            </div>
+            <p class="chip__desc">Validate annular rings, solder mask bridges, and thermal reliefs against live shop tolerances as you place each pad.</p>
+          </article>
+
+          <article class="chip js-reveal">
+            <div class="chip__top">
+              <span class="chip__icon" aria-hidden="true">
+                <span class="material-symbols-outlined">precision_manufacturing</span>
+              </span>
+              <div>
+                <span class="mono-label">U3 // FEAT-03</span>
+                <h3 class="chip__title">One-Click Panelization</h3>
+              </div>
+            </div>
+            <p class="chip__desc">Generate V-score arrays, fiducials, pick-and-place centroids, and verified BOMs matched to active reel inventory.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="workflow" aria-labelledby="workflow-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="mono-label">// SIGNAL PIPELINE</span>
+        <h2 class="section-head__title" id="workflow-title">From netlist to shipped board in three stages</h2>
+        <p class="section-head__sub">Every stage feeds exact manufacturing constraints upstream so prototypes pass assembly on the first spin.</p>
+      </div>
+
+      <div class="workflow-bus">
+        <svg class="workflow-trace-line" viewBox="0 0 700 12" preserveAspectRatio="none" aria-hidden="true">
+          <path class="trace-base" d="M 0 6 H 700" />
+          <path class="trace-pulse" d="M 0 6 H 700" />
+        </svg>
+
+        <article class="step-node js-reveal">
+          <span class="solder-pad tabular" aria-hidden="true">01</span>
+          <h3 class="step-node__title">Capture Schematic</h3>
+          <p class="step-node__body">Import KiCad, Altium, or Eagle netlists with automated footprint binding and pin-swap checking.</p>
+        </article>
+
+        <article class="step-node js-reveal">
+          <span class="solder-pad tabular" aria-hidden="true">02</span>
+          <h3 class="step-node__title">Verify Rules and DFM</h3>
+          <p class="step-node__body">Run impedance stackup calculations and 140 shop-floor manufacturability checks in under 8 seconds.</p>
+        </article>
+
+        <article class="step-node js-reveal">
+          <span class="solder-pad tabular" aria-hidden="true">03</span>
+          <h3 class="step-node__title">Fabricate and Assemble</h3>
+          <p class="step-node__body">Commit to FR-4 or Rogers substrates with live line-status telemetry and serialized AOI inspection reports.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tinted" id="testimonials" aria-labelledby="testimonials-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="section-head__title" id="testimonials-title">Verified by hardware engineering teams</h2>
+        <p class="section-head__sub">Real board spins shipped without cam-hold delays or manual drill-file patches.</p>
+      </div>
+
+      <div class="bento-quotes">
+        <article class="test-point test-point--featured js-reveal">
+          <div class="test-point__head">
+            <span class="mono-label">TP-1 // AVIONICS REV</span>
+            <span class="material-symbols-outlined test-point__quote-icon" aria-hidden="true">format_quote</span>
+          </div>
+          <blockquote class="test-point__quote">“We cut our six-layer sensor carrier turnaround from three weeks to four days. Catching a mismatched BGA escape via rule before fab saved an entire flight test window.”</blockquote>
+          <div class="test-point__author">
+            <span class="monogram" aria-hidden="true">NK</span>
+            <div class="author-meta">
+              <span class="author-meta__name">Nadia Kowalski</span>
+              <span class="author-meta__role">Lead Hardware Engineer, Kestrel Telemetry</span>
             </div>
           </div>
-        </div>
-      </div>
-    </div>
-  </section>
+        </article>
 
-  <!-- FEATURES -->
-  <section class="section" id="features">
-    <div class="container">
-      <div class="section__head">
-        <p class="eyebrow">// CAPABILITIES</p>
-        <h2>Every layer of the stack, on one board.</h2>
-        <p>Design, verify, and order without exporting a single file or leaving your browser.</p>
-      </div>
-      <div class="grid-3">
-        <article class="chip-card reveal">
-          <span class="chip-card__designator">U1 · EDITOR</span>
-          <span class="chip-card__icon"><span class="material-symbols-outlined">memory</span></span>
-          <h3>Constraint-Driven Editor</h3>
-          <p>Set clearance, impedance, and via rules once. The router respects them on every net, flagging conflicts before they reach copper.</p>
-        </article>
-        <article class="chip-card reveal">
-          <span class="chip-card__designator">U2 · VERIFY</span>
-          <span class="chip-card__icon"><span class="material-symbols-outlined">rule</span></span>
-          <h3>Live DRC and Simulation</h3>
-          <p>Design-rule checks and signal-integrity estimates run as you route, not as a report you read after the fact.</p>
-        </article>
-        <article class="chip-card reveal">
-          <span class="chip-card__designator">U3 · FAB</span>
-          <span class="chip-card__icon"><span class="material-symbols-outlined">precision_manufacturing</span></span>
-          <h3>Same-Week Fabrication</h3>
-          <p>One click sends panelized Gerbers to a vetted fab. Boards arrive in five business days with full test reports.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- HOW IT WORKS -->
-  <section class="section" id="how" style="background:var(--bg-secondary);border-top:1px solid var(--border-default);border-bottom:1px solid var(--border-default)">
-    <div class="container">
-      <div class="section__head">
-        <h2>Three steps from netlist to hardware.</h2>
-        <p>A single signal path carries your design from first schematic sheet to tested boards at your door.</p>
-      </div>
-      <div class="steps">
-        <div class="steps__trace" aria-hidden="true"></div>
-        <article class="step reveal">
-          <span class="step__node">01</span>
-          <h3><span class="material-symbols-outlined">schema</span>Capture</h3>
-          <p>Draw your schematic with a shared component library, or import KiCad and Altium projects directly.</p>
-        </article>
-        <article class="step reveal">
-          <span class="step__node">02</span>
-          <h3><span class="material-symbols-outlined">route</span>Route</h3>
-          <p>Auto-route under your constraints, then hand-tune critical nets with real-time rule feedback.</p>
-        </article>
-        <article class="step reveal">
-          <span class="step__node">03</span>
-          <h3><span class="material-symbols-outlined">local_shipping</span>Fabricate</h3>
-          <p>Lock the revision, pick a fab slot, and track production and electrical test from the same dashboard.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- TESTIMONIALS -->
-  <section class="section" id="testimonials">
-    <div class="container">
-      <div class="section__head">
-        <h2>Measured at the test points.</h2>
-        <p>Hardware leads on what changed when their board flow moved to Traceboard.</p>
-      </div>
-      <div class="grid-3">
-        <article class="quote-card reveal">
-          <span class="material-symbols-outlined">format_quote</span>
-          <blockquote>We cut our prototype loop from six weeks to nine days. The live DRC caught a via-in-pad issue that used to slip to fab review.</blockquote>
-          <p class="quote-card__attr"><strong>Mara Ellison</strong> · TP-01 · Lead EE, Kestrel Robotics</p>
-        </article>
-        <article class="quote-card reveal">
-          <span class="material-symbols-outlined">format_quote</span>
-          <blockquote>Importing our Altium libraries just worked. The team stopped emailing Gerbers around within the first sprint.</blockquote>
-          <p class="quote-card__attr"><strong>Devon Achebe</strong> · TP-02 · Hardware Director, Fieldline Sensors</p>
-        </article>
-        <article class="quote-card reveal">
-          <span class="material-symbols-outlined">format_quote</span>
-          <blockquote>Boards arrive with test reports attached to the exact revision we locked. Our bring-up notes finally match what is on the bench.</blockquote>
-          <p class="quote-card__attr"><strong>Ingrid Sato</strong> · TP-03 · Founder, Northloop Audio</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- PRICING -->
-  <section class="section" id="pricing" style="background:var(--bg-secondary);border-top:1px solid var(--border-default);border-bottom:1px solid var(--border-default)">
-    <div class="container">
-      <div class="section__head">
-        <h2>Pricing, silkscreened in plain text.</h2>
-        <p>Every tier includes unlimited private projects and the full editor. Fabrication billed per board.</p>
-      </div>
-      <div class="grid-3">
-        <article class="price-card reveal">
-          <span class="price-card__tier">PROTO</span>
-          <p class="price-card__price">$0<span> /mo</span></p>
-          <ul>
-            <li><span class="material-symbols-outlined">check</span>2-layer boards up to 100x80mm</li>
-            <li><span class="material-symbols-outlined">check</span>Standard 10-day fabrication</li>
-            <li><span class="material-symbols-outlined">check</span>Community component library</li>
-          </ul>
-          <a class="btn btn--secondary" href="#cta">Start Free</a>
-        </article>
-        <article class="price-card price-card--featured reveal">
-          <span class="price-card__badge">MOST POPULAR</span>
-          <span class="price-card__tier">GOLD PIN</span>
-          <p class="price-card__price">$49<span> /mo</span></p>
-          <ul>
-            <li><span class="material-symbols-outlined">check</span>Up to 6 layers, HDI vias</li>
-            <li><span class="material-symbols-outlined">check</span>5-day fabrication with e-test</li>
-            <li><span class="material-symbols-outlined">check</span>Signal-integrity estimates</li>
-            <li><span class="material-symbols-outlined">check</span>Team revision locking</li>
-          </ul>
-          <a class="btn btn--primary" href="#cta">Start Building</a>
-        </article>
-        <article class="price-card reveal">
-          <span class="price-card__tier">PRODUCTION</span>
-          <p class="price-card__price">$199<span> /mo</span></p>
-          <ul>
-            <li><span class="material-symbols-outlined">check</span>Unlimited layers and panelization</li>
-            <li><span class="material-symbols-outlined">check</span>Priority fab slots, 3-day turns</li>
-            <li><span class="material-symbols-outlined">check</span>Dedicated process engineer</li>
-          </ul>
-          <a class="btn btn--secondary" href="#cta">Contact Sales</a>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section class="section" id="faq">
-    <div class="container">
-      <div class="section__head">
-        <h2>Frequently probed questions.</h2>
-      </div>
-      <div class="faq">
-        <details>
-          <summary>Which file formats can I import?<span class="material-symbols-outlined">expand_more</span></summary>
-          <p class="faq__body">Traceboard imports KiCad 6 and 7 projects, Altium Designer schematics and layouts, and standard IPC-2581 and ODB++ packages. Gerber-only imports open as read-only reference layers.</p>
-        </details>
-        <details>
-          <summary>How fast is same-week fabrication, really?<span class="material-symbols-outlined">expand_more</span></summary>
-          <p class="faq__body">Orders locked before Tuesday 14:00 UTC ship Friday of the same week on the Gold Pin tier. Electrical test and inspection reports are attached to your revision before dispatch.</p>
-        </details>
-        <details>
-          <summary>Do you support controlled impedance?<span class="material-symbols-outlined">expand_more</span></summary>
-          <p class="faq__body">Yes. Pick a stackup from the fab library, enter target impedances per net class, and the editor computes trace widths and checks them continuously as you route.</p>
-        </details>
-        <details>
-          <summary>Who owns my design data?<span class="material-symbols-outlined">expand_more</span></summary>
-          <p class="faq__body">You do, always. Projects export at any time as open formats, and deleting a project purges it from our storage within 30 days. We never use customer designs for training or marketing.</p>
-        </details>
-        <details>
-          <summary>Can I assemble boards as well as fabricate them?<span class="material-symbols-outlined">expand_more</span></summary>
-          <p class="faq__body">Turnkey assembly is available on Gold Pin and Production tiers for BOMs sourced from our partnered distributors. You approve the final pick-and-place file before anything runs.</p>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <!-- FINAL CTA -->
-  <section class="section cta" id="cta">
-    <svg class="cta__traces" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0,60 H420 L520,160"/><path d="M0,340 H420 L520,240"/>
-      <path d="M1200,60 H780 L680,160"/><path d="M1200,340 H780 L680,240"/>
-    </svg>
-    <div class="container cta__inner">
-      <span class="cta__pad" aria-hidden="true"></span>
-      <h2>Power up your next revision.</h2>
-      <p>Join the waitlist for the Rev 2.5 beta and get two prototype boards fabricated free.</p>
-      <form class="form" id="cta-form" novalidate>
-        <label class="form__label" for="cta-email">EMAIL // WORK ADDRESS</label>
-        <div class="form__row">
-          <div class="form__field">
-            <input type="email" id="cta-email" name="email" placeholder="you@hardwarelab.com" autocomplete="email" required aria-describedby="cta-feedback">
+        <article class="test-point js-reveal">
+          <div class="test-point__head">
+            <span class="mono-label">TP-2 // POWER STAGE</span>
+            <span class="material-symbols-outlined test-point__quote-icon" aria-hidden="true">format_quote</span>
           </div>
-          <button class="btn btn--primary" id="cta-submit" type="submit">Request Access</button>
-        </div>
-        <p class="form__feedback" id="cta-feedback" aria-live="polite"></p>
-      </form>
+          <blockquote class="test-point__quote">“Heavy 2 oz copper pours and creepage rules update live while dragging FETs. Zero CAM queries on our last twelve motor controller spins.”</blockquote>
+          <div class="test-point__author">
+            <span class="monogram" aria-hidden="true">DM</span>
+            <div class="author-meta">
+              <span class="author-meta__name">Devon Morales</span>
+              <span class="author-meta__role">Principal Power Architect, Voltline Robotics</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="test-point js-reveal">
+          <div class="test-point__head">
+            <span class="mono-label">TP-3 // RF FRONTEND</span>
+            <span class="material-symbols-outlined test-point__quote-icon" aria-hidden="true">format_quote</span>
+          </div>
+          <blockquote class="test-point__quote">“Controlled-impedance stackup presets matched our VNA sweep within 1.4 ohms right out of the shipping crate.”</blockquote>
+          <div class="test-point__author">
+            <span class="monogram" aria-hidden="true">HS</span>
+            <div class="author-meta">
+              <span class="author-meta__name">Hana Sato</span>
+              <span class="author-meta__role">RF Systems Director, Murano Wireless</span>
+            </div>
+          </div>
+        </article>
+      </div>
     </div>
   </section>
 
+  <section class="section" id="pricing" aria-labelledby="pricing-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="mono-label">// PACKAGE TIERS</span>
+        <h2 class="section-head__title" id="pricing-title">Predictable licensing for every bench and fab line</h2>
+        <p class="section-head__sub">Start free on two-layer prototypes or unlock full impedance control and multi-board panelization.</p>
+      </div>
+
+      <div class="pricing-toolbar">
+        <div class="seg-track" role="group" aria-label="Billing interval">
+          <button class="seg-btn" type="button" data-billing="monthly" aria-pressed="true">Monthly</button>
+          <button class="seg-btn" type="button" data-billing="annual" aria-pressed="false">Annual (Save 20%)</button>
+        </div>
+        <span class="mono-label tabular" id="billing-note">BILLED MONTHLY // USD PER SEAT</span>
+      </div>
+
+      <div class="chip-grid">
+        <article class="chip js-reveal">
+          <div class="tier-head">
+            <div>
+              <span class="mono-label">PKG-DIP8</span>
+              <h3 class="chip__title">Prototype</h3>
+            </div>
+          </div>
+          <div class="tier-price">
+            <span class="tier-price__num tabular" data-price-monthly="$0" data-price-annual="$0">$0</span>
+            <span class="tier-price__unit">/ seat / mo</span>
+          </div>
+          <ul class="tier-list">
+            <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Up to 2-layer FR-4 layouts</span></li>
+            <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Standard 30-rule DFM verifier</span></li>
+            <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Gerber X2 and drill export</span></li>
+          </ul>
+          <a class="btn btn--secondary" href="#cta" data-plan="Prototype">Select Prototype</a>
+        </article>
+
+        <article class="chip chip--gold js-reveal">
+          <div class="tier-head">
+            <div>
+              <span class="mono-label">PKG-QFN48</span>
+              <h3 class="chip__title">Gold Pin Studio</h3>
+            </div>
+            <span class="gold-badge">MOST POPULAR</span>
+          </div>
+          <div class="tier-price">
+            <span class="tier-price__num tabular" data-price-monthly="$49" data-price-annual="$39">$49</span>
+            <span class="tier-price__unit">/ seat / mo</span>
+          </div>
+          <ul class="tier-list">
+            <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Up to 12-layer blind and buried vias</span></li>
+            <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Differential impedance solver and 140 DFM checks</span></li>
+            <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>48-hour bare-board priority queue</span></li>
+          </ul>
+          <a class="btn btn--primary" href="#cta" data-plan="Gold Pin Studio">Select Studio</a>
+        </article>
+
+        <article class="chip js-reveal">
+          <div class="tier-head">
+            <div>
+              <span class="mono-label">PKG-BGA256</span>
+              <h3 class="chip__title">Fab Line</h3>
+            </div>
+          </div>
+          <div class="tier-price">
+            <span class="tier-price__num tabular" data-price-monthly="$189" data-price-annual="$149">$189</span>
+            <span class="tier-price__unit">/ seat / mo</span>
+          </div>
+          <ul class="tier-list">
+            <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Unlimited layers, rigid-flex, and Rogers stackups</span></li>
+            <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Automated panel arrays and AOI test fixtures</span></li>
+            <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Dedicated CAM engineer sign-off</span></li>
+          </ul>
+          <a class="btn btn--secondary" href="#cta" data-plan="Fab Line">Select Fab Line</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tinted" id="faq" aria-labelledby="faq-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="section-head__title" id="faq-title">Engineering and fabrication questions</h2>
+        <p class="section-head__sub">Direct specifications for supported CAD imports, stackup tolerances, and data security.</p>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary class="faq-item__q">
+            <span>Which schematic and board formats can I import?</span>
+            <span class="material-symbols-outlined faq-item__chev" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__a">TraceForge natively parses KiCad 7/8, Altium Designer ASCII, Eagle XML, and ODB++ archives while preserving net classes and differential pair constraints.</div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-item__q">
+            <span>What are your minimum trace and space capabilities?</span>
+            <span class="material-symbols-outlined faq-item__chev" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__a">Standard 4-layer FR-4 lines support 0.09 mm (3.5 mil) trace width and clearance, 0.15 mm laser microvias, and 50 ohm single-ended impedance within 5 percent.</div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-item__q">
+            <span>Can we export Gerbers to our own contract manufacturer?</span>
+            <span class="material-symbols-outlined faq-item__chev" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__a">Yes. Every tier exports clean Gerber X2, Excellon drill tables, IPC-2581, and pick-and-place CSV files with zero vendor lock-in.</div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-item__q">
+            <span>How is board IP isolated for regulated hardware teams?</span>
+            <span class="material-symbols-outlined faq-item__chev" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__a">Design files are encrypted at rest with tenant-scoped keys, and Fab Line workspaces support single-region isolation with full revision audit logs.</div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-item__q">
+            <span>What happens if a board fails electrical flying-probe testing?</span>
+            <span class="material-symbols-outlined faq-item__chev" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__a">Any panel that fails netlist continuity or isolation testing is quarantined automatically and re-spun at zero cost before shipment.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="cta" aria-labelledby="cta-title">
+    <div class="container">
+      <div class="cta-band">
+        <svg class="cta-band__traces" viewBox="0 0 900 220" preserveAspectRatio="none" aria-hidden="true">
+          <path class="trace-base" d="M 0 36 H 240 L 290 86 H 430" />
+          <path class="trace-base" d="M 0 184 H 250 L 300 134 H 430" />
+          <path class="trace-base" d="M 900 36 H 660 L 610 86 H 470" />
+          <path class="trace-base" d="M 900 184 H 650 L 600 134 H 470" />
+          <circle cx="450" cy="110" r="14" fill="var(--bg-primary)" stroke="var(--secondary)" stroke-width="2" />
+        </svg>
+
+        <div class="cta-band__content">
+          <div class="section-head" style="margin-bottom:0">
+            <span class="mono-label">// PROVISION WORKSPACE</span>
+            <h2 class="section-head__title" id="cta-title">Spin your next prototype board today</h2>
+            <p class="section-head__sub">Enter your engineering email to claim an instant TraceForge workspace and $100 fabrication credit.</p>
+          </div>
+
+          <form class="cta-form" id="cta-form" novalidate>
+            <label class="input-group__label" for="cta-email">Engineering Email</label>
+            <div class="input-row">
+              <input
+                id="cta-email"
+                class="input-field"
+                type="email"
+                name="email"
+                autocomplete="email"
+                placeholder="alex@hardwarelab.io"
+                aria-describedby="cta-feedback"
+                required
+              >
+              <button class="btn btn--primary" id="cta-submit" type="submit">
+                <span class="material-symbols-outlined btn__spin" aria-hidden="true" hidden>progress_activity</span>
+                <span class="btn__label">Request Access</span>
+              </button>
+            </div>
+            <div class="input-feedback" id="cta-feedback" aria-live="polite">
+              <span id="cta-feedback-text">Instant Gerber DFM check included on signup.</span>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer class="footer">
+<footer class="site-footer">
   <div class="container">
-    <div class="footer__grid">
-      <div class="footer__brand">
-        <a class="logo" href="#top"><span class="logo__pad" aria-hidden="true"></span>Traceboard</a>
-        <p>Constraint-driven PCB design and same-week fabrication for teams that ship hardware.</p>
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="#top">
+          <span class="brand__pad" aria-hidden="true">
+            <span class="material-symbols-outlined">developer_board</span>
+          </span>
+          <span>TraceForge</span>
+        </a>
+        <p style="margin-top:0.75rem;font-size:0.875rem;max-width:28ch;">Automated schematic routing, impedance validation, and 48-hour bare-board manufacturing.</p>
       </div>
-      <div class="footer__col">
-        <h4>Product</h4>
-        <a href="#features">Features</a>
-        <a href="#pricing">Pricing</a>
-        <a href="#how">Fabrication</a>
+
+      <div>
+        <h3 class="footer-col__title">Product</h3>
+        <ul class="footer-links">
+          <li><a href="#features">Routing Engine</a></li>
+          <li><a href="#workflow">DFM Ruleset</a></li>
+          <li><a href="#pricing">Package Tiers</a></li>
+        </ul>
       </div>
-      <div class="footer__col">
-        <h4>Company</h4>
-        <a href="#testimonials">Customers</a>
-        <a href="#cta">Careers</a>
-        <a href="#cta">Contact</a>
+
+      <div>
+        <h3 class="footer-col__title">Company</h3>
+        <ul class="footer-links">
+          <li><a href="#testimonials">Field Reports</a></li>
+          <li><a href="#cta">Fab Partners</a></li>
+          <li><a href="#cta">Contact Bench</a></li>
+        </ul>
       </div>
-      <div class="footer__col">
-        <h4>Resources</h4>
-        <a href="#faq">FAQ</a>
-        <a href="#cta">Stackup Library</a>
-        <a href="#cta">Design Rules</a>
+
+      <div>
+        <h3 class="footer-col__title">Resources</h3>
+        <ul class="footer-links">
+          <li><a href="#faq">Stackup Specs</a></li>
+          <li><a href="#faq">Gerber X2 Guide</a></li>
+          <li><a href="#workflow">Impedance Calc</a></li>
+        </ul>
       </div>
-      <div class="footer__col">
-        <h4>Legal</h4>
-        <a href="#cta">Privacy</a>
-        <a href="#cta">Terms</a>
+
+      <div>
+        <h3 class="footer-col__title">Legal</h3>
+        <ul class="footer-links">
+          <li><a href="#faq">IP Protection</a></li>
+          <li><a href="#faq">Terms of Fab</a></li>
+          <li><a href="#faq">Privacy Policy</a></li>
+        </ul>
       </div>
     </div>
-    <div class="footer__bottom">
-      <p class="footer__fine">© 2026 TRACEBOARD SYSTEMS, ASSEMBLED WITH FR-4 · REV C · SN 2026-0117</p>
-      <div class="footer__social">
-        <a class="icon-btn" href="#cta" aria-label="Traceboard on GitHub"><span class="material-symbols-outlined">code</span></a>
-        <a class="icon-btn" href="#cta" aria-label="Traceboard community forum"><span class="material-symbols-outlined">forum</span></a>
-        <a class="icon-btn" href="#cta" aria-label="Traceboard video channel"><span class="material-symbols-outlined">play_circle</span></a>
+
+    <div class="footer-bottom">
+      <span class="mono-label">(c) 2026 TRACEFORGE INC. ASSEMBLED WITH FR-4</span>
+      <div class="social-row">
+        <a class="social-link" href="#cta" aria-label="TraceForge on GitHub">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.09.68-.22.68-.49 0-.24-.01-1.04-.01-1.89-2.78.62-3.37-1.21-3.37-1.21-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.37-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.3 9.3 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z" />
+          </svg>
+        </a>
+        <a class="social-link" href="#cta" aria-label="TraceForge on X">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+          </svg>
+        </a>
+        <a class="social-link" href="#cta" aria-label="TraceForge on LinkedIn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+          </svg>
+        </a>
       </div>
     </div>
   </div>
 </footer>
 
 <script>
-(function(){
-  "use strict";
+(() => {
+  const root = document.documentElement;
+  const themeBtn = document.getElementById("theme-toggle");
+  const themeIcon = themeBtn ? themeBtn.querySelector(".theme-icon") : null;
 
-  /* Theme toggle */
-  var toggle=document.getElementById("theme-toggle");
-  function syncToggle(){
-    var dark=document.documentElement.dataset.theme==="dark";
-    toggle.setAttribute("aria-pressed",String(dark));
-    toggle.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode");
+  const syncThemeUI = (theme) => {
+    if (!themeBtn || !themeIcon) return;
+    const isDark = theme === "dark";
+    themeBtn.setAttribute("aria-pressed", String(isDark));
+    themeBtn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+    themeIcon.textContent = isDark ? "light_mode" : "dark_mode";
+  };
+
+  syncThemeUI(root.dataset.theme === "dark" ? "dark" : "light");
+
+  if (themeBtn) {
+    themeBtn.addEventListener("click", () => {
+      const next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem("theme", next);
+      } catch (e) {}
+      syncThemeUI(next);
+    });
   }
-  toggle.addEventListener("click",function(){
-    var next=document.documentElement.dataset.theme==="dark"?"light":"dark";
-    document.documentElement.dataset.theme=next;
-    localStorage.setItem("theme",next);
-    syncToggle();
-  });
-  syncToggle();
 
-  /* Mobile menu */
-  var menuBtn=document.getElementById("menu-toggle");
-  var nav=document.getElementById("main-nav");
-  function closeMenu(){
-    nav.classList.remove("is-open");
-    menuBtn.setAttribute("aria-expanded","false");
-    menuBtn.setAttribute("aria-label","Open menu");
+  /* Mobile menu drawer */
+  const navToggle = document.getElementById("nav-toggle");
+  const navPanel = document.getElementById("nav-panel");
+  const navIcon = navToggle ? navToggle.querySelector(".nav-icon") : null;
+
+  const setMenuOpen = (open) => {
+    if (!navToggle || !navPanel || !navIcon) return;
+    navPanel.classList.toggle("is-open", open);
+    navToggle.setAttribute("aria-expanded", String(open));
+    navIcon.textContent = open ? "close" : "menu";
+  };
+
+  if (navToggle && navPanel) {
+    navToggle.addEventListener("click", () => {
+      const open = navToggle.getAttribute("aria-expanded") !== "true";
+      setMenuOpen(open);
+    });
+
+    navPanel.addEventListener("click", (e) => {
+      if (e.target.closest("a")) setMenuOpen(false);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && navPanel.classList.contains("is-open")) {
+        setMenuOpen(false);
+        navToggle.focus();
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (
+        navPanel.classList.contains("is-open") &&
+        !navPanel.contains(e.target) &&
+        !navToggle.contains(e.target)
+      ) {
+        setMenuOpen(false);
+      }
+    });
   }
-  menuBtn.addEventListener("click",function(){
-    var open=nav.classList.toggle("is-open");
-    menuBtn.setAttribute("aria-expanded",String(open));
-    menuBtn.setAttribute("aria-label",open?"Close menu":"Open menu");
-  });
-  nav.addEventListener("click",function(e){if(e.target.tagName==="A")closeMenu();});
-  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeMenu();});
 
-  /* Scroll reveal with stagger */
-  var reveals=document.querySelectorAll(".reveal");
-  if("IntersectionObserver" in window){
-    var io=new IntersectionObserver(function(entries){
-      entries.forEach(function(entry){
-        if(entry.isIntersecting){
-          var el=entry.target;
-          var idx=Array.prototype.indexOf.call(el.parentNode.children,el);
-          el.style.transitionDelay=(idx*70)+"ms";
-          el.classList.add("is-visible");
-          io.unobserve(el);
-        }
+  /* Billing interval segmented toggle */
+  const segBtns = document.querySelectorAll(".seg-btn[data-billing]");
+  const priceEls = document.querySelectorAll(".tier-price__num");
+  const billingNote = document.getElementById("billing-note");
+
+  segBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const mode = btn.dataset.billing;
+      segBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      priceEls.forEach((el) => {
+        el.textContent = mode === "annual" ? el.dataset.priceAnnual : el.dataset.priceMonthly;
       });
-    },{threshold:0.15});
-    reveals.forEach(function(el){io.observe(el);});
-  }else{
-    reveals.forEach(function(el){el.classList.add("is-visible");});
+      if (billingNote) {
+        billingNote.textContent = mode === "annual"
+          ? "BILLED ANNUALLY // USD PER SEAT"
+          : "BILLED MONTHLY // USD PER SEAT";
+      }
+    });
+  });
+
+  /* Plan prefill feedback */
+  const planLinks = document.querySelectorAll("[data-plan]");
+  const feedbackBox = document.getElementById("cta-feedback");
+  const feedbackText = document.getElementById("cta-feedback-text");
+  const emailInput = document.getElementById("cta-email");
+
+  planLinks.forEach((link) => {
+    link.addEventListener("click", () => {
+      if (feedbackBox && feedbackText) {
+        feedbackBox.className = "input-feedback";
+        feedbackText.textContent = "Selected tier: " + link.dataset.plan + ". Enter your email to provision.";
+      }
+      if (emailInput) {
+        setTimeout(() => emailInput.focus({ preventScroll: true }), 250);
+      }
+    });
+  });
+
+  /* CTA form validation and simulated provisioning */
+  const ctaForm = document.getElementById("cta-form");
+  const ctaSubmit = document.getElementById("cta-submit");
+  const spinIcon = ctaSubmit ? ctaSubmit.querySelector(".btn__spin") : null;
+  const submitLabel = ctaSubmit ? ctaSubmit.querySelector(".btn__label") : null;
+
+  if (ctaForm && emailInput && ctaSubmit && feedbackBox && feedbackText) {
+    ctaForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = emailInput.value.trim();
+      const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+
+      if (!valid) {
+        emailInput.classList.remove("is-valid");
+        emailInput.classList.add("is-invalid");
+        feedbackBox.className = "input-feedback input-feedback--error";
+        feedbackText.textContent = "Enter a valid work email address (for example, name@domain.io).";
+        emailInput.focus();
+        return;
+      }
+
+      emailInput.classList.remove("is-invalid");
+      emailInput.classList.add("is-valid");
+      ctaSubmit.disabled = true;
+      ctaSubmit.classList.add("btn--loading");
+      if (spinIcon) spinIcon.hidden = false;
+      if (submitLabel) submitLabel.textContent = "Provisioning";
+
+      setTimeout(() => {
+        ctaSubmit.disabled = false;
+        ctaSubmit.classList.remove("btn--loading");
+        if (spinIcon) spinIcon.hidden = true;
+        if (submitLabel) submitLabel.textContent = "Request Access";
+        feedbackBox.className = "input-feedback input-feedback--success";
+        feedbackText.textContent = "Workspace invite dispatched to " + val + ".";
+        ctaForm.reset();
+        emailInput.classList.remove("is-valid");
+      }, 450);
+    });
   }
 
-  /* CTA form states */
-  var form=document.getElementById("cta-form");
-  var input=document.getElementById("cta-email");
-  var feedback=document.getElementById("cta-feedback");
-  var submitBtn=document.getElementById("cta-submit");
-  var originalLabel=submitBtn.textContent;
+  /* Scroll reveal with IntersectionObserver */
+  const revealEls = document.querySelectorAll(".js-reveal");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  function setFeedback(type,msg,icon){
-    feedback.className="form__feedback form__feedback--"+type;
-    feedback.innerHTML='<span class="material-symbols-outlined" aria-hidden="true">'+icon+'</span>'+msg;
+  if (reducedMotion || !("IntersectionObserver" in window)) {
+    revealEls.forEach((el) => el.classList.add("is-visible"));
+  } else {
+    const observer = new IntersectionObserver((entries, obs) => {
+      entries.forEach((entry, idx) => {
+        if (!entry.isIntersecting) return;
+        const delay = Math.min(idx * 55, 165);
+        setTimeout(() => entry.target.classList.add("is-visible"), delay);
+        obs.unobserve(entry.target);
+      });
+    }, { threshold: 0.14 });
+
+    revealEls.forEach((el) => observer.observe(el));
   }
-  input.addEventListener("input",function(){
-    input.classList.remove("is-valid","is-invalid");
-    feedback.className="form__feedback";
-    feedback.textContent="";
-  });
-  form.addEventListener("submit",function(e){
-    e.preventDefault();
-    var val=input.value.trim();
-    var valid=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val);
-    if(!valid){
-      input.classList.add("is-invalid");
-      input.classList.remove("is-valid");
-      setFeedback("error","Enter a valid work email to request access.","error");
-      input.focus();
-      return;
-    }
-    input.classList.remove("is-invalid");
-    submitBtn.disabled=true;
-    submitBtn.innerHTML='<span class="material-symbols-outlined spinner">progress_activity</span>Routing';
-    setTimeout(function(){
-      submitBtn.disabled=false;
-      submitBtn.textContent=originalLabel;
-      input.classList.add("is-valid");
-      setFeedback("success","Request received. Check your inbox for a confirmation.","check_circle");
-      form.reset();
-    },1200);
-  });
 })();
 </script>
 </body>

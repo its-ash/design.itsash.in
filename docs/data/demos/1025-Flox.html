@@ -1,542 +1,2461 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Aether - Build faster with clarity</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
-<script>
-(function () {
-  var stored = localStorage.getItem("theme");
-  var theme = stored === "dark" || stored === "light" ? stored : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-  document.documentElement.dataset.theme = theme;
-})();
-</script>
-<style>
-:root {
-  --color-graphite-ink: #020817;
-  --color-hairline-slate: #e2e8f0;
-  --color-paper-white: #ffffff;
-  --color-carbon: #1b1b1b;
-  --color-mist: #f3f3f3;
-  --color-obsidian: #0c0c0c;
-  --color-iris-glow: #8247ff;
-  --color-magenta-pulse: #f47bff;
-  --color-ember-orange: #ff8a3d;
-  --color-rose-hot: #ff4fae;
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kestrel | Portable developer shells with zero drift</title>
+  <meta name="description" content="Build declarative developer environments that run identically across macOS, Linux, and CI containers in seconds.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500&family=Geist:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0">
+  <script>
+    (() => {
+      try {
+        const stored = localStorage.getItem("theme");
+        const preferred = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        const theme = stored === "dark" || stored === "light" ? stored : preferred;
+        document.documentElement.dataset.theme = theme;
+      } catch (err) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
+  <style>
+    @layer tokens, base, layout, components, utilities;
 
-  --primary: #8247ff;
-  --secondary: #f47bff;
-  --bg-primary: #ffffff;
-  --bg-secondary: #f3f3f3;
-  --text-primary: #020817;
-  --text-secondary: #1b1b1b;
-  --text-success: #16a34a;
-  --text-error: #dc2626;
-  --border-default: #e2e8f0;
-  --border-error: #dc2626;
-  --border-success: #16a34a;
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 12px;
-  --shadow-sm: rgba(0,0,0,0.04) 0px 2px 8px 0px, rgba(0,0,0,0.08) 0px 8px 24px 0px, rgba(0,0,0,0.12) 0px 16px 48px 0px;
-  --shadow-md: rgba(255,255,255,0.2) 0px -2px 1px 0px inset, rgba(255,255,255,0.1) 0px 4px 16px 0px inset, rgba(0,0,0,0.08) 0px 6px 16px 0px;
-  --spacing-gap: 16px;
-  --transition-fast: 150ms ease;
-  --transition-normal: 250ms ease;
-  --ease-standard: cubic-bezier(0.4,0,0.2,1);
-  --z-dropdown: 100;
-  --z-modal: 1000;
-  --z-toast: 2000;
+    @layer tokens {
+      :root {
+        color-scheme: light;
+        --color-graphite-ink: #020817;
+        --color-hairline-slate: #e2e8f0;
+        --color-paper-white: #ffffff;
+        --color-carbon: #1b1b1b;
+        --color-mist: #f3f3f3;
+        --color-obsidian: #0c0c0c;
+        --color-iris-glow: #8247ff;
+        --color-magenta-pulse: #f47bff;
+        --color-ember-orange: #ff8a3d;
+        --color-rose-hot: #ff4fae;
 
-  --font-geistsans: "Geist", "Inter", system-ui, sans-serif;
-  --font-geistmono: "Geist Mono", "JetBrains Mono", ui-monospace, monospace;
+        --primary: var(--color-iris-glow);
+        --secondary: var(--color-magenta-pulse);
+        --on-primary: #ffffff;
+        --bg-primary: var(--color-paper-white);
+        --bg-secondary: var(--color-mist);
+        --bg-header: rgba(255, 255, 255, 0.92);
+        --text-primary: var(--color-graphite-ink);
+        --text-secondary: var(--color-carbon);
+        --text-muted: #475569;
+        --border-default: var(--color-hairline-slate);
+        --border-strong: #cbd5e1;
 
-  --on-primary: #ffffff;
-  --on-obsidian: #ffffff;
-  --surface-glass: rgba(255,255,255,0.7);
-}
-:root[data-theme="dark"] {
-  --bg-primary: #0c0c0c;
-  --bg-secondary: #1b1b1b;
-  --text-primary: #f3f3f3;
-  --text-secondary: #e2e8f0;
-  --border-default: #2a2a2a;
-  --color-hairline-slate: #2a2a2a;
-  --color-mist: #1b1b1b;
-  --color-paper-white: #0c0c0c;
-  --color-carbon: #e2e8f0;
-  --color-graphite-ink: #f3f3f3;
-  --color-obsidian: #f3f3f3;
-  --on-obsidian: #0c0c0c;
-  --surface-glass: rgba(12,12,12,0.7);
-}
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  margin: 0;
-  font-family: var(--font-geistsans);
-  color: var(--text-primary);
-  background: var(--bg-primary);
-  line-height: 1.4;
-}
-[hidden] { display: none !important; }
-img { max-width: 100%; display: block; }
-a { color: inherit; text-decoration: none; }
-button { font: inherit; }
-.container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
-@media (max-width: 768px) { .container { padding: 0 1.25rem; } }
+        --text-success: #16a34a;
+        --border-success: #16a34a;
+        --text-error: #dc2626;
+        --border-error: #dc2626;
 
-.site-header {
-  position: sticky; top: 0; z-index: var(--z-dropdown);
-  background: var(--surface-glass);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border-default);
-}
-@media (prefers-reduced-transparency: reduce) {
-  .site-header { background: var(--bg-primary); backdrop-filter: none; }
-}
-.nav {
-  display: flex; align-items: center; justify-content: space-between;
-  min-height: 68px; gap: 1rem;
-}
-.nav__brand { font-weight: 600; letter-spacing: -0.02em; }
-.nav__links { display: flex; align-items: center; gap: 1.5rem; list-style: none; margin: 0; padding: 0; }
-.nav__links a { font-size: 0.95rem; }
-.nav__actions { display: flex; align-items: center; gap: 0.75rem; }
-.nav__toggle { display: none; }
-@media (max-width: 768px) {
-  .nav__links { display: none; flex-direction: column; position: absolute; top: 68px; left: 0; right: 0; background: var(--bg-primary); border-bottom: 1px solid var(--border-default); padding: 1rem 1.25rem; }
-  .nav__links.is-open { display: flex; }
-  .nav__toggle { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border: 1px solid var(--border-default); border-radius: var(--radius-sm); background: transparent; color: var(--text-primary); cursor: pointer; }
-}
-.theme-toggle {
-  min-width: 44px; min-height: 44px; border: 1px solid var(--border-default); border-radius: var(--radius-sm);
-  background: transparent; color: var(--text-primary); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
-}
-.ghost-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-  min-height: 44px; padding: 4px 16px; border: 1px solid var(--color-graphite-ink); border-radius: var(--radius-sm);
-  background: transparent; color: var(--color-graphite-ink); font-size: 14px; font-weight: 500; cursor: pointer;
-}
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-  min-height: 44px; padding: 10px 25px; border-radius: var(--radius-sm); border: none;
-  font-size: 14px; font-weight: 500; cursor: pointer; transition: transform var(--transition-fast), box-shadow var(--transition-fast), filter var(--transition-fast);
-}
-.btn--primary {
-  background: linear-gradient(92deg, #8247ff, #f47bff); color: var(--on-primary); box-shadow: var(--shadow-md);
-}
-.btn--obsidian { background: var(--color-obsidian); color: var(--on-obsidian); }
-.btn:hover { filter: brightness(1.05); transform: translateY(-1px); }
-.btn:active { transform: scale(0.97); }
-.btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.btn:disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; }
+        --accent-iris-ink: #6225e6;
+        --accent-ember-ink: #9a3412;
+        --accent-rose-ink: #9d174d;
+        --btn-dark-bg: var(--color-obsidian);
+        --btn-dark-fg: #ffffff;
+        --btn-dark-border: var(--color-obsidian);
+        --terminal-dot-border: #e2e8f0;
+        --dialog-backdrop: rgba(2, 8, 23, 0.45);
 
-.hero { padding: clamp(3rem, 8vw, 6rem) 0; }
-.hero__grid { display: flex; gap: 2rem; align-items: center; flex-wrap: wrap; }
-.hero__content { flex: 1 1 320px; }
-.hero__visual { flex: 1 1 320px; }
-.hero__title { font-size: 76px; line-height: 1.0; letter-spacing: -3.5px; font-weight: 400; margin: 0 0 1rem; }
-.hero__title .gradient-word { background: linear-gradient(92deg, #8247ff, #f47bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.sparkle { display: inline-block; width: 20px; height: 20px; background: linear-gradient(92deg, #8247ff, #f47bff); clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); vertical-align: middle; }
-.hero__sub { font-size: 18px; line-height: 1.35; color: var(--text-secondary); max-width: 60ch; margin: 0 0 1.5rem; }
-.hero__actions { display: flex; gap: 16px; flex-wrap: wrap; }
+        --grad-brand: linear-gradient(92deg, #8247ff, #f47bff);
+        --grad-accent: linear-gradient(95deg, #ff72cf, #8a15ff);
+        --grad-desat: linear-gradient(#bfbfbf, #9b9b9b);
 
-.terminal {
-  background: var(--bg-primary); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm);
-  border: 1px solid var(--border-default);
-}
-.terminal__dots { display: flex; gap: 6px; }
-.terminal__dot { width: 8px; height: 8px; border-radius: 999px; background: var(--color-mist); }
-.terminal__body { font-family: var(--font-geistmono); font-size: 14px; font-weight: 500; padding-top: 16px; }
-.terminal__prompt { color: var(--color-rose-hot); }
-.terminal__cmd { color: var(--color-graphite-ink); }
+        --radius-sm: 6px;
+        --radius-md: 12px;
+        --radius-lg: 12px;
+        --radius-pill: 9999px;
 
-.section { padding: 80px 0; }
-.section__title { font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 0.75rem; }
-.section__sub { color: var(--text-secondary); max-width: 65ch; }
+        --shadow-sm: rgba(0, 0, 0, 0.04) 0px 2px 8px 0px, rgba(0, 0, 0, 0.08) 0px 8px 24px 0px, rgba(0, 0, 0, 0.12) 0px 16px 48px 0px;
+        --shadow-md: rgba(255, 255, 255, 0.2) 0px -2px 1px 0px inset, rgba(255, 255, 255, 0.1) 0px 4px 16px 0px inset, rgba(0, 0, 0, 0.08) 0px 6px 16px 0px;
 
-.features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-@media (max-width: 768px) { .features { grid-template-columns: 1fr; } }
-.feature { padding: 0; }
-.feature__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
-.feature__icon { font-size: 24px; }
-.feature__icon--iris { color: var(--color-iris-glow); }
-.feature__icon--ember { color: var(--color-ember-orange); }
-.feature__icon--rose { color: var(--color-rose-hot); }
-.feature__title { font-size: 24px; letter-spacing: -0.29px; font-weight: 400; margin: 0.5rem 0; }
-.feature__pill { display: inline-block; font-size: 14px; padding: 2px 8px; border-radius: 999px; }
-.feature__pill--iris { color: var(--color-iris-glow); background: rgba(130,71,255,0.1); }
-.feature__pill--ember { color: var(--color-ember-orange); background: rgba(255,138,61,0.1); }
-.feature__pill--rose { color: var(--color-rose-hot); background: rgba(255,79,174,0.1); }
-.feature__list { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 4px; }
-.feature__list li { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: var(--text-secondary); }
-.feature__list li::before { content: ">"; color: inherit; }
+        --spacing-gap: 16px;
+        --container-max: 1200px;
+        --header-height: 68px;
 
-.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-@media (max-width: 768px) { .steps { grid-template-columns: 1fr; } }
-.step { border: 1px solid var(--border-default); border-radius: var(--radius-md); padding: 24px; }
-.step__marker { width: 32px; height: 32px; border-radius: 999px; background: var(--bg-secondary); display: inline-flex; align-items: center; justify-content: center; font-weight: 600; margin-bottom: 1rem; }
-.step__title { font-size: 18px; margin: 0 0 0.5rem; }
-.step__desc { color: var(--text-secondary); font-size: 14px; line-height: 1.5; }
+        --transition-fast: 150ms;
+        --transition-normal: 250ms;
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+        --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
 
-.testimonials-wrap { position: relative; overflow: hidden; }
-.tiled-bg { position: absolute; inset: 0; background-image: linear-gradient(var(--border-default) 1px, transparent 1px), linear-gradient(90deg, var(--border-default) 1px, transparent 1px); background-size: 40px 40px; opacity: 0.6; }
-.tile-wash { position: absolute; width: 80px; height: 80px; background: rgba(255,79,174,0.08); border-radius: 8px; }
-.testimonial-card { position: relative; background: var(--bg-primary); border: 1px solid var(--border-default); border-radius: var(--radius-md); padding: 16px; max-width: 520px; margin: 0 auto; }
-.testimonial__head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-.avatar { width: 24px; height: 24px; border-radius: 999px; background: var(--bg-secondary); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
-.testimonial__name { font-size: 14px; font-weight: 600; }
-.testimonial__handle { font-size: 12px; color: var(--text-primary); }
-.testimonial__quote { font-size: 14px; line-height: 1.6; color: var(--text-secondary); margin: 0; }
+        --z-header: 50;
+        --z-dropdown: 100;
+        --z-modal: 1000;
+        --z-toast: 2000;
 
-.pricing { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-@media (max-width: 768px) { .pricing { grid-template-columns: 1fr; } }
-.price-card { border: 1px solid var(--border-default); border-radius: var(--radius-md); padding: 24px; background: var(--bg-primary); }
-.price-card--featured { box-shadow: var(--shadow-sm); }
-.price { font-size: 2rem; font-weight: 600; margin: 0.5rem 0; }
-.price__list { list-style: none; padding: 0; margin: 1rem 0 1.5rem; display: grid; gap: 8px; }
-.price__list li { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: var(--text-secondary); }
-.price__list li::before { content: ">"; color: var(--primary); }
+        --font-geistsans: "Geist", "Inter", system-ui, -apple-system, sans-serif;
+        --font-geistmono: "Geist Mono", "JetBrains Mono", ui-monospace, monospace;
+        --font-base: var(--font-geistsans);
+      }
 
-.faq { display: grid; gap: 12px; max-width: 800px; }
-.faq details { border: 1px solid var(--border-default); border-radius: var(--radius-md); padding: 16px; }
-.faq summary { cursor: pointer; font-weight: 500; }
-.faq p { color: var(--text-secondary); margin: 0.75rem 0 0; }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg-primary: #0c0c0c;
+        --bg-secondary: #151518;
+        --bg-header: rgba(12, 12, 12, 0.92);
+        --text-primary: #f8fafc;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+        --border-default: #26272e;
+        --border-strong: #3a3c46;
 
-.cta-band { text-align: center; padding: 80px 0; background: var(--bg-secondary); border-top: 1px solid var(--border-default); border-bottom: 1px solid var(--border-default); }
-.cta-band__actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 1.5rem; }
+        --text-success: #4ade80;
+        --border-success: #4ade80;
+        --text-error: #f87171;
+        --border-error: #f87171;
 
-.footer { padding: 40px 0; border-top: 1px solid var(--border-default); }
-.footer__row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
-.footer__links { display: flex; gap: 1rem; list-style: none; padding: 0; margin: 0; }
-.social { display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; }
-.social svg { width: 18px; height: 18px; fill: currentColor; }
+        --accent-iris-ink: #c4b5fd;
+        --accent-ember-ink: #fdba74;
+        --accent-rose-ink: #f9a8d4;
+        --btn-dark-bg: #1e1f26;
+        --btn-dark-fg: #f8fafc;
+        --btn-dark-border: #3a3c46;
+        --terminal-dot-border: #2e3038;
+        --dialog-backdrop: rgba(0, 0, 0, 0.7);
 
-.reveal { opacity: 0; transform: translateY(12px); transition: opacity 300ms ease, transform 300ms ease; }
-.reveal.is-visible { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) {
-  .reveal { opacity: 1; transform: none; transition: opacity 200ms ease; }
-}
-</style>
-<style id="pd-icon-fix">.material-symbols-rounded{font-family:'Material Symbols Rounded'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
+        --shadow-sm: rgba(0, 0, 0, 0.35) 0px 2px 8px 0px, rgba(0, 0, 0, 0.45) 0px 8px 24px 0px, rgba(0, 0, 0, 0.55) 0px 16px 48px 0px;
+        --shadow-md: rgba(255, 255, 255, 0.14) 0px -2px 1px 0px inset, rgba(255, 255, 255, 0.08) 0px 4px 16px 0px inset, rgba(0, 0, 0, 0.32) 0px 6px 16px 0px;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          color-scheme: dark;
+          --bg-primary: #0c0c0c;
+          --bg-secondary: #151518;
+          --bg-header: rgba(12, 12, 12, 0.92);
+          --text-primary: #f8fafc;
+          --text-secondary: #cbd5e1;
+          --text-muted: #94a3b8;
+          --border-default: #26272e;
+          --border-strong: #3a3c46;
+          --text-success: #4ade80;
+          --border-success: #4ade80;
+          --text-error: #f87171;
+          --border-error: #f87171;
+          --accent-iris-ink: #c4b5fd;
+          --accent-ember-ink: #fdba74;
+          --accent-rose-ink: #f9a8d4;
+          --btn-dark-bg: #1e1f26;
+          --btn-dark-fg: #f8fafc;
+          --btn-dark-border: #3a3c46;
+          --terminal-dot-border: #2e3038;
+          --dialog-backdrop: rgba(0, 0, 0, 0.7);
+          --shadow-sm: rgba(0, 0, 0, 0.35) 0px 2px 8px 0px, rgba(0, 0, 0, 0.45) 0px 8px 24px 0px, rgba(0, 0, 0, 0.55) 0px 16px 48px 0px;
+          --shadow-md: rgba(255, 255, 255, 0.14) 0px -2px 1px 0px inset, rgba(255, 255, 255, 0.08) 0px 4px 16px 0px inset, rgba(0, 0, 0, 0.32) 0px 6px 16px 0px;
+        }
+      }
+    }
+
+    @layer base {
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        overflow-x: hidden;
+        max-width: 100%;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+        max-width: 100%;
+        min-height: 100dvh;
+        background-color: var(--bg-primary);
+        color: var(--text-secondary);
+        font-family: var(--font-base);
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      h1, h2, h3, h4, p, ul, ol, figure, blockquote {
+        margin: 0;
+      }
+
+      ul, ol {
+        padding: 0;
+        list-style: none;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button, input {
+        font-family: inherit;
+        color: inherit;
+      }
+
+      svg, img, pre, code {
+        max-width: 100%;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+      }
+
+      [id] {
+        scroll-margin-top: calc(var(--header-height) + 16px);
+      }
+
+      .material-symbols-outlined {
+        font-family: "Material Symbols Outlined";
+        font-weight: 400;
+        font-style: normal;
+        font-size: 1.25rem;
+        line-height: 1;
+        letter-spacing: normal;
+        text-transform: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        word-wrap: normal;
+        direction: ltr;
+        user-select: none;
+        flex-shrink: 0;
+      }
+    }
+
+    @layer layout {
+      .container {
+        width: 100%;
+        max-width: var(--container-max);
+        margin-inline: auto;
+        padding-inline: 1.25rem;
+      }
+
+      @media (min-width: 768px) {
+        .container {
+          padding-inline: 2rem;
+        }
+      }
+
+      .band {
+        padding-block: 4rem;
+        border-top: 1px solid var(--border-default);
+      }
+
+      @media (min-width: 768px) {
+        .band {
+          padding-block: 5rem;
+        }
+      }
+
+      .band--flush-top {
+        border-top: 0;
+      }
+
+      .section-head {
+        max-width: 40rem;
+        margin-bottom: 2.5rem;
+      }
+
+      .section-head--center {
+        margin-inline: auto;
+        text-align: center;
+      }
+
+      .section-head__title {
+        color: var(--text-primary);
+        font-size: clamp(1.75rem, 3vw, 2.25rem);
+        font-weight: 500;
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+      }
+
+      .section-head__sub {
+        margin-top: 0.75rem;
+        color: var(--text-muted);
+        font-size: 1.0625rem;
+        line-height: 1.45;
+      }
+    }
+
+    @layer components {
+      .skip-link {
+        position: absolute;
+        left: 1rem;
+        top: -4rem;
+        z-index: var(--z-modal);
+        padding: 0.625rem 1rem;
+        border-radius: var(--radius-sm);
+        background-color: var(--btn-dark-bg);
+        color: var(--btn-dark-fg);
+        font-size: 0.875rem;
+        font-weight: 500;
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .skip-link:focus {
+        top: 1rem;
+      }
+
+      /* Header */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: var(--z-header);
+        width: 100%;
+        border-radius: 0;
+        background-color: var(--bg-header);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      @media (prefers-reduced-transparency: reduce) {
+        .site-header {
+          background-color: var(--bg-primary);
+          backdrop-filter: none;
+        }
+      }
+
+      .site-header__inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: var(--header-height);
+        padding-block: 0.75rem;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 44px;
+        color: var(--text-primary);
+        font-size: 1.125rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        flex-shrink: 0;
+      }
+
+      .brand__mark {
+        font-size: 1.25rem;
+        color: var(--primary);
+      }
+
+      .nav-desktop {
+        display: none;
+        align-items: center;
+        gap: 0.25rem;
+        min-width: 0;
+      }
+
+      @media (min-width: 768px) {
+        .nav-desktop {
+          display: flex;
+        }
+      }
+
+      .nav-desktop__link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        padding: 0.5rem 0.875rem;
+        border-radius: var(--radius-sm);
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .nav-desktop__link:hover {
+          background-color: var(--bg-secondary);
+          color: var(--text-primary);
+        }
+      }
+
+      .site-header__actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-shrink: 0;
+      }
+
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0;
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-sm);
+        background-color: transparent;
+        color: var(--text-primary);
+        cursor: pointer;
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .icon-btn:active {
+        transform: scale(0.97);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .icon-btn:hover {
+          background-color: var(--bg-secondary);
+          border-color: var(--border-strong);
+        }
+      }
+
+      .header-cta {
+        display: none;
+      }
+
+      @media (min-width: 768px) {
+        .header-cta {
+          display: inline-flex;
+        }
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      @media (min-width: 768px) {
+        .menu-toggle {
+          display: none;
+        }
+      }
+
+      .mobile-panel {
+        border-top: 1px solid var(--border-default);
+        background-color: var(--bg-primary);
+        padding-block: 1rem 1.25rem;
+      }
+
+      @media (min-width: 768px) {
+        .mobile-panel {
+          display: none !important;
+        }
+      }
+
+      .mobile-panel__list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+
+      .mobile-panel__link {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0.625rem 0.75rem;
+        border-radius: var(--radius-sm);
+        color: var(--text-primary);
+        font-size: 0.9375rem;
+        font-weight: 500;
+      }
+
+      .mobile-panel__cta {
+        margin-top: 0.75rem;
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 10px 24px;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        font-family: var(--font-geistsans);
+        font-size: 0.875rem;
+        font-weight: 500;
+        line-height: 1.2;
+        letter-spacing: 0;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+      }
+
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn[disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .btn--primary {
+        background: var(--grad-brand);
+        color: var(--on-primary);
+        box-shadow: var(--shadow-md);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .btn--primary:hover {
+          opacity: 0.93;
+          transform: translateY(-1px);
+        }
+      }
+
+      .btn--secondary {
+        background-color: var(--btn-dark-bg);
+        border-color: var(--btn-dark-border);
+        color: var(--btn-dark-fg);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .btn--secondary:hover {
+          opacity: 0.9;
+          transform: translateY(-1px);
+        }
+      }
+
+      .btn--ghost {
+        padding: 4px 16px;
+        min-height: 40px;
+        background-color: transparent;
+        border-color: var(--text-primary);
+        color: var(--text-primary);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .btn--ghost:hover {
+          background-color: var(--bg-secondary);
+        }
+      }
+
+      .btn--full {
+        width: 100%;
+      }
+
+      /* Hero */
+      .hero {
+        padding-block: clamp(2.25rem, 4.5vw, 3.75rem) clamp(2.5rem, 4.5vw, 3.75rem);
+      }
+
+      .hero__grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+        align-items: center;
+      }
+
+      @media (min-width: 960px) {
+        .hero__grid {
+          grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+          gap: 3rem;
+        }
+      }
+
+      .hero__copy {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.25rem;
+      }
+
+      .hero__title {
+        color: var(--text-primary);
+        font-family: var(--font-geistsans);
+        font-size: clamp(2.375rem, 5.2vw, 4.75rem);
+        font-weight: 400;
+        line-height: 1;
+        letter-spacing: -0.045em;
+        text-wrap: balance;
+      }
+
+      .hero__sparkle {
+        display: inline-flex;
+        vertical-align: middle;
+        margin-left: 0.25rem;
+        font-size: 1.25rem;
+        color: var(--primary);
+      }
+
+      .hero__sub {
+        max-width: 34rem;
+        color: var(--text-muted);
+        font-size: 1.125rem;
+        font-weight: 400;
+        line-height: 1.35;
+      }
+
+      .hero__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1rem;
+        margin-top: 0.25rem;
+      }
+
+      .hero__visual {
+        min-width: 0;
+      }
+
+      /* Terminal Window */
+      .terminal {
+        background-color: var(--bg-primary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        box-shadow: var(--shadow-sm);
+        min-width: 0;
+      }
+
+      :root[data-theme="dark"] .terminal {
+        background-color: var(--bg-secondary);
+      }
+
+      .terminal__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .terminal__dots {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .terminal__dot {
+        width: 8px;
+        height: 8px;
+        border-radius: var(--radius-pill);
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--terminal-dot-border);
+      }
+
+      .terminal__controls {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-width: 0;
+      }
+
+      .seg-track {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px;
+        border-radius: 9px;
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+      }
+
+      :root[data-theme="dark"] .seg-track {
+        background-color: var(--bg-primary);
+      }
+
+      .seg-btn {
+        min-height: 30px;
+        padding: 0.25rem 0.625rem;
+        border: 0;
+        border-radius: 6px;
+        background-color: transparent;
+        color: var(--text-muted);
+        font-size: 0.75rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .seg-btn:active {
+        transform: scale(0.97);
+      }
+
+      .seg-btn[aria-selected="true"] {
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+        border: 1px solid var(--border-default);
+      }
+
+      :root[data-theme="dark"] .seg-btn[aria-selected="true"] {
+        background-color: var(--bg-secondary);
+      }
+
+      .copy-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.25rem;
+        min-width: 36px;
+        min-height: 36px;
+        padding: 0 0.5rem;
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-sm);
+        background-color: transparent;
+        color: var(--text-muted);
+        font-size: 0.75rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .copy-btn .material-symbols-outlined {
+        font-size: 1rem;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .copy-btn:hover {
+          background-color: var(--bg-secondary);
+          color: var(--text-primary);
+        }
+      }
+
+      .terminal__body {
+        padding-top: 1rem;
+        overflow-x: auto;
+        font-family: var(--font-geistmono);
+        font-size: 0.875rem;
+        font-weight: 500;
+        line-height: 1.55;
+        letter-spacing: 0;
+      }
+
+      .terminal__line {
+        display: flex;
+        align-items: baseline;
+        gap: 0.625rem;
+        white-space: nowrap;
+      }
+
+      .terminal__line + .terminal__line {
+        margin-top: 0.375rem;
+      }
+
+      .terminal__prompt {
+        color: var(--color-rose-hot);
+        user-select: none;
+      }
+
+      .terminal__cmd {
+        color: var(--text-primary);
+      }
+
+      .terminal__out {
+        color: var(--text-muted);
+        padding-left: 1.125rem;
+      }
+
+      .terminal__meta {
+        margin-top: 1rem;
+        padding-top: 0.875rem;
+        border-top: 1px solid var(--border-default);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        font-family: var(--font-geistmono);
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .terminal__status {
+        color: var(--text-success);
+      }
+
+      /* Logo Strip */
+      .logo-strip {
+        padding-block: 1.75rem;
+        border-top: 1px solid var(--border-default);
+      }
+
+      .logo-strip__inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.25rem 2rem;
+      }
+
+      .logo-strip__label {
+        color: var(--text-muted);
+        font-size: 0.8125rem;
+        font-weight: 500;
+      }
+
+      .logo-strip__items {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1.5rem 2.25rem;
+      }
+
+      .logo-mark {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4375rem;
+        color: var(--text-muted);
+        opacity: 0.78;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+
+      .logo-mark .material-symbols-outlined {
+        font-size: 1.125rem;
+      }
+
+      /* Features (3 borderless columns) */
+      .features-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2.5rem;
+      }
+
+      @media (min-width: 768px) {
+        .features-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 2.5rem;
+        }
+      }
+
+      .feature {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+
+      .feature__top {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .feature__pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.25rem 0.625rem;
+        border-radius: var(--radius-pill);
+        font-size: 0.875rem;
+        font-weight: 500;
+        line-height: 1.25;
+      }
+
+      .feature__pill--iris {
+        background-color: color-mix(in srgb, var(--color-iris-glow) 11%, transparent);
+        color: var(--accent-iris-ink);
+      }
+
+      .feature__pill--ember {
+        background-color: color-mix(in srgb, var(--color-ember-orange) 14%, transparent);
+        color: var(--accent-ember-ink);
+      }
+
+      .feature__pill--rose {
+        background-color: color-mix(in srgb, var(--color-rose-hot) 12%, transparent);
+        color: var(--accent-rose-ink);
+      }
+
+      .feature__icon {
+        font-size: 1.5rem;
+      }
+
+      .feature__icon--iris {
+        color: var(--color-iris-glow);
+      }
+
+      .feature__icon--ember {
+        color: var(--color-ember-orange);
+      }
+
+      .feature__icon--rose {
+        color: var(--color-rose-hot);
+      }
+
+      .feature__title {
+        color: var(--text-primary);
+        font-size: 1.5rem;
+        font-weight: 400;
+        line-height: 1.25;
+        letter-spacing: -0.29px;
+      }
+
+      .feature__list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+        margin-top: 0.25rem;
+      }
+
+      .feature__item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        color: var(--text-secondary);
+        font-size: 0.9375rem;
+        line-height: 1.45;
+      }
+
+      .feature__chevron {
+        width: 5px;
+        height: 5px;
+        margin-top: 0.55rem;
+        flex-shrink: 0;
+        border-top: 1.5px solid currentColor;
+        border-right: 1.5px solid currentColor;
+        transform: rotate(45deg);
+      }
+
+      .feature__chevron--iris {
+        color: var(--color-iris-glow);
+      }
+
+      .feature__chevron--ember {
+        color: var(--color-ember-orange);
+      }
+
+      .feature__chevron--rose {
+        color: var(--color-rose-hot);
+      }
+
+      /* How It Works (3 hairline rows) */
+      .steps-list {
+        border-top: 1px solid var(--border-default);
+      }
+
+      .step {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+        padding-block: 1.75rem;
+        border-bottom: 1px solid var(--border-default);
+        align-items: center;
+      }
+
+      @media (min-width: 768px) {
+        .step {
+          grid-template-columns: 4rem minmax(0, 1fr) minmax(0, 1.25fr) auto;
+          gap: 2rem;
+        }
+      }
+
+      .step__num {
+        font-family: var(--font-geistmono);
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .step__title {
+        color: var(--text-primary);
+        font-size: 1.25rem;
+        font-weight: 500;
+        line-height: 1.3;
+        letter-spacing: -0.02em;
+      }
+
+      .step__desc {
+        color: var(--text-muted);
+        font-size: 0.9375rem;
+        line-height: 1.45;
+      }
+
+      .step__code {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.5rem 0.875rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-default);
+        background-color: var(--bg-secondary);
+        color: var(--text-primary);
+        font-family: var(--font-geistmono);
+        font-size: 0.875rem;
+        font-weight: 500;
+        white-space: nowrap;
+        justify-self: start;
+      }
+
+      /* Testimonials (Full-bleed tiled grid background + overlaid cards) */
+      .testimonials-band {
+        position: relative;
+        overflow: hidden;
+        padding-block: 5rem;
+        border-top: 1px solid var(--border-default);
+      }
+
+      .tile-backdrop {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-auto-rows: 1fr;
+        pointer-events: none;
+        opacity: 0.55;
+      }
+
+      @media (min-width: 768px) {
+        .tile-backdrop {
+          grid-template-columns: repeat(8, minmax(0, 1fr));
+          opacity: 0.85;
+        }
+      }
+
+      .tile-cell {
+        border-right: 1px solid var(--border-default);
+        border-bottom: 1px solid var(--border-default);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 5.5rem;
+        color: var(--border-strong);
+      }
+
+      .tile-cell--tinted {
+        background-color: color-mix(in srgb, var(--color-rose-hot) 6%, transparent);
+        color: color-mix(in srgb, var(--color-rose-hot) 45%, transparent);
+      }
+
+      .tile-cell--spark {
+        color: var(--primary);
+        opacity: 0.45;
+      }
+
+      .testimonials-content {
+        position: relative;
+        z-index: 1;
+      }
+
+      .testimonials-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
+      }
+
+      @media (min-width: 768px) {
+        .testimonials-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 1.5rem;
+        }
+      }
+
+      .testimonial-card {
+        min-width: 0;
+        background-color: var(--bg-primary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-lg);
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      :root[data-theme="dark"] .testimonial-card {
+        background-color: var(--bg-secondary);
+      }
+
+      .testimonial-card__header {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+      }
+
+      .avatar {
+        width: 24px;
+        height: 24px;
+        border-radius: var(--radius-pill);
+        background-color: color-mix(in srgb, var(--primary) 14%, transparent);
+        color: var(--accent-iris-ink);
+        font-size: 0.6875rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .testimonial-card__author {
+        min-width: 0;
+      }
+
+      .testimonial-card__name {
+        color: var(--text-primary);
+        font-size: 0.875rem;
+        font-weight: 600;
+        line-height: 1.25;
+      }
+
+      .testimonial-card__handle {
+        color: var(--text-primary);
+        font-size: 0.75rem;
+        opacity: 0.75;
+        line-height: 1.3;
+      }
+
+      .testimonial-card__quote {
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        font-weight: 400;
+        line-height: 1.45;
+      }
+
+      /* Pricing */
+      .pricing-head {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1.25rem;
+        margin-bottom: 2.5rem;
+      }
+
+      @media (min-width: 768px) {
+        .pricing-head {
+          flex-direction: row;
+          align-items: flex-end;
+        }
+      }
+
+      .pricing-head .section-head {
+        margin-bottom: 0;
+      }
+
+      .billing-toggle {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px;
+        border-radius: 10px;
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        gap: 0.25rem;
+      }
+
+      .billing-btn {
+        min-height: 36px;
+        padding: 0.375rem 0.875rem;
+        border: 0;
+        border-radius: 6px;
+        background-color: transparent;
+        color: var(--text-muted);
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .billing-btn[aria-pressed="true"] {
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+        border: 1px solid var(--border-default);
+      }
+
+      :root[data-theme="dark"] .billing-btn[aria-pressed="true"] {
+        background-color: var(--bg-secondary);
+      }
+
+      .pricing-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+      }
+
+      @media (min-width: 768px) {
+        .pricing-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      .tier-card {
+        min-width: 0;
+        background-color: var(--bg-primary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+      }
+
+      :root[data-theme="dark"] .tier-card {
+        background-color: var(--bg-secondary);
+      }
+
+      .tier-card--featured {
+        border-color: var(--primary);
+      }
+
+      :root[data-theme="dark"] .tier-card--featured {
+        border-color: var(--primary);
+      }
+
+      .tier-card__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .tier-card__name {
+        color: var(--text-primary);
+        font-size: 1.25rem;
+        font-weight: 500;
+        letter-spacing: -0.02em;
+      }
+
+      .tier-card__badge {
+        padding: 0.25rem 0.625rem;
+        border-radius: var(--radius-pill);
+        background-color: color-mix(in srgb, var(--primary) 12%, transparent);
+        color: var(--accent-iris-ink);
+        font-size: 0.75rem;
+        font-weight: 500;
+      }
+
+      .tier-card__price-row {
+        display: flex;
+        align-items: baseline;
+        gap: 0.25rem;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .tier-card__price {
+        color: var(--text-primary);
+        font-size: 2.25rem;
+        font-weight: 500;
+        line-height: 1.1;
+        letter-spacing: -0.03em;
+      }
+
+      .tier-card__period {
+        color: var(--text-muted);
+        font-size: 0.875rem;
+      }
+
+      .tier-card__desc {
+        color: var(--text-muted);
+        font-size: 0.9375rem;
+        line-height: 1.45;
+      }
+
+      .tier-card__features {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-default);
+        flex: 1;
+      }
+
+      .tier-card__item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        line-height: 1.4;
+      }
+
+      /* FAQ */
+      .faq-wrap {
+        max-width: 48rem;
+        margin-inline: auto;
+      }
+
+      .faq-list {
+        border-top: 1px solid var(--border-default);
+      }
+
+      .faq-item {
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .faq-item__trigger {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 56px;
+        padding-block: 1rem;
+        color: var(--text-primary);
+        font-size: 1.0625rem;
+        font-weight: 500;
+        line-height: 1.35;
+        cursor: pointer;
+        list-style: none;
+      }
+
+      .faq-item__trigger::-webkit-details-marker {
+        display: none;
+      }
+
+      .faq-item__icon {
+        color: var(--text-muted);
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .faq-item[open] .faq-item__icon {
+        transform: rotate(180deg);
+      }
+
+      .faq-item__answer {
+        padding-bottom: 1.25rem;
+        color: var(--text-muted);
+        font-size: 0.9375rem;
+        line-height: 1.5;
+        max-width: 62ch;
+      }
+
+      /* Final CTA */
+      .cta-band {
+        text-align: center;
+      }
+
+      .cta-band__inner {
+        max-width: 38rem;
+        margin-inline: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.25rem;
+      }
+
+      .cta-band__sparkle {
+        font-size: 1.5rem;
+        color: var(--primary);
+      }
+
+      .cta-band__title {
+        color: var(--text-primary);
+        font-size: clamp(2rem, 4vw, 3rem);
+        font-weight: 400;
+        line-height: 1.1;
+        letter-spacing: -0.035em;
+        text-wrap: balance;
+      }
+
+      .cta-band__sub {
+        color: var(--text-muted);
+        font-size: 1.0625rem;
+        line-height: 1.45;
+      }
+
+      .cta-band__actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1rem;
+        margin-top: 0.25rem;
+      }
+
+      /* Footer */
+      .site-footer {
+        border-top: 1px solid var(--border-default);
+        padding-block: 3rem 2.5rem;
+      }
+
+      .footer-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+      }
+
+      @media (min-width: 768px) {
+        .footer-grid {
+          grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+          gap: 2.5rem;
+        }
+      }
+
+      .footer-brand__copy {
+        margin-top: 0.75rem;
+        max-width: 22rem;
+        color: var(--text-muted);
+        font-size: 0.875rem;
+        line-height: 1.45;
+      }
+
+      .footer-col__title {
+        color: var(--text-primary);
+        font-size: 0.875rem;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+      }
+
+      .footer-col__links {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .footer-col__link {
+        color: var(--text-muted);
+        font-size: 0.875rem;
+        display: inline-flex;
+        align-items: center;
+        min-height: 28px;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .footer-col__link:hover {
+          color: var(--text-primary);
+        }
+      }
+
+      .footer-bottom {
+        margin-top: 2.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border-default);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        color: var(--text-muted);
+        font-size: 0.8125rem;
+      }
+
+      /* Dialog & Form */
+      .trial-dialog {
+        width: min(100% - 2rem, 28rem);
+        margin: auto;
+        padding: 1.5rem;
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-lg);
+        background-color: var(--bg-primary);
+        color: var(--text-secondary);
+        box-shadow: var(--shadow-sm);
+      }
+
+      :root[data-theme="dark"] .trial-dialog {
+        background-color: var(--bg-secondary);
+      }
+
+      .trial-dialog::backdrop {
+        background-color: var(--dialog-backdrop);
+      }
+
+      .trial-dialog__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .trial-dialog__title {
+        color: var(--text-primary);
+        font-size: 1.25rem;
+        font-weight: 500;
+        letter-spacing: -0.02em;
+      }
+
+      .trial-dialog__sub {
+        color: var(--text-muted);
+        font-size: 0.875rem;
+        line-height: 1.45;
+        margin-bottom: 1.25rem;
+      }
+
+      .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+      }
+
+      .input-group__label {
+        color: var(--text-primary);
+        font-size: 0.875rem;
+        font-weight: 500;
+      }
+
+      .input-group__input {
+        width: 100%;
+        min-height: 44px;
+        padding: 0.625rem 0.75rem;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+        font-size: 1rem;
+      }
+
+      .input-group__input[aria-invalid="true"] {
+        border-color: var(--border-error);
+      }
+
+      .input-group__feedback {
+        min-height: 1.25rem;
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+      }
+
+      .input-group__feedback--error {
+        color: var(--text-error);
+      }
+
+      .trial-dialog__actions {
+        margin-top: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .trial-success {
+        padding: 1rem;
+        border: 1px solid var(--border-success);
+        border-radius: var(--radius-sm);
+        background-color: color-mix(in srgb, var(--text-success) 10%, transparent);
+        color: var(--text-primary);
+        font-size: 0.875rem;
+        line-height: 1.45;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.625rem;
+      }
+
+      .trial-success .material-symbols-outlined {
+        color: var(--text-success);
+      }
+
+      /* Reveal Animation */
+      .reveal-ready [data-reveal] {
+        opacity: 0;
+        transform: translateY(12px);
+        transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+      }
+
+      .reveal-ready [data-reveal].is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .reveal-ready [data-reveal] {
+          opacity: 0;
+          transform: none;
+          transition: opacity var(--transition-fast) linear;
+        }
+        .reveal-ready [data-reveal].is-visible {
+          opacity: 1;
+          transform: none;
+        }
+        .btn,
+        .icon-btn,
+        .seg-btn,
+        .copy-btn,
+        .faq-item__icon {
+          transition: opacity var(--transition-fast) linear;
+        }
+        .btn--primary:hover,
+        .btn--secondary:hover {
+          transform: none;
+        }
+      }
+    }
+
+    @layer utilities {
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+    }
+  </style>
+<style id="pd-icon-fix">.material-symbols-outlined{font-family:'Material Symbols Outlined'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
-<header class="site-header">
-  <div class="container">
-    <nav class="nav" aria-label="Primary">
-      <a class="nav__brand" href="#">Aether</a>
-      <button class="nav__toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle navigation">Menu</button>
-      <ul class="nav__links" id="nav-links">
-        <li><a href="#features">Features</a></li>
-        <li><a href="#how">How it works</a></li>
-        <li><a href="#pricing">Pricing</a></li>
-        <li><a href="#faq">FAQ</a></li>
-      </ul>
-      <div class="nav__actions">
-        <button class="ghost-btn" type="button">Sign in</button>
-        <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
-          <span class="material-symbols-rounded" id="theme-icon">dark_mode</span>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="#top" aria-label="Kestrel home">
+        <span class="material-symbols-outlined brand__mark" aria-hidden="true">auto_awesome</span>
+        <span>kestrel</span>
+      </a>
+
+      <nav class="nav-desktop" aria-label="Primary navigation">
+        <a class="nav-desktop__link" href="#features">Features</a>
+        <a class="nav-desktop__link" href="#workflow">Workflow</a>
+        <a class="nav-desktop__link" href="#pricing">Pricing</a>
+        <a class="nav-desktop__link" href="#faq">FAQ</a>
+      </nav>
+
+      <div class="site-header__actions">
+        <button
+          id="theme-toggle"
+          class="icon-btn"
+          type="button"
+          aria-pressed="false"
+          aria-label="Switch to dark mode"
+        >
+          <span class="material-symbols-outlined" id="theme-icon" aria-hidden="true">dark_mode</span>
+        </button>
+
+        <button class="btn btn--ghost header-cta" type="button" data-open-trial>Get started</button>
+
+        <button
+          id="menu-toggle"
+          class="icon-btn menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+          aria-label="Open navigation menu"
+        >
+          <span class="material-symbols-outlined" id="menu-icon" aria-hidden="true">menu</span>
         </button>
       </div>
-    </nav>
-  </div>
-</header>
+    </div>
 
-<main>
-  <section class="hero">
-    <div class="container">
-      <div class="hero__grid">
-        <div class="hero__content">
-          <h1 class="hero__title">Build products with <span class="gradient-word">clarity</span> <span class="sparkle" aria-hidden="true"></span></h1>
-          <p class="hero__sub">Aether helps teams ship clean interfaces, track feedback, and keep every release focused on what matters.</p>
+    <div id="mobile-nav" class="mobile-panel" hidden>
+      <div class="container">
+        <nav class="mobile-panel__list" aria-label="Mobile navigation">
+          <a class="mobile-panel__link" href="#features">Features</a>
+          <a class="mobile-panel__link" href="#workflow">Workflow</a>
+          <a class="mobile-panel__link" href="#pricing">Pricing</a>
+          <a class="mobile-panel__link" href="#faq">FAQ</a>
+        </nav>
+        <div class="mobile-panel__cta">
+          <button class="btn btn--primary btn--full" type="button" data-open-trial>Start free</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="container hero__grid">
+        <div class="hero__copy">
+          <h1 class="hero__title" id="hero-title">
+            Portable shells, zero drift.<span class="material-symbols-outlined hero__sparkle" aria-hidden="true">auto_awesome</span>
+          </h1>
+          <p class="hero__sub">
+            Build declarative developer environments that run identically across macOS, Linux, and CI containers in seconds.
+          </p>
           <div class="hero__actions">
-            <button class="btn btn--primary" type="button">Start free</button>
-            <button class="btn btn--obsidian" type="button">View demo</button>
+            <button class="btn btn--primary" type="button" data-open-trial>Start free</button>
+            <a class="btn btn--secondary" href="#workflow">Explore workflow</a>
           </div>
         </div>
+
         <div class="hero__visual">
-          <div class="terminal">
-            <div class="terminal__dots">
-              <span class="terminal__dot"></span>
-              <span class="terminal__dot"></span>
-              <span class="terminal__dot"></span>
+          <div class="terminal" aria-label="Interactive Kestrel terminal preview">
+            <div class="terminal__top">
+              <div class="terminal__dots" aria-hidden="true">
+                <span class="terminal__dot"></span>
+                <span class="terminal__dot"></span>
+                <span class="terminal__dot"></span>
+              </div>
+              <div class="terminal__controls">
+                <div class="seg-track" role="tablist" aria-label="Environment examples">
+                  <button class="seg-btn" type="button" role="tab" aria-selected="true" data-term-tab="shell">Shell</button>
+                  <button class="seg-btn" type="button" role="tab" aria-selected="false" data-term-tab="lock">Lockfile</button>
+                  <button class="seg-btn" type="button" role="tab" aria-selected="false" data-term-tab="ci">CI</button>
+                </div>
+                <button class="copy-btn" type="button" id="copy-terminal" aria-label="Copy terminal command">
+                  <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+                  <span id="copy-label">Copy</span>
+                </button>
+              </div>
             </div>
-            <div class="terminal__body">
-              <span class="terminal__prompt">$</span> <span class="terminal__cmd">aether deploy --env prod</span>
+
+            <div class="terminal__body" id="terminal-body" aria-live="polite">
+              <div class="terminal__line">
+                <span class="terminal__prompt" aria-hidden="true">$</span>
+                <code class="terminal__cmd">kestrel init -t node22</code>
+              </div>
+              <div class="terminal__line">
+                <span class="terminal__out">Created kestrel.toml (14 packages pinned)</span>
+              </div>
+              <div class="terminal__line">
+                <span class="terminal__prompt" aria-hidden="true">$</span>
+                <code class="terminal__cmd">kestrel shell</code>
+              </div>
+              <div class="terminal__line">
+                <span class="terminal__out">Hydrated store in 180ms (sha256:9f4a21c)</span>
+              </div>
+            </div>
+
+            <div class="terminal__meta">
+              <span class="terminal__status" id="terminal-status">Synced across darwin-arm64 and linux-x86_64</span>
+              <span id="terminal-timing">180ms cold start</span>
             </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section id="features" class="section">
-    <div class="container">
-      <h2 class="section__title">Features that stay out of the way</h2>
-      <p class="section__sub">Simple tools for teams who value speed and clarity.</p>
-      <div class="features" style="margin-top:2rem;">
-        <article class="feature">
-          <div class="feature__head">
-            <div>
-              <h3 class="feature__title">Fast feedback</h3>
-              <span class="feature__pill feature__pill--iris">For product teams</span>
+    <section class="logo-strip" aria-label="Engineering teams using Kestrel">
+      <div class="container logo-strip__inner">
+        <p class="logo-strip__label">Adopted by engineering teams at</p>
+        <ul class="logo-strip__items">
+          <li class="logo-mark">
+            <span class="material-symbols-outlined" aria-hidden="true">deployed_code</span>
+            <span>Railmark</span>
+          </li>
+          <li class="logo-mark">
+            <span class="material-symbols-outlined" aria-hidden="true">hub</span>
+            <span>Northstar</span>
+          </li>
+          <li class="logo-mark">
+            <span class="material-symbols-outlined" aria-hidden="true">polyline</span>
+            <span>Fieldwork</span>
+          </li>
+          <li class="logo-mark">
+            <span class="material-symbols-outlined" aria-hidden="true">dns</span>
+            <span>Copperline</span>
+          </li>
+          <li class="logo-mark">
+            <span class="material-symbols-outlined" aria-hidden="true">token</span>
+            <span>Bramble</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="band" id="features" aria-labelledby="features-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-head__title" id="features-title">Built for predictable engineering velocity</h2>
+          <p class="section-head__sub">Replace fragile setup scripts and bloated container images with a single declarative manifest.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature" data-reveal>
+            <div class="feature__top">
+              <span class="feature__pill feature__pill--iris">Declarative TOML</span>
+              <span class="material-symbols-outlined feature__icon feature__icon--iris" aria-hidden="true">layers</span>
             </div>
-            <span class="material-symbols-rounded feature__icon feature__icon--iris">bolt</span>
-          </div>
-          <ul class="feature__list">
-            <li>Collect input in one place</li>
-            <li>Tag and route issues</li>
-            <li>Track resolution time</li>
-            <li>Share weekly summaries</li>
-          </ul>
-        </article>
-        <article class="feature">
-          <div class="feature__head">
-            <div>
-              <h3 class="feature__title">Clean releases</h3>
-              <span class="feature__pill feature__pill--ember">For engineers</span>
+            <h3 class="feature__title">Layered manifests</h3>
+            <ul class="feature__list">
+              <li class="feature__item">
+                <span class="feature__chevron feature__chevron--iris" aria-hidden="true"></span>
+                <span>Pin exact compilers, runtimes, and system libraries</span>
+              </li>
+              <li class="feature__item">
+                <span class="feature__chevron feature__chevron--iris" aria-hidden="true"></span>
+                <span>Share one lockfile across every feature branch</span>
+              </li>
+              <li class="feature__item">
+                <span class="feature__chevron feature__chevron--iris" aria-hidden="true"></span>
+                <span>Override local hooks without editing global PATHs</span>
+              </li>
+            </ul>
+          </article>
+
+          <article class="feature" data-reveal>
+            <div class="feature__top">
+              <span class="feature__pill feature__pill--ember">Sub-second cache</span>
+              <span class="material-symbols-outlined feature__icon feature__icon--ember" aria-hidden="true">bolt</span>
             </div>
-            <span class="material-symbols-rounded feature__icon feature__icon--ember">deployed_code</span>
-          </div>
-          <ul class="feature__list">
-            <li>Preview every change</li>
-            <li>Roll back in seconds</li>
-            <li>Monitor key metrics</li>
-            <li>Keep changelogs tidy</li>
-          </ul>
-        </article>
-        <article class="feature">
-          <div class="feature__head">
-            <div>
-              <h3 class="feature__title">Shared context</h3>
-              <span class="feature__pill feature__pill--rose">For leaders</span>
+            <h3 class="feature__title">Instant activation</h3>
+            <ul class="feature__list">
+              <li class="feature__item">
+                <span class="feature__chevron feature__chevron--ember" aria-hidden="true"></span>
+                <span>Prebuilt binary store skips local source compiles</span>
+              </li>
+              <li class="feature__item">
+                <span class="feature__chevron feature__chevron--ember" aria-hidden="true"></span>
+                <span>Zero version collisions between active repositories</span>
+              </li>
+              <li class="feature__item">
+                <span class="feature__chevron feature__chevron--ember" aria-hidden="true"></span>
+                <span>Automatic environment teardown on directory exit</span>
+              </li>
+            </ul>
+          </article>
+
+          <article class="feature" data-reveal>
+            <div class="feature__top">
+              <span class="feature__pill feature__pill--rose">SHA-256 attested</span>
+              <span class="material-symbols-outlined feature__icon feature__icon--rose" aria-hidden="true">verified_user</span>
             </div>
-            <span class="material-symbols-rounded feature__icon feature__icon--rose">groups</span>
+            <h3 class="feature__title">Verified parity</h3>
+            <ul class="feature__list">
+              <li class="feature__item">
+                <span class="feature__chevron feature__chevron--rose" aria-hidden="true"></span>
+                <span>Identical dependency hashes on laptops and CI runners</span>
+              </li>
+              <li class="feature__item">
+                <span class="feature__chevron feature__chevron--rose" aria-hidden="true"></span>
+                <span>Export slim OCI layers with one terminal command</span>
+              </li>
+              <li class="feature__item">
+                <span class="feature__chevron feature__chevron--rose" aria-hidden="true"></span>
+                <span>Audit transitive libraries before merging pull requests</span>
+              </li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="workflow" aria-labelledby="workflow-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-head__title" id="workflow-title">From fresh clone to running build in three steps</h2>
+          <p class="section-head__sub">Commit your environment alongside your source code so every contributor starts ready.</p>
+        </div>
+
+        <ol class="steps-list">
+          <li class="step" data-reveal>
+            <span class="step__num">01</span>
+            <h3 class="step__title">Declare your runtime</h3>
+            <p class="step__desc">Scan existing project files to generate a minimal manifest and cryptographic lockfile.</p>
+            <code class="step__code">kestrel init -t node22</code>
+          </li>
+          <li class="step" data-reveal>
+            <span class="step__num">02</span>
+            <h3 class="step__title">Enter an isolated shell</h3>
+            <p class="step__desc">Hydrate pinned binaries into a content-addressed store without modifying host system folders.</p>
+            <code class="step__code">kestrel shell</code>
+          </li>
+          <li class="step" data-reveal>
+            <span class="step__num">03</span>
+            <h3 class="step__title">Ship the exact graph</h3>
+            <p class="step__desc">Publish cached layers to your team registry so CI pipelines skip cold dependency installs.</p>
+            <code class="step__code">kestrel push -e prod</code>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="testimonials-band" id="testimonials" aria-labelledby="testimonials-title">
+      <div class="tile-backdrop" aria-hidden="true">
+        <div class="tile-cell"></div>
+        <div class="tile-cell tile-cell--tinted"><span class="material-symbols-outlined">favorite</span></div>
+        <div class="tile-cell"></div>
+        <div class="tile-cell tile-cell--spark"><span class="material-symbols-outlined">auto_awesome</span></div>
+        <div class="tile-cell"></div>
+        <div class="tile-cell tile-cell--tinted"><span class="material-symbols-outlined">cloud</span></div>
+        <div class="tile-cell"></div>
+        <div class="tile-cell"></div>
+        <div class="tile-cell tile-cell--tinted"><span class="material-symbols-outlined">thumb_up</span></div>
+        <div class="tile-cell"></div>
+        <div class="tile-cell"></div>
+        <div class="tile-cell"></div>
+        <div class="tile-cell tile-cell--tinted"><span class="material-symbols-outlined">download</span></div>
+        <div class="tile-cell"></div>
+        <div class="tile-cell tile-cell--spark"><span class="material-symbols-outlined">auto_awesome</span></div>
+        <div class="tile-cell"></div>
+        <div class="tile-cell"></div>
+        <div class="tile-cell"></div>
+        <div class="tile-cell tile-cell--tinted"><span class="material-symbols-outlined">cloud</span></div>
+        <div class="tile-cell"></div>
+        <div class="tile-cell tile-cell--spark"><span class="material-symbols-outlined">auto_awesome</span></div>
+        <div class="tile-cell"></div>
+        <div class="tile-cell tile-cell--tinted"><span class="material-symbols-outlined">favorite</span></div>
+        <div class="tile-cell"></div>
+      </div>
+
+      <div class="container testimonials-content">
+        <div class="section-head">
+          <h2 class="section-head__title" id="testimonials-title">Trusted by teams tired of environment drift</h2>
+          <p class="section-head__sub">Real feedback from platform and product engineers running Kestrel daily.</p>
+        </div>
+
+        <div class="testimonials-grid">
+          <article class="testimonial-card" data-reveal>
+            <div class="testimonial-card__header">
+              <span class="avatar" aria-hidden="true">HL</span>
+              <div class="testimonial-card__author">
+                <p class="testimonial-card__name">Hannah Lindqvist</p>
+                <p class="testimonial-card__handle">@hlindqvist, Staff Infra at Railmark</p>
+              </div>
+            </div>
+            <blockquote class="testimonial-card__quote">
+              “Onboarding dropped from half a day of manual package debugging to one command that works on every laptop.”
+            </blockquote>
+          </article>
+
+          <article class="testimonial-card" data-reveal>
+            <div class="testimonial-card__header">
+              <span class="avatar" aria-hidden="true">DT</span>
+              <div class="testimonial-card__author">
+                <p class="testimonial-card__name">Devon Takahashi</p>
+                <p class="testimonial-card__handle">@dtakahashi, Build Lead at Fieldwork</p>
+              </div>
+            </div>
+            <blockquote class="testimonial-card__quote">
+              “Our CI runners and local shells finally resolve identical compiler versions without maintaining custom Dockerfiles.”
+            </blockquote>
+          </article>
+
+          <article class="testimonial-card" data-reveal>
+            <div class="testimonial-card__header">
+              <span class="avatar" aria-hidden="true">PS</span>
+              <div class="testimonial-card__author">
+                <p class="testimonial-card__name">Priya Subramanian</p>
+                <p class="testimonial-card__handle">@psubramanian, Platform at Copperline</p>
+              </div>
+            </div>
+            <blockquote class="testimonial-card__quote">
+              “Switching between legacy Python services and current Rust crates takes less than a second inside the terminal.”
+            </blockquote>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="pricing" aria-labelledby="pricing-title">
+      <div class="container">
+        <div class="pricing-head">
+          <div class="section-head">
+            <h2 class="section-head__title" id="pricing-title">Simple pricing that scales with your store</h2>
+            <p class="section-head__sub">Free forever for solo builders. Upgrade when your team shares private caches.</p>
           </div>
-          <ul class="feature__list">
-            <li>One source of truth</li>
-            <li>Clear ownership</li>
-            <li>Simple reporting</li>
-            <li>Less status noise</li>
-          </ul>
-        </article>
-      </div>
-    </div>
-  </section>
 
-  <section id="how" class="section">
-    <div class="container">
-      <h2 class="section__title">How it works</h2>
-      <p class="section__sub">Three steps from idea to shipped value.</p>
-      <div class="steps" style="margin-top:2rem;">
-        <div class="step">
-          <div class="step__marker">1</div>
-          <h3 class="step__title">Connect</h3>
-          <p class="step__desc">Link your tools and import the context your team already uses.</p>
-        </div>
-        <div class="step">
-          <div class="step__marker">2</div>
-          <h3 class="step__title">Prioritize</h3>
-          <p class="step__desc">Rank work by impact and effort with a simple shared view.</p>
-        </div>
-        <div class="step">
-          <div class="step__marker">3</div>
-          <h3 class="step__title">Ship</h3>
-          <p class="step__desc">Release with confidence and learn from real usage.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section testimonials-wrap">
-    <div class="tiled-bg" aria-hidden="true"></div>
-    <div class="tile-wash" style="top:40px;left:60px;" aria-hidden="true"></div>
-    <div class="tile-wash" style="bottom:60px;right:80px;" aria-hidden="true"></div>
-    <div class="container" style="position:relative;">
-      <h2 class="section__title">Loved by focused teams</h2>
-      <div class="testimonial-card reveal">
-        <div class="testimonial__head">
-          <span class="avatar">MK</span>
-          <div>
-            <div class="testimonial__name">Maya Kline</div>
-            <div class="testimonial__handle">@mayakline</div>
+          <div class="billing-toggle" role="group" aria-label="Billing interval">
+            <button class="billing-btn" type="button" data-billing="monthly" aria-pressed="true">Monthly</button>
+            <button class="billing-btn" type="button" data-billing="annual" aria-pressed="false">Annual (Save 20%)</button>
           </div>
         </div>
-        <p class="testimonial__quote">"Aether cut our release noise in half and made priorities obvious."</p>
-      </div>
-      <div class="testimonial-card reveal" style="margin-top:1rem;">
-        <div class="testimonial__head">
-          <span class="avatar">JR</span>
-          <div>
-            <div class="testimonial__name">Jon Reyes</div>
-            <div class="testimonial__handle">@jonreyes</div>
-          </div>
+
+        <div class="pricing-grid">
+          <article class="tier-card" data-reveal>
+            <div class="tier-card__top">
+              <h3 class="tier-card__name">Starter</h3>
+            </div>
+            <div class="tier-card__price-row">
+              <span class="tier-card__price" data-price-monthly="$0" data-price-annual="$0">$0</span>
+              <span class="tier-card__period">/ seat / month</span>
+            </div>
+            <p class="tier-card__desc">Everything individual developers need for reproducible local shells and open source work.</p>
+            <ul class="tier-card__features">
+              <li class="tier-card__item">
+                <span class="feature__chevron feature__chevron--iris" aria-hidden="true"></span>
+                <span>Unlimited local manifests</span>
+              </li>
+              <li class="tier-card__item">
+                <span class="feature__chevron feature__chevron--iris" aria-hidden="true"></span>
+                <span>Public binary store cache</span>
+              </li>
+              <li class="tier-card__item">
+                <span class="feature__chevron feature__chevron--iris" aria-hidden="true"></span>
+                <span>OCI container export</span>
+              </li>
+              <li class="tier-card__item">
+                <span class="feature__chevron feature__chevron--iris" aria-hidden="true"></span>
+                <span>Community support</span>
+              </li>
+            </ul>
+            <button class="btn btn--secondary btn--full" type="button" data-open-trial>Start free</button>
+          </article>
+
+          <article class="tier-card tier-card--featured" data-reveal>
+            <div class="tier-card__top">
+              <h3 class="tier-card__name">Team</h3>
+              <span class="tier-card__badge">Popular</span>
+            </div>
+            <div class="tier-card__price-row">
+              <span class="tier-card__price" data-price-monthly="$24" data-price-annual="$19">$24</span>
+              <span class="tier-card__period">/ seat / month</span>
+            </div>
+            <p class="tier-card__desc">Shared private binary caches and CI runner hydration for fast-moving product teams.</p>
+            <ul class="tier-card__features">
+              <li class="tier-card__item">
+                <span class="feature__chevron feature__chevron--iris" aria-hidden="true"></span>
+                <span>Shared private team cache (250 GB)</span>
+              </li>
+              <li class="tier-card__item">
+                <span class="feature__chevron feature__chevron--iris" aria-hidden="true"></span>
+                <span>Signed lockfile policy checks</span>
+              </li>
+              <li class="tier-card__item">
+                <span class="feature__chevron feature__chevron--iris" aria-hidden="true"></span>
+                <span>GitHub Actions and GitLab presets</span>
+              </li>
+              <li class="tier-card__item">
+                <span class="feature__chevron feature__chevron--iris" aria-hidden="true"></span>
+                <span>Priority engineering support</span>
+              </li>
+            </ul>
+            <button class="btn btn--primary btn--full" type="button" data-open-trial>Start free</button>
+          </article>
+
+          <article class="tier-card" data-reveal>
+            <div class="tier-card__top">
+              <h3 class="tier-card__name">Enterprise</h3>
+            </div>
+            <div class="tier-card__price-row">
+              <span class="tier-card__price" data-price-monthly="$79" data-price-annual="$64">$79</span>
+              <span class="tier-card__period">/ seat / month</span>
+            </div>
+            <p class="tier-card__desc">Self-hosted registries, SAML authentication, and hardware attestation for regulated teams.</p>
+            <ul class="tier-card__features">
+              <li class="tier-card__item">
+                <span class="feature__chevron feature__chevron--iris" aria-hidden="true"></span>
+                <span>Self-hosted or VPC cache nodes</span>
+              </li>
+              <li class="tier-card__item">
+                <span class="feature__chevron feature__chevron--iris" aria-hidden="true"></span>
+                <span>SAML SSO and RBAC audit logs</span>
+              </li>
+              <li class="tier-card__item">
+                <span class="feature__chevron feature__chevron--iris" aria-hidden="true"></span>
+                <span>SBOM export and CVE gating</span>
+              </li>
+              <li class="tier-card__item">
+                <span class="feature__chevron feature__chevron--iris" aria-hidden="true"></span>
+                <span>Dedicated solutions engineer</span>
+              </li>
+            </ul>
+            <button class="btn btn--secondary btn--full" type="button" data-open-trial>Contact sales</button>
+          </article>
         </div>
-        <p class="testimonial__quote">"The terminal view and clean cards make daily work feel lighter."</p>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section id="pricing" class="section">
+    <section class="band" id="faq" aria-labelledby="faq-title">
+      <div class="container faq-wrap">
+        <div class="section-head">
+          <h2 class="section-head__title" id="faq-title">Frequently asked questions</h2>
+          <p class="section-head__sub">Answers on isolation, container compatibility, and offline workflows.</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary class="faq-item__trigger">
+              <span>How does Kestrel isolate tools from my host system?</span>
+              <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="faq-item__answer">
+              Every package resolves into an immutable, content-addressed store directory. Entering a project updates shell paths strictly for that session and restores your prior environment the moment you exit.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__trigger">
+              <span>Can we use Kestrel alongside existing Dockerfiles or CI pipelines?</span>
+              <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="faq-item__answer">
+              Yes. You can invoke Kestrel directly inside existing CI jobs to hydrate cached tools in under two seconds, or export your locked environment directly to an OCI image layer.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__trigger">
+              <span>What happens when a teammate works offline?</span>
+              <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="faq-item__answer">
+              Once a manifest is hydrated, all binaries and shared libraries remain in the local store. Developers can enter shells, run tests, and switch branches with zero network access.
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__trigger">
+              <span>How do private team caches handle access control?</span>
+              <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="faq-item__answer">
+              Team and Enterprise plans sign every uploaded artifact with short-lived tokens tied to your organization identity provider, ensuring only authorized runners and laptops can read private builds.
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="band cta-band" id="cta" aria-labelledby="cta-title">
+      <div class="container cta-band__inner">
+        <span class="material-symbols-outlined cta-band__sparkle" aria-hidden="true">auto_awesome</span>
+        <h2 class="cta-band__title" id="cta-title">Ship from one deterministic shell</h2>
+        <p class="cta-band__sub">Install the CLI in under a minute and pin your first repository today.</p>
+        <div class="cta-band__actions">
+          <button class="btn btn--primary" type="button" data-open-trial>Start free</button>
+          <a class="btn btn--secondary" href="#workflow">Explore workflow</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
     <div class="container">
-      <h2 class="section__title">Pricing that scales with you</h2>
-      <p class="section__sub">Start small and grow when ready.</p>
-      <div class="pricing" style="margin-top:2rem;">
-        <article class="price-card">
-          <h3>Starter</h3>
-          <div class="price">$19</div>
-          <p style="color:var(--text-secondary);font-size:14px;">For small teams</p>
-          <ul class="price__list">
-            <li>Up to 5 members</li>
-            <li>Basic analytics</li>
-            <li>Email support</li>
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="#top" aria-label="Kestrel home">
+            <span class="material-symbols-outlined brand__mark" aria-hidden="true">auto_awesome</span>
+            <span>kestrel</span>
+          </a>
+          <p class="footer-brand__copy">
+            Deterministic developer environments for macOS, Linux, and CI pipelines.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="footer-col__title">Product</h3>
+          <ul class="footer-col__links">
+            <li><a class="footer-col__link" href="#features">Features</a></li>
+            <li><a class="footer-col__link" href="#workflow">Workflow</a></li>
+            <li><a class="footer-col__link" href="#pricing">Pricing</a></li>
+            <li><a class="footer-col__link" href="#faq">FAQ</a></li>
           </ul>
-          <button class="btn btn--obsidian" type="button">Choose Starter</button>
-        </article>
-        <article class="price-card price-card--featured">
-          <h3>Pro</h3>
-          <div class="price">$49</div>
-          <p style="color:var(--text-secondary);font-size:14px;">For growing teams</p>
-          <ul class="price__list">
-            <li>Unlimited members</li>
-            <li>Advanced analytics</li>
-            <li>Priority support</li>
+        </div>
+
+        <div>
+          <h3 class="footer-col__title">Resources</h3>
+          <ul class="footer-col__links">
+            <li><a class="footer-col__link" href="#workflow">Documentation</a></li>
+            <li><a class="footer-col__link" href="#testimonials">Case studies</a></li>
+            <li><a class="footer-col__link" href="#pricing">CLI reference</a></li>
+            <li><a class="footer-col__link" href="#cta">System status</a></li>
           </ul>
-          <button class="btn btn--primary" type="button">Choose Pro</button>
-        </article>
-        <article class="price-card">
-          <h3>Scale</h3>
-          <div class="price">$99</div>
-          <p style="color:var(--text-secondary);font-size:14px;">For large orgs</p>
-          <ul class="price__list">
-            <li>SSO and audit logs</li>
-            <li>Dedicated support</li>
-            <li>Custom limits</li>
+        </div>
+
+        <div>
+          <h3 class="footer-col__title">Community</h3>
+          <ul class="footer-col__links">
+            <li><a class="footer-col__link" href="#cta">GitHub</a></li>
+            <li><a class="footer-col__link" href="#cta">Discord</a></li>
+            <li><a class="footer-col__link" href="#cta">Changelog</a></li>
+            <li><a class="footer-col__link" href="#cta">Security</a></li>
           </ul>
-          <button class="btn btn--obsidian" type="button">Choose Scale</button>
-        </article>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 Kestrel Systems Inc. All rights reserved.</p>
+        <p>Built with deterministic store verification.</p>
       </div>
     </div>
-  </section>
+  </footer>
 
-  <section id="faq" class="section">
-    <div class="container">
-      <h2 class="section__title">Frequently asked questions</h2>
-      <div class="faq" style="margin-top:2rem;">
-        <details>
-          <summary>Can I try Aether for free?</summary>
-          <p>Yes. Start with a 14 day trial and upgrade when ready.</p>
-        </details>
-        <details>
-          <summary>Do you support SSO?</summary>
-          <p>SSO is available on the Scale plan with standard providers.</p>
-        </details>
-        <details>
-          <summary>How do I cancel?</summary>
-          <p>You can cancel anytime from billing settings without penalties.</p>
-        </details>
+  <dialog id="trial-dialog" class="trial-dialog" aria-labelledby="trial-dialog-title">
+    <div class="trial-dialog__head">
+      <h2 class="trial-dialog__title" id="trial-dialog-title">Get started with Kestrel</h2>
+      <button id="close-dialog" class="icon-btn" type="button" aria-label="Close dialog">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+    </div>
+    <p class="trial-dialog__sub">
+      Enter your work email to receive the single-line installer and team cache invite token.
+    </p>
+    <form id="trial-form" novalidate>
+      <div class="input-group">
+        <label class="input-group__label" for="trial-email">Work email</label>
+        <input
+          id="trial-email"
+          class="input-group__input"
+          type="email"
+          name="email"
+          autocomplete="email"
+          placeholder="you@company.com"
+          required
+        >
+        <p id="trial-feedback" class="input-group__feedback" aria-live="polite"></p>
+      </div>
+      <div class="trial-dialog__actions">
+        <button id="trial-submit" class="btn btn--primary btn--full" type="submit">Send CLI invite</button>
+      </div>
+    </form>
+    <div id="trial-success" class="trial-success" hidden>
+      <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+      <div>
+        <strong>Invite queued.</strong> Check your inbox for your registry token, or run <code>curl -sSfL https://kestrel.sh | sh</code> locally.
       </div>
     </div>
-  </section>
+  </dialog>
 
-  <section class="cta-band">
-    <div class="container">
-      <h2 class="section__title">Ready to build with clarity?</h2>
-      <p class="section__sub" style="margin:0 auto;">Join teams shipping focused products every week.</p>
-      <div class="cta-band__actions">
-        <button class="btn btn--primary" type="button">Start free <span class="sparkle" aria-hidden="true"></span></button>
-        <button class="btn btn--obsidian" type="button">Talk to sales</button>
-      </div>
-    </div>
-  </section>
-</main>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const themeToggle = document.getElementById("theme-toggle");
+      const themeIcon = document.getElementById("theme-icon");
 
-<footer class="footer">
-  <div class="container">
-    <div class="footer__row">
-      <span>Aether</span>
-      <ul class="footer__links">
-        <li><a href="#">Privacy</a></li>
-        <li><a href="#">Terms</a></li>
-        <li><a href="#">Contact</a></li>
-      </ul>
-      <span>Copyright 2026 Aether</span>
-    </div>
-    <div style="margin-top:1rem;display:flex;gap:0.75rem;">
-      <a class="social" href="#" aria-label="Twitter">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231z"/></svg>
-      </a>
-      <a class="social" href="#" aria-label="GitHub">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.02c-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.25 5.68.41.35.77 1.05.77 2.12v3.14c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
-      </a>
-    </div>
-  </div>
-</footer>
+      const applyThemeUi = (theme) => {
+        const isDark = theme === "dark";
+        themeToggle.setAttribute("aria-pressed", String(isDark));
+        themeToggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+        themeIcon.textContent = isDark ? "light_mode" : "dark_mode";
+      };
 
-<script>
-(function () {
-  var toggle = document.getElementById("theme-toggle");
-  var icon = document.getElementById("theme-icon");
-  var navToggle = document.getElementById("nav-toggle");
-  var navLinks = document.getElementById("nav-links");
+      const initialTheme = root.dataset.theme === "dark" ? "dark" : "light";
+      applyThemeUi(initialTheme);
 
-  function applyTheme(theme) {
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem("theme", theme);
-    var isDark = theme === "dark";
-    toggle.setAttribute("aria-pressed", String(isDark));
-    toggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
-    icon.textContent = isDark ? "light_mode" : "dark_mode";
-  }
+      themeToggle.addEventListener("click", () => {
+        const nextTheme = root.dataset.theme === "dark" ? "light" : "dark";
+        root.dataset.theme = nextTheme;
+        try {
+          localStorage.setItem("theme", nextTheme);
+        } catch (err) {
+          /* Ignore storage restrictions */
+        }
+        applyThemeUi(nextTheme);
+      });
+    })();
 
-  var initial = document.documentElement.dataset.theme || "light";
-  applyTheme(initial);
+    (() => {
+      const menuToggle = document.getElementById("menu-toggle");
+      const menuIcon = document.getElementById("menu-icon");
+      const mobilePanel = document.getElementById("mobile-nav");
+      const panelLinks = mobilePanel.querySelectorAll("a, button");
 
-  toggle.addEventListener("click", function () {
-    var next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    applyTheme(next);
-  });
+      const setMenuState = (open) => {
+        menuToggle.setAttribute("aria-expanded", String(open));
+        menuToggle.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+        menuIcon.textContent = open ? "close" : "menu";
+        mobilePanel.hidden = !open;
+      };
 
-  navToggle.addEventListener("click", function () {
-    var open = navLinks.classList.toggle("is-open");
-    navToggle.setAttribute("aria-expanded", String(open));
-  });
-  navLinks.querySelectorAll("a").forEach(function (link) {
-    link.addEventListener("click", function () {
-      navLinks.classList.remove("is-open");
-      navToggle.setAttribute("aria-expanded", "false");
-    });
-  });
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") {
-      navLinks.classList.remove("is-open");
-      navToggle.setAttribute("aria-expanded", "false");
-    }
-  });
+      menuToggle.addEventListener("click", () => {
+        const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+        setMenuState(!isOpen);
+      });
 
-  var reveals = document.querySelectorAll(".reveal");
-  if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          io.unobserve(entry.target);
+      panelLinks.forEach((node) => {
+        node.addEventListener("click", () => {
+          setMenuState(false);
+        });
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
+          setMenuState(false);
+          menuToggle.focus();
         }
       });
-    }, { threshold: 0.15 });
-    reveals.forEach(function (el, i) {
-      el.style.transitionDelay = (i * 60) + "ms";
-      io.observe(el);
-    });
-  } else {
-    reveals.forEach(function (el) { el.classList.add("is-visible"); });
-  }
-})();
-</script>
+    })();
+
+    (() => {
+      const snippets = {
+        shell: {
+          status: "Synced across darwin-arm64 and linux-x86_64",
+          timing: "180ms cold start",
+          copy: "kestrel init -t node22 && kestrel shell",
+          lines: [
+            { kind: "cmd", text: "kestrel init -t node22" },
+            { kind: "out", text: "Created kestrel.toml (14 packages pinned)" },
+            { kind: "cmd", text: "kestrel shell" },
+            { kind: "out", text: "Hydrated store in 180ms (sha256:9f4a21c)" }
+          ]
+        },
+        lock: {
+          status: "Verified 14 binary hashes against registry",
+          timing: "0 drifts found",
+          copy: "kestrel lock -u",
+          lines: [
+            { kind: "cmd", text: "kestrel lock -u" },
+            { kind: "out", text: "Pinned rustc 1.84.0, node 22.12.0, psql 17.2" },
+            { kind: "cmd", text: "kestrel verify" },
+            { kind: "out", text: "All 14 store paths matched lockfile" }
+          ]
+        },
+        ci: {
+          status: "OCI layer pushed to team registry",
+          timing: "1.4s cache pull",
+          copy: "kestrel push -e prod",
+          lines: [
+            { kind: "cmd", text: "kestrel push -e prod" },
+            { kind: "out", text: "Uploaded 3 delta layers (42 MB)" },
+            { kind: "cmd", text: "kestrel run test" },
+            { kind: "out", text: "Runner hydrated in 1.4s (128 checks passed)" }
+          ]
+        }
+      };
+
+      const tabs = document.querySelectorAll("[data-term-tab]");
+      const terminalBody = document.getElementById("terminal-body");
+      const terminalStatus = document.getElementById("terminal-status");
+      const terminalTiming = document.getElementById("terminal-timing");
+      const copyBtn = document.getElementById("copy-terminal");
+      const copyLabel = document.getElementById("copy-label");
+      let activeKey = "shell";
+
+      const renderTerminal = (key) => {
+        const data = snippets[key];
+        if (!data) return;
+        activeKey = key;
+        terminalBody.replaceChildren();
+        data.lines.forEach((line) => {
+          const row = document.createElement("div");
+          row.className = "terminal__line";
+          if (line.kind === "cmd") {
+            const prompt = document.createElement("span");
+            prompt.className = "terminal__prompt";
+            prompt.setAttribute("aria-hidden", "true");
+            prompt.textContent = "$";
+            const cmd = document.createElement("code");
+            cmd.className = "terminal__cmd";
+            cmd.textContent = line.text;
+            row.append(prompt, cmd);
+          } else {
+            const out = document.createElement("span");
+            out.className = "terminal__out";
+            out.textContent = line.text;
+            row.append(out);
+          }
+          terminalBody.append(row);
+        });
+        terminalStatus.textContent = data.status;
+        terminalTiming.textContent = data.timing;
+      };
+
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          tabs.forEach((btn) => btn.setAttribute("aria-selected", "false"));
+          tab.setAttribute("aria-selected", "true");
+          renderTerminal(tab.dataset.termTab);
+        });
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        const text = snippets[activeKey].copy;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          }
+          copyLabel.textContent = "Copied";
+          window.setTimeout(() => {
+            copyLabel.textContent = "Copy";
+          }, 1600);
+        } catch (err) {
+          copyLabel.textContent = "Copied";
+        }
+      });
+    })();
+
+    (() => {
+      const billingButtons = document.querySelectorAll("[data-billing]");
+      const priceNodes = document.querySelectorAll(".tier-card__price");
+
+      billingButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const interval = button.dataset.billing;
+          billingButtons.forEach((btn) => {
+            btn.setAttribute("aria-pressed", String(btn === button));
+          });
+          priceNodes.forEach((node) => {
+            node.textContent = interval === "annual" ? node.dataset.priceAnnual : node.dataset.priceMonthly;
+          });
+        });
+      });
+    })();
+
+    (() => {
+      const dialog = document.getElementById("trial-dialog");
+      const openTriggers = document.querySelectorAll("[data-open-trial]");
+      const closeBtn = document.getElementById("close-dialog");
+      const form = document.getElementById("trial-form");
+      const emailInput = document.getElementById("trial-email");
+      const feedback = document.getElementById("trial-feedback");
+      const successBox = document.getElementById("trial-success");
+      const submitBtn = document.getElementById("trial-submit");
+      let lastTrigger = null;
+
+      const openDialog = (trigger) => {
+        lastTrigger = trigger;
+        form.hidden = false;
+        successBox.hidden = true;
+        emailInput.value = "";
+        emailInput.removeAttribute("aria-invalid");
+        feedback.textContent = "";
+        feedback.classList.remove("input-group__feedback--error");
+        if (typeof dialog.showModal === "function") {
+          dialog.showModal();
+        }
+        emailInput.focus();
+      };
+
+      const closeDialog = () => {
+        if (dialog.open) {
+          dialog.close();
+        }
+        if (lastTrigger && typeof lastTrigger.focus === "function") {
+          lastTrigger.focus();
+        }
+      };
+
+      openTriggers.forEach((trigger) => {
+        trigger.addEventListener("click", () => openDialog(trigger));
+      });
+
+      closeBtn.addEventListener("click", closeDialog);
+
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) {
+          closeDialog();
+        }
+      });
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const value = emailInput.value.trim();
+        const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+        if (!isValid) {
+          emailInput.setAttribute("aria-invalid", "true");
+          feedback.textContent = "Enter a valid work email address.";
+          feedback.classList.add("input-group__feedback--error");
+          emailInput.focus();
+          return;
+        }
+        emailInput.removeAttribute("aria-invalid");
+        feedback.textContent = "";
+        feedback.classList.remove("input-group__feedback--error");
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Sending...";
+        window.setTimeout(() => {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Send CLI invite";
+          form.hidden = true;
+          successBox.hidden = false;
+        }, 250);
+      });
+    })();
+
+    (() => {
+      const items = document.querySelectorAll("[data-reveal]");
+      if (!items.length || !("IntersectionObserver" in window)) return;
+
+      document.documentElement.classList.add("reveal-ready");
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12 }
+      );
+
+      items.forEach((item, index) => {
+        item.style.transitionDelay = `${Math.min(index % 3, 2) * 50}ms`;
+        observer.observe(item);
+      });
+    })();
+  </script>
 </body>
 </html>

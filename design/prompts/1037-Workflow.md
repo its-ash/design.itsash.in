@@ -1,95 +1,38 @@
-# Coding AI Prompt — Build a "Workflow" Editorial Manuscript Landing Page
+# THEME: Workflow (Editorial Manuscript)
+> Extends `common.md`. Theme rules override `common.md` on conflict.
 
-## 1. Project Overview
-Build a complete, responsive landing page for a **fictional** brand/product (invent a fictional name, product, and copy — never use the real "Workflow" brand name, logo, trademarks, or product names). Theme: **light**, editorial-manuscript aesthetic — white paper canvas, whisper-weight serif headlines, near-monochrome palette with a single dusty-sage accent. Deliver separate `index.html`, `style.css`, and `script.js` files. No inline `<script>` blocks beyond a single deferred entry-point reference. Enforce one consistent class-naming convention (BEM) across the entire deliverable — never mix conventions.
+## IDENTITY
+- vibe: light editorial-manuscript aesthetic; white paper canvas, whisper-weight serif headlines, near-monochrome palette, single dusty-sage accent (`#547e69`), generous whitespace
+- brand: fictional brand/product in English; never use "Workflow", its logo, trademarks, or product names; realistic fictional copy
 
-## 2. Strict Architecture Rules
+## TOKENS
+- light: `--color-ink-black:#1a1a1a` (primary text/icon strokes/borders/nav); `--color-paper-white:#ffffff` (page canvas per spec; use `#fefefe` for generic near-white surfaces); `--color-graphite:#6a6a6a` (secondary text/helper/muted borders); `--color-warm-charcoal:#4d3f32` (warm text/borders); `--color-fog:#f6f6f6` (subtle section bg/btn hover/nav border/badges); `--color-linen:#ececec` (card tint/secondary panels); `--color-hairline:#e3e3e3` (dividers/soft borders); `--color-pebble:#8d8d8d` (tertiary icon strokes); `--color-sage:#547e69` (outline accent for tags/dividers/active tab underlines/focus edges); `--color-mint-wash:#f1fcf6` (semantically positive status only)
+- dark: invert via `.dark` + `@media (prefers-color-scheme: dark)` + `localStorage` toggle preserving contrast pairing
+- shape: base 4px, comfortable density; spacing `4,8,12,16,20,24,32,40,44,48,56,72,80,100,104,164`; `--page-max-width:1080px`; section gap 80px; card pad 24px; element gap 16px; radii: badges 4px, buttons 8px, cards/images 12px, pills 9999px; shadows: sm `rgba(0,0,0,0.06) 0px 2px 6px 0px`, stacked `rgba(0,0,0,0.03)` layers (elevation under rgba 0.06)
+- motion: `--transition-fast`, `--transition-normal`, `--ease-standard`; `--z-dropdown`, `--z-modal`, `--z-toast`
 
-**2.1 CSS-First & Zero Inline CSS**
-- Keep all styling strictly inside `style.css`. Forbid `style="..."` attributes in HTML.
-- Target all design properties, layout rules, and states via class/ID selectors only.
-- Keep HTML clean, semantic, and agnostic of visual styling so the look can change by editing CSS only.
+## TYPOGRAPHY & ICONS
+- fonts: `--font-crimson-pro:'Crimson Pro'` (wt 300 for all headlines/section titles); `--font-inter:'Inter'` (wt 400 body/UI, wt 500 button labels & active nav emphasis only); `--font-georgia:'Georgia'` (wt 400, 13px, inline editorial body in article-preview blocks only)
+- scale: caption 11px/1.4; body-lg 16px/1.5; heading-sm 26px/1.00; heading 32px/1.00
+- icons: Google Material Symbols; Sage `#547e69` reaction/functional icon tints
 
-**2.2 CSS Variables & Theme Tokens**
-Store all visual tokens in `:root` (and theme classes) using CSS variables. Required tokens:
-- Colors: `--primary`, `--secondary`, `--bg-primary`, `--bg-secondary`, `--text-primary`, `--text-secondary`, `--text-success`, `--text-error`, `--border-default`, `--border-error`, `--border-success`.
-- Map the Workflow palette onto these plus theme-specific tokens: `--color-ink-black: #1a1a1a`, `--color-paper-white: #ffffff`, `--color-graphite: #6a6a6a`, `--color-warm-charcoal: #4d3f32`, `--color-fog: #f6f6f6`, `--color-linen: #ececec`, `--color-hairline: #e3e3e3`, `--color-pebble: #8d8d8d`, `--color-sage: #547e69`, `--color-mint-wash: #f1fcf6`.
-- Contrast pairing: any light background token pairs with a dark text token; any dark background pairs with a light text token — enforce for every theme.
-- Light mode background must not be pure white; use `#fefefe` where a white/near-white is needed (page canvas uses `#ffffff` per spec, but prefer `#fefefe` for near-white surfaces).
-- Border radius & shadows: `--radius-sm`, `--radius-md`, `--radius-lg`, `--shadow-sm`, `--shadow-md`.
-- Spacing & transitions: `--spacing-gap`, `--transition-fast`, `--transition-normal`, `--ease-standard`.
-- Elevation/stacking: `--z-dropdown`, `--z-modal`, `--z-toast`.
+## COMPONENT OVERRIDES
+- btn: Primary CTA is ghost text btn (Ink Black Inter 500, no fill, no border, arrow glyph); Secondary is outlined (white fill, `1px solid #1a1a1a`, 8px radius); Approve action is outlined Sage pill (`1px solid #547e69`, 9999px radius, 6px 12px pad); zero filled colored CTAs
+- card: Feature Card has white surface, no border, subtle multi-layer `rgba(0,0,0,0.03)` shadow stack, 12px radius, 24px pad, title Crimson Pro 300 26px Ink Black, body Inter 400 15px Graphite, optional nested preview panel
+- other: Pill Badge (Fog `#f6f6f6` bg, Graphite 12-13px Inter 400, 4px radius, 4px 8px pad); Sage Status Pill (white fill, 1px Sage border, Sage 13px Inter 500, 9999px radius); Tabs (no bg, Inter 400 14px, 24px gap, 16px h / 8px v pad; active Ink Black + 2px Sage underline; inactive Graphite); Product Preview Panel (white, 8px radius, `1px solid #e3e3e3`, optional soft shadow, browser-chrome bar with traffic-light dots + Inter 12px tab labels); Comment Thread Panel (white, 1px Hairline border, 8px radius, 16px pad, 24px circular avatar, Inter 400 13-14px, Sage reaction row); Walkthrough Video Card (white 48px circular avatar thumb, 1px Hairline border, centered on Fog panel, duration badge Inter 500 12px Ink Black on white 4px-radius pill inside Feature Card); Share/Approve Action Row ('Share' ghost Inter 500 14px Ink Black + outlined Sage pill 'Approve' 9999px radius)
 
-**2.3 Mandatory Dark Mode**
-- Provide dark mode color tokens under `@media (prefers-color-scheme: dark)` and/or a `.dark` class selector.
-- Background and text CSS variables must switch seamlessly without HTML restructuring.
-- Persist user theme choice via `localStorage`, falling back to `prefers-color-scheme` on first visit; provide a visible toggle control with correct `aria-pressed`/`aria-label` state.
+## SECTIONS
+- header: white bg, `1px solid #f6f6f6` bottom border; wordmark Inter 500 16px Ink Black; flat horizontal nav Inter 400 14px Ink Black, 16px gap, no dropdowns
+- hero: 1080px centered column on full-width white canvas (no sidebars or asymmetric comps); Crimson Pro 300 headline -> supporting paragraph -> ghost CTA -> tab bar -> product preview panel
+- features: 3 cards in 2x2-ish grid with 80px gaps, hosting nested preview/video/comment/share-approve panels
+- how_it_works: 3 steps in centered 1080px column, 80px section gap
+- testimonials: centered 1080px editorial section
+- pricing: 3 tiers in centered 1080px column
+- faq: accordion in centered 1080px column
+- cta: centered final CTA (ghost/outlined buttons only)
+- footer: white section with secondary links, 1080px centered
+- extra: Trust Logo Grid: centered title Inter 400 14px Graphite + 5-column grid of monochrome brand wordmarks in Warm Charcoal `#4d3f32` / Graphite `#6a6a6a`, equal sizing/spacing
 
-**2.4 Flexbox Layout & Mobile-First**
-- Build all layouts with Flexbox (`display: flex`).
-- Every flex container must default to `align-items: center` unless an explicitly justified exception.
-- Mobile-responsive out of the box (rows → columns on small viewports). Prevent horizontal scrolling.
-
-**2.5 Tailwind CSS Integration**
-- Use Tailwind CSS (or clean custom CSS driven by Tailwind's `@layer`/`@apply`). All utility classes must map back to CSS variables or generic reusable class names (`.btn`, `.card`, `.input-group`).
-
-**2.6 Typography & Icons (Google Fonts Mandatory)**
-- Use Google Fonts for text and icons. Include `<link>`/`@import` for Crimson Pro (weight 300), Inter (400, 500), and Georgia (400, system fallback allowed). Bind to `--font-base`/`--font-crimson-pro`/`--font-inter`/`--font-georgia`.
-- Use Google Material Symbols/Icons. Forbid raw inline SVGs or local icon files.
-
-## 3. Theme Tokens (Workflow Editorial Manuscript)
-
-**Colors:** Ink Black `#1a1a1a` (primary text, icon strokes, borders, nav links); Paper White `#ffffff` (canvas, card surfaces, button text on dark fills); Graphite `#6a6a6a` (secondary text, helper copy, muted borders); Warm Charcoal `#4d3f32` (warm-toned text/borders); Fog `#f6f6f6` (subtle section backgrounds, button hover fills, nav border, badge surfaces); Linen `#ececec` (card tint, secondary panels); Hairline `#e3e3e3` (dividers/soft borders); Pebble `#8d8d8d` (tertiary icon strokes); Sage `#547e69` (green outline accent for tags, dividers, focused edges); Mint Wash `#f1fcf6` (primary page canvas / white card surfaces).
-
-**Typography:** Crimson Pro 300 for headlines/section titles (26px, 32px, line-height 1.00). Inter 400 for body/UI; Inter 500 reserved for button labels and active nav emphasis. Georgia 400 (13px) only for inline editorial body in article-preview blocks. Type scale: caption 11px/1.4, body-lg 16px/1.5, heading-sm 26px/1, heading 32px/1.
-
-**Spacing & Shapes:** base unit 4px; comfortable density. Spacing scale 4,8,12,16,20,24,32,40,44,48,56,72,80,100,104,164. Border radius: cards 12px, pills 9999px, badges 4px, images 12px, buttons 8px. Shadows: sm `rgba(0,0,0,0.06) 0px 2px 6px 0px`; subtle stacked `rgba(0,0,0,0.03)` layers. Layout: page max-width 1080px, section gap 80px, card padding 24px, element gap 16px.
-
-## 4. Component Specifications
-
-**Buttons:** Default flex (`display:flex; align-items:center; justify-content:center; gap:0.5rem`), min touch target 44x44px. Hover: brightness/shadow shift, `cursor:pointer`. Focus: distinct focus ring via CSS vars. Active: `transform:scale(0.97)`. Loading: disables interactions, prevents double-clicks, renders CSS spinner or animated Google Icon without distorting dimensions. Disabled: `opacity:0.5`, greyscale, `cursor:not-allowed`. Success/Error: temporary feedback via `--text-success`/`--text-error`. Primary CTA is a ghost text button (Ink Black Inter 500, no fill, no border, arrow glyph). Secondary is an outlined button (white fill, 1px Ink Black border, 8px radius). Approve action is an outlined Sage pill (9999px radius). No filled colored CTAs.
-
-**Cards (Feature):** White surface, no border, subtle multi-layer shadow (rgba 0.03 stack), 12px radius, 24px padding. Title Crimson Pro 300 26px Ink Black; body Inter 400 15px Graphite. May contain nested preview panel. Include hover elevation (`translateY(-2px)`), focus-within border highlight, skeleton shimmer loading state, empty state with Google Icon + guidance text.
-
-**Badges:** Pill Badge — Fog bg, Graphite text 12–13px Inter 400, 4px radius, 4px 8px padding. Sage Status Pill — white fill, Sage 1px border, Sage text 13px Inter 500, 9999px radius.
-
-**Tabs:** No background. Inter 400 14px. Active: Ink Black text + Sage 2px underline, 16px h / 8px v padding. Inactive: Graphite text, no underline. 24px gap between tabs.
-
-**Nav Bar:** White bg, 1px Fog bottom border. Wordmark Inter 500 16px Ink Black. Links Inter 400 14px Ink Black, 16px gap. Flat horizontal list, no dropdowns.
-
-**Product Preview Panel:** White surface, 8px radius, 1px Hairline border, optional soft drop shadow. Internal browser-chrome bar with traffic-light dots and tab labels Inter 12px. Content area shows product UI at smaller scale.
-
-**Trust Logo Grid:** Centered section title Inter 400 14px Graphite, then 5-column grid of monochrome brand wordmarks in Warm Charcoal/Graphite, equal sizing/spacing.
-
-**Comment Thread Panel:** White fill, 1px Hairline left/full border, 8px radius, 16px padding. Circular 24px avatar, Inter 400 13–14px name/timestamp, Inter 400 14px body. Reaction/reply row with Sage icon tints.
-
-**Walkthrough Video Card:** White circular 48px avatar thumbnail, 1px Hairline border, centered on Fog panel. Duration label Inter 500 12px Ink Black on white pill badge 4px radius. Sits inside Feature Card.
-
-**Share/Approve Action Row:** Inline group — 'Share' ghost Inter 500 14px Ink Black, then outlined Sage pill 'Approve' 9999px radius, 6px 12px padding. No filled background buttons.
-
-**Forms/Inputs:** States: Empty, Focused (outline ring), Filled, Valid (success border/icon), Invalid (error border, red text, error icon), Disabled, Read-only. Structure: flex container wrapping label, input, dedicated error feedback container. Use `aria-live` for errors.
-
-**Modal/Popup:** States: Opening, Open, Loading, Success/Error, Closing (all CSS transitions). Centered flex container (`align-items:center`), backdrop overlay, Google Icon close button, keyboard focus trapping, close via Esc or overlay click.
-
-## 5. Core UX & Micro-Interactions
-- Responsive by default; fluid sizing; no horizontal overflow.
-- CSS transitions on all state changes (`transition: var(--transition-normal)`), respecting `prefers-reduced-motion`.
-- Accessibility: sufficient contrast in both light and dark modes; never rely solely on color for state. Semantic HTML5, correct ARIA roles/labels, logical DOM/focus order, full keyboard operability, `aria-live` for dynamic feedback.
-- Mandatory visual feedback on every click/hover/submission.
-- Destructive actions visually distinct in both themes.
-
-## 6. Page Sections to Build
-Hero (centered stack: serif headline → supporting paragraph → ghost CTA → tab bar → product preview panel), Features (3 cards in 2×2-ish grid with 80px gaps), How It Works (3 steps), Testimonials, Pricing (3 tiers), FAQ, Final CTA, Footer with secondary links. Center content in 1080px max-width column, 80px section gaps. Full-width white sections. No sidebars or asymmetric compositions.
-
-## 7. Do's and Don'ts (enforce)
-- Set every headline in Crimson Pro 300 — never bold serif or sans heading.
-- Inter 400 for body/UI; Inter 500 only for button labels and active nav emphasis.
-- Surfaces: Paper White, Fog, Linen; Mint Wash only for semantically positive status.
-- Sage only for active underlines, approval pills, functional icon accents — never as fill, never on CTA background.
-- Radii: 4px badges, 8px buttons, 12px cards/images, 9999px pills — no mixing.
-- 1px hairline borders (#e3e3e3/#f6f6f6) as primary separation; shadow only for product preview card.
-- Center content in 1080px column with 80px section gaps; whitespace carries layout.
-- No filled colored CTA; no new hues; no bold/semibold headlines; no large drop shadows or colored glows (elevation under rgba 0.06); no 0px or 16px+ card radius; no color for decorative shapes/washes; Georgia only for editorial article-preview blocks.
-
-## 8. Deliverables
-Separate `index.html`, `style.css`, `script.js`. No inline `<script>` beyond a single deferred entry-point reference. BEM naming convention throughout. No lorem-ipsum-only submissions where real copy/labels are implied — invent fictional but realistic copy for all sections. All user-facing copy must be in English. Do not use the real brand name, logo, trademarks, or product names anywhere. Include dark mode toggle with persistence. Ensure all component states (button loading/disabled/success/error, card skeleton/empty, input validation, modal open/close) are implemented via CSS classes. Respect `prefers-reduced-motion`. Provide semantic HTML5 and full keyboard accessibility. Output only the three files' contents as the deliverable.
+## DO / DONT
+- do: set every headline in Crimson Pro 300; Inter 400 body/UI & 500 only for buttons/active nav; surfaces Paper White/Fog/Linen (Mint Wash only for positive status); Sage only for active underlines, approval pills, functional icon accents; strict radii (4px badges, 8px buttons, 12px cards/images, 9999px pills); `1px` hairline separation (`#e3e3e3`/`#f6f6f6`), shadow only on product preview card; 1080px centered column with 80px gaps
+- dont: filled colored CTAs; new hues; bold/semibold serif or sans headlines; large drop shadows or colored glows (elevation >= rgba 0.06); 0px or 16px+ card radius; color for decorative shapes/washes; Georgia outside inline editorial article-preview blocks

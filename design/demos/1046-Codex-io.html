@@ -1,434 +1,2089 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nimbus - Quiet Infrastructure for Teams</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
-<style>
-:root{
-  --color-citrine-signal:#e5ff5d;
-  --color-carbon-black:#111111;
-  --color-bone-white:#f9f9f9;
-  --color-graphite:#2b2b2b;
-  --color-ash:#6e6e6e;
-  --color-stone:#9c9c9c;
-  --color-smoke:#565656;
-  --color-chalk:#d6d6d6;
-  --color-cream-paper:#eeeeee;
-  --color-pure-black:#000000;
-  --color-sand:#b7b3a2;
-  --primary:var(--color-citrine-signal);
-  --secondary:var(--color-graphite);
-  --bg-primary:var(--color-carbon-black);
-  --bg-secondary:var(--color-graphite);
-  --text-primary:var(--color-bone-white);
-  --text-secondary:var(--color-stone);
-  --text-success:var(--color-citrine-signal);
-  --text-error:#ff6b6b;
-  --border-default:var(--color-chalk);
-  --border-error:#ff6b6b;
-  --border-success:var(--color-citrine-signal);
-  --radius-sm:4px;
-  --radius-md:8px;
-  --radius-lg:12px;
-  --radius-pill:9999px;
-  --shadow-sm:0 1px 2px rgba(0,0,0,0.4);
-  --shadow-md:0 4px 12px rgba(0,0,0,0.5);
-  --spacing-gap:20px;
-  --transition-fast:150ms ease-out;
-  --transition-normal:250ms ease-out;
-  --ease-standard:cubic-bezier(.4,0,.2,1);
-  --z-dropdown:100;
-  --z-modal:1000;
-  --z-toast:1100;
-  --font-base:Inter, "Söhne", "Neue Haas Grotesk Display", system-ui, sans-serif;
-}
-:root[data-theme="dark"]{
-  --bg-primary:var(--color-carbon-black);
-  --bg-secondary:var(--color-graphite);
-  --text-primary:var(--color-bone-white);
-  --text-secondary:var(--color-stone);
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg-primary:var(--color-carbon-black);
-    --bg-secondary:var(--color-graphite);
-    --text-primary:var(--color-bone-white);
-    --text-secondary:var(--color-stone);
-  }
-}
-:root[data-theme="light"]{
-  --bg-primary:#fefefe;
-  --bg-secondary:var(--color-cream-paper);
-  --text-primary:var(--color-carbon-black);
-  --text-secondary:var(--color-smoke);
-  --border-default:var(--color-smoke);
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:var(--font-base);background:var(--bg-primary);color:var(--text-primary);font-size:16px;line-height:1.5;font-feature-settings:"kern" 1,"liga" 1;-webkit-font-smoothing:antialiased}
-img{max-width:100%;display:block}
-a{color:inherit;text-decoration:none}
-button{font-family:inherit;cursor:pointer;border:none;background:none}
-.container{max-width:1280px;margin:0 auto;padding:0 2rem}
-.section{padding:80px 0}
-@media (max-width:768px){.container{padding:0 1.25rem}.section{padding:60px 0}}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tesser | Deterministic Codebase Architecture Graphs</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        var theme = (saved === "dark" || saved === "light")
+          ? saved
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.dataset.theme = theme;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0,0&display=swap">
+  <style>
+    @layer tokens, base, layout, components, utilities;
 
-/* NAV */
-.nav{position:sticky;top:0;z-index:var(--z-dropdown);background:transparent;padding:16px 0}
-.nav__inner{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.nav__brand{font-weight:500;font-size:20px;letter-spacing:0.027em;color:var(--text-primary)}
-.nav__links{display:flex;align-items:center;gap:32px}
-.nav__link{font-weight:500;font-size:12px;letter-spacing:0.027em;text-transform:uppercase;color:var(--text-primary);transition:opacity var(--transition-fast)}
-.nav__link:hover{opacity:0.7}
-.nav__actions{display:flex;align-items:center;gap:12px}
-.nav__toggle{display:none;width:44px;height:44px;align-items:center;justify-content:center;border:1px solid var(--border-default);border-radius:var(--radius-md);color:var(--text-primary)}
-.nav__toggle .material-symbols-rounded{font-size:22px}
-@media (max-width:768px){
-  .nav__links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:var(--bg-primary);padding:16px;border:1px solid var(--border-default);border-radius:var(--radius-md);margin-top:8px}
-  .nav__links.is-open{display:flex}
-  .nav__link{padding:12px 8px}
-  .nav__toggle{display:flex}
-}
+    @layer tokens {
+      :root {
+        color-scheme: light;
+        --primary: #e5ff5d;
+        --on-primary: #111111;
+        --secondary: #111111;
+        --on-secondary: #f9f9f9;
+        --bg-primary: #f3f3f0;
+        --bg-secondary: #fefefe;
+        --bg-muted: #e6e6e1;
+        --bg-header: rgba(243, 243, 240, 0.92);
+        --bg-header-solid: #f3f3f0;
+        --bg-reversal: #141414;
+        --text-reversal: #f9f9f9;
+        --text-reversal-muted: #b5b5b5;
+        --border-reversal: #3a3a3a;
+        --text-primary: #111111;
+        --text-secondary: #4d4d4d;
+        --text-muted: #595959;
+        --text-success: #1b5e20;
+        --text-error: #b71c1c;
+        --accent-ink: #111111;
+        --accent-tint: rgba(229, 255, 93, 0.65);
+        --border-default: #cfcfc8;
+        --border-card: #b8b8b0;
+        --border-smoke: #8a8a82;
+        --border-strong: #111111;
+        --border-success: #2e7d32;
+        --border-error: #c62828;
+        --focus-ring: #111111;
+        --cube-face-top: rgba(229, 255, 93, 0.92);
+        --cube-face-front: rgba(212, 240, 62, 0.82);
+        --cube-face-side: rgba(186, 214, 42, 0.88);
+        --cube-edge: #3e4700;
+        --cube-glow: rgba(186, 214, 42, 0.25);
+        --reversal-cube-face: rgba(229, 255, 93, 0.22);
+        --reversal-cube-edge: rgba(229, 255, 93, 0.45);
+        --node-bg: #fefefe;
+        --node-border: #8a8a82;
+        --node-icon: #111111;
+        --radius-sm: 4px;
+        --radius-md: 8px;
+        --radius-lg: 12px;
+        --radius-pill: 9999px;
+        --shadow-sm: none;
+        --shadow-md: none;
+        --spacing-gap: 1.5rem;
+        --transition-fast: 150ms;
+        --transition-normal: 240ms;
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+        --ease-standard: cubic-bezier(0.23, 1, 0.32, 1);
+        --z-header: 40;
+        --z-dropdown: 50;
+        --z-modal: 60;
+        --z-toast: 70;
+        --font-base: "Inter", "Sohne", "Neue Haas Grotesk Display", system-ui, -apple-system, sans-serif;
+      }
 
-/* BUTTONS */
-.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:var(--radius-sm);font-weight:500;font-size:16px;transition:transform var(--transition-fast),opacity var(--transition-fast),background var(--transition-fast);min-height:44px;position:relative;overflow:hidden}
-.btn:active{transform:scale(0.98)}
-.btn:disabled{opacity:0.5;cursor:not-allowed}
-.btn--citrine{background:var(--color-citrine-signal);color:var(--color-carbon-black)}
-.btn--citrine:hover{opacity:0.9}
-.btn--dark{background:var(--color-carbon-black);color:var(--color-bone-white)}
-.btn--dark:hover{opacity:0.9}
-.btn--ghost{background:transparent;border:1px solid var(--text-primary);color:var(--text-primary);padding:10px 20px;font-size:12px;letter-spacing:0.032em;text-transform:uppercase}
-.btn--ghost:hover{background:var(--text-primary);color:var(--bg-primary)}
-.btn__spinner{width:16px;height:16px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin 0.7s linear infinite;display:none}
-.btn.is-loading .btn__spinner{display:inline-block}
-.btn.is-loading .btn__label{opacity:0.6}
-@keyframes spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.btn__spinner{animation:none}}
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          color-scheme: dark;
+          --primary: #e5ff5d;
+          --on-primary: #111111;
+          --secondary: #f9f9f9;
+          --on-secondary: #111111;
+          --bg-primary: #111111;
+          --bg-secondary: #2b2b2b;
+          --bg-muted: #1b1b1b;
+          --bg-header: rgba(17, 17, 17, 0.92);
+          --bg-header-solid: #111111;
+          --bg-reversal: #eeeeee;
+          --text-reversal: #111111;
+          --text-reversal-muted: #525252;
+          --border-reversal: #c7c7c7;
+          --text-primary: #f9f9f9;
+          --text-secondary: #b0b0b0;
+          --text-muted: #9c9c9c;
+          --text-success: #a5d6a7;
+          --text-error: #ef9a9a;
+          --accent-ink: #e5ff5d;
+          --accent-tint: rgba(229, 255, 93, 0.14);
+          --border-default: #484848;
+          --border-card: #d6d6d6;
+          --border-smoke: #565656;
+          --border-strong: #f9f9f9;
+          --border-success: #81c784;
+          --border-error: #e57373;
+          --focus-ring: #e5ff5d;
+          --cube-face-top: rgba(229, 255, 93, 0.48);
+          --cube-face-front: rgba(229, 255, 93, 0.28);
+          --cube-face-side: rgba(229, 255, 93, 0.18);
+          --cube-edge: rgba(229, 255, 93, 0.78);
+          --cube-glow: rgba(229, 255, 93, 0.18);
+          --reversal-cube-face: rgba(17, 17, 17, 0.08);
+          --reversal-cube-edge: rgba(17, 17, 17, 0.24);
+          --node-bg: #1b1b1b;
+          --node-border: #9c9c9c;
+          --node-icon: #e5ff5d;
+        }
+      }
 
-/* THEME TOGGLE */
-.theme-toggle{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border-default);border-radius:var(--radius-md);color:var(--text-primary);transition:background var(--transition-fast)}
-.theme-toggle:hover{background:var(--bg-secondary)}
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --primary: #e5ff5d;
+        --on-primary: #111111;
+        --secondary: #f9f9f9;
+        --on-secondary: #111111;
+        --bg-primary: #111111;
+        --bg-secondary: #2b2b2b;
+        --bg-muted: #1b1b1b;
+        --bg-header: rgba(17, 17, 17, 0.92);
+        --bg-header-solid: #111111;
+        --bg-reversal: #eeeeee;
+        --text-reversal: #111111;
+        --text-reversal-muted: #525252;
+        --border-reversal: #c7c7c7;
+        --text-primary: #f9f9f9;
+        --text-secondary: #b0b0b0;
+        --text-muted: #9c9c9c;
+        --text-success: #a5d6a7;
+        --text-error: #ef9a9a;
+        --accent-ink: #e5ff5d;
+        --accent-tint: rgba(229, 255, 93, 0.14);
+        --border-default: #484848;
+        --border-card: #d6d6d6;
+        --border-smoke: #565656;
+        --border-strong: #f9f9f9;
+        --border-success: #81c784;
+        --border-error: #e57373;
+        --focus-ring: #e5ff5d;
+        --cube-face-top: rgba(229, 255, 93, 0.48);
+        --cube-face-front: rgba(229, 255, 93, 0.28);
+        --cube-face-side: rgba(229, 255, 93, 0.18);
+        --cube-edge: rgba(229, 255, 93, 0.78);
+        --cube-glow: rgba(229, 255, 93, 0.18);
+        --reversal-cube-face: rgba(17, 17, 17, 0.08);
+        --reversal-cube-edge: rgba(17, 17, 17, 0.24);
+        --node-bg: #1b1b1b;
+        --node-border: #9c9c9c;
+        --node-icon: #e5ff5d;
+      }
+    }
 
-/* HERO */
-.hero{padding:80px 0;text-align:center}
-.hero__cube-wrap{position:relative;width:240px;height:240px;margin:0 auto 40px}
-.cube{position:absolute;inset:0;margin:auto;width:120px;height:120px;transform-style:preserve-3d;transform:rotateX(25deg) rotateY(-35deg);background:linear-gradient(135deg,rgba(229,255,93,0.35),rgba(229,255,93,0.05));border:1px solid rgba(229,255,93,0.5);box-shadow:0 0 40px rgba(229,255,93,0.15);border-radius:4px}
-.cube::before,.cube::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(229,255,93,0.2),transparent);border:1px solid rgba(229,255,93,0.3)}
-.cube::before{transform:translateZ(-40px) rotateY(90deg)}
-.cube::after{transform:translateZ(-40px) rotateX(90deg)}
-.node{position:absolute;width:40px;height:40px;border:1px solid var(--border-default);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--color-citrine-signal);background:var(--bg-secondary)}
-.node .material-symbols-rounded{font-size:20px}
-.hero__headline{font-size:clamp(2.25rem,6vw,5rem);font-weight:400;line-height:0.9;letter-spacing:-0.01em;text-transform:uppercase;margin-bottom:24px}
-.hero__sub{max-width:560px;margin:0 auto 32px;color:var(--text-secondary);font-size:16px;line-height:1.5}
-.hero__ctas{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
-@media (prefers-reduced-motion:reduce){.cube{transform:none}}
+    @layer base {
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
 
-/* LOGO CLOUD */
-.logos{padding:60px 0;border-top:1px solid var(--border-default);border-bottom:1px solid var(--border-default)}
-.logos__row{display:flex;justify-content:center;gap:48px;flex-wrap:wrap;opacity:0.6;margin-bottom:16px}
-.logos__row:last-child{margin-bottom:0}
-.logos__item{font-weight:500;font-size:14px;letter-spacing:0.027em;text-transform:uppercase}
+      html {
+        scroll-behavior: smooth;
+        overflow-x: hidden;
+        max-width: 100%;
+      }
 
-/* FEATURES */
-.features__grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px}
-@media (max-width:768px){.features__grid{grid-template-columns:1fr}}
-.card{background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-lg);padding:24px;transition:transform var(--transition-normal),border-color var(--transition-normal)}
-.card:hover{transform:translateY(-2px)}
-.card:focus-within{border-color:var(--color-citrine-signal)}
-.card__icon{width:40px;height:40px;border:1px solid var(--border-default);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--color-citrine-signal);margin-bottom:16px}
-.card__title{font-size:18px;font-weight:500;margin-bottom:8px}
-.card__text{color:var(--text-secondary);font-size:14px;line-height:1.5}
-.section__head{text-align:center;margin-bottom:16px}
-.section__title{font-size:24px;font-weight:500;line-height:1.2;margin-bottom:8px}
-.section__sub{color:var(--text-secondary);max-width:560px;margin:0 auto}
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100dvh;
+        overflow-x: hidden;
+        max-width: 100%;
+        font-family: var(--font-base);
+        font-size: 1rem;
+        line-height: 1.5;
+        font-weight: 400;
+        font-feature-settings: "kern" 1, "liga" 1;
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+        -webkit-font-smoothing: antialiased;
+      }
 
-/* HOW IT WORKS */
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px}
-@media (max-width:768px){.steps{grid-template-columns:1fr}}
-.step{display:flex;flex-direction:column;gap:12px}
-.step__num{font-size:12px;font-weight:500;letter-spacing:0.032em;text-transform:uppercase;color:var(--color-citrine-signal)}
-.step__title{font-size:18px;font-weight:500}
-.step__text{color:var(--text-secondary);font-size:14px}
+      h1, h2, h3, h4, p, ul, ol, figure, blockquote {
+        margin: 0;
+      }
 
-/* TESTIMONIALS */
-.testimonials{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:40px}
-@media (max-width:768px){.testimonials{grid-template-columns:1fr}}
-.quote{background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-lg);padding:32px}
-.quote__text{font-size:16px;line-height:1.5;margin-bottom:16px}
-.quote__attr{font-size:12px;letter-spacing:0.027em;text-transform:uppercase;color:var(--text-secondary)}
+      ul, ol {
+        padding: 0;
+        list-style: none;
+      }
 
-/* PRICING */
-.pricing{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px}
-@media (max-width:768px){.pricing{grid-template-columns:1fr}}
-.tier{background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-lg);padding:32px;display:flex;flex-direction:column;gap:16px}
-.tier--featured{border-color:var(--color-citrine-signal)}
-.tier__name{font-size:18px;font-weight:500}
-.tier__price{font-size:32px;font-weight:400}
-.tier__list{list-style:none;display:flex;flex-direction:column;gap:8px;color:var(--text-secondary);font-size:14px}
-.tier__list li::before{content:", ";color:var(--color-citrine-signal)}
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
 
-/* FAQ */
-.faq{max-width:720px;margin:40px auto 0;display:flex;flex-direction:column;gap:12px}
-.faq__item{background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-lg);padding:20px}
-.faq__item summary{cursor:pointer;font-weight:500;font-size:16px;list-style:none;display:flex;justify-content:space-between;align-items:center}
-.faq__item summary::-webkit-details-marker{display:none}
-.faq__item[open] summary{color:var(--color-citrine-signal)}
-.faq__body{color:var(--text-secondary);font-size:14px;margin-top:12px;line-height:1.5}
+      button {
+        font-family: inherit;
+        cursor: pointer;
+        border: 0;
+        background: transparent;
+        color: inherit;
+      }
 
-/* FINAL CTA */
-.finalcta{text-align:center;padding:80px 0}
-.finalcta__title{font-size:clamp(2rem,5vw,4rem);font-weight:400;line-height:1;text-transform:uppercase;margin-bottom:24px}
+      img, svg, pre, code {
+        max-width: 100%;
+      }
 
-/* FOOTER */
-.footer{border-top:1px solid var(--border-default);padding:40px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
-.footer__links{display:flex;gap:24px;font-size:12px;letter-spacing:0.027em;text-transform:uppercase;color:var(--text-secondary)}
-.footer__copy{font-size:12px;color:var(--text-secondary)}
+      section[id] {
+        scroll-margin-top: 5rem;
+      }
 
-/* REVEAL */
-.reveal{opacity:0;transform:translateY(16px);transition:opacity var(--transition-normal),transform var(--transition-normal)}
-.reveal.is-visible{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+      :focus-visible {
+        outline: 2px solid var(--focus-ring);
+        outline-offset: 2px;
+      }
 
-/* CONSELLATION */
-.constellation{position:relative;width:320px;height:320px;margin:0 auto}
-.constellation .cube{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotateX(25deg) rotateY(-35deg)}
-.constellation .node{position:absolute}
-.lines svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-</style>
-<style id="pd-icon-fix">.material-symbols-rounded{font-family:'Material Symbols Rounded'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
+      .material-symbols-outlined {
+        font-family: "Material Symbols Outlined";
+        font-weight: 400;
+        font-style: normal;
+        font-size: 1.25rem;
+        line-height: 1;
+        letter-spacing: normal;
+        text-transform: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        direction: ltr;
+        user-select: none;
+      }
+    }
+
+    @layer layout {
+      .container {
+        width: 100%;
+        max-width: 1280px;
+        margin-inline: auto;
+        padding-inline: 1.25rem;
+      }
+
+      @media (min-width: 768px) {
+        .container {
+          padding-inline: 2rem;
+        }
+      }
+
+      .section {
+        padding-block: clamp(3.5rem, 6vw, 5rem);
+      }
+
+      .section-header {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        max-width: 36rem;
+        margin-bottom: 2.5rem;
+      }
+
+      .section-header--center {
+        align-items: center;
+        text-align: center;
+        margin-inline: auto;
+      }
+
+      .section-title {
+        font-size: 1.5rem;
+        line-height: 1.2;
+        font-weight: 500;
+        letter-spacing: -0.015em;
+        color: var(--text-primary);
+      }
+
+      .section-lead {
+        font-size: 1rem;
+        line-height: 1.5;
+        color: var(--text-secondary);
+        max-width: 35rem;
+      }
+    }
+
+    @layer components {
+      .skip-link {
+        position: absolute;
+        left: 1rem;
+        top: -4rem;
+        z-index: var(--z-toast);
+        padding: 0.75rem 1rem;
+        background-color: var(--primary);
+        color: var(--on-primary);
+        font-size: 0.875rem;
+        font-weight: 500;
+        border-radius: var(--radius-sm);
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .skip-link:focus {
+        top: 1rem;
+      }
+
+      /* Header */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: var(--z-header);
+        width: 100%;
+        border-radius: 0;
+        background-color: var(--bg-header);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        height: 68px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.625rem;
+        font-size: 1.25rem;
+        font-weight: 500;
+        letter-spacing: 0.027em;
+        text-transform: uppercase;
+        color: var(--text-primary);
+        min-width: 0;
+      }
+
+      .brand-mark {
+        width: 1.25rem;
+        height: 1.25rem;
+        border-radius: var(--radius-sm);
+        background-color: var(--primary);
+        border: 1px solid var(--cube-edge);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--on-primary);
+      }
+
+      .brand-mark .material-symbols-outlined {
+        font-size: 0.875rem;
+      }
+
+      .nav-list {
+        display: none;
+        align-items: center;
+        gap: 2rem;
+      }
+
+      .nav-link {
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.027em;
+        text-transform: uppercase;
+        color: var(--text-primary);
+        padding: 0.5rem 0.625rem;
+        border-radius: var(--radius-sm);
+        transition: opacity var(--transition-fast) var(--ease-out);
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .header-cta {
+        display: none;
+      }
+
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-default);
+        background-color: var(--bg-secondary);
+        color: var(--text-primary);
+        transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+      }
+
+      .icon-btn:active {
+        transform: scale(0.97);
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .mobile-panel {
+        border-top: 1px solid var(--border-default);
+        background-color: var(--bg-primary);
+        padding: 1rem 1.25rem 1.5rem;
+      }
+
+      .mobile-nav-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+      }
+
+      .mobile-nav-link {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding-inline: 0.75rem;
+        border-radius: var(--radius-sm);
+        font-size: 0.875rem;
+        font-weight: 500;
+        letter-spacing: 0.027em;
+        text-transform: uppercase;
+        color: var(--text-primary);
+      }
+
+      @media (min-width: 768px) {
+        .nav-list {
+          display: flex;
+        }
+
+        .header-cta {
+          display: inline-flex;
+        }
+
+        .menu-toggle {
+          display: none;
+        }
+
+        .mobile-panel {
+          display: none !important;
+        }
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0.75rem 1.5rem;
+        border-radius: var(--radius-sm);
+        font-size: 0.875rem;
+        font-weight: 500;
+        line-height: 1;
+        white-space: nowrap;
+        transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+      }
+
+      .btn .material-symbols-outlined {
+        font-size: 1.125rem;
+      }
+
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn[disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .btn--primary {
+        background-color: var(--primary);
+        color: var(--on-primary);
+        border: 1px solid var(--cube-edge);
+      }
+
+      .btn--secondary {
+        background-color: var(--secondary);
+        color: var(--on-secondary);
+        border: 1px solid var(--secondary);
+      }
+
+      .btn--ghost {
+        background-color: transparent;
+        color: var(--text-primary);
+        border: 1px solid var(--border-strong);
+        font-size: 0.75rem;
+        letter-spacing: 0.032em;
+        text-transform: uppercase;
+        padding: 0.625rem 1.25rem;
+      }
+
+      .btn--compact {
+        min-height: 40px;
+        padding: 0.5rem 1rem;
+        font-size: 0.75rem;
+        letter-spacing: 0.027em;
+        text-transform: uppercase;
+      }
+
+      /* Pills & Node Rings */
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.25rem 0.625rem;
+        border-radius: var(--radius-sm);
+        background-color: var(--accent-tint);
+        border: 1px solid var(--border-default);
+        color: var(--accent-ink);
+        font-size: 0.6875rem;
+        font-weight: 500;
+        letter-spacing: 0.032em;
+        text-transform: uppercase;
+      }
+
+      .node-ring {
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--node-border);
+        background-color: var(--node-bg);
+        color: var(--node-icon);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      /* 3D Citrine Cube */
+      .cube-stage {
+        position: relative;
+        width: 100%;
+        max-width: 680px;
+        height: 156px;
+        margin-inline: auto;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .cube-scene {
+        position: relative;
+        z-index: 2;
+        width: 84px;
+        height: 84px;
+        perspective: 540px;
+      }
+
+      .cube {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        transform-style: preserve-3d;
+        transform: rotateX(-26deg) rotateY(38deg);
+        filter: drop-shadow(0 0 28px var(--cube-glow));
+        transition: transform var(--transition-normal) var(--ease-out);
+      }
+
+      .cube-face {
+        position: absolute;
+        inset: 0;
+        border: 1px solid var(--cube-edge);
+        backface-visibility: visible;
+      }
+
+      .cube-face--front {
+        background-color: var(--cube-face-front);
+        transform: translateZ(42px);
+      }
+
+      .cube-face--back {
+        background-color: var(--cube-face-side);
+        transform: rotateY(180deg) translateZ(42px);
+      }
+
+      .cube-face--right {
+        background-color: var(--cube-face-side);
+        transform: rotateY(90deg) translateZ(42px);
+      }
+
+      .cube-face--left {
+        background-color: var(--cube-face-front);
+        transform: rotateY(-90deg) translateZ(42px);
+      }
+
+      .cube-face--top {
+        background-color: var(--cube-face-top);
+        transform: rotateX(90deg) translateZ(42px);
+      }
+
+      .cube-face--bottom {
+        background-color: var(--cube-face-side);
+        transform: rotateX(-90deg) translateZ(42px);
+      }
+
+      .orbit-ray {
+        display: none;
+      }
+
+      .orbit-node {
+        display: none;
+      }
+
+      @media (min-width: 768px) {
+        .orbit-ray {
+          display: block;
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          width: 240px;
+          height: 1px;
+          border-top: 1px dashed var(--border-smoke);
+          transform-origin: 0 50%;
+          pointer-events: none;
+          z-index: 1;
+        }
+
+        .orbit-ray--1 { transform: translateY(-50%) rotate(-12deg); }
+        .orbit-ray--2 { transform: translateY(-50%) rotate(14deg); }
+        .orbit-ray--3 { transform: translateY(-50%) rotate(168deg); }
+        .orbit-ray--4 { transform: translateY(-50%) rotate(-166deg); }
+
+        .orbit-node {
+          display: inline-flex;
+          position: absolute;
+          z-index: 3;
+        }
+
+        .orbit-node--tl { top: 14px; left: 10%; }
+        .orbit-node--bl { bottom: 14px; left: 16%; }
+        .orbit-node--tr { top: 14px; right: 10%; }
+        .orbit-node--br { bottom: 14px; right: 16%; }
+      }
+
+      /* Hero */
+      .hero {
+        padding-block: 2.25rem 3.5rem;
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .hero-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        max-width: 58rem;
+        margin-inline: auto;
+      }
+
+      .hero-title {
+        font-size: clamp(2.35rem, 5.2vw, 4.75rem);
+        line-height: 0.92;
+        font-weight: 400;
+        letter-spacing: -0.02em;
+        text-transform: uppercase;
+        color: var(--text-primary);
+        max-width: 18ch;
+        margin-bottom: 1.25rem;
+      }
+
+      .hero-sub {
+        font-size: 1rem;
+        line-height: 1.5;
+        color: var(--text-secondary);
+        max-width: 34rem;
+        margin-bottom: 1.75rem;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+      }
+
+      /* Logo Cloud */
+      .logo-cloud {
+        padding-block: 2.75rem;
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .logo-rows {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.5rem;
+      }
+
+      .logo-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 1.5rem 3rem;
+      }
+
+      .logo-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        opacity: 0.65;
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.032em;
+        text-transform: uppercase;
+        color: var(--text-primary);
+      }
+
+      /* Feature Cards Grid */
+      .card-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+      }
+
+      @media (min-width: 768px) {
+        .card-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      .card {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+        min-width: 0;
+        padding: 1.75rem;
+        border-radius: var(--radius-lg);
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-card);
+        box-shadow: var(--shadow-sm);
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .card-title {
+        font-size: 1.125rem;
+        line-height: 1.3;
+        font-weight: 500;
+        color: var(--text-primary);
+      }
+
+      .card-copy {
+        font-size: 0.9375rem;
+        line-height: 1.55;
+        color: var(--text-secondary);
+      }
+
+      /* Split Feature + Constellation Diagram */
+      .split-block {
+        margin-top: 4rem;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2.5rem;
+        align-items: center;
+      }
+
+      @media (min-width: 960px) {
+        .split-block {
+          grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+          gap: 5rem;
+        }
+      }
+
+      .split-copy {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.25rem;
+        min-width: 0;
+      }
+
+      .kpi-strip {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--border-default);
+      }
+
+      .kpi-cell {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        min-width: 0;
+      }
+
+      .kpi-val {
+        font-size: 1.5rem;
+        line-height: 1.1;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-primary);
+      }
+
+      .kpi-label {
+        font-size: 0.75rem;
+        line-height: 1.35;
+        color: var(--text-secondary);
+      }
+
+      .constellation {
+        position: relative;
+        min-height: 360px;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-default);
+        background-color: var(--bg-muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        padding: 2rem;
+      }
+
+      .constellation-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.25rem;
+        width: 100%;
+        max-width: 300px;
+        position: relative;
+        z-index: 2;
+      }
+
+      .constellation-cell {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .constellation-center {
+        grid-column: 2;
+        grid-row: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .mini-cube-scene {
+        width: 48px;
+        height: 48px;
+        perspective: 360px;
+      }
+
+      .mini-cube {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        transform-style: preserve-3d;
+        transform: rotateX(-26deg) rotateY(38deg);
+        filter: drop-shadow(0 0 18px var(--cube-glow));
+      }
+
+      .mini-cube .cube-face--front { transform: translateZ(24px); }
+      .mini-cube .cube-face--back { transform: rotateY(180deg) translateZ(24px); }
+      .mini-cube .cube-face--right { transform: rotateY(90deg) translateZ(24px); }
+      .mini-cube .cube-face--left { transform: rotateY(-90deg) translateZ(24px); }
+      .mini-cube .cube-face--top { transform: rotateX(90deg) translateZ(24px); }
+      .mini-cube .cube-face--bottom { transform: rotateX(-90deg) translateZ(24px); }
+
+      @media (min-width: 768px) {
+        .constellation {
+          min-height: 400px;
+        }
+
+        .constellation-grid {
+          max-width: 420px;
+          gap: 1.5rem;
+        }
+      }
+
+      .c-spoke {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 170px;
+        height: 1px;
+        border-top: 1px dashed var(--border-smoke);
+        transform-origin: 0 50%;
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      .c-spoke--1 { transform: translateY(-50%) rotate(0deg); }
+      .c-spoke--2 { transform: translateY(-50%) rotate(45deg); }
+      .c-spoke--3 { transform: translateY(-50%) rotate(90deg); }
+      .c-spoke--4 { transform: translateY(-50%) rotate(135deg); }
+      .c-spoke--5 { transform: translateY(-50%) rotate(180deg); }
+      .c-spoke--6 { transform: translateY(-50%) rotate(225deg); }
+      .c-spoke--7 { transform: translateY(-50%) rotate(270deg); }
+      .c-spoke--8 { transform: translateY(-50%) rotate(315deg); }
+
+      /* Reversal Band (How It Works) */
+      .reversal-band {
+        position: relative;
+        width: 100%;
+        padding-block: 5rem;
+        background-color: var(--bg-reversal);
+        color: var(--text-reversal);
+        overflow: hidden;
+      }
+
+      .reversal-band .section-title {
+        color: var(--text-reversal);
+      }
+
+      .reversal-band .section-lead {
+        color: var(--text-reversal-muted);
+      }
+
+      .reversal-cluster {
+        display: none;
+      }
+
+      @media (min-width: 1024px) {
+        .reversal-cluster {
+          display: block;
+          position: absolute;
+          top: 50%;
+          width: 96px;
+          height: 96px;
+          perspective: 500px;
+          pointer-events: none;
+          transform: translateY(-50%);
+        }
+
+        .reversal-cluster--left {
+          left: -24px;
+        }
+
+        .reversal-cluster--right {
+          right: -24px;
+        }
+
+        .reversal-cluster .cube-face {
+          background-color: var(--reversal-cube-face);
+          border-color: var(--reversal-cube-edge);
+        }
+      }
+
+      .steps-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+      }
+
+      @media (min-width: 768px) {
+        .steps-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 2.5rem;
+        }
+      }
+
+      .step-item {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+        min-width: 0;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--border-reversal);
+      }
+
+      .step-head {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .step-num {
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.032em;
+        font-variant-numeric: tabular-nums;
+        padding: 0.25rem 0.5rem;
+        border-radius: var(--radius-sm);
+        background-color: var(--primary);
+        color: var(--on-primary);
+      }
+
+      .step-title {
+        font-size: 1.125rem;
+        line-height: 1.3;
+        font-weight: 500;
+        color: var(--text-reversal);
+      }
+
+      .step-copy {
+        font-size: 0.9375rem;
+        line-height: 1.55;
+        color: var(--text-reversal-muted);
+      }
+
+      /* Testimonials (Divider-Separated Editorial Columns) */
+      .quote-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+      }
+
+      @media (min-width: 768px) {
+        .quote-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 0;
+        }
+      }
+
+      .quote-item {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.5rem;
+        min-width: 0;
+        padding-block: 1.5rem;
+        border-top: 1px solid var(--border-default);
+      }
+
+      @media (min-width: 768px) {
+        .quote-item {
+          padding-block: 0.5rem;
+          padding-inline: 2rem;
+          border-top: 0;
+          border-left: 1px solid var(--border-default);
+        }
+
+        .quote-item:first-child {
+          padding-left: 0;
+          border-left: 0;
+        }
+
+        .quote-item:last-child {
+          padding-right: 0;
+        }
+      }
+
+      .quote-text {
+        font-size: 1rem;
+        line-height: 1.55;
+        color: var(--text-primary);
+      }
+
+      .quote-author {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .monogram {
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--border-default);
+        background-color: var(--bg-muted);
+        color: var(--text-primary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.032em;
+        flex-shrink: 0;
+      }
+
+      .author-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 0.125rem;
+        min-width: 0;
+      }
+
+      .author-name {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-primary);
+      }
+
+      .author-role {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+      }
+
+      /* Pricing */
+      .pricing-section {
+        border-top: 1px solid var(--border-default);
+      }
+
+      .pricing-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+        align-items: stretch;
+      }
+
+      @media (min-width: 768px) {
+        .pricing-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      .price-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.5rem;
+        min-width: 0;
+        padding: 1.75rem;
+        border-radius: var(--radius-lg);
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .price-card--featured {
+        border-color: var(--border-card);
+        background-color: var(--bg-muted);
+      }
+
+      :root[data-theme="dark"] .price-card--featured {
+        border-color: var(--primary);
+        background-color: var(--bg-secondary);
+      }
+
+      .price-top {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+
+      .price-head {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .price-name {
+        font-size: 1.125rem;
+        font-weight: 500;
+        color: var(--text-primary);
+      }
+
+      .price-amount {
+        display: flex;
+        align-items: baseline;
+        gap: 0.375rem;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .price-num {
+        font-size: 2.25rem;
+        line-height: 1.05;
+        font-weight: 500;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+      }
+
+      .price-unit {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      .price-desc {
+        font-size: 0.875rem;
+        line-height: 1.5;
+        color: var(--text-secondary);
+      }
+
+      .price-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-default);
+      }
+
+      .price-feature {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        font-size: 0.875rem;
+        color: var(--text-primary);
+      }
+
+      .price-feature .material-symbols-outlined {
+        font-size: 1.125rem;
+        color: var(--accent-ink);
+        flex-shrink: 0;
+      }
+
+      /* FAQ Accordion */
+      .faq-section {
+        border-top: 1px solid var(--border-default);
+      }
+
+      .faq-list {
+        max-width: 48rem;
+        margin-inline: auto;
+        border-top: 1px solid var(--border-default);
+      }
+
+      .faq-item {
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .faq-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 56px;
+        padding-block: 1rem;
+        font-size: 1rem;
+        font-weight: 500;
+        color: var(--text-primary);
+        cursor: pointer;
+        list-style: none;
+      }
+
+      .faq-summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .faq-chevron {
+        flex-shrink: 0;
+        color: var(--text-secondary);
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .faq-item[open] .faq-chevron {
+        transform: rotate(180deg);
+      }
+
+      .faq-body {
+        padding-bottom: 1.25rem;
+        font-size: 0.9375rem;
+        line-height: 1.6;
+        color: var(--text-secondary);
+        max-width: 42rem;
+      }
+
+      /* Final CTA */
+      .final-cta {
+        border-top: 1px solid var(--border-default);
+        background-color: var(--bg-muted);
+      }
+
+      .final-cta-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 1.25rem;
+        max-width: 38rem;
+        margin-inline: auto;
+      }
+
+      .final-title {
+        font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+        line-height: 1.05;
+        font-weight: 400;
+        letter-spacing: -0.02em;
+        text-transform: uppercase;
+        color: var(--text-primary);
+      }
+
+      /* Footer */
+      .site-footer {
+        border-top: 1px solid var(--border-default);
+        padding-block: 3rem;
+      }
+
+      .footer-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+        padding-bottom: 2rem;
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      @media (min-width: 768px) {
+        .footer-grid {
+          grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+        }
+      }
+
+      .footer-col {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        min-width: 0;
+      }
+
+      .footer-heading {
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.032em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+      }
+
+      .footer-links {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .footer-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 32px;
+        font-size: 0.875rem;
+        color: var(--text-primary);
+        transition: opacity var(--transition-fast) var(--ease-out);
+      }
+
+      .footer-bottom {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-top: 1.5rem;
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+      }
+
+      /* Hover states gated for fine pointers */
+      @media (hover: hover) and (pointer: fine) {
+        .nav-link:hover,
+        .footer-link:hover {
+          opacity: 0.72;
+        }
+
+        .btn:hover {
+          transform: translateY(-1px);
+          opacity: 0.92;
+        }
+
+        .icon-btn:hover {
+          transform: translateY(-1px);
+        }
+
+        .card:hover,
+        .price-card:hover {
+          transform: translateY(-2px);
+        }
+      }
+
+      /* Scroll reveal baseline (no JS hidden trap) */
+      .reveal-ready {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+        transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+      }
+
+      .reveal-ready.is-visible {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+
+      @media (prefers-reduced-transparency: reduce) {
+        .site-header {
+          backdrop-filter: none;
+          background-color: var(--bg-header-solid);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        *, *::before, *::after {
+          transition-duration: 120ms !important;
+        }
+
+        .btn:hover,
+        .icon-btn:hover,
+        .card:hover,
+        .price-card:hover,
+        .reveal-ready {
+          transform: none !important;
+        }
+      }
+    }
+
+    @layer utilities {
+      [hidden] {
+        display: none !important;
+      }
+
+      .w-full {
+        width: 100%;
+      }
+    }
+  </style>
+<style id="pd-icon-fix">.material-symbols-outlined{font-family:'Material Symbols Outlined'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
-<nav class="nav">
-  <div class="container nav__inner">
-    <a class="nav__brand" href="#">NIMBUS</a>
-    <div class="nav__links" id="nav-links">
-      <a class="nav__link" href="#features">Features</a>
-      <a class="nav__link" href="#how">How it works</a>
-      <a class="nav__link" href="#pricing">Pricing</a>
-      <a class="nav__link" href="#faq">FAQ</a>
-    </div>
-    <div class="nav__actions">
-      <button class="btn btn--citrine" type="button"><span class="material-symbols-rounded">arrow_forward</span><span class="btn__label">Get started</span><span class="btn__spinner"></span></button>
-      <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode"><span class="material-symbols-rounded">dark_mode</span></button>
-      <button class="nav__toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu"><span class="material-symbols-rounded">menu</span></button>
-    </div>
-  </div>
-</nav>
+  <a class="skip-link" href="#main-content">Skip to content</a>
 
-<section class="hero section">
-  <div class="container">
-    <div class="hero__cube-wrap">
-      <div class="cube"></div>
-      <div class="node" style="top:10%;left:50%;transform:translateX(-50%)"><span class="material-symbols-rounded">hub</span></div>
-      <div class="node" style="bottom:10%;left:20%"><span class="material-symbols-rounded">share</span></div>
-      <div class="node" style="bottom:10%;right:20%"><span class="material-symbols-rounded">lock</span></div>
-      <div class="node" style="top:40%;right:5%"><span class="material-symbols-rounded">bolt</span></div>
-    </div>
-    <h1 class="hero__headline">Quiet infrastructure for teams that ship</h1>
-    <p class="hero__sub">Nimbus keeps your services observable, your deploys boring, and your on-call nights quiet. One platform, zero drama.</p>
-    <div class="hero__ctas">
-      <button class="btn btn--citrine" type="button"><span class="material-symbols-rounded">rocket_launch</span><span class="btn__label">Start free</span><span class="btn__spinner"></span></button>
-      <button class="btn btn--ghost" type="button">See how it works</button>
-    </div>
-  </div>
-</section>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">
+          <span class="material-symbols-outlined">deployed_code</span>
+        </span>
+        <span>Tesser</span>
+      </a>
 
-<section class="logos section">
-  <div class="container">
-    <div class="logos__row">
-      <span class="logos__item">Aether</span><span class="logos__item">Vantablack</span><span class="logos__item">Northwind</span><span class="logos__item">Lumen</span><span class="logos__item">Orbit</span>
-    </div>
-    <div class="logos__row">
-      <span class="logos__item">Cobalt</span><span class="logos__item">Drift</span><span class="logos__item">Halo</span><span class="logos__item">Pulse</span><span class="logos__item">Vertex</span>
-    </div>
-  </div>
-</section>
+      <nav aria-label="Primary">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#architecture">Architecture</a></li>
+          <li><a class="nav-link" href="#workflow">Workflow</a></li>
+          <li><a class="nav-link" href="#pricing">Pricing</a></li>
+          <li><a class="nav-link" href="#faq">FAQ</a></li>
+        </ul>
+      </nav>
 
-<section class="section" id="features">
-  <div class="container">
-    <div class="section__head">
-      <h2 class="section__title">Built for the boring parts</h2>
-      <p class="section__sub">The work nobody celebrates but everyone depends on.</p>
-    </div>
-    <div class="features__grid">
-      <div class="card reveal">
-        <div class="card__icon"><span class="material-symbols-rounded">monitoring</span></div>
-        <h3 class="card__title">Observability</h3>
-        <p class="card__text">Metrics, logs, and traces in one place. No context switching, no missing spans.</p>
-      </div>
-      <div class="card reveal">
-        <div class="card__icon"><span class="material-symbols-rounded">deployed_code</span></div>
-        <h3 class="card__title">Deployments</h3>
-        <p class="card__text">Ship with confidence. Canary, rollback, and audit trails built in.</p>
-      </div>
-      <div class="card reveal">
-        <div class="card__icon"><span class="material-symbols-rounded">shield</span></div>
-        <h3 class="card__title">Security</h3>
-        <p class="card__text">SSO, audit logs, and policy enforcement without the paperwork.</p>
+      <div class="header-actions">
+        <a class="btn btn--primary btn--compact header-cta" href="#pricing">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          <span>Start trial</span>
+        </a>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+          <span id="theme-icon" class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+        </button>
+        <button id="menu-toggle" class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open navigation menu">
+          <span id="menu-icon" class="material-symbols-outlined" aria-hidden="true">menu</span>
+        </button>
       </div>
     </div>
-  </div>
-</section>
 
-<section class="section" id="how">
-  <div class="container">
-    <div class="section__head">
-      <h2 class="section__title">How it works</h2>
+    <div id="mobile-nav" class="mobile-panel" hidden>
+      <nav aria-label="Mobile primary">
+        <ul class="mobile-nav-list">
+          <li><a class="mobile-nav-link" href="#architecture">Architecture</a></li>
+          <li><a class="mobile-nav-link" href="#workflow">Workflow</a></li>
+          <li><a class="mobile-nav-link" href="#pricing">Pricing</a></li>
+          <li><a class="mobile-nav-link" href="#faq">FAQ</a></li>
+        </ul>
+      </nav>
+      <a class="btn btn--primary w-full" href="#pricing">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+        <span>Start trial</span>
+      </a>
     </div>
-    <div class="steps">
-      <div class="step reveal">
-        <span class="step__num">Step 01</span>
-        <span class="material-symbols-rounded" style="font-size:32px;color:var(--color-citrine-signal)">link</span>
-        <h3 class="step__title">Connect</h3>
-        <p class="step__text">Point Nimbus at your stack. We discover services automatically.</p>
+  </header>
+
+  <main id="main-content">
+    <section id="top" class="hero" aria-labelledby="hero-heading">
+      <div class="container hero-content">
+        <div class="cube-stage" aria-hidden="true">
+          <span class="orbit-ray orbit-ray--1"></span>
+          <span class="orbit-ray orbit-ray--2"></span>
+          <span class="orbit-ray orbit-ray--3"></span>
+          <span class="orbit-ray orbit-ray--4"></span>
+
+          <span class="node-ring orbit-node orbit-node--tl">
+            <span class="material-symbols-outlined">hub</span>
+          </span>
+          <span class="node-ring orbit-node orbit-node--bl">
+            <span class="material-symbols-outlined">schema</span>
+          </span>
+          <span class="node-ring orbit-node orbit-node--tr">
+            <span class="material-symbols-outlined">terminal</span>
+          </span>
+          <span class="node-ring orbit-node orbit-node--br">
+            <span class="material-symbols-outlined">memory</span>
+          </span>
+
+          <div class="cube-scene">
+            <div class="cube">
+              <div class="cube-face cube-face--front"></div>
+              <div class="cube-face cube-face--back"></div>
+              <div class="cube-face cube-face--right"></div>
+              <div class="cube-face cube-face--left"></div>
+              <div class="cube-face cube-face--top"></div>
+              <div class="cube-face cube-face--bottom"></div>
+            </div>
+          </div>
+        </div>
+
+        <h1 id="hero-heading" class="hero-title">Map every system boundary</h1>
+        <p class="hero-sub">Deterministic dependency graphs for large repositories and distributed services. Trace ownership, latency, and change impact.</p>
+        <div class="hero-actions">
+          <a class="btn btn--primary" href="#pricing">
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+            <span>Start trial</span>
+          </a>
+          <a class="btn btn--ghost" href="#architecture">
+            <span class="material-symbols-outlined" aria-hidden="true">hub</span>
+            <span>Explore graph</span>
+          </a>
+        </div>
       </div>
-      <div class="step reveal">
-        <span class="step__num">Step 02</span>
-        <span class="material-symbols-rounded" style="font-size:32px;color:var(--color-citrine-signal)">tune</span>
-        <h3 class="step__title">Configure</h3>
-        <p class="step__text">Set SLOs, alerts, and deploy policies in minutes.</p>
+    </section>
+
+    <section class="logo-cloud" aria-label="Trusted engineering organizations">
+      <div class="container logo-rows">
+        <ul class="logo-row">
+          <li class="logo-item">
+            <span class="material-symbols-outlined" aria-hidden="true">polyline</span>
+            <span>Northstar Labs</span>
+          </li>
+          <li class="logo-item">
+            <span class="material-symbols-outlined" aria-hidden="true">layers</span>
+            <span>Foundry Systems</span>
+          </li>
+          <li class="logo-item">
+            <span class="material-symbols-outlined" aria-hidden="true">dns</span>
+            <span>Ironwood Data</span>
+          </li>
+          <li class="logo-item">
+            <span class="material-symbols-outlined" aria-hidden="true">dataset</span>
+            <span>Kinetic Core</span>
+          </li>
+        </ul>
+        <ul class="logo-row">
+          <li class="logo-item">
+            <span class="material-symbols-outlined" aria-hidden="true">lan</span>
+            <span>Signalworks</span>
+          </li>
+          <li class="logo-item">
+            <span class="material-symbols-outlined" aria-hidden="true">code_blocks</span>
+            <span>Halcyon Infra</span>
+          </li>
+          <li class="logo-item">
+            <span class="material-symbols-outlined" aria-hidden="true">account_tree</span>
+            <span>Ridgeway AI</span>
+          </li>
+          <li class="logo-item">
+            <span class="material-symbols-outlined" aria-hidden="true">bolt</span>
+            <span>Verdant Compute</span>
+          </li>
+        </ul>
       </div>
-      <div class="step reveal">
-        <span class="step__num">Step 03</span>
-        <span class="material-symbols-rounded" style="font-size:32px;color:var(--color-citrine-signal)">check_circle</span>
-        <h3 class="step__title">Ship</h3>
-        <p class="step__text">Deploy with guardrails. Roll back in one click.</p>
+    </section>
+
+    <section id="architecture" class="section" aria-labelledby="architecture-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="pill">Architecture</span>
+          <h2 id="architecture-heading" class="section-title">Structural clarity across every service</h2>
+          <p class="section-lead">Inspect call paths, package edges, and contract drift without manual diagrams.</p>
+        </div>
+
+        <div class="card-grid" data-reveal-group>
+          <article class="card" data-reveal>
+            <span class="node-ring" aria-hidden="true">
+              <span class="material-symbols-outlined">account_tree</span>
+            </span>
+            <h3 class="card-title">Cross-repo call graphs</h3>
+            <p class="card-copy">Resolve static imports, RPC endpoints, and message topics into a single queryable topology.</p>
+          </article>
+
+          <article class="card" data-reveal>
+            <span class="node-ring" aria-hidden="true">
+              <span class="material-symbols-outlined">security</span>
+            </span>
+            <h3 class="card-title">Boundary policy checks</h3>
+            <p class="card-copy">Flag unauthorized module imports and cyclic dependencies directly inside pull request checks.</p>
+          </article>
+
+          <article class="card" data-reveal>
+            <span class="node-ring" aria-hidden="true">
+              <span class="material-symbols-outlined">speed</span>
+            </span>
+            <h3 class="card-title">Incremental diff indexing</h3>
+            <p class="card-copy">Recompute only changed AST subtrees on every commit so graph queries stay current.</p>
+          </article>
+        </div>
+
+        <div class="split-block">
+          <div class="split-copy">
+            <span class="pill">Live topology</span>
+            <h3 class="section-title">Trace blast radius before merge</h3>
+            <p class="section-lead">Select any interface or schema to see downstream callers, owning teams, and runtime criticality in one view.</p>
+            <div class="kpi-strip">
+              <div class="kpi-cell">
+                <span class="kpi-val">14 ms</span>
+                <span class="kpi-label">Median query across 500k edges</span>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-val">420k</span>
+                <span class="kpi-label">Symbols indexed per workspace</span>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-val">99.9%</span>
+                <span class="kpi-label">Commit parity in CI checks</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="constellation" aria-label="Constellation diagram linking central index cube to twelve system nodes">
+            <span class="c-spoke c-spoke--1" aria-hidden="true"></span>
+            <span class="c-spoke c-spoke--2" aria-hidden="true"></span>
+            <span class="c-spoke c-spoke--3" aria-hidden="true"></span>
+            <span class="c-spoke c-spoke--4" aria-hidden="true"></span>
+            <span class="c-spoke c-spoke--5" aria-hidden="true"></span>
+            <span class="c-spoke c-spoke--6" aria-hidden="true"></span>
+            <span class="c-spoke c-spoke--7" aria-hidden="true"></span>
+            <span class="c-spoke c-spoke--8" aria-hidden="true"></span>
+
+            <div class="constellation-grid" aria-hidden="true">
+              <div class="constellation-cell">
+                <span class="node-ring"><span class="material-symbols-outlined">api</span></span>
+              </div>
+              <div class="constellation-cell">
+                <span class="node-ring"><span class="material-symbols-outlined">database</span></span>
+              </div>
+              <div class="constellation-cell">
+                <span class="node-ring"><span class="material-symbols-outlined">dns</span></span>
+              </div>
+              <div class="constellation-cell">
+                <span class="node-ring"><span class="material-symbols-outlined">sync</span></span>
+              </div>
+              <div class="constellation-center">
+                <div class="mini-cube-scene">
+                  <div class="mini-cube">
+                    <div class="cube-face cube-face--front"></div>
+                    <div class="cube-face cube-face--back"></div>
+                    <div class="cube-face cube-face--right"></div>
+                    <div class="cube-face cube-face--left"></div>
+                    <div class="cube-face cube-face--top"></div>
+                    <div class="cube-face cube-face--bottom"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="constellation-cell">
+                <span class="node-ring"><span class="material-symbols-outlined">tune</span></span>
+              </div>
+              <div class="constellation-cell">
+                <span class="node-ring"><span class="material-symbols-outlined">layers</span></span>
+              </div>
+              <div class="constellation-cell">
+                <span class="node-ring"><span class="material-symbols-outlined">terminal</span></span>
+              </div>
+              <div class="constellation-cell">
+                <span class="node-ring"><span class="material-symbols-outlined">bolt</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow" class="reversal-band" aria-labelledby="workflow-heading">
+      <div class="reversal-cluster reversal-cluster--left" aria-hidden="true">
+        <div class="cube">
+          <div class="cube-face cube-face--front"></div>
+          <div class="cube-face cube-face--back"></div>
+          <div class="cube-face cube-face--right"></div>
+          <div class="cube-face cube-face--left"></div>
+          <div class="cube-face cube-face--top"></div>
+          <div class="cube-face cube-face--bottom"></div>
+        </div>
+      </div>
+      <div class="reversal-cluster reversal-cluster--right" aria-hidden="true">
+        <div class="cube">
+          <div class="cube-face cube-face--front"></div>
+          <div class="cube-face cube-face--back"></div>
+          <div class="cube-face cube-face--right"></div>
+          <div class="cube-face cube-face--left"></div>
+          <div class="cube-face cube-face--top"></div>
+          <div class="cube-face cube-face--bottom"></div>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="section-header section-header--center">
+          <h2 id="workflow-heading" class="section-title">How Tesser indexes your stack</h2>
+          <p class="section-lead">Connect repositories once and keep architecture rules aligned with every pull request.</p>
+        </div>
+
+        <ol class="steps-grid" data-reveal-group>
+          <li class="step-item" data-reveal>
+            <div class="step-head">
+              <span class="step-num">01</span>
+              <h3 class="step-title">Connect repositories</h3>
+            </div>
+            <p class="step-copy">Install the read-only Git app or run the local CLI indexer inside your build pipeline.</p>
+          </li>
+
+          <li class="step-item" data-reveal>
+            <div class="step-head">
+              <span class="step-num">02</span>
+              <h3 class="step-title">Build symbol graph</h3>
+            </div>
+            <p class="step-copy">Tesser parses TypeScript, Go, Rust, and Python ASTs into typed service and package edges.</p>
+          </li>
+
+          <li class="step-item" data-reveal>
+            <div class="step-head">
+              <span class="step-num">03</span>
+              <h3 class="step-title">Enforce boundaries</h3>
+            </div>
+            <p class="step-copy">Reviewers see exact affected surfaces and team owners before any breaking contract merges.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="testimonials-heading">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="testimonials-heading" class="section-title">Built for high-throughput teams</h2>
+          <p class="section-lead">Engineering leads rely on Tesser to replace stale wiki diagrams with live repository truth.</p>
+        </div>
+
+        <div class="quote-grid" data-reveal-group>
+          <article class="quote-item" data-reveal>
+            <blockquote class="quote-text">&ldquo;We cut cross-team review cycles in half because every pull request shows its exact downstream service callers.&rdquo;</blockquote>
+            <div class="quote-author">
+              <span class="monogram" aria-hidden="true">MR</span>
+              <div class="author-meta">
+                <span class="author-name">Maya Rao</span>
+                <span class="author-role">VP Engineering, Northstar Labs</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="quote-item" data-reveal>
+            <blockquote class="quote-text">&ldquo;Boundary rules caught three circular package imports in our billing core before they reached staging.&rdquo;</blockquote>
+            <div class="quote-author">
+              <span class="monogram" aria-hidden="true">DK</span>
+              <div class="author-meta">
+                <span class="author-name">David Kim</span>
+                <span class="author-role">Staff Architect, Foundry Systems</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="quote-item" data-reveal>
+            <blockquote class="quote-text">&ldquo;Onboarding new engineers takes days instead of weeks when the dependency graph matches every commit.&rdquo;</blockquote>
+            <div class="quote-author">
+              <span class="monogram" aria-hidden="true">EL</span>
+              <div class="author-meta">
+                <span class="author-name">Elena Lindqvist</span>
+                <span class="author-role">Principal Engineer, Ironwood Data</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section pricing-section" aria-labelledby="pricing-heading">
+      <div class="container">
+        <div class="section-header section-header--center">
+          <span class="pill">Pricing</span>
+          <h2 id="pricing-heading" class="section-title">Predictable plans for every repository</h2>
+          <p class="section-lead">Start free on public or small private stacks, then scale with automated policy checks.</p>
+        </div>
+
+        <div class="pricing-grid" data-reveal-group>
+          <article class="price-card" data-reveal>
+            <div class="price-top">
+              <div class="price-head">
+                <h3 class="price-name">Core</h3>
+              </div>
+              <div class="price-amount">
+                <span class="price-num">$0</span>
+                <span class="price-unit">/ month</span>
+              </div>
+              <p class="price-desc">For solo developers and open repositories mapping initial module edges.</p>
+            </div>
+            <ul class="price-list">
+              <li class="price-feature">
+                <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                <span>Up to 3 connected repositories</span>
+              </li>
+              <li class="price-feature">
+                <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                <span>75,000 indexed symbol edges</span>
+              </li>
+              <li class="price-feature">
+                <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                <span>Interactive topology explorer</span>
+              </li>
+            </ul>
+            <a class="btn btn--ghost w-full" href="#cta-band">
+              <span>Start free</span>
+            </a>
+          </article>
+
+          <article class="price-card price-card--featured" data-reveal>
+            <div class="price-top">
+              <div class="price-head">
+                <h3 class="price-name">Team</h3>
+                <span class="pill">Recommended</span>
+              </div>
+              <div class="price-amount">
+                <span class="price-num">$48</span>
+                <span class="price-unit">/ seat / month</span>
+              </div>
+              <p class="price-desc">For product organizations enforcing module boundaries in continuous integration.</p>
+            </div>
+            <ul class="price-list">
+              <li class="price-feature">
+                <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                <span>Unlimited repositories and branches</span>
+              </li>
+              <li class="price-feature">
+                <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                <span>Automated PR blast-radius comments</span>
+              </li>
+              <li class="price-feature">
+                <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                <span>Codeowner boundary policy gates</span>
+              </li>
+            </ul>
+            <a class="btn btn--primary w-full" href="#cta-band">
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+              <span>Start trial</span>
+            </a>
+          </article>
+
+          <article class="price-card" data-reveal>
+            <div class="price-top">
+              <div class="price-head">
+                <h3 class="price-name">Enterprise</h3>
+              </div>
+              <div class="price-amount">
+                <span class="price-num">Custom</span>
+                <span class="price-unit">annual contract</span>
+              </div>
+              <p class="price-desc">For regulated infrastructures requiring isolated runners and dedicated retention.</p>
+            </div>
+            <ul class="price-list">
+              <li class="price-feature">
+                <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                <span>Self-hosted air-gapped indexer</span>
+              </li>
+              <li class="price-feature">
+                <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                <span>SAML SSO and audit log exports</span>
+              </li>
+              <li class="price-feature">
+                <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                <span>Dedicated architecture onboarding</span>
+              </li>
+            </ul>
+            <a class="btn btn--ghost w-full" href="#cta-band">
+              <span>Contact sales</span>
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section faq-section" aria-labelledby="faq-heading">
+      <div class="container">
+        <div class="section-header section-header--center">
+          <h2 id="faq-heading" class="section-title">Frequently asked questions</h2>
+          <p class="section-lead">Direct answers on security, language support, and CI integration.</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary class="faq-summary">
+              <span>Does Tesser store our source code?</span>
+              <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="faq-body">No. Tesser extracts only symbol names, file paths, and dependency edges into an encrypted graph index. Raw file contents remain inside your Git provider or self-hosted runner.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-summary">
+              <span>Which languages and monorepo tools are supported?</span>
+              <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="faq-body">Tesser natively parses TypeScript, JavaScript, Go, Rust, Python, and Protobuf definitions, with workspace resolvers for Turborepo, Nx, Cargo, and Bazel targets.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-summary">
+              <span>How fast does the CI check run on pull requests?</span>
+              <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="faq-body">Incremental AST diffs typically complete in under 8 seconds on standard runners because Tesser re-indexes only modified files and their direct dependents.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-summary">
+              <span>Can we export graph snapshots to internal tooling?</span>
+              <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="faq-body">Yes. Every indexed commit exposes a typed JSON and GraphQL endpoint so platform teams can build custom dashboards or release gates.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="cta-band" class="section final-cta" aria-labelledby="cta-heading">
+      <div class="container final-cta-inner">
+        <div class="mini-cube-scene" aria-hidden="true">
+          <div class="mini-cube">
+            <div class="cube-face cube-face--front"></div>
+            <div class="cube-face cube-face--back"></div>
+            <div class="cube-face cube-face--right"></div>
+            <div class="cube-face cube-face--left"></div>
+            <div class="cube-face cube-face--top"></div>
+            <div class="cube-face cube-face--bottom"></div>
+          </div>
+        </div>
+        <h2 id="cta-heading" class="final-title">Ship with architectural certainty</h2>
+        <p class="section-lead">Index your first repository in minutes and keep every service boundary verifiable.</p>
+        <a class="btn btn--primary" href="#pricing">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          <span>Start trial</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a class="brand" href="#top">
+            <span class="brand-mark" aria-hidden="true">
+              <span class="material-symbols-outlined">deployed_code</span>
+            </span>
+            <span>Tesser</span>
+          </a>
+          <p class="card-copy">Deterministic dependency intelligence for engineering organizations.</p>
+        </div>
+
+        <div class="footer-col">
+          <span class="footer-heading">Platform</span>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="#architecture">Architecture</a></li>
+            <li><a class="footer-link" href="#workflow">Workflow</a></li>
+            <li><a class="footer-link" href="#pricing">Pricing</a></li>
+            <li><a class="footer-link" href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <span class="footer-heading">Legal</span>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="#faq">Security overview</a></li>
+            <li><a class="footer-link" href="#pricing">Terms of service</a></li>
+            <li><a class="footer-link" href="#top">Privacy notice</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Tesser Systems Inc. All rights reserved.</span>
+        <span>Deterministic graph engine</span>
       </div>
     </div>
-  </div>
-</section>
+  </footer>
 
-<section class="section" style="background:var(--bg-secondary)">
-  <div class="container">
-    <div class="section__head">
-      <h2 class="section__title">What teams say</h2>
-    </div>
-    <div class="testimonials">
-      <div class="quote reveal">
-        <p class="quote__text">"Nimbus cut our incident time by half. The on-call rotation finally sleeps."</p>
-        <span class="quote__attr">Mara Chen, Platform Lead, Northwind</span>
-      </div>
-      <div class="quote reveal">
-        <p class="quote__text">"Deployments went from scary to boring. Exactly what we wanted."</p>
-        <span class="quote__attr">Devon Park, CTO, Lumen</span>
-      </div>
-    </div>
-  </div>
-</section>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var toggleBtn = document.getElementById("theme-toggle");
+      var themeIcon = document.getElementById("theme-icon");
 
-<section class="section" id="pricing">
-  <div class="container">
-    <div class="section__head">
-      <h2 class="section__title">Pricing</h2>
-    </div>
-    <div class="pricing">
-      <div class="tier reveal">
-        <h3 class="tier__name">Starter</h3>
-        <div class="tier__price">$0</div>
-        <ul class="tier__list"><li>3 services</li><li>7-day retention</li><li>Community support</li></ul>
-        <button class="btn btn--ghost" type="button">Start free</button>
-      </div>
-      <div class="tier tier--featured reveal">
-        <h3 class="tier__name">Team</h3>
-        <div class="tier__price">$49</div>
-        <ul class="tier__list"><li>Unlimited services</li><li>90-day retention</li><li>Priority support</li></ul>
-        <button class="btn btn--citrine" type="button"><span class="material-symbols-rounded">arrow_forward</span><span class="btn__label">Get started</span><span class="btn__spinner"></span></button>
-      </div>
-      <div class="tier reveal">
-        <h3 class="tier__name">Enterprise</h3>
-        <div class="tier__price">Custom</div>
-        <ul class="tier__list"><li>SSO &amp; SAML</li><li>Unlimited retention</li><li>Dedicated support</li></ul>
-        <button class="btn btn--dark" type="button">Contact sales</button>
-      </div>
-    </div>
-  </div>
-</section>
+      function syncThemeUI(theme) {
+        var isDark = theme === "dark";
+        if (toggleBtn) {
+          toggleBtn.setAttribute("aria-pressed", isDark ? "true" : "false");
+          toggleBtn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+        }
+        if (themeIcon) {
+          themeIcon.textContent = isDark ? "light_mode" : "dark_mode";
+        }
+      }
 
-<section class="section" id="faq">
-  <div class="container">
-    <div class="section__head">
-      <h2 class="section__title">FAQ</h2>
-    </div>
-    <div class="faq">
-      <details class="faq__item">
-        <summary>How long does setup take? <span class="material-symbols-rounded">expand_more</span></summary>
-        <div class="faq__body">Most teams are live in under an hour. Connect your cloud account and Nimbus discovers services automatically.</div>
-      </details>
-      <details class="faq__item">
-        <summary>Can I self-host? <span class="material-symbols-rounded">expand_more</span></summary>
-        <div class="faq__body">Enterprise plans include a self-hosted option with full feature parity.</div>
-      </details>
-      <details class="faq__item">
-        <summary>Is there a free trial? <span class="material-symbols-rounded">expand_more</span></summary>
-        <div class="faq__body">The Starter plan is free forever. Team plans include a 14-day trial with no card required.</div>
-      </details>
-    </div>
-  </div>
-</section>
+      var initialTheme = root.dataset.theme === "dark" ? "dark" : "light";
+      syncThemeUI(initialTheme);
 
-<section class="finalcta">
-  <div class="container">
-    <h2 class="finalcta__title">Ship quieter. Sleep better.</h2>
-    <button class="btn btn--citrine" type="button"><span class="material-symbols-rounded">rocket_launch</span><span class="btn__label">Start free</span><span class="btn__spinner"></span></button>
-  </div>
-</section>
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", function () {
+          var nextTheme = root.dataset.theme === "dark" ? "light" : "dark";
+          root.dataset.theme = nextTheme;
+          try {
+            localStorage.setItem("theme", nextTheme);
+          } catch (e) {}
+          syncThemeUI(nextTheme);
+        });
+      }
+    })();
 
-<footer class="container footer">
-  <span class="footer__copy">© 2026 Nimbus. All rights reserved.</span>
-  <div class="footer__links">
-    <a href="#">Privacy</a><a href="#">Terms</a><a href="#">Status</a>
-  </div>
-  <button class="theme-toggle" id="theme-toggle-2" type="button" aria-pressed="false" aria-label="Switch to dark mode"><span class="material-symbols-rounded">dark_mode</span></button>
-</footer>
+    (function () {
+      var menuBtn = document.getElementById("menu-toggle");
+      var menuIcon = document.getElementById("menu-icon");
+      var mobileNav = document.getElementById("mobile-nav");
+      if (!menuBtn || !mobileNav) return;
 
-<script>
-(function(){
-  const root=document.documentElement;
-  const stored=localStorage.getItem('theme');
-  const prefers=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
-  const theme=stored==='dark'||stored==='light'?stored:prefers;
-  root.dataset.theme=theme;
-  function applyToggle(btn,theme){
-    if(!btn)return;
-    btn.setAttribute('aria-pressed',theme==='dark'?'true':'false');
-    btn.setAttribute('aria-label',theme==='dark'?'Switch to light mode':'Switch to dark mode');
-    const icon=btn.querySelector('.material-symbols-rounded');
-    if(icon)icon.textContent=theme==='dark'?'light_mode':'dark_mode';
-  }
-  const t1=document.getElementById('theme-toggle');
-  const t2=document.getElementById('theme-toggle-2');
-  applyToggle(t1,theme);
-  applyToggle(t2,theme);
-  function flip(){
-    const cur=root.dataset.theme==='dark'?'light':'dark';
-    root.dataset.theme=cur;
-    localStorage.setItem('theme',cur);
-    applyToggle(t1,cur);
-    applyToggle(t2,cur);
-  }
-  if(t1)t1.addEventListener('click',flip);
-  if(t2)t2.addEventListener('click',flip);
+      function setOpen(open) {
+        menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        menuBtn.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+        if (menuIcon) {
+          menuIcon.textContent = open ? "close" : "menu";
+        }
+        mobileNav.hidden = !open;
+      }
 
-  const navToggle=document.getElementById('nav-toggle');
-  const navLinks=document.getElementById('nav-links');
-  if(navToggle&&navLinks){
-    navToggle.addEventListener('click',function(){
-      const open=navLinks.classList.toggle('is-open');
-      navToggle.setAttribute('aria-expanded',open?'true':'false');
-    });
-    navLinks.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){navLinks.classList.remove('is-open');navToggle.setAttribute('aria-expanded','false');});});
-  }
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&navLinks){navLinks.classList.remove('is-open');if(navToggle)navToggle.setAttribute('aria-expanded','false');}});
+      menuBtn.addEventListener("click", function () {
+        var isOpen = menuBtn.getAttribute("aria-expanded") === "true";
+        setOpen(!isOpen);
+      });
 
-  const io=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('is-visible');io.unobserve(e.target);}});},{threshold:0.15});
-  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
-})();
-</script>
+      var links = mobileNav.querySelectorAll("a");
+      for (var i = 0; i < links.length; i += 1) {
+        links[i].addEventListener("click", function () {
+          setOpen(false);
+        });
+      }
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && menuBtn.getAttribute("aria-expanded") === "true") {
+          setOpen(false);
+          menuBtn.focus();
+        }
+      });
+
+      document.addEventListener("click", function (event) {
+        if (
+          menuBtn.getAttribute("aria-expanded") === "true" &&
+          !mobileNav.contains(event.target) &&
+          !menuBtn.contains(event.target)
+        ) {
+          setOpen(false);
+        }
+      });
+    })();
+
+    (function () {
+      if (
+        typeof IntersectionObserver === "undefined" ||
+        (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+      ) {
+        return;
+      }
+
+      var groups = document.querySelectorAll("[data-reveal-group]");
+      if (!groups.length) return;
+
+      var observer = new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i += 1) {
+          if (entries[i].isIntersecting) {
+            var items = entries[i].target.querySelectorAll("[data-reveal]");
+            for (var j = 0; j < items.length; j += 1) {
+              (function (el, delay) {
+                setTimeout(function () {
+                  el.classList.add("is-visible");
+                }, delay);
+              })(items[j], j * 55);
+            }
+            observer.unobserve(entries[i].target);
+          }
+        }
+      }, { threshold: 0.12 });
+
+      for (var k = 0; k < groups.length; k += 1) {
+        var children = groups[k].querySelectorAll("[data-reveal]");
+        for (var m = 0; m < children.length; m += 1) {
+          children[m].classList.add("reveal-ready");
+        }
+        observer.observe(groups[k]);
+      }
+    })();
+  </script>
 </body>
 </html>

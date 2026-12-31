@@ -1,15 +1,75 @@
-// Automated design-brief gates for generated demo pages (Playwright).
+import fs from 'node:fs';
+
+// Automated design-brief + `design` skill gates for generated demo pages (Playwright).
 // Returns a list of human-readable issues; empty list = page passes.
 
 const DESKTOP = { width: 1280, height: 800 };
 const MOBILE = { width: 390, height: 844 };
 
+function stripTokenBlocks(css) {
+  let out = '';
+  let i = 0;
+  const len = css.length;
+  const tokenSel = /^(?:(?::root|html)(?:\[[^\]]+\]|\.[a-zA-Z0-9_-]+|:not\([^)]+\))*|\[data-theme=["']?(?:dark|light)["']?\]|\.(?:dark|light))(?:\s*,\s*(?:(?::root|html)(?:\[[^\]]+\]|\.[a-zA-Z0-9_-]+|:not\([^)]+\))*|\[data-theme=["']?(?:dark|light)["']?\]|\.(?:dark|light)))*\s*\{/;
+  while (i < len) {
+    const rest = css.slice(i);
+    const m = rest.match(tokenSel);
+    if (m && (i === 0 || /[\s};{]/.test(css[i - 1]))) {
+      let depth = 1;
+      i += m[0].length;
+      while (i < len && depth > 0) {
+        if (css[i] === '{') depth++;
+        else if (css[i] === '}') depth--;
+        i++;
+      }
+      continue;
+    }
+    out += css[i++];
+  }
+  // Also allow custom property definitions (--foo: #hex) inside scoped theme blocks
+  return out.replace(/--[a-zA-Z0-9_-]+\s*:\s*[^;}\n]+/g, '');
+}
+
+export function checkDesignSkillStatic(html, opts = {}) {
+  const issues = [];
+  const style = (html.match(/<style[^>]*>([\s\S]*?)<\/style>/gi) || []).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+  const body = (html.match(/<body[\s\S]*<\/body>/i) || [''])[0].replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '');
+  const visibleText = body.replace(/<[^>]+>/g, ' ');
+
+  if (/transition\s*:\s*all\b/i.test(style)) {
+    issues.push('avoid transition: all; list explicit GPU properties (transform, opacity)');
+  }
+  if (/font-size\s*:\s*[^;}\n]*\d(?:\.\d+)?em\b/i.test(style)) {
+    issues.push('use rem/px for font-size, never em font-size');
+  }
+  if (!/tabular-nums/i.test(style)) {
+    issues.push('add font-variant-numeric: tabular-nums for pricing, stats, and tables');
+  }
+  if (!opts.allowGradText && /background-clip\s*:\s*text/i.test(style)) {
+    issues.push('avoid background-clip: text gradient headings; use solid high-contrast ink');
+  }
+  if (!opts.allowSideStripe && /border-(?:left|right)\s*:\s*(?:[2-9]|\d{2,})(?:\.\d+)?px\s+(?:solid|dashed|dotted)\s+(?!transparent)/i.test(style)) {
+    issues.push('avoid 1-sided thick accent border stripes; use full 1px perimeter hairline or subtle tint');
+  }
+  const styleNoUrls = style.replace(/url\(["']?data:[^"')]+["']?\)/gi, 'url()');
+  const styleNoTokens = stripTokenBlocks(styleNoUrls).replace(/@font-face\s*\{[^}]*\}/gi, '').replace(/<svg[\s\S]*?<\/svg>/gi, '');
+  const rawHexes = [...new Set((styleNoTokens.match(/#[0-9a-fA-F]{3,8}\b/g) || []).filter((h) => h.length === 4 || h.length === 5 || h.length === 7 || h.length === 9))];
+  if (rawHexes.length) {
+    issues.push(`raw hex colors found outside :root/[data-theme] token definitions (${rawHexes.slice(0, 6).join(', ')}); move all colors to CSS custom properties`);
+  }
+  if (/\s--\s/.test(visibleText)) {
+    issues.push('remove double-hyphens (--) in visible copy');
+  }
+  return issues;
+}
+
 export async function createQuality(browser) {
   const desk = await browser.newContext({ viewport: DESKTOP, colorScheme: 'light', reducedMotion: 'reduce' });
   const mob = await browser.newContext({ viewport: MOBILE, colorScheme: 'light', reducedMotion: 'reduce', hasTouch: true });
 
-  async function inspect(file) {
-    const issues = [];
+  async function inspect(file, opts = {}) {
+    const rawHtml = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+    const issues = checkDesignSkillStatic(rawHtml, opts);
     const dp = await desk.newPage();
     const errors = [];
     dp.on('pageerror', (e) => errors.push(e.message));
@@ -48,12 +108,37 @@ export async function createQuality(browser) {
             return r.getBoundingClientRect().width > fs * 1.6;
           })
           .map((e) => e.textContent.trim());
+        const header = document.querySelector('header') ?? document.querySelector('nav')?.parentElement ?? null;
+        const mobBtnVisible = header
+          ? [...header.querySelectorAll('button')].some((b) => {
+              if (!vis(b) || b.id === 'theme-toggle') return false;
+              const label = `${b.getAttribute('aria-label') ?? ''} ${b.className ?? ''} ${b.id ?? ''}`;
+              const txt = (b.textContent ?? '').trim().toLowerCase();
+              const isFlyout = /dropdown|flyout|submenu|resources|popover|accordion/i.test(label);
+              const isHamburger = /hamburger|drawer|mobile[-_ ]?menu|nav[-_ ]?toggle|menu[-_ ]?toggle|menu[-_ ]?btn|toggle[-_ ]?menu/i.test(label) || /\b(?:open|close|toggle) (?:navigation )?menu\b/i.test(label) || txt === 'menu' || txt === 'close';
+              return b.hasAttribute('aria-expanded') && !isFlyout && isHamburger;
+            })
+          : false;
+        const headerCtaCount = header
+          ? [...header.querySelectorAll('a, button')].filter((el) => {
+              if (!vis(el) || el.id === 'theme-toggle') return false;
+              if (el.hasAttribute('aria-expanded')) return false;
+              if (/theme|sound|audio|mute/i.test(`${el.id ?? ''} ${el.getAttribute('aria-label') ?? ''}`)) return false;
+              const cs = getComputedStyle(el);
+              const cls = String(el.className ?? '');
+              const bg = cs.backgroundColor;
+              const hasSolidBg = bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent';
+              return (/\bbtn\b|\bcta\b/i.test(cls) || el.tagName === 'BUTTON') && hasSolidBg;
+            }).length
+          : 0;
         return {
           rawIcons: [...new Set(rawIcons)].slice(0, 4),
           firstCta,
           h1: !!h1,
           h1Height: h1 ? h1.getBoundingClientRect().height : 0,
           missingFonts,
+          mobBtnVisible,
+          headerCtaCount,
           year: /20(1\d|2[0-5])\b/.test(document.querySelector('footer')?.innerText ?? ''),
           scrollCue: /\b(scroll down|scroll to explore|scroll for more)\b|^\s*scroll\s*$/im.test(document.body.innerText.slice(0, 1500)),
         };
@@ -63,6 +148,8 @@ export async function createQuality(browser) {
       else if (d.firstCta > DESKTOP.height) issues.push(`the hero CTA ends at ${Math.round(d.firstCta)}px, below the 800px first viewport; shorten the hero (headline max 2-3 lines, smaller display size, less top padding)`);
       if (d.rawIcons.length) issues.push(`icon ligatures render as raw words (${d.rawIcons.join(', ')}); load the exact icon font family via <link> and use its class, or use inline SVG icons`);
       if (d.missingFonts.length) issues.push(`icon classes ${d.missingFonts.join(', ')} are used but their Google Fonts <link> is missing, so raw ligature words show`);
+      if (d.mobBtnVisible) issues.push('mobile menu button visible on desktop (1280px); hide it with display:none at >=768px');
+      if (d.headerCtaCount > 1) issues.push(`header has more than 1 primary CTA button (${d.headerCtaCount} visible); keep max 1 CTA in the desktop header`);
       if (d.year) issues.push('footer copyright year must be 2026');
       if (d.scrollCue) issues.push('remove the scroll cue in the hero');
     } finally {
@@ -112,12 +199,15 @@ export async function createQuality(browser) {
   return { inspect, close: () => Promise.all([desk.close(), mob.close()]) };
 }
 
-// Replace em-dashes in visible copy (models ignore the ban); keeps code/CSS untouched.
+// Replace em-dashes and double-hyphens in visible copy (models ignore the ban); keeps code/CSS variables untouched.
 export function stripEmDashes(html) {
-  const fix = (t) => t.replace(/\s*(—|&mdash;)\s*/g, (m, d, off, str) => (/\d/.test(str[off - 1] ?? '') && /\d/.test(str[off + m.length] ?? '') ? '-' : ', '));
+  const fix = (t) =>
+    t
+      .replace(/\s*(—|&mdash;)\s*/g, (m, d, off, str) => (/\d/.test(str[off - 1] ?? '') && /\d/.test(str[off + m.length] ?? '') ? '-' : ', '))
+      .replace(/\s--\s/g, ', ');
   return html
-    .replace(/<title>([^<]*)<\/title>/i, (m, t) => `<title>${t.replace(/\s*(—|&mdash;)\s*/g, ' - ')}</title>`)
-    .replace(/>([^<>]*?)</g, (m, t) => (/(—|&mdash;)/.test(t) ? `>${fix(t)}<` : m))
+    .replace(/<title>([^<]*)<\/title>/i, (m, t) => `<title>${t.replace(/\s*(—|&mdash;)\s*/g, ' - ').replace(/\s--\s/g, ' - ')}</title>`)
+    .replace(/>([^<>]*?)</g, (m, t) => (/(—|&mdash;|\s--\s)/.test(t) ? `>${fix(t)}<` : m))
     .replace(/(aria-label|alt|title|placeholder)="([^"]*)"/g, (m, a, v) => `${a}="${fix(v)}"`);
 }
 

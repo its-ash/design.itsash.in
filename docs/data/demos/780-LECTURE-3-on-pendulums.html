@@ -1,618 +1,2062 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pendulum Labs - Lecture 3: On Pendulums</title>
-<script>
-(function(){var t=localStorage.getItem("theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t})();
-</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
-<style>
-/* tokens */
-:root{
---primary:#26381f;--secondary:#7a5a34;--bg-primary:#f0f4e8;--bg-secondary:#e8ecd8;
---text-primary:#20301f;--text-secondary:#6a4a2a;--text-success:#1f6b3c;--text-error:#b3261e;
---on-primary:#f0f4e8;--border-default:rgba(32,48,31,.18);--border-success:#1f6b3c;--border-error:#b3261e;
---focus-ring:#7a5a34;--radius-sm:8px;--radius-md:16px;--radius-lg:24px;
---shadow-sm:4px 4px 10px rgba(32,48,31,.12),-4px -4px 10px rgba(254,254,254,.85);
---shadow-md:8px 8px 20px rgba(32,48,31,.16),-6px -6px 16px rgba(254,254,254,.9);
---spacing-gap:1rem;--transition-fast:150ms;--transition-normal:300ms;--ease-standard:cubic-bezier(.4,0,.2,1);
---z-dropdown:100;--z-modal:200;--z-toast:300;
---font-base:'Inter',system-ui,sans-serif;--font-display:'Caveat',cursive;
---swing-duration:1.7s;
-}
-:root[data-theme="dark"]{
---primary:#e8ecd8;--secondary:#a87e4a;--bg-primary:#1a2419;--bg-secondary:#233022;
---text-primary:#f0f4e8;--text-secondary:#d3c9a3;--text-success:#7fd49a;--text-error:#f28b82;
---on-primary:#20301f;--border-default:rgba(240,244,232,.18);--border-success:#7fd49a;--border-error:#f28b82;
---focus-ring:#a87e4a;
---shadow-sm:4px 4px 10px rgba(0,0,0,.4),-3px -3px 8px rgba(240,244,232,.05);
---shadow-md:8px 8px 22px rgba(0,0,0,.5),-4px -4px 12px rgba(240,244,232,.06);
-}
-/* base */
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:5.5rem}
-body{font-family:var(--font-base);background:var(--bg-primary);color:var(--text-primary);line-height:1.6;font-size:1rem;overflow-x:hidden;transition:background var(--transition-normal) var(--ease-standard),color var(--transition-normal) var(--ease-standard)}
-[hidden]{display:none!important}
-img{max-width:100%;display:block}
-h1,h2,h3{font-family:var(--font-display);line-height:1.1;letter-spacing:-.01em;color:var(--text-primary)}
-h1{font-size:clamp(3rem,7vw,5rem)}
-h2{font-size:clamp(2.25rem,4.5vw,3.25rem)}
-h3{font-size:1.75rem}
-a{color:var(--primary);text-decoration:none}
-:root[data-theme="dark"] a{color:var(--text-primary)}
-:focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px;border-radius:var(--radius-sm)}
-.material-symbols-rounded{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;font-size:1.4em;line-height:1;user-select:none}
-.skip-link{position:absolute;left:1rem;top:-4rem;background:var(--primary);color:var(--on-primary);padding:.75rem 1.25rem;border-radius:var(--radius-sm);z-index:var(--z-toast);transition:top var(--transition-fast) var(--ease-standard)}
-.skip-link:focus{top:1rem}
-.container{max-width:1200px;margin:0 auto;padding:0 1.25rem}
-@media(min-width:768px){.container{padding:0 2rem}}
-section{padding:clamp(4rem,8vw,7rem) 0}
-.section-head{max-width:40rem;margin:0 auto 3rem;text-align:center}
-.section-head p{color:var(--text-secondary);margin-top:.75rem;max-width:60ch;margin-left:auto;margin-right:auto}
-.eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--text-secondary)}
-/* buttons */
-.btn{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;min-width:44px;padding:.7rem 1.5rem;border-radius:var(--radius-md);border:1px solid transparent;font-family:var(--font-base);font-size:1rem;font-weight:600;cursor:pointer;transition:filter var(--transition-fast) var(--ease-standard),box-shadow var(--transition-fast) var(--ease-standard),transform var(--transition-fast) var(--ease-standard),background var(--transition-fast) var(--ease-standard);text-align:center}
-.btn:active{transform:scale(.97)}
-.btn:disabled,.btn--disabled{opacity:.5;filter:grayscale(.6);cursor:not-allowed}
-.btn--primary{background:linear-gradient(135deg,#26381f,#20301f);color:#f0f4e8;box-shadow:var(--shadow-sm)}
-:root[data-theme="dark"] .btn--primary{background:linear-gradient(135deg,#f0f4e8,#e8ecd8);color:#20301f}
-.btn--secondary{background:var(--bg-secondary);color:var(--text-primary);border-color:var(--border-default);box-shadow:var(--shadow-sm)}
-.btn--ghost{background:transparent;color:var(--text-primary);border-color:var(--border-default)}
-.btn--danger{background:var(--text-error);color:#fefefe}
-@media(hover:hover) and (pointer:fine){
-.btn--primary:hover,.btn--secondary:hover,.btn--danger:hover{filter:brightness(1.08);box-shadow:var(--shadow-md)}
-.btn--ghost:hover{background:var(--bg-secondary)}
-}
-.btn--chip{padding:.5rem 1.1rem;min-height:44px;border-radius:999px;background:var(--bg-secondary);color:var(--text-primary);border:1px solid var(--border-default);box-shadow:var(--shadow-sm);font-size:.9rem}
-.btn--chip[aria-pressed="true"]{background:linear-gradient(135deg,#26381f,#20301f);color:#f0f4e8;border-color:transparent}
-:root[data-theme="dark"] .btn--chip[aria-pressed="true"]{background:linear-gradient(135deg,#f0f4e8,#e8ecd8);color:#20301f}
-.btn--loading{pointer-events:none}
-.btn__spinner{width:1.1em;height:1.1em;border:2.5px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite;flex:none}
-@keyframes spin{to{transform:rotate(360deg)}}
-.btn--success{background:var(--text-success)!important;color:#fefefe!important}
-.btn--error{background:var(--text-error)!important;color:#fefefe!important}
-/* header */
-.header{position:sticky;top:0;z-index:var(--z-dropdown);background:var(--bg-primary);border-bottom:1px solid var(--border-default)}
-.header__inner{display:flex;align-items:center;justify-content:space-between;height:68px;gap:1rem}
-.brand{display:flex;align-items:center;gap:.6rem;font-family:var(--font-display);font-size:1.5rem;font-weight:700;color:var(--text-primary)}
-.brand .material-symbols-rounded{color:var(--secondary);font-size:1.6rem}
-.nav__list{display:flex;align-items:center;gap:1.5rem;list-style:none}
-.nav__list a{font-weight:500;font-size:.95rem;color:var(--text-primary);padding:.4rem .2rem;border-radius:var(--radius-sm)}
-@media(hover:hover) and (pointer:fine){.nav__list a:hover{color:var(--secondary)}}
-.header__actions{display:flex;align-items:center;gap:.5rem}
-.icon-btn{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:var(--radius-md);border:1px solid var(--border-default);background:var(--bg-secondary);color:var(--text-primary);cursor:pointer;box-shadow:var(--shadow-sm);transition:transform var(--transition-fast) var(--ease-standard),box-shadow var(--transition-fast) var(--ease-standard)}
-.icon-btn:active{transform:scale(.95)}
-#menu-toggle{display:none}
-@media(max-width:860px){
-#menu-toggle{display:flex}
-.nav{position:absolute;top:68px;left:0;right:0;background:var(--bg-primary);border-bottom:1px solid var(--border-default);padding:1rem 1.25rem 1.5rem;transform:translateY(-8px);opacity:0;pointer-events:none;transition:opacity var(--transition-fast) var(--ease-standard),transform var(--transition-fast) var(--ease-standard)}
-.nav--open{transform:translateY(0);opacity:1;pointer-events:auto}
-.nav__list{flex-direction:column;align-items:stretch;gap:.25rem}
-.nav__list a{display:block;padding:.75rem .5rem}
-}
-/* hero */
-.hero{position:relative;padding-top:clamp(3rem,6vw,5rem);background:radial-gradient(ellipse 70% 55% at 70% 20%,rgba(122,90,52,.10),transparent 65%),radial-gradient(ellipse 55% 45% at 15% 80%,rgba(38,56,31,.08),transparent 60%),var(--bg-primary)}
-.hero__grid{display:flex;align-items:center;gap:clamp(2rem,5vw,4.5rem);flex-wrap:wrap}
-.hero__copy{flex:1 1 22rem}
-.hero__copy h1{margin:.6rem 0 .8rem}
-.hero__tagline{font-size:1.1rem;color:var(--text-secondary);max-width:34rem;margin-bottom:1.75rem}
-.hero__ctas{display:flex;align-items:center;gap:.9rem;flex-wrap:wrap}
-.hero__lab{flex:1 1 20rem;display:flex;justify-content:center}
-/* pendulum */
-.lab-card{background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);padding:1.75rem 2rem 1.5rem;display:flex;flex-direction:column;align-items:center;gap:1.1rem;width:min(100%,24rem)}
-.lab-card__title{font-family:var(--font-display);font-size:1.4rem;color:var(--text-secondary)}
-.pendulum{position:relative;height:19rem;width:100%;display:flex;justify-content:center;cursor:pointer;border-radius:var(--radius-md)}
-.pendulum__pivot{position:absolute;top:.6rem;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:var(--secondary);box-shadow:inset -2px -2px 3px rgba(0,0,0,.35),inset 2px 2px 3px rgba(254,254,254,.4);z-index:2}
-.pendulum__rod{position:absolute;top:calc(.6rem + 7px);left:50%;width:4px;margin-left:-2px;height:12rem;background:linear-gradient(90deg,rgba(32,48,31,.7),rgba(32,48,31,.35),rgba(32,48,31,.7));border-radius:2px;transform-origin:top center;animation:swing var(--swing-duration) ease-in-out infinite alternate;animation-play-state:paused;transition:height var(--transition-normal) var(--ease-standard)}
-:root[data-theme="dark"] .pendulum__rod{background:linear-gradient(90deg,rgba(240,244,232,.75),rgba(240,244,232,.4),rgba(240,244,232,.75))}
-.pendulum--running .pendulum__rod{animation-play-state:running}
-.pendulum__bob{position:absolute;bottom:-1.6rem;left:50%;transform:translateX(-50%);width:3.2rem;height:3.2rem;border-radius:50%;background:radial-gradient(circle at 32% 28%,#d9b06a,#7a5a34 55%,#4a3319);box-shadow:0 8px 14px rgba(32,48,31,.35)}
-.pendulum--short .pendulum__rod{height:8.5rem;--swing-duration:1.2s}
-.pendulum--medium .pendulum__rod{height:12rem;--swing-duration:1.7s}
-.pendulum--long .pendulum__rod{height:15.5rem;--swing-duration:2.4s}
-@keyframes swing{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
-.pendulum__formula{font-family:var(--font-display);font-size:1.35rem;color:var(--text-secondary)}
-.lab-card__controls{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;justify-content:center}
-/* features */
-.features__grid{display:flex;align-items:stretch;gap:var(--spacing-gap);flex-wrap:wrap}
-.card{flex:1 1 16rem;background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);padding:1.75rem;display:flex;flex-direction:column;align-items:flex-start;gap:.8rem;transition:transform var(--transition-fast) var(--ease-standard),box-shadow var(--transition-fast) var(--ease-standard)}
-@media(hover:hover) and (pointer:fine){.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}}
-.card:focus-within{border-color:var(--focus-ring)}
-.card__icon{display:flex;align-items:center;justify-content:center;width:3rem;height:3rem;border-radius:var(--radius-md);background:var(--bg-primary);color:var(--secondary);box-shadow:var(--shadow-sm)}
-.card p{color:var(--text-secondary);font-size:.97rem}
-.card__note{font-family:var(--font-display);font-size:1.25rem;color:var(--secondary)}
-/* steps */
-.steps{background:var(--bg-secondary);border-top:1px solid var(--border-default);border-bottom:1px solid var(--border-default)}
-.steps__list{display:flex;align-items:stretch;gap:var(--spacing-gap);flex-wrap:wrap;list-style:none;counter-reset:step}
-.step{flex:1 1 15rem;display:flex;flex-direction:column;align-items:flex-start;gap:.7rem;padding:1.5rem;border-left:3px solid var(--secondary);background:var(--bg-primary);border-radius:var(--radius-md);box-shadow:var(--shadow-sm)}
-.step__num{font-family:var(--font-display);font-size:2.2rem;font-weight:700;color:var(--secondary);line-height:1}
-.step h3{font-size:1.5rem}
-.step p{color:var(--text-secondary);font-size:.95rem}
-/* testimonials */
-.quotes__grid{display:flex;align-items:stretch;gap:var(--spacing-gap);flex-wrap:wrap}
-.quote-card{flex:1 1 17rem}
-.quote-card blockquote{font-size:1rem;color:var(--text-primary)}
-.quote-card blockquote::before{content:"\201C";font-family:var(--font-display);font-size:2.4rem;color:var(--secondary);display:block;line-height:.4;margin-bottom:.4rem}
-.quote-card figcaption{display:flex;align-items:center;gap:.75rem;margin-top:auto;padding-top:1rem}
-.avatar{display:flex;align-items:center;justify-content:center;width:2.75rem;height:2.75rem;border-radius:50%;background:linear-gradient(135deg,#26381f,#20301f);color:#f0f4e8;font-weight:700;font-size:.85rem;flex:none}
-:root[data-theme="dark"] .avatar{background:linear-gradient(135deg,#f0f4e8,#e8ecd8);color:#20301f}
-.quote-card figcaption strong{display:block;font-size:.92rem}
-.quote-card figcaption span{font-size:.82rem;color:var(--text-secondary)}
-.card--skeleton{min-height:14rem;position:relative;overflow:hidden}
-.card--skeleton::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(254,254,254,.5) 50%,transparent 70%);animation:shimmer 1.4s linear infinite}
-:root[data-theme="dark"] .card--skeleton::after{background:linear-gradient(100deg,transparent 30%,rgba(240,244,232,.08) 50%,transparent 70%)}
-.skel{border-radius:var(--radius-sm);background:rgba(32,48,31,.10);width:100%}
-:root[data-theme="dark"] .skel{background:rgba(240,244,232,.10)}
-@keyframes shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
-.card--empty{align-items:center;justify-content:center;text-align:center;gap:.5rem}
-.empty-state__icon{font-size:2.4rem;color:var(--secondary)}
-/* pricing */
-.pricing{background:var(--bg-secondary);border-top:1px solid var(--border-default);border-bottom:1px solid var(--border-default)}
-.pricing__grid{display:flex;align-items:stretch;gap:var(--spacing-gap);flex-wrap:wrap}
-.pricing-card{flex:1 1 16rem;position:relative}
-.pricing-card--featured{border:2px solid var(--secondary);transform:translateY(-6px);box-shadow:var(--shadow-md)}
-:root[data-theme="dark"] .pricing-card--featured{border-color:var(--secondary)}
-@media(max-width:720px){.pricing-card--featured{transform:none}}
-.badge{position:absolute;top:-.9rem;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#7a5a34,#6a4a2a);color:#fefefe;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.35rem 1rem;border-radius:999px;white-space:nowrap}
-.price{font-family:var(--font-display);font-size:2.8rem;font-weight:700;color:var(--text-primary);line-height:1}
-.price small{font-family:var(--font-base);font-size:.85rem;font-weight:500;color:var(--text-secondary)}
-.pricing-card ul{list-style:none;display:flex;flex-direction:column;align-items:flex-start;gap:.55rem;margin:.5rem 0 1.25rem}
-.pricing-card li{display:flex;align-items:center;gap:.5rem;font-size:.93rem;color:var(--text-primary)}
-.pricing-card li .material-symbols-rounded{color:var(--text-success);font-size:1.15rem}
-.pricing-card .btn{margin-top:auto;width:100%}
-/* faq */
-.faq__list{max-width:44rem;margin:0 auto;display:flex;flex-direction:column;align-items:stretch;gap:.75rem}
-.faq__item{background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-md);box-shadow:var(--shadow-sm);overflow:hidden}
-.faq__trigger{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;min-height:44px;padding:1.1rem 1.25rem;background:none;border:none;font-family:var(--font-base);font-size:1rem;font-weight:600;color:var(--text-primary);cursor:pointer;text-align:left}
-.faq__trigger .material-symbols-rounded{transition:transform var(--transition-normal) var(--ease-standard);color:var(--secondary);flex:none}
-.faq__trigger[aria-expanded="true"] .material-symbols-rounded{transform:rotate(180deg)}
-.faq__panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--transition-normal) var(--ease-standard)}
-.faq__panel--open{grid-template-rows:1fr}
-.faq__panel-inner{overflow:hidden}
-.faq__panel p{padding:0 1.25rem 1.2rem;color:var(--text-secondary);font-size:.95rem}
-/* cta */
-.cta-band{background:linear-gradient(135deg,#26381f,#20301f);border-radius:var(--radius-lg);padding:clamp(2.5rem,5vw,4rem);display:flex;flex-direction:column;align-items:center;text-align:center;gap:1.25rem;box-shadow:var(--shadow-md)}
-.cta-band h2{color:#f0f4e8}
-.cta-band p{color:#d3c9a3;max-width:36rem}
-.input-group{display:flex;flex-direction:column;align-items:stretch;gap:.5rem;width:min(100%,30rem);text-align:left}
-.input-group label{font-weight:600;font-size:.92rem;color:#f0f4e8}
-.input-group__row{display:flex;align-items:stretch;gap:.6rem;flex-wrap:wrap}
-.input-group input{flex:1 1 14rem;min-height:48px;padding:.7rem 1rem;border-radius:var(--radius-md);border:2px solid rgba(240,244,232,.35);background:rgba(240,244,232,.08);color:#f0f4e8;font-family:var(--font-base);font-size:1rem;transition:border-color var(--transition-fast) var(--ease-standard),box-shadow var(--transition-fast) var(--ease-standard)}
-.input-group input::placeholder{color:rgba(240,244,232,.55)}
-.input-group input:focus{outline:none;border-color:#a87e4a;box-shadow:0 0 0 3px rgba(168,126,74,.4)}
-.input-group input[aria-invalid="true"]{border-color:#f28b82}
-.input-group--valid input{border-color:#7fd49a}
-.input-group__helper{font-size:.82rem;color:rgba(240,244,232,.7)}
-.input-group__feedback{display:flex;align-items:center;gap:.4rem;font-size:.88rem;min-height:1.4rem}
-.input-group__feedback--error{color:#f28b82}
-.input-group__feedback--success{color:#7fd49a}
-/* footer */
-.footer{border-top:1px solid var(--border-default);padding:3.5rem 0 2rem;background:var(--bg-secondary)}
-.footer__grid{display:flex;align-items:flex-start;gap:2.5rem;flex-wrap:wrap}
-.footer__brand{flex:2 1 16rem;display:flex;flex-direction:column;align-items:flex-start;gap:.75rem}
-.footer__brand p{color:var(--text-secondary);font-size:.92rem;max-width:26rem}
-.footer__col{flex:1 1 9rem;display:flex;flex-direction:column;align-items:flex-start;gap:.55rem}
-.footer__col h4{font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-secondary);margin-bottom:.25rem}
-.footer__col a{font-size:.92rem;color:var(--text-primary)}
-@media(hover:hover) and (pointer:fine){.footer__col a:hover{color:var(--secondary)}}
-.footer__bottom{margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--border-default);display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.85rem;color:var(--text-secondary)}
-/* modal */
-.modal{position:fixed;inset:0;z-index:var(--z-modal);display:flex;align-items:center;justify-content:center;padding:1.25rem;background:rgba(26,36,25,.55);opacity:0;pointer-events:none;transition:opacity var(--transition-normal) var(--ease-standard)}
-.modal--open{opacity:1;pointer-events:auto}
-.modal__dialog{background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);width:min(100%,30rem);padding:2rem;display:flex;flex-direction:column;align-items:flex-start;gap:1rem;transform:translateY(14px) scale(.97);transition:transform var(--transition-normal) var(--ease-standard)}
-.modal--open .modal__dialog{transform:translateY(0) scale(1)}
-.modal__head{display:flex;align-items:center;justify-content:space-between;width:100%;gap:1rem}
-.modal__demo{width:100%;background:var(--bg-primary);border:1px solid var(--border-default);border-radius:var(--radius-md);padding:1.25rem;display:flex;flex-direction:column;align-items:flex-start;gap:.6rem}
-.modal__demo-row{display:flex;align-items:center;gap:.6rem;font-size:.92rem;color:var(--text-primary)}
-.modal__demo-row .material-symbols-rounded{color:var(--secondary)}
-.modal--loading .modal__body{opacity:.4;pointer-events:none}
-/* reveal */
-.reveal{opacity:0;transform:translateY(18px)}
-.reveal--in{opacity:1;transform:none;transition:opacity .5s var(--ease-standard),transform .5s var(--ease-standard)}
-/* reduced motion */
-@media(prefers-reduced-motion:reduce){
-html{scroll-behavior:auto}
-*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-.pendulum__rod{animation:none;transform:rotate(-10deg)}
-.reveal{opacity:1;transform:none}
-}
-@media(prefers-reduced-transparency:reduce){.modal{background:rgba(26,36,25,.92)}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pendulum Labs: Lecture 3 on Pendulums</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = (saved === 'dark' || saved === 'light') ? saved : (prefersDark ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+  <style>
+    @layer tokens, base, layout, components, sections, states, utilities;
+
+    @layer tokens {
+      :root {
+        color-scheme: light;
+        --primary: #26381f;
+        --primary-deep: #20301f;
+        --on-primary: #f0f4e8;
+        --secondary: #7a5a34;
+        --on-secondary: #fefefe;
+        --bg-primary: #f0f4e8;
+        --bg-secondary: #e8ecd8;
+        --bg-elevated: #f6f8ef;
+        --bg-accent-tint: #dde4ce;
+        --bg-input: #fefefe;
+        --text-primary: #20301f;
+        --text-secondary: #6a4a2a;
+        --text-muted: #43543d;
+        --text-success: #1f6b3c;
+        --text-error: #b3261e;
+        --border-default: rgba(32, 48, 31, 0.18);
+        --border-strong: rgba(32, 48, 31, 0.34);
+        --border-success: #1f6b3c;
+        --border-error: #b3261e;
+        --focus-ring: #7a5a34;
+        --shadow-sm: -3px -3px 8px rgba(254, 254, 254, 0.85), 4px 4px 10px rgba(32, 48, 31, 0.12);
+        --shadow-md: -4px -4px 12px rgba(254, 254, 254, 0.88), 8px 8px 20px rgba(32, 48, 31, 0.16);
+        --grad-primary: linear-gradient(135deg, #26381f, #20301f);
+        --grad-hero: radial-gradient(circle at 75% 28%, rgba(122, 90, 52, 0.12), transparent 54%), radial-gradient(circle at 18% 20%, rgba(254, 254, 254, 0.65), transparent 55%);
+        --grad-bob: radial-gradient(circle at 34% 30%, #c8a26d, #7a5a34 66%, #553c1e 100%);
+        --grad-cta-band: linear-gradient(135deg, #20301f 0%, #26381f 62%, #2f4527 100%);
+        --on-cta-band: #f0f4e8;
+        --on-cta-band-muted: #d3c9a3;
+        --cta-btn-bg: #f0f4e8;
+        --cta-btn-text: #20301f;
+        --badge-bg: rgba(122, 90, 52, 0.14);
+        --badge-text: #593c1e;
+        --danger-bg: #b3261e;
+        --on-danger: #fefefe;
+        --backdrop: rgba(32, 48, 31, 0.48);
+        --skeleton-base: rgba(32, 48, 31, 0.08);
+        --skeleton-shine: rgba(254, 254, 254, 0.55);
+        --nav-backdrop: rgba(240, 244, 232, 0.94);
+        --chalk-grid-line: rgba(32, 48, 31, 0.06);
+        --protractor-border: rgba(122, 90, 52, 0.34);
+
+        --font-display: 'Caveat', cursive, sans-serif;
+        --font-base: 'Inter', system-ui, -apple-system, sans-serif;
+        --radius-sm: 8px;
+        --radius-md: 16px;
+        --radius-lg: 24px;
+        --radius-pill: 999px;
+        --spacing-gap: 1rem;
+        --transition-fast: 150ms;
+        --transition-normal: 260ms;
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+        --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+        --z-header: 90;
+        --z-dropdown: 100;
+        --z-modal: 200;
+        --z-toast: 300;
+        --swing-duration: 1.7s;
+        --rod-height: 148px;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          color-scheme: dark;
+          --primary: #e8ecd8;
+          --primary-deep: #d8dec4;
+          --on-primary: #1a2419;
+          --secondary: #a87e4a;
+          --on-secondary: #1a2419;
+          --bg-primary: #1a2419;
+          --bg-secondary: #233022;
+          --bg-elevated: #2b3b2a;
+          --bg-accent-tint: #2a3a29;
+          --bg-input: #161f15;
+          --text-primary: #f0f4e8;
+          --text-secondary: #d3c9a3;
+          --text-muted: #b7c2ae;
+          --text-success: #7fd49a;
+          --text-error: #f28b82;
+          --border-default: rgba(240, 244, 232, 0.18);
+          --border-strong: rgba(240, 244, 232, 0.34);
+          --border-success: #7fd49a;
+          --border-error: #f28b82;
+          --focus-ring: #a87e4a;
+          --shadow-sm: -2px -2px 6px rgba(240, 244, 232, 0.04), 4px 6px 14px rgba(10, 15, 10, 0.45);
+          --shadow-md: -3px -3px 10px rgba(240, 244, 232, 0.05), 8px 12px 24px rgba(10, 15, 10, 0.55);
+          --grad-primary: linear-gradient(135deg, #f0f4e8, #d8dec4);
+          --grad-hero: radial-gradient(circle at 75% 28%, rgba(168, 126, 74, 0.14), transparent 54%), radial-gradient(circle at 18% 20%, rgba(240, 244, 232, 0.06), transparent 55%);
+          --grad-bob: radial-gradient(circle at 34% 30%, #e1bc84, #a87e4a 66%, #75532b 100%);
+          --grad-cta-band: linear-gradient(135deg, #233022 0%, #2c3d2a 62%, #344932 100%);
+          --on-cta-band: #f0f4e8;
+          --on-cta-band-muted: #d3c9a3;
+          --cta-btn-bg: #f0f4e8;
+          --cta-btn-text: #1a2419;
+          --badge-bg: rgba(168, 126, 74, 0.22);
+          --badge-text: #f0dfb8;
+          --danger-bg: #d9534f;
+          --on-danger: #1a2419;
+          --backdrop: rgba(10, 15, 10, 0.72);
+          --skeleton-base: rgba(240, 244, 232, 0.08);
+          --skeleton-shine: rgba(240, 244, 232, 0.16);
+          --nav-backdrop: rgba(26, 36, 25, 0.94);
+          --chalk-grid-line: rgba(240, 244, 232, 0.06);
+          --protractor-border: rgba(168, 126, 74, 0.36);
+        }
+      }
+
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --primary: #e8ecd8;
+        --primary-deep: #d8dec4;
+        --on-primary: #1a2419;
+        --secondary: #a87e4a;
+        --on-secondary: #1a2419;
+        --bg-primary: #1a2419;
+        --bg-secondary: #233022;
+        --bg-elevated: #2b3b2a;
+        --bg-accent-tint: #2a3a29;
+        --bg-input: #161f15;
+        --text-primary: #f0f4e8;
+        --text-secondary: #d3c9a3;
+        --text-muted: #b7c2ae;
+        --text-success: #7fd49a;
+        --text-error: #f28b82;
+        --border-default: rgba(240, 244, 232, 0.18);
+        --border-strong: rgba(240, 244, 232, 0.34);
+        --border-success: #7fd49a;
+        --border-error: #f28b82;
+        --focus-ring: #a87e4a;
+        --shadow-sm: -2px -2px 6px rgba(240, 244, 232, 0.04), 4px 6px 14px rgba(10, 15, 10, 0.45);
+        --shadow-md: -3px -3px 10px rgba(240, 244, 232, 0.05), 8px 12px 24px rgba(10, 15, 10, 0.55);
+        --grad-primary: linear-gradient(135deg, #f0f4e8, #d8dec4);
+        --grad-hero: radial-gradient(circle at 75% 28%, rgba(168, 126, 74, 0.14), transparent 54%), radial-gradient(circle at 18% 20%, rgba(240, 244, 232, 0.06), transparent 55%);
+        --grad-bob: radial-gradient(circle at 34% 30%, #e1bc84, #a87e4a 66%, #75532b 100%);
+        --grad-cta-band: linear-gradient(135deg, #233022 0%, #2c3d2a 62%, #344932 100%);
+        --on-cta-band: #f0f4e8;
+        --on-cta-band-muted: #d3c9a3;
+        --cta-btn-bg: #f0f4e8;
+        --cta-btn-text: #1a2419;
+        --badge-bg: rgba(168, 126, 74, 0.22);
+        --badge-text: #f0dfb8;
+        --danger-bg: #d9534f;
+        --on-danger: #1a2419;
+        --backdrop: rgba(10, 15, 10, 0.72);
+        --skeleton-base: rgba(240, 244, 232, 0.08);
+        --skeleton-shine: rgba(240, 244, 232, 0.16);
+        --nav-backdrop: rgba(26, 36, 25, 0.94);
+        --chalk-grid-line: rgba(240, 244, 232, 0.06);
+        --protractor-border: rgba(168, 126, 74, 0.36);
+      }
+    }
+
+    @layer base {
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        overflow-x: hidden;
+        max-width: 100%;
+      }
+
+      body {
+        margin: 0;
+        overflow-x: hidden;
+        max-width: 100%;
+        font-family: var(--font-base);
+        font-size: 1rem;
+        line-height: 1.6;
+        color: var(--text-primary);
+        background-color: var(--bg-primary);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      img, svg, pre, code {
+        max-width: 100%;
+      }
+
+      h1, h2, h3, h4, p, ul, ol, figure, blockquote {
+        margin: 0;
+      }
+
+      h1, h2, .chalk-display {
+        font-family: var(--font-display);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.08;
+        color: var(--text-primary);
+      }
+
+      h3 {
+        font-weight: 600;
+        font-size: 1.25rem;
+        line-height: 1.3;
+        color: var(--text-primary);
+      }
+
+      a {
+        color: inherit;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--focus-ring);
+        outline-offset: 2px;
+      }
+
+      .material-symbols-rounded {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        font-size: 1.25rem;
+        line-height: 1;
+        user-select: none;
+        flex-shrink: 0;
+      }
+
+      .tabular {
+        font-variant-numeric: tabular-nums;
+      }
+    }
+
+    @layer layout {
+      .container {
+        width: 100%;
+        max-width: 1200px;
+        margin-inline: auto;
+        padding-inline: 1.25rem;
+      }
+
+      @media (min-width: 768px) {
+        .container {
+          padding-inline: 2rem;
+        }
+      }
+
+      .section {
+        padding-block: clamp(3.5rem, 7vw, 5.5rem);
+        scroll-margin-top: 72px;
+      }
+
+      .section__header {
+        max-width: 40rem;
+        margin-bottom: 2.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .section__title {
+        font-size: clamp(2rem, 4vw, 2.875rem);
+      }
+
+      .section__lead {
+        color: var(--text-muted);
+        font-size: 1.0625rem;
+        max-width: 58ch;
+      }
+
+      .eyebrow {
+        display: inline-block;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+      }
+    }
+
+    @layer components {
+      .skip-link {
+        position: absolute;
+        left: 1rem;
+        top: -4rem;
+        z-index: var(--z-toast);
+        background: var(--grad-primary);
+        color: var(--on-primary);
+        padding: 0.625rem 1rem;
+        border-radius: var(--radius-sm);
+        font-weight: 600;
+        text-decoration: none;
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .skip-link:focus {
+        top: 1rem;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0.625rem 1.25rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid transparent;
+        font-family: var(--font-base);
+        font-size: 0.9375rem;
+        font-weight: 600;
+        line-height: 1.2;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+      }
+
+      .btn:active:not([disabled]) {
+        transform: scale(0.98);
+      }
+
+      .btn[disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .btn--primary {
+        background: var(--grad-primary);
+        color: var(--on-primary);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .btn--secondary {
+        background-color: var(--bg-secondary);
+        color: var(--text-primary);
+        border-color: var(--border-strong);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .btn--ghost {
+        background-color: transparent;
+        color: var(--text-primary);
+        border-color: var(--border-default);
+      }
+
+      .btn--danger {
+        background-color: var(--danger-bg);
+        color: var(--on-danger);
+      }
+
+      .btn--cta {
+        background-color: var(--cta-btn-bg);
+        color: var(--cta-btn-text);
+        border-color: transparent;
+      }
+
+      .btn--chip {
+        min-height: 44px;
+        padding: 0.5rem 0.875rem;
+        font-size: 0.875rem;
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+        border-color: var(--border-default);
+        border-radius: var(--radius-pill);
+      }
+
+      .btn--chip[aria-pressed="true"] {
+        background: var(--grad-primary);
+        color: var(--on-primary);
+        border-color: transparent;
+      }
+
+      .btn--loading {
+        pointer-events: none;
+        opacity: 0.85;
+      }
+
+      .btn__spinner {
+        width: 1rem;
+        height: 1rem;
+        border-radius: 50%;
+        border: 2px solid currentColor;
+        border-top-color: transparent;
+        animation: spin 0.7s linear infinite;
+      }
+
+      .btn--success {
+        background-color: var(--text-success);
+        color: var(--on-secondary);
+        border-color: var(--border-success);
+      }
+
+      .btn--error {
+        background-color: var(--danger-bg);
+        color: var(--on-danger);
+        border-color: var(--border-error);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .btn:hover:not([disabled]) {
+          transform: translateY(-1px);
+          opacity: 0.94;
+        }
+      }
+
+      .card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        min-width: 0;
+        padding: 1.5rem;
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-sm);
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .card:focus-within {
+        border-color: var(--focus-ring);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .card--interactive:hover {
+          transform: translateY(-2px);
+        }
+      }
+
+      .card--skeleton {
+        min-height: 184px;
+        justify-content: space-between;
+      }
+
+      .skeleton-line {
+        height: 0.875rem;
+        border-radius: var(--radius-sm);
+        background: linear-gradient(90deg, var(--skeleton-base) 25%, var(--skeleton-shine) 50%, var(--skeleton-base) 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.4s ease-in-out infinite;
+      }
+
+      .skeleton-line--short {
+        width: 55%;
+      }
+
+      .skeleton-line--med {
+        width: 82%;
+      }
+
+      .card--empty {
+        align-items: flex-start;
+        justify-content: center;
+        grid-column: 1 / -1;
+        padding: 2rem;
+      }
+
+      .empty-state__icon {
+        font-size: 2rem;
+        color: var(--text-secondary);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        align-self: flex-start;
+        padding: 0.25rem 0.625rem;
+        border-radius: var(--radius-pill);
+        background-color: var(--badge-bg);
+        color: var(--badge-text);
+        font-size: 0.75rem;
+        font-weight: 600;
+        border: 1px solid var(--border-default);
+      }
+
+      .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        width: 100%;
+      }
+
+      .input-group__label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--on-cta-band);
+      }
+
+      .input-group__row {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        align-items: stretch;
+      }
+
+      @media (min-width: 640px) {
+        .input-group__row {
+          flex-direction: row;
+          align-items: flex-start;
+        }
+      }
+
+      .input-group__control {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 44px;
+        padding: 0.625rem 0.875rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-strong);
+        background-color: var(--bg-input);
+        color: var(--text-primary);
+        font-family: var(--font-base);
+        font-size: 1rem;
+      }
+
+      .input-group__control::placeholder {
+        color: var(--text-muted);
+      }
+
+      .input-group--invalid .input-group__control {
+        border-color: var(--border-error);
+      }
+
+      .input-group--valid .input-group__control {
+        border-color: var(--border-success);
+      }
+
+      .input-feedback {
+        min-height: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--on-cta-band-muted);
+      }
+
+      .input-feedback--error {
+        color: var(--text-error);
+        background-color: var(--bg-input);
+        padding: 0.25rem 0.625rem;
+        border-radius: var(--radius-sm);
+        align-self: flex-start;
+      }
+
+      .input-feedback--success {
+        color: var(--text-success);
+        background-color: var(--bg-input);
+        padding: 0.25rem 0.625rem;
+        border-radius: var(--radius-sm);
+        align-self: flex-start;
+      }
+    }
+
+    @layer sections {
+      /* Header */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: var(--z-header);
+        width: 100%;
+        border-radius: 0;
+        background-color: var(--nav-backdrop);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .site-header__inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 68px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.625rem;
+        text-decoration: none;
+        min-width: 0;
+      }
+
+      .brand__mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: var(--radius-sm);
+        background: var(--grad-primary);
+        color: var(--on-primary);
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .brand__text {
+        font-family: var(--font-display);
+        font-size: 1.5rem;
+        font-weight: 700;
+        white-space: nowrap;
+        color: var(--text-primary);
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .site-nav {
+        display: flex;
+        align-items: center;
+      }
+
+      .nav__toggle {
+        display: inline-flex;
+        padding: 0.5rem;
+      }
+
+      .nav__panel {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: var(--z-dropdown);
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.5rem;
+        padding: 1rem 1.25rem 1.25rem;
+        background-color: var(--bg-primary);
+        border-bottom: 1px solid var(--border-default);
+        box-shadow: var(--shadow-md);
+      }
+
+      .nav__panel.is-open {
+        display: flex;
+      }
+
+      .nav__link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0.5rem 0.75rem;
+        border-radius: var(--radius-sm);
+        text-decoration: none;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: var(--text-primary);
+        transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .nav__link:hover {
+          background-color: var(--bg-secondary);
+        }
+      }
+
+      .theme-toggle {
+        padding: 0.5rem;
+      }
+
+      @media (min-width: 768px) {
+        .nav__toggle {
+          display: none;
+        }
+
+        .nav__panel {
+          display: flex;
+          position: static;
+          flex-direction: row;
+          align-items: center;
+          gap: 0.375rem;
+          padding: 0;
+          background-color: transparent;
+          border-bottom: 0;
+          box-shadow: none;
+        }
+
+        .nav__cta {
+          margin-left: 0.5rem;
+        }
+      }
+
+      /* Hero */
+      .hero {
+        background-image: var(--grad-hero);
+        padding-block: clamp(2.25rem, 5vw, 4rem);
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .hero__grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+        align-items: center;
+      }
+
+      @media (min-width: 768px) {
+        .hero__grid {
+          grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+          gap: 2.5rem;
+        }
+      }
+
+      .hero__content {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.125rem;
+        min-width: 0;
+      }
+
+      .hero__title {
+        font-size: clamp(2.875rem, 6vw, 4.25rem);
+        line-height: 1.02;
+      }
+
+      .hero__subtitle {
+        font-size: 1.125rem;
+        color: var(--text-muted);
+        max-width: 46ch;
+      }
+
+      .hero__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        padding-top: 0.25rem;
+      }
+
+      /* Interactive Pendulum Apparatus */
+      .pendulum-lab {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-md);
+        overflow: hidden;
+      }
+
+      .pendulum {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        height: 248px;
+        background-color: var(--bg-elevated);
+        background-image: linear-gradient(to right, var(--chalk-grid-line) 1px, transparent 1px), linear-gradient(to bottom, var(--chalk-grid-line) 1px, transparent 1px);
+        background-size: 24px 24px;
+        cursor: pointer;
+        overflow: hidden;
+      }
+
+      .pendulum__protractor {
+        position: absolute;
+        top: 16px;
+        left: 50%;
+        width: 156px;
+        height: 78px;
+        transform: translateX(-50%);
+        border: 1px dashed var(--protractor-border);
+        border-top: 0;
+        border-radius: 0 0 156px 156px;
+        pointer-events: none;
+      }
+
+      .pendulum__pivot {
+        position: relative;
+        z-index: 2;
+        width: 14px;
+        height: 14px;
+        margin-top: 14px;
+        border-radius: 50%;
+        background-color: var(--text-primary);
+        border: 2px solid var(--secondary);
+      }
+
+      .pendulum__rod {
+        position: absolute;
+        top: 21px;
+        left: 50%;
+        width: 3px;
+        height: var(--rod-height);
+        margin-left: -1.5px;
+        background-color: var(--text-primary);
+        transform-origin: top center;
+        transform: rotate(-16deg);
+        border-radius: 2px;
+      }
+
+      .pendulum--running .pendulum__rod {
+        animation: swing var(--swing-duration) ease-in-out infinite alternate;
+      }
+
+      .pendulum__bob {
+        position: absolute;
+        bottom: -18px;
+        left: 50%;
+        width: 36px;
+        height: 36px;
+        margin-left: -18px;
+        border-radius: 50%;
+        background: var(--grad-bob);
+        border: 1px solid var(--border-strong);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .pendulum__bar {
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+        padding: 1.125rem 1.25rem;
+        border-top: 1px solid var(--border-default);
+      }
+
+      .pendulum__telemetry {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.5rem 1rem;
+      }
+
+      .pendulum__equation {
+        font-family: var(--font-display);
+        font-size: 1.375rem;
+        font-weight: 700;
+        color: var(--text-secondary);
+      }
+
+      .pendulum__readout {
+        display: flex;
+        gap: 1rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .pendulum__controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .pendulum__chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.375rem;
+      }
+
+      /* Features Bento */
+      .bento-grid {
+        display: grid;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+        gap: 1.25rem;
+      }
+
+      @media (min-width: 768px) {
+        .bento-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .bento-card--lead {
+          grid-row: span 2;
+          justify-content: space-between;
+        }
+      }
+
+      .bento-card--lead {
+        background-color: var(--bg-accent-tint);
+      }
+
+      .bento-card--warm {
+        background-color: var(--bg-elevated);
+      }
+
+      .bento-card__icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: var(--radius-sm);
+        background-color: var(--bg-primary);
+        border: 1px solid var(--border-default);
+        color: var(--text-secondary);
+      }
+
+      .bento-card__formula {
+        margin-top: auto;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-default);
+        font-family: var(--font-display);
+        font-size: 1.5rem;
+        color: var(--text-secondary);
+      }
+
+      /* How It Works (Timeline List, no cards) */
+      .section--tinted {
+        background-color: var(--bg-secondary);
+        border-block: 1px solid var(--border-default);
+      }
+
+      .steps-list {
+        display: grid;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+        gap: 0;
+        border-top: 1px solid var(--border-default);
+      }
+
+      @media (min-width: 768px) {
+        .steps-list {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 2rem;
+          border-top: 0;
+        }
+      }
+
+      .step-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        min-width: 0;
+        padding-block: 1.5rem;
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      @media (min-width: 768px) {
+        .step-item {
+          padding-block: 1.25rem 0;
+          border-bottom: 0;
+          border-top: 1px solid var(--border-strong);
+        }
+      }
+
+      .step-item__num {
+        font-family: var(--font-display);
+        font-size: 2.25rem;
+        line-height: 1;
+        color: var(--text-secondary);
+      }
+
+      .step-item__desc {
+        color: var(--text-muted);
+      }
+
+      /* Testimonials */
+      .testimonials__grid {
+        display: grid;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+        gap: 1.25rem;
+      }
+
+      @media (min-width: 768px) {
+        .testimonials__grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      .quote-card {
+        justify-content: space-between;
+      }
+
+      .quote-card__text {
+        font-size: 1rem;
+        line-height: 1.55;
+        color: var(--text-primary);
+      }
+
+      .quote-card__author {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--border-default);
+      }
+
+      .quote-card__avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--grad-primary);
+        color: var(--on-primary);
+        font-size: 0.875rem;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .quote-card__name {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .quote-card__role {
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+      }
+
+      /* Pricing */
+      .pricing__grid {
+        display: grid;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+        gap: 1.25rem;
+        align-items: stretch;
+      }
+
+      @media (min-width: 768px) {
+        .pricing__grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      .pricing-card {
+        justify-content: space-between;
+      }
+
+      .pricing-card--featured,
+      :root[data-theme="dark"] .pricing-card--featured {
+        background-color: var(--bg-elevated);
+        border-color: var(--focus-ring);
+        box-shadow: var(--shadow-md);
+      }
+
+      .pricing-card__head {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+      }
+
+      .pricing-card__price-row {
+        display: flex;
+        align-items: baseline;
+        gap: 0.375rem;
+      }
+
+      .pricing-card__amount {
+        font-size: 2.25rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+      }
+
+      .pricing-card__period {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+      }
+
+      .pricing-card__list {
+        list-style: none;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        margin-block: 0.5rem 1rem;
+      }
+
+      .pricing-card__item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        font-size: 0.9375rem;
+        color: var(--text-muted);
+      }
+
+      .pricing-card__item .material-symbols-rounded {
+        color: var(--text-success);
+        font-size: 1.125rem;
+        margin-top: 0.125rem;
+      }
+
+      /* FAQ */
+      .faq-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        max-width: 52rem;
+      }
+
+      .faq-item {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+        padding: 0;
+      }
+
+      .faq-item__summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 48px;
+        padding: 1rem 1.25rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        cursor: pointer;
+        list-style: none;
+      }
+
+      .faq-item__summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .faq-item__chevron {
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .faq-item[open] .faq-item__chevron {
+        transform: rotate(180deg);
+      }
+
+      .faq-item__body {
+        padding: 0 1.25rem 1.125rem;
+        color: var(--text-muted);
+        font-size: 0.9375rem;
+      }
+
+      /* Final CTA Band */
+      .cta-band {
+        background: var(--grad-cta-band);
+        color: var(--on-cta-band);
+        border-radius: var(--radius-lg);
+        padding: clamp(2rem, 5vw, 3.5rem);
+        box-shadow: var(--shadow-md);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.75rem;
+        align-items: center;
+      }
+
+      @media (min-width: 768px) {
+        .cta-band {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+          gap: 2.5rem;
+        }
+      }
+
+      .cta-band__title {
+        color: var(--on-cta-band);
+        font-size: clamp(2rem, 4vw, 2.75rem);
+      }
+
+      .cta-band__sub {
+        color: var(--on-cta-band-muted);
+        margin-top: 0.625rem;
+        max-width: 44ch;
+      }
+
+      /* Footer */
+      .site-footer {
+        border-top: 1px solid var(--border-default);
+        padding-block: 3rem 2rem;
+        background-color: var(--bg-secondary);
+      }
+
+      .footer__grid {
+        display: grid;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+        gap: 2rem;
+        margin-bottom: 2.25rem;
+      }
+
+      @media (min-width: 768px) {
+        .footer__grid {
+          grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      .footer__heading {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.75rem;
+      }
+
+      .footer__links {
+        list-style: none;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .footer__link {
+        text-decoration: none;
+        font-size: 0.875rem;
+        color: var(--text-muted);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .footer__link:hover {
+          color: var(--text-primary);
+          text-decoration: underline;
+        }
+      }
+
+      .footer__bottom {
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border-default);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.75rem;
+        font-size: 0.875rem;
+        color: var(--text-muted);
+      }
+
+      /* Demo Modal */
+      .modal {
+        width: min(100% - 2rem, 32rem);
+        padding: 0;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-lg);
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+        box-shadow: var(--shadow-md);
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+      }
+
+      @starting-style {
+        .modal[open] {
+          opacity: 0;
+          transform: translateY(8px) scale(0.97);
+        }
+      }
+
+      .modal::backdrop {
+        background-color: var(--backdrop);
+        backdrop-filter: blur(4px);
+      }
+
+      .modal__inner {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        padding: 1.5rem;
+      }
+
+      .modal__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .modal__board {
+        padding: 1rem 1.25rem;
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .modal__choices {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      .modal__status {
+        min-height: 2.5rem;
+        font-size: 0.9375rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .modal__status--success {
+        color: var(--text-success);
+      }
+
+      .modal__status--error {
+        color: var(--text-error);
+      }
+    }
+
+    @layer states {
+      .reveal-ready {
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+      }
+
+      .reveal-ready.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @keyframes swing {
+        0% {
+          transform: rotate(-16deg);
+        }
+        100% {
+          transform: rotate(16deg);
+        }
+      }
+
+      @keyframes shimmer {
+        0% {
+          background-position: 200% 0;
+        }
+        100% {
+          background-position: -200% 0;
+        }
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        .pendulum--running .pendulum__rod,
+        .skeleton-line,
+        .btn__spinner {
+          animation: none;
+        }
+
+        .pendulum__rod {
+          transform: rotate(0deg);
+        }
+
+        .reveal-ready {
+          opacity: 1;
+          transform: none;
+          transition: opacity 150ms ease;
+        }
+
+        .btn,
+        .card,
+        .nav__link,
+        .faq-item__chevron,
+        .modal {
+          transition: opacity 120ms ease;
+          transform: none;
+        }
+      }
+
+      @media (prefers-reduced-transparency: reduce) {
+        .site-header,
+        .modal::backdrop {
+          backdrop-filter: none;
+        }
+      }
+    }
+
+    @layer utilities {
+      [hidden] {
+        display: none !important;
+      }
+    }
+  </style>
+<style id="pd-icon-fix">.material-symbols-rounded{font-family:'Material Symbols Rounded'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
 
-<header class="header">
-  <div class="container header__inner">
-    <a class="brand" href="#top"><span class="material-symbols-rounded" aria-hidden="true">science</span>Pendulum Labs · Lecture 3</a>
-    <nav class="nav" id="site-nav" aria-label="Primary">
-      <ul class="nav__list">
-        <li><a href="#features">Features</a></li>
-        <li><a href="#how">How It Works</a></li>
-        <li><a href="#testimonials">Testimonials</a></li>
-        <li><a href="#pricing">Pricing</a></li>
-        <li><a href="#faq">FAQ</a></li>
-      </ul>
-    </nav>
-    <div class="header__actions">
-      <button class="icon-btn" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
-        <span class="material-symbols-rounded" id="theme-icon" aria-hidden="true">dark_mode</span>
-      </button>
-      <button class="icon-btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
-        <span class="material-symbols-rounded" aria-hidden="true">menu</span>
-      </button>
-    </div>
-  </div>
-</header>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="#hero">
+        <span class="brand__mark" aria-hidden="true">L3</span>
+        <span class="brand__text">Pendulum Labs</span>
+      </a>
 
-<main id="main">
-  <!-- Hero -->
-  <section class="hero" id="top" aria-labelledby="hero-title">
-    <div class="container hero__grid">
-      <div class="hero__copy">
-        <p class="eyebrow">Physics · Lecture 3 · Interactive Lab</p>
-        <h1 id="hero-title">On Pendulums</h1>
-        <p class="hero__tagline">A chalk-talk turned toy. Rig a pendulum, set it swinging, and watch the period formula come alive under your cursor.</p>
-        <div class="hero__ctas">
-          <a class="btn btn--primary" href="#pricing"><span class="material-symbols-rounded" aria-hidden="true">play_arrow</span>Start the Experiment</a>
-          <button class="btn btn--secondary" id="demo-open" type="button"><span class="material-symbols-rounded" aria-hidden="true">dashboard</span>Open the Demo Board</button>
-        </div>
-      </div>
-      <div class="hero__lab">
-        <div class="lab-card">
-          <p class="lab-card__title">Fig. 3.1, the bench pendulum</p>
-          <div class="pendulum pendulum--medium" id="pendulum" role="button" tabindex="0" aria-label="Pendulum. Press Enter to start or stop the swing." aria-pressed="false">
-            <span class="pendulum__pivot" aria-hidden="true"></span>
-            <span class="pendulum__rod" aria-hidden="true"><span class="pendulum__bob"></span></span>
+      <div class="header-actions">
+        <nav class="site-nav" aria-label="Primary">
+          <button id="menu-toggle" class="btn btn--ghost nav__toggle" type="button" aria-expanded="false" aria-controls="nav-panel" aria-label="Open navigation menu">
+            <span class="material-symbols-rounded" aria-hidden="true">menu</span>
+          </button>
+          <div id="nav-panel" class="nav__panel">
+            <a class="nav__link" href="#features">Features</a>
+            <a class="nav__link" href="#how-it-works">Method</a>
+            <a class="nav__link" href="#pricing">Pricing</a>
+            <a class="nav__link" href="#faq">FAQ</a>
+            <a class="btn btn--primary nav__cta" href="#cta">Start Lab</a>
           </div>
-          <p class="pendulum__formula">T = 2π√(L/g)</p>
-          <div class="lab-card__controls">
-            <button class="btn btn--primary" id="swing-toggle" type="button" aria-pressed="false"><span class="material-symbols-rounded" aria-hidden="true">play_arrow</span><span id="swing-label">Start</span></button>
-            <button class="btn btn--chip" type="button" data-length="short" aria-pressed="false">Short</button>
-            <button class="btn btn--chip" type="button" data-length="medium" aria-pressed="true">Medium</button>
-            <button class="btn btn--chip" type="button" data-length="long" aria-pressed="false">Long</button>
+        </nav>
+
+        <button id="theme-toggle" class="btn btn--ghost theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+          <span class="material-symbols-rounded" aria-hidden="true">dark_mode</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section id="hero" class="hero" aria-labelledby="hero-title">
+      <div class="container hero__grid">
+        <div class="hero__content">
+          <span class="eyebrow">PHYSICS LECTURE 3 INTERACTIVE LAB</span>
+          <h1 id="hero-title" class="hero__title">On Pendulums</h1>
+          <p class="hero__subtitle">Test small-angle harmonic motion, change cord length mid-swing, and watch gravity set the tempo.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#how-it-works">Start the Experiment</a>
+            <button id="open-demo-btn" class="btn btn--secondary" type="button">Open the Demo Board</button>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- Features -->
-  <section id="features" aria-labelledby="features-title">
-    <div class="container">
-      <div class="section-head reveal">
-        <h2 id="features-title">Built like a good lab session</h2>
-        <p>Everything on the bench behaves the way the chalkboard says it should.</p>
-      </div>
-      <div class="features__grid">
-        <article class="card reveal">
-          <span class="card__icon"><span class="material-symbols-rounded" aria-hidden="true">pan_tool</span></span>
-          <h3>Drag, Release, Repeat</h3>
-          <p>Pull the bob aside, let go, and time the swing. Change the rod length and feel the period stretch, exactly as T = 2π√(L/g) predicts.</p>
-          <p class="card__note">longer rod, slower clock</p>
-        </article>
-        <article class="card reveal">
-          <span class="card__icon"><span class="material-symbols-rounded" aria-hidden="true">functions</span></span>
-          <h3>Honest Equations</h3>
-          <p>No cartoon physics. The simulation integrates real motion under gravity, with the small-angle approximation labeled where it applies.</p>
-          <p class="card__note">sin θ ≈ θ, and we say so</p>
-        </article>
-        <article class="card reveal">
-          <span class="card__icon"><span class="material-symbols-rounded" aria-hidden="true">scoreboard</span></span>
-          <h3>Score Your Predictions</h3>
-          <p>Call the period before you release. The stopwatch grades your estimate, so intuition turns into measurement, swing by swing.</p>
-          <p class="card__note">guess first, then check</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- How it works -->
-  <section class="steps" id="how" aria-labelledby="how-title">
-    <div class="container">
-      <div class="section-head reveal">
-        <h2 id="how-title">Three moves and you are swinging</h2>
-        <p>The whole lab fits between the bell and the end of class.</p>
-      </div>
-      <ol class="steps__list">
-        <li class="step reveal">
-          <span class="step__num" aria-hidden="true">1</span>
-          <h3>Grab a pendulum</h3>
-          <p>Pick a rod length: short, medium, or long. The rig adjusts instantly, no string knots required.</p>
-        </li>
-        <li class="step reveal">
-          <span class="step__num" aria-hidden="true">2</span>
-          <h3>Set it swinging</h3>
-          <p>Release from a small angle and watch the bob trace its arc. Mass does not matter; length does.</p>
-        </li>
-        <li class="step reveal">
-          <span class="step__num" aria-hidden="true">3</span>
-          <h3>Predict and check</h3>
-          <p>Estimate the period from the formula, then run the stopwatch. Close guesses earn chalk stars.</p>
-        </li>
-      </ol>
-    </div>
-  </section>
-
-  <!-- Testimonials -->
-  <section id="testimonials" aria-labelledby="quotes-title">
-    <div class="container">
-      <div class="section-head reveal">
-        <h2 id="quotes-title">Notes passed back from class</h2>
-        <p>Students, assistants, and curious solo learners on Lecture 3.</p>
-      </div>
-      <div class="quotes__grid" id="quotes-grid" aria-busy="true" aria-live="polite">
-        <figure class="card quote-card card--skeleton"><span class="skel" style="display:none"></span></figure>
-        <figure class="card quote-card card--skeleton"></figure>
-        <figure class="card quote-card card--skeleton"></figure>
-      </div>
-    </div>
-  </section>
-
-  <!-- Pricing -->
-  <section class="pricing" id="pricing" aria-labelledby="pricing-title">
-    <div class="container">
-      <div class="section-head reveal">
-        <h2 id="pricing-title">Pick your seat in the room</h2>
-        <p>Audit for free, or take a full lab pass. Schools get the whole lecture hall.</p>
-      </div>
-      <div class="pricing__grid">
-        <article class="card pricing-card reveal">
-          <h3>Audit</h3>
-          <p class="price">$0 <small>forever</small></p>
-          <ul>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Bench pendulum with 3 rod lengths</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Stopwatch and period readout</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Lecture notes in chalk PDF</li>
-          </ul>
-          <a class="btn btn--ghost" href="#faq">Sit in the back</a>
-        </article>
-        <article class="card pricing-card pricing-card--featured reveal">
-          <span class="badge">Most Popular</span>
-          <h3>Lab Pass</h3>
-          <p class="price">$6 <small>per month</small></p>
-          <ul>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Everything in Audit</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Prediction scoring and chalk stars</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Double pendulums and damped swings</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Full lecture series archive</li>
-          </ul>
-          <a class="btn btn--primary" href="#cta">Get the Lab Pass</a>
-        </article>
-        <article class="card pricing-card reveal">
-          <h3>Lecture Hall</h3>
-          <p class="price">$49 <small>per class / year</small></p>
-          <ul>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Everything in Lab Pass</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Seats for up to 40 students</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Teacher dashboard and worksheets</li>
-          </ul>
-          <a class="btn btn--secondary" href="#cta">Book the hall</a>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section id="faq" aria-labelledby="faq-title">
-    <div class="container">
-      <div class="section-head reveal">
-        <h2 id="faq-title">Questions from the front row</h2>
-        <p>Asked often enough to earn a spot on the board.</p>
-      </div>
-      <div class="faq__list reveal">
-        <div class="faq__item">
-          <button class="faq__trigger" type="button" aria-expanded="false" aria-controls="faq-p1" id="faq-t1">Do I need any physics background?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button>
-          <div class="faq__panel" id="faq-p1" role="region" aria-labelledby="faq-t1"><div class="faq__panel-inner"><p>None at all. Lecture 3 assumes curiosity and a web browser. The formula T = 2π√(L/g) is introduced gently, and every symbol gets a plain-language chalk annotation.</p></div></div>
-        </div>
-        <div class="faq__item">
-          <button class="faq__trigger" type="button" aria-expanded="false" aria-controls="faq-p2" id="faq-t2">Which devices does the lab run on?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button>
-          <div class="faq__panel" id="faq-p2" role="region" aria-labelledby="faq-t2"><div class="faq__panel-inner"><p>Any modern browser on phone, tablet, laptop, or classroom projector. The pendulum responds to touch, mouse, and keyboard, and the layout adapts down to small phone screens.</p></div></div>
-        </div>
-        <div class="faq__item">
-          <button class="faq__trigger" type="button" aria-expanded="false" aria-controls="faq-p3" id="faq-t3">How accurate is the simulation?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button>
-          <div class="faq__panel" id="faq-p3" role="region" aria-labelledby="faq-t3"><div class="faq__panel-inner"><p>Within the small-angle approximation, periods match the textbook formula to the millisecond. Push past about 20 degrees and the lab shows you exactly where the approximation starts to drift.</p></div></div>
-        </div>
-        <div class="faq__item">
-          <button class="faq__trigger" type="button" aria-expanded="false" aria-controls="faq-p4" id="faq-t4">Can teachers use it in a real classroom?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button>
-          <div class="faq__panel" id="faq-p4" role="region" aria-labelledby="faq-t4"><div class="faq__panel-inner"><p>Yes. The Lecture Hall plan includes printable worksheets, a teacher dashboard, and a projector-friendly mode. Many classes pair the virtual rig with a string-and-washer pendulum for comparison.</p></div></div>
-        </div>
-        <div class="faq__item">
-          <button class="faq__trigger" type="button" aria-expanded="false" aria-controls="faq-p5" id="faq-t5">What is the refund policy?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button>
-          <div class="faq__panel" id="faq-p5" role="region" aria-labelledby="faq-t5"><div class="faq__panel-inner"><p>Lab Pass and Lecture Hall come with a 30-day, no-questions refund. If the pendulum fails to win you over, email support and we return every cent.</p></div></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Final CTA -->
-  <section id="cta" aria-labelledby="cta-title">
-    <div class="container">
-      <div class="cta-band reveal">
-        <h2 id="cta-title">Save your seat for Lecture 4</h2>
-        <p>Next up: springs, oscillations, and why your coffee sloshes. Leave an email and we will chalk your name on the roster.</p>
-        <form class="input-group" id="cta-form" novalidate>
-          <label for="cta-email">Email address</label>
-          <div class="input-group__row">
-            <input type="email" id="cta-email" name="email" autocomplete="email" placeholder="you@example.com" aria-describedby="cta-helper cta-feedback" required>
-            <button class="btn btn--secondary" id="cta-submit" type="submit"><span class="material-symbols-rounded" aria-hidden="true">mail</span><span id="cta-submit-label">Reserve a seat</span></button>
+        <div class="pendulum-lab">
+          <div id="pendulum-apparatus" class="pendulum pendulum--running" role="button" tabindex="0" aria-pressed="true" aria-label="Interactive pendulum apparatus. Press Space or Enter to pause or resume swinging.">
+            <div class="pendulum__protractor" aria-hidden="true"></div>
+            <div class="pendulum__pivot" aria-hidden="true"></div>
+            <div class="pendulum__rod" aria-hidden="true">
+              <div class="pendulum__bob"></div>
+            </div>
           </div>
-          <p class="input-group__helper" id="cta-helper">One email per lecture. No spam, unsubscribe anytime.</p>
-          <p class="input-group__feedback" id="cta-feedback" aria-live="polite"></p>
-        </form>
+          <div class="pendulum__bar">
+            <div class="pendulum__telemetry">
+              <span class="pendulum__equation">T = 2&#960;&#8730;(L/g)</span>
+              <div class="pendulum__readout tabular" aria-live="polite">
+                <span>L = <strong id="readout-length">0.72 m</strong></span>
+                <span>T = <strong id="readout-period">1.70 s</strong></span>
+              </div>
+            </div>
+            <div class="pendulum__controls">
+              <button id="pendulum-toggle" class="btn btn--secondary" type="button" aria-pressed="true">Pause</button>
+              <div class="pendulum__chips" role="group" aria-label="Pendulum cord length">
+                <button class="btn btn--chip" type="button" data-duration="1.2s" data-rod="110px" data-length="0.36 m" data-period="1.20 s" aria-pressed="false">Short</button>
+                <button class="btn btn--chip" type="button" data-duration="1.7s" data-rod="148px" data-length="0.72 m" data-period="1.70 s" aria-pressed="true">Medium</button>
+                <button class="btn btn--chip" type="button" data-duration="2.4s" data-rod="184px" data-length="1.43 m" data-period="2.40 s" aria-pressed="false">Long</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section" aria-labelledby="features-title">
+      <div class="container">
+        <div class="section__header">
+          <h2 id="features-title" class="section__title">Built for chalk-talk curiosity</h2>
+          <p class="section__lead">Three focused apparatus tools turn classic harmonic derivations into hands-on experiments.</p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="card card--interactive bento-card--lead" data-reveal>
+            <div class="bento-card__icon" aria-hidden="true">
+              <span class="material-symbols-rounded">linear_scale</span>
+            </div>
+            <div>
+              <h3>Drag, Release, Repeat</h3>
+              <p>Swap cord lengths between 0.36 m and 1.43 m in one tap to observe why period depends on length and gravity rather than bob mass.</p>
+            </div>
+            <div class="bento-card__formula tabular">g = 9.81 m/s&#178; | &#952; &lt; 16&#176;</div>
+          </article>
+
+          <article class="card card--interactive bento-card--warm" data-reveal>
+            <div class="bento-card__icon" aria-hidden="true">
+              <span class="material-symbols-rounded">functions</span>
+            </div>
+            <h3>Honest Equations</h3>
+            <p>Read exact small-angle outputs beside the moving bob with clear boundaries on where linear approximations hold.</p>
+          </article>
+
+          <article class="card card--interactive" data-reveal>
+            <div class="bento-card__icon" aria-hidden="true">
+              <span class="material-symbols-rounded">timer</span>
+            </div>
+            <h3>Score Your Predictions</h3>
+            <p>Commit to a cycle time on the Demo Board before checking the derivation so every swing tests intuition.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="section section--tinted" aria-labelledby="method-title">
+      <div class="container">
+        <div class="section__header">
+          <h2 id="method-title" class="section__title">Three steps from intuition to proof</h2>
+          <p class="section__lead">Follow the same rhythm used in our seminar room to connect physical motion to algebra.</p>
+        </div>
+
+        <ol class="steps-list">
+          <li class="step-item" data-reveal>
+            <span class="step-item__num tabular">01</span>
+            <h3>Grab a pendulum</h3>
+            <p class="step-item__desc">Select Short, Medium, or Long cord geometry to inspect the resting length before motion begins.</p>
+          </li>
+          <li class="step-item" data-reveal>
+            <span class="step-item__num tabular">02</span>
+            <h3>Set it swinging</h3>
+            <p class="step-item__desc">Click the brass bob or press Space to start harmonic oscillation under standard Earth gravity.</p>
+          </li>
+          <li class="step-item" data-reveal>
+            <span class="step-item__num tabular">03</span>
+            <h3>Predict and check</h3>
+            <p class="step-item__desc">Estimate the full round-trip period on the Demo Board, then verify against the chalk formula.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="testimonials" class="section" aria-labelledby="testimonials-title">
+      <div class="container">
+        <div class="section__header">
+          <h2 id="testimonials-title" class="section__title">Notes from the seminar room</h2>
+          <p class="section__lead">What students, teaching assistants, and independent learners take away from Lecture 3.</p>
+        </div>
+
+        <div id="testimonials-grid" class="testimonials__grid" aria-live="polite">
+          <div class="card card--skeleton" aria-busy="true" aria-label="Loading testimonial">
+            <div class="skeleton-line"></div>
+            <div class="skeleton-line skeleton-line--med"></div>
+            <div class="skeleton-line skeleton-line--short"></div>
+          </div>
+          <div class="card card--skeleton" aria-busy="true" aria-label="Loading testimonial">
+            <div class="skeleton-line"></div>
+            <div class="skeleton-line skeleton-line--med"></div>
+            <div class="skeleton-line skeleton-line--short"></div>
+          </div>
+          <div class="card card--skeleton" aria-busy="true" aria-label="Loading testimonial">
+            <div class="skeleton-line"></div>
+            <div class="skeleton-line skeleton-line--med"></div>
+            <div class="skeleton-line skeleton-line--short"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section section--tinted" aria-labelledby="pricing-title">
+      <div class="container">
+        <div class="section__header">
+          <span class="eyebrow">LAB ACCESS</span>
+          <h2 id="pricing-title" class="section__title">Simple passes for every bench</h2>
+          <p class="section__lead">Start free in your browser or equip an entire seminar hall with synchronized boards.</p>
+        </div>
+
+        <div class="pricing__grid">
+          <article class="card pricing-card" data-reveal>
+            <div class="pricing-card__head">
+              <h3>Audit</h3>
+              <div class="pricing-card__price-row tabular">
+                <span class="pricing-card__amount">$0</span>
+                <span class="pricing-card__period">/ forever</span>
+              </div>
+              <ul class="pricing-card__list">
+                <li class="pricing-card__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Full Lecture 3 interactive pendulum</span></li>
+                <li class="pricing-card__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Three preset cord lengths</span></li>
+                <li class="pricing-card__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Demo Board prediction quiz</span></li>
+              </ul>
+            </div>
+            <a class="btn btn--secondary" href="#cta">Start Free</a>
+          </article>
+
+          <article class="card pricing-card pricing-card--featured" data-reveal>
+            <div class="pricing-card__head">
+              <span class="badge">Most Popular</span>
+              <h3>Lab Pass</h3>
+              <div class="pricing-card__price-row tabular">
+                <span class="pricing-card__amount">$14</span>
+                <span class="pricing-card__period">/ month</span>
+              </div>
+              <ul class="pricing-card__list">
+                <li class="pricing-card__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Custom cord lengths and planetary gravity</span></li>
+                <li class="pricing-card__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Stopwatch timing error breakdown</span></li>
+                <li class="pricing-card__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Printable chalk derivation sheets</span></li>
+              </ul>
+            </div>
+            <a class="btn btn--primary" href="#cta">Get Lab Pass</a>
+          </article>
+
+          <article class="card pricing-card" data-reveal>
+            <div class="pricing-card__head">
+              <h3>Lecture Hall</h3>
+              <div class="pricing-card__price-row tabular">
+                <span class="pricing-card__amount">$89</span>
+                <span class="pricing-card__period">/ semester</span>
+              </div>
+              <ul class="pricing-card__list">
+                <li class="pricing-card__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Up to 60 student bench seats</span></li>
+                <li class="pricing-card__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Live classroom prediction polls</span></li>
+                <li class="pricing-card__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Instructor chalkboard projection mode</span></li>
+              </ul>
+            </div>
+            <a class="btn btn--secondary" href="#cta">Equip Classroom</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section" aria-labelledby="faq-title">
+      <div class="container">
+        <div class="section__header">
+          <h2 id="faq-title" class="section__title">Common questions</h2>
+          <p class="section__lead">Practical notes on prerequisites, equation fidelity, and classroom access.</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary class="faq-item__summary">
+              <span>Do I need calculus before starting Lecture 3?</span>
+              <span class="material-symbols-rounded faq-item__chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-item__body">
+              No. High-school algebra and basic trigonometry are enough to follow every derivation and prediction exercise.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__summary">
+              <span>How accurate is the small-angle simulation?</span>
+              <span class="material-symbols-rounded faq-item__chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-item__body">
+              At our 16-degree sweep limit, the linear formula matches exact elliptic-integral physics within half a percent.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__summary">
+              <span>Which devices and keyboards are supported?</span>
+              <span class="material-symbols-rounded faq-item__chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-item__body">
+              The lab runs in any modern desktop or mobile browser with full keyboard control, reduced-motion support, and high-contrast chalkboard mode.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__summary">
+              <span>Can instructors project this in class or request refunds?</span>
+              <span class="material-symbols-rounded faq-item__chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-item__body">
+              Yes. Lecture Hall licenses include full-screen projection, and every paid pass carries a 14-day no-questions refund window.
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="cta" class="section" aria-labelledby="cta-title">
+      <div class="container">
+        <div class="cta-band">
+          <div>
+            <h2 id="cta-title" class="cta-band__title">Take the lab notes to your desk</h2>
+            <p class="cta-band__sub">Receive the printable derivation sheet and three extra pendulum challenges in one message.</p>
+          </div>
+
+          <form id="cta-form" class="input-group" novalidate>
+            <label class="input-group__label" for="lab-email">Email address</label>
+            <div class="input-group__row">
+              <input id="lab-email" class="input-group__control" name="email" type="email" autocomplete="email" required placeholder="student@university.edu">
+              <button id="cta-submit" class="btn btn--cta" type="submit">Send Lab Notes</button>
+            </div>
+            <p id="lab-email-feedback" class="input-feedback" aria-live="polite">No spam. Delivered once with the PDF derivation packet.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div>
+          <a class="brand" href="#hero">
+            <span class="brand__mark" aria-hidden="true">L3</span>
+            <span class="brand__text">Pendulum Labs</span>
+          </a>
+          <p class="step-item__desc" style="margin-top: 0.75rem; max-width: 32ch;">Interactive chalkboard lessons for classical mechanics, built to test physical intuition first.</p>
+        </div>
+
+        <div>
+          <h3 class="footer__heading">Lecture Series</h3>
+          <ul class="footer__links">
+            <li><a class="footer__link" href="#hero">Lecture 3: On Pendulums</a></li>
+            <li><a class="footer__link" href="#features">Apparatus Features</a></li>
+            <li><a class="footer__link" href="#how-it-works">Experiment Method</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer__heading">Lab</h3>
+          <ul class="footer__links">
+            <li><a class="footer__link" href="#testimonials">Seminar Notes</a></li>
+            <li><a class="footer__link" href="#pricing">Passes and Pricing</a></li>
+            <li><a class="footer__link" href="#faq">Course FAQ</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer__heading">Support and Legal</h3>
+          <ul class="footer__links">
+            <li><a class="footer__link" href="#cta">Request Lab Notes</a></li>
+            <li><a class="footer__link" href="#faq">Refund Policy</a></li>
+            <li><a class="footer__link" href="#hero">Accessibility Statement</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer__bottom">
+        <span>&#169; 2026 Pendulum Labs. All rights reserved.</span>
+        <span>Lecture 3 Chalkboard Edition</span>
       </div>
     </div>
-  </section>
-</main>
+  </footer>
 
-<footer class="footer">
-  <div class="container">
-    <div class="footer__grid">
-      <div class="footer__brand">
-        <a class="brand" href="#top"><span class="material-symbols-rounded" aria-hidden="true">science</span>Pendulum Labs</a>
-        <p>A chalk-talk series where classical mechanics becomes something you can poke, swing, and score.</p>
+  <dialog id="demo-modal" class="modal" aria-labelledby="demo-modal-title">
+    <div class="modal__inner">
+      <div class="modal__head">
+        <h2 id="demo-modal-title" class="chalk-display" style="font-size: 2rem;">Demo Board Challenge</h2>
+        <button id="close-demo-btn" class="btn btn--ghost" type="button" aria-label="Close demo board">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
       </div>
-      <div class="footer__col">
-        <h4>Lecture Series</h4>
-        <a href="#">Lecture 1: Falling Bodies</a>
-        <a href="#">Lecture 2: Inclined Planes</a>
-        <a href="#top">Lecture 3: On Pendulums</a>
-        <a href="#">Lecture 4: Springs</a>
-      </div>
-      <div class="footer__col">
-        <h4>Lab</h4>
-        <a href="#features">The Bench</a>
-        <a href="#how">Experiment Guide</a>
-        <a href="#pricing">Lab Pass</a>
-      </div>
-      <div class="footer__col">
-        <h4>Support</h4>
-        <a href="#faq">FAQ</a>
-        <a href="#">Contact the TA</a>
-        <a href="#">Accessibility</a>
-      </div>
-      <div class="footer__col">
-        <h4>Legal</h4>
-        <a href="#">Privacy Policy</a>
-        <a href="#">Terms of Use</a>
-        <a href="#">Refund Policy</a>
+
+      <div class="modal__board">
+        <p>Given a cord length of <strong class="tabular">L = 1.00 m</strong> under standard gravity (<strong class="tabular">g = 9.81 m/s&#178;</strong>), predict the full period <strong class="tabular">T</strong>:</p>
+        <div class="modal__choices" role="group" aria-label="Period predictions">
+          <button class="btn btn--chip demo-choice" type="button" data-value="1.42">1.42 s</button>
+          <button class="btn btn--chip demo-choice" type="button" data-value="2.01">2.01 s</button>
+          <button class="btn btn--chip demo-choice" type="button" data-value="2.84">2.84 s</button>
+        </div>
+        <div id="demo-status" class="modal__status" aria-live="polite">Pick a period estimate to check the chalkboard derivation.</div>
       </div>
     </div>
-    <div class="footer__bottom">
-      <p>© 2026 Pendulum Labs. All rights reserved.</p>
-      <p>Chalk dust settles; good physics does not.</p>
-    </div>
-  </div>
-</footer>
+  </dialog>
 
-<!-- Demo modal -->
-<div class="modal" id="demo-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
-  <div class="modal__dialog">
-    <div class="modal__head">
-      <h2 id="modal-title">The Demo Board</h2>
-      <button class="icon-btn" id="demo-close" type="button" aria-label="Close demo board"><span class="material-symbols-rounded" aria-hidden="true">close</span></button>
-    </div>
-    <div class="modal__body modal__demo">
-      <div class="modal__demo-row"><span class="material-symbols-rounded" aria-hidden="true">straighten</span>Rod lengths: 0.25 m, 0.5 m, 1.0 m</div>
-      <div class="modal__demo-row"><span class="material-symbols-rounded" aria-hidden="true">timer</span>Predicted periods: 1.0 s, 1.4 s, 2.0 s</div>
-      <div class="modal__demo-row"><span class="material-symbols-rounded" aria-hidden="true">functions</span>Computed live from T = 2π√(L/g), g = 9.81 m/s²</div>
-      <div class="modal__demo-row"><span class="material-symbols-rounded" aria-hidden="true">keyboard</span>Fully keyboard operable, reduced-motion friendly</div>
-    </div>
-    <p id="modal-status" aria-live="polite" class="input-group__feedback"></p>
-    <a class="btn btn--primary" href="#pricing" id="modal-cta"><span class="material-symbols-rounded" aria-hidden="true">play_arrow</span>Start the Experiment</a>
-  </div>
-</div>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const themeToggle = document.getElementById('theme-toggle');
+      const themeIcon = themeToggle ? themeToggle.querySelector('.material-symbols-rounded') : null;
 
-<script>
-(function(){
-"use strict";
-var root=document.documentElement;
+      function syncThemeUI(theme) {
+        const isDark = theme === 'dark';
+        root.dataset.theme = theme;
+        root.classList.toggle('dark', isDark);
+        if (themeToggle) {
+          themeToggle.setAttribute('aria-pressed', String(isDark));
+          themeToggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        }
+        if (themeIcon) {
+          themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        }
+      }
 
-/* theme toggle */
-var toggle=document.getElementById("theme-toggle"),icon=document.getElementById("theme-icon");
-function applyTheme(t){root.dataset.theme=t;var d=t==="dark";toggle.setAttribute("aria-pressed",String(d));toggle.setAttribute("aria-label",d?"Switch to light mode":"Switch to dark mode");icon.textContent=d?"light_mode":"dark_mode";}
-applyTheme(root.dataset.theme==="dark"?"dark":"light");
-toggle.addEventListener("click",function(){var t=root.dataset.theme==="dark"?"light":"dark";localStorage.setItem("theme",t);applyTheme(t);});
+      syncThemeUI(root.dataset.theme === 'dark' ? 'dark' : 'light');
 
-/* mobile nav */
-var menuBtn=document.getElementById("menu-toggle"),nav=document.getElementById("site-nav");
-function setMenu(open){menuBtn.setAttribute("aria-expanded",String(open));menuBtn.setAttribute("aria-label",open?"Close menu":"Open menu");menuBtn.querySelector(".material-symbols-rounded").textContent=open?"close":"menu";nav.classList.toggle("nav--open",open);}
-menuBtn.addEventListener("click",function(){setMenu(menuBtn.getAttribute("aria-expanded")!=="true");});
-nav.addEventListener("click",function(e){if(e.target.closest("a"))setMenu(false);});
-document.addEventListener("keydown",function(e){if(e.key==="Escape")setMenu(false);});
+      if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+          const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          try {
+            localStorage.setItem('theme', next);
+          } catch (e) {}
+          syncThemeUI(next);
+        });
+      }
 
-/* pendulum */
-var pend=document.getElementById("pendulum"),swingBtn=document.getElementById("swing-toggle"),swingLabel=document.getElementById("swing-label"),chips=document.querySelectorAll(".btn--chip");
-function setSwing(on){pend.classList.toggle("pendulum--running",on);pend.setAttribute("aria-pressed",String(on));swingBtn.setAttribute("aria-pressed",String(on));swingLabel.textContent=on?"Stop":"Start";swingBtn.querySelector(".material-symbols-rounded").textContent=on?"stop":"play_arrow";}
-swingBtn.addEventListener("click",function(){setSwing(!pend.classList.contains("pendulum--running"));});
-pend.addEventListener("click",function(){setSwing(!pend.classList.contains("pendulum--running"));});
-pend.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();setSwing(!pend.classList.contains("pendulum--running"));}});
-chips.forEach(function(chip){chip.addEventListener("click",function(){chips.forEach(function(c){c.setAttribute("aria-pressed","false");});chip.setAttribute("aria-pressed","true");pend.classList.remove("pendulum--short","pendulum--medium","pendulum--long");pend.classList.add("pendulum--"+chip.dataset.length);});});
+      // Mobile navigation
+      const menuToggle = document.getElementById('menu-toggle');
+      const navPanel = document.getElementById('nav-panel');
+      const menuIcon = menuToggle ? menuToggle.querySelector('.material-symbols-rounded') : null;
 
-/* FAQ */
-document.querySelectorAll(".faq__trigger").forEach(function(btn){btn.addEventListener("click",function(){var open=btn.getAttribute("aria-expanded")==="true";btn.setAttribute("aria-expanded",String(!open));document.getElementById(btn.getAttribute("aria-controls")).classList.toggle("faq__panel--open",!open);});});
+      function setMenuOpen(open, restoreFocus) {
+        if (!menuToggle || !navPanel) return;
+        navPanel.classList.toggle('is-open', open);
+        menuToggle.setAttribute('aria-expanded', String(open));
+        menuToggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+        if (menuIcon) {
+          menuIcon.textContent = open ? 'close' : 'menu';
+        }
+        if (!open && restoreFocus) {
+          menuToggle.focus();
+        }
+      }
 
-/* modal */
-var modal=document.getElementById("demo-modal"),openBtn=document.getElementById("demo-open"),closeBtn=document.getElementById("demo-close"),modalCta=document.getElementById("modal-cta"),modalStatus=document.getElementById("modal-status"),lastFocus=null;
-function openModal(){lastFocus=document.activeElement;modal.hidden=false;modal.classList.add("modal--loading");modalStatus.textContent="Loading the demo board…";requestAnimationFrame(function(){modal.classList.add("modal--open");});setTimeout(function(){modal.classList.remove("modal--loading");modalStatus.textContent="";closeBtn.focus();},600);document.body.style.overflow="hidden";}
-function closeModal(){modal.classList.remove("modal--open");document.body.style.overflow="";setTimeout(function(){modal.hidden=true;if(lastFocus)lastFocus.focus();},300);}
-openBtn.addEventListener("click",openModal);
-closeBtn.addEventListener("click",closeModal);
-modalCta.addEventListener("click",closeModal);
-modal.addEventListener("click",function(e){if(e.target===modal)closeModal();});
-modal.addEventListener("keydown",function(e){
-if(e.key==="Escape"){closeModal();return;}
-if(e.key!=="Tab")return;
-var f=modal.querySelectorAll("button,a[href],input,[tabindex]:not([tabindex='-1'])");
-var first=f[0],last=f[f.length-1];
-if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
-else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
-});
+      if (menuToggle && navPanel) {
+        menuToggle.addEventListener('click', () => {
+          const isOpen = navPanel.classList.contains('is-open');
+          setMenuOpen(!isOpen, false);
+        });
 
-/* email form */
-var form=document.getElementById("cta-form"),email=document.getElementById("cta-email"),feedback=document.getElementById("cta-feedback"),submitBtn=document.getElementById("cta-submit"),submitLabel=document.getElementById("cta-submit-label");
-form.addEventListener("submit",function(e){
-e.preventDefault();
-feedback.className="input-group__feedback";feedback.textContent="";form.classList.remove("input-group--valid");
-var v=email.value.trim();
-if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){
-email.setAttribute("aria-invalid","true");
-feedback.classList.add("input-group__feedback--error");
-feedback.innerHTML='<span class="material-symbols-rounded" aria-hidden="true">error</span>That address does not look right. Check for a typo and try again.';
-submitBtn.classList.add("btn--error");setTimeout(function(){submitBtn.classList.remove("btn--error");},900);
-email.focus();return;
-}
-email.removeAttribute("aria-invalid");
-submitBtn.classList.add("btn--loading");submitBtn.disabled=true;
-submitBtn.innerHTML='<span class="btn__spinner" aria-hidden="true"></span><span>Reserving…</span>';
-setTimeout(function(){
-submitBtn.classList.remove("btn--loading");submitBtn.classList.add("btn--success");
-submitBtn.innerHTML='<span class="material-symbols-rounded" aria-hidden="true">check</span><span>Seat saved</span>';
-form.classList.add("input-group--valid");
-feedback.classList.add("input-group__feedback--success");
-feedback.innerHTML='<span class="material-symbols-rounded" aria-hidden="true">check_circle</span>You are on the roster for Lecture 4. See you at the board.';
-setTimeout(function(){submitBtn.classList.remove("btn--success");submitBtn.disabled=false;submitBtn.innerHTML='<span class="material-symbols-rounded" aria-hidden="true">mail</span><span>Reserve a seat</span>';form.reset();form.classList.remove("input-group--valid");},2600);
-},900);
-});
+        navPanel.querySelectorAll('a').forEach((link) => {
+          link.addEventListener('click', () => setMenuOpen(false, false));
+        });
 
-/* testimonials: skeleton -> content, empty-state fallback */
-var grid=document.getElementById("quotes-grid");
-var testimonials=[
-{quote:"I finally understand why my grandfather clock keeps time. I predicted the long rod at two seconds and nailed it on the first try.",name:"Maya Okafor",role:"First-year physics student, Leeds",init:"MO"},
-{quote:"I run this on the projector before every lab section. Students argue about the period, then measure it. That argument is the lesson.",name:"Daniel Reyes",role:"Teaching assistant, Mechanics 101",init:"DR"},
-{quote:"No math background since school, and I still followed every step. The chalk annotations make the formula feel like a friend.",name:"Petra Lindqvist",role:"Self-learner, evening study group",init:"PL"}
-];
-setTimeout(function(){
-grid.setAttribute("aria-busy","false");
-grid.innerHTML="";
-if(!testimonials.length){
-var empty=document.createElement("div");
-empty.className="card card--empty";
-empty.innerHTML='<span class="material-symbols-rounded empty-state__icon" aria-hidden="true">rate_review</span><h3>No notes yet</h3><p>Be the first to pass a note back after class. Check again after the next lecture.</p>';
-grid.appendChild(empty);return;
-}
-testimonials.forEach(function(t){
-var fig=document.createElement("figure");
-fig.className="card quote-card";
-fig.innerHTML='<blockquote><p>'+t.quote+'</p></blockquote><figcaption><span class="avatar" aria-hidden="true">'+t.init+'</span><span><strong>'+t.name+'</strong><span>'+t.role+'</span></span></figcaption>';
-grid.appendChild(fig);
-});
-},1100);
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && navPanel.classList.contains('is-open')) {
+            setMenuOpen(false, true);
+          }
+        });
 
-/* reveal on scroll */
-var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-var els=document.querySelectorAll(".reveal");
-if(reduced||!("IntersectionObserver" in window)){els.forEach(function(el){el.classList.add("reveal--in");});}
-else{
-var io=new IntersectionObserver(function(entries){entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add("reveal--in");io.unobserve(en.target);}});},{threshold:.12});
-els.forEach(function(el,i){el.style.transitionDelay=(i%3)*60+"ms";io.observe(el);});
-}
-})();
-</script>
+        document.addEventListener('click', (e) => {
+          if (navPanel.classList.contains('is-open') && !navPanel.contains(e.target) && !menuToggle.contains(e.target)) {
+            setMenuOpen(false, false);
+          }
+        });
+      }
+
+      // Interactive Pendulum
+      const pendulum = document.getElementById('pendulum-apparatus');
+      const pendulumToggle = document.getElementById('pendulum-toggle');
+      const lengthChips = document.querySelectorAll('.pendulum__chips .btn--chip');
+      const readoutLength = document.getElementById('readout-length');
+      const readoutPeriod = document.getElementById('readout-period');
+      let running = true;
+
+      function setPendulumRunning(next) {
+        running = next;
+        if (pendulum) {
+          pendulum.classList.toggle('pendulum--running', running);
+          pendulum.setAttribute('aria-pressed', String(running));
+        }
+        if (pendulumToggle) {
+          pendulumToggle.setAttribute('aria-pressed', String(running));
+          pendulumToggle.textContent = running ? 'Pause' : 'Swing';
+        }
+      }
+
+      if (pendulumToggle) {
+        pendulumToggle.addEventListener('click', () => setPendulumRunning(!running));
+      }
+
+      if (pendulum) {
+        pendulum.addEventListener('click', () => setPendulumRunning(!running));
+        pendulum.addEventListener('keydown', (e) => {
+          if (e.key === ' ' || e.key === 'Enter') {
+            e.preventDefault();
+            setPendulumRunning(!running);
+          }
+        });
+      }
+
+      lengthChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          lengthChips.forEach((c) => c.setAttribute('aria-pressed', 'false'));
+          chip.setAttribute('aria-pressed', 'true');
+          root.style.setProperty('--swing-duration', chip.dataset.duration || '1.7s');
+          root.style.setProperty('--rod-height', chip.dataset.rod || '148px');
+          if (readoutLength) readoutLength.textContent = chip.dataset.length || '0.72 m';
+          if (readoutPeriod) readoutPeriod.textContent = chip.dataset.period || '1.70 s';
+        });
+      });
+
+      // Testimonials skeleton -> content swap (with empty fallback)
+      const testimonialsData = [
+        {
+          quote: 'Seeing the period stay fixed when we talked about heavier bobs clicked faster than two chapters of notes.',
+          name: 'Maya Chen',
+          role: 'Physics Undergraduate, Northgate University',
+          initials: 'MC'
+        },
+        {
+          quote: 'My lab section stopped guessing powers of L and started checking units in the first ten minutes.',
+          name: 'David Okafor',
+          role: 'Teaching Assistant, Caldera Institute',
+          initials: 'DO'
+        },
+        {
+          quote: 'The prediction check before the formula reveal keeps self-study honest without feeling like a dry worksheet.',
+          name: 'Hannah Lindqvist',
+          role: 'Independent Learner, Stockholm',
+          initials: 'HL'
+        }
+      ];
+
+      const testimonialsGrid = document.getElementById('testimonials-grid');
+      if (testimonialsGrid) {
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const swapDelay = reducedMotion ? 0 : 260;
+
+        window.setTimeout(() => {
+          testimonialsGrid.innerHTML = '';
+          if (!testimonialsData.length) {
+            const emptyCard = document.createElement('div');
+            emptyCard.className = 'card card--empty';
+            emptyCard.innerHTML = '<span class="material-symbols-rounded empty-state__icon" aria-hidden="true">error</span><h3>No seminar notes loaded yet</h3><p>Check back once the current lecture cohort publishes its lab reflections.</p>';
+            testimonialsGrid.appendChild(emptyCard);
+            return;
+          }
+
+          testimonialsData.forEach((item) => {
+            const card = document.createElement('article');
+            card.className = 'card quote-card';
+            const p = document.createElement('p');
+            p.className = 'quote-card__text';
+            p.textContent = '\u201C' + item.quote + '\u201D';
+
+            const author = document.createElement('div');
+            author.className = 'quote-card__author';
+
+            const avatar = document.createElement('span');
+            avatar.className = 'quote-card__avatar';
+            avatar.setAttribute('aria-hidden', 'true');
+            avatar.textContent = item.initials;
+
+            const meta = document.createElement('div');
+            const nameEl = document.createElement('div');
+            nameEl.className = 'quote-card__name';
+            nameEl.textContent = item.name;
+            const roleEl = document.createElement('div');
+            roleEl.className = 'quote-card__role';
+            roleEl.textContent = item.role;
+
+            meta.appendChild(nameEl);
+            meta.appendChild(roleEl);
+            author.appendChild(avatar);
+            author.appendChild(meta);
+            card.appendChild(p);
+            card.appendChild(author);
+            testimonialsGrid.appendChild(card);
+          });
+        }, swapDelay);
+      }
+
+      // Demo Board Modal
+      const demoModal = document.getElementById('demo-modal');
+      const openDemoBtn = document.getElementById('open-demo-btn');
+      const closeDemoBtn = document.getElementById('close-demo-btn');
+      const demoChoices = document.querySelectorAll('.demo-choice');
+      const demoStatus = document.getElementById('demo-status');
+      let lastTrigger = null;
+
+      if (demoModal && openDemoBtn && closeDemoBtn) {
+        openDemoBtn.addEventListener('click', () => {
+          lastTrigger = openDemoBtn;
+          if (typeof demoModal.showModal === 'function') {
+            demoModal.showModal();
+          } else {
+            demoModal.setAttribute('open', '');
+          }
+          closeDemoBtn.focus();
+        });
+
+        function closeDemo() {
+          if (typeof demoModal.close === 'function') {
+            demoModal.close();
+          } else {
+            demoModal.removeAttribute('open');
+          }
+          if (lastTrigger) lastTrigger.focus();
+        }
+
+        closeDemoBtn.addEventListener('click', closeDemo);
+        demoModal.addEventListener('click', (e) => {
+          if (e.target === demoModal) closeDemo();
+        });
+        demoModal.addEventListener('close', () => {
+          if (lastTrigger) lastTrigger.focus();
+        });
+      }
+
+      demoChoices.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          demoChoices.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+          btn.setAttribute('aria-pressed', 'true');
+          if (!demoStatus) return;
+          demoStatus.className = 'modal__status';
+          demoStatus.innerHTML = '<span class="btn__spinner" aria-hidden="true"></span><span>Checking derivation...</span>';
+          window.setTimeout(() => {
+            const correct = btn.dataset.value === '2.01';
+            demoStatus.className = 'modal__status ' + (correct ? 'modal__status--success' : 'modal__status--error');
+            const icon = correct ? 'check' : 'error';
+            const msg = correct
+              ? 'Exact match. T = 2\u03C0\u221A(1.00 / 9.81) = 2.01 s.'
+              : 'Not quite. With L = 1.00 m, T = 2\u03C0\u221A(1.00 / 9.81) = 2.01 s.';
+            demoStatus.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">' + icon + '</span><span>' + msg + '</span>';
+          }, 220);
+        });
+      });
+
+      // CTA Email Form
+      const ctaForm = document.getElementById('cta-form');
+      const emailInput = document.getElementById('lab-email');
+      const ctaSubmit = document.getElementById('cta-submit');
+      const emailFeedback = document.getElementById('lab-email-feedback');
+
+      if (ctaForm && emailInput && ctaSubmit && emailFeedback) {
+        ctaForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = emailInput.value.trim();
+          const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+
+          ctaForm.classList.remove('input-group--invalid', 'input-group--valid');
+          emailFeedback.className = 'input-feedback';
+
+          if (!valid) {
+            ctaForm.classList.add('input-group--invalid');
+            emailFeedback.classList.add('input-feedback--error');
+            emailFeedback.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">error</span><span>Enter a valid email address so we can send the notes.</span>';
+            emailInput.focus();
+            return;
+          }
+
+          ctaForm.classList.add('input-group--valid');
+          ctaSubmit.classList.add('btn--loading');
+          ctaSubmit.disabled = true;
+          ctaSubmit.innerHTML = '<span class="btn__spinner" aria-hidden="true"></span><span>Sending...</span>';
+
+          window.setTimeout(() => {
+            ctaSubmit.classList.remove('btn--loading');
+            ctaSubmit.classList.add('btn--success');
+            ctaSubmit.disabled = false;
+            ctaSubmit.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">check</span><span>Notes Sent</span>';
+            emailFeedback.classList.add('input-feedback--success');
+            emailFeedback.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">check</span><span>Derivation packet queued for ' + val + '.</span>';
+          }, 320);
+        });
+      }
+
+      // IntersectionObserver reveal
+      const revealEls = document.querySelectorAll('[data-reveal]');
+      if (revealEls.length && 'IntersectionObserver' in window) {
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!reduced) {
+          revealEls.forEach((el, idx) => {
+            el.classList.add('reveal-ready');
+            el.style.transitionDelay = ((idx % 3) * 50) + 'ms';
+          });
+          const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                obs.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.12 });
+          revealEls.forEach((el) => observer.observe(el));
+        }
+      }
+    })();
+  </script>
 </body>
 </html>

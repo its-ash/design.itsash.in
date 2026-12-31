@@ -1,513 +1,1998 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>STRATA — Engineering Telemetry, Drawn to Spec</title>
-<meta name="description" content="STRATA is precision telemetry infrastructure for engineering teams — sub-millisecond ingestion, live streaming telemetry and fail-safe redundancy.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STRATA | Precision Engineering Telemetry Platform</title>
+<meta name="description" content="Deterministic edge ingestion, sub-millisecond stream telemetry, and audit-grade diagnostics for distributed hardware and cloud fleets.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap">
+<script>
+(function(){
+  try {
+    var saved = localStorage.getItem('theme');
+    var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var theme = (saved === 'dark' || saved === 'light') ? saved : (prefersDark ? 'dark' : 'light');
+    document.documentElement.dataset.theme = theme;
+  } catch (e) {
+    document.documentElement.dataset.theme = 'dark';
+  }
+})();
+</script>
 <style>
-@layer base,tokens,components,sections;
-@layer tokens{:root{color-scheme:dark;--bg-primary:#0b1623;--bg-secondary:#0f1e2e;--bg-elevated:#142838;--text-primary:#f0f0f0;--text-secondary:#8b9bb4;--primary:#ff9f30;--secondary:#4dd8ff;--accent:#ff9f30;--accent-ink:#0b1623;--grid-line:#1c2b3a;--text-success:#00ff9d;--text-warning:#ff9f30;--text-error:#ff4d5e;--border-default:#1c2b3a;--border-accent:#ff9f30;--border-success:#00ff9d;--border-error:#ff4d5e;--radius-sm:0;--radius-md:2px;--radius-lg:4px;--shadow-sm:0 1px 2px rgba(0,0,0,.45);--shadow-md:0 6px 20px rgba(0,0,0,.55);--shadow-glow-cyan:0 0 14px rgba(77,216,255,.22);--shadow-glow-accent:0 0 14px rgba(255,159,48,.28);--spacing-gap:1.5rem;--transition-fast:120ms;--transition-normal:240ms;--ease-standard:cubic-bezier(.4,0,.2,1);--z-dropdown:100;--z-modal:200;--z-toast:300;--font-base:'JetBrains Mono','Courier New',monospace}}
-@layer base{
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-body{font-family:var(--font-base);font-size:clamp(.9rem,.4vw + .8rem,1rem);line-height:1.65;color:var(--text-primary);background-color:var(--bg-primary);background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px),linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px}
-ul,ol{list-style:none}
-h1{font-weight:800;line-height:1.15;font-size:clamp(1.6rem,1.8vw + 1rem,2.7rem)}
-h2{font-weight:700;line-height:1.2;font-size:clamp(1.3rem,1.1vw + .95rem,1.9rem)}
-h3{font-weight:700;font-size:1rem}
-:focus-visible{outline:2px solid var(--secondary);outline-offset:2px}
-section{scroll-margin-top:4.75rem}
-.material-symbols-outlined{font-family:'Material Symbols Outlined';font-style:normal;font-weight:normal;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;font-size:1.25rem}
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer tokens {
+  :root {
+    color-scheme: light;
+    --bg-primary: #f2f5f8;
+    --bg-secondary: #e7edf4;
+    --bg-elevated: #fafbfd;
+    --bg-header: rgba(242, 245, 248, 0.88);
+    --text-primary: #0b1623;
+    --text-secondary: #3b4d63;
+    --primary: #ff9f30;
+    --secondary: #006b8f;
+    --accent: #ff9f30;
+    --accent-ink: #0b1623;
+    --accent-text: #9c4d00;
+    --grid-line: #d5e0eb;
+    --grid-major: #bdccdc;
+    --text-success: #006b42;
+    --text-warning: #9c4d00;
+    --text-error: #b81d2d;
+    --border-default: #c0cfde;
+    --border-accent: #c26400;
+    --border-success: #007a4b;
+    --border-error: #c82333;
+    --badge-accent-bg: rgba(255, 159, 48, 0.18);
+    --badge-cyan-bg: rgba(0, 107, 143, 0.10);
+    --badge-success-bg: rgba(0, 122, 75, 0.10);
+    --badge-error-bg: rgba(200, 35, 51, 0.10);
+    --backdrop-scrim: rgba(11, 22, 35, 0.62);
+    --shadow-sm: 0 1px 2px rgba(11, 22, 35, 0.08);
+    --shadow-md: 0 8px 24px rgba(11, 22, 35, 0.12);
+    --shadow-glow-cyan: 0 0 14px rgba(0, 107, 143, 0.18);
+    --shadow-glow-accent: 0 0 14px rgba(194, 100, 0, 0.22);
+    --radius-sm: 0px;
+    --radius-md: 2px;
+    --radius-lg: 4px;
+    --spacing-gap: 1.5rem;
+    --transition-fast: 120ms;
+    --transition-normal: 240ms;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+    --z-header: 50;
+    --z-dropdown: 100;
+    --z-modal: 200;
+    --z-toast: 300;
+    --font-base: 'JetBrains Mono', 'Courier New', monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg-primary: #0b1623;
+      --bg-secondary: #0f1e2e;
+      --bg-elevated: #142838;
+      --bg-header: rgba(11, 22, 35, 0.88);
+      --text-primary: #f0f0f0;
+      --text-secondary: #8b9bb4;
+      --primary: #ff9f30;
+      --secondary: #4dd8ff;
+      --accent: #ff9f30;
+      --accent-ink: #0b1623;
+      --accent-text: #ff9f30;
+      --grid-line: #1c2b3a;
+      --grid-major: #24374a;
+      --text-success: #00ff9d;
+      --text-warning: #ff9f30;
+      --text-error: #ff4d5e;
+      --border-default: #1c2b3a;
+      --border-accent: #ff9f30;
+      --border-success: #00ff9d;
+      --border-error: #ff4d5e;
+      --badge-accent-bg: rgba(255, 159, 48, 0.14);
+      --badge-cyan-bg: rgba(77, 216, 255, 0.10);
+      --badge-success-bg: rgba(0, 255, 157, 0.10);
+      --badge-error-bg: rgba(255, 77, 94, 0.12);
+      --backdrop-scrim: rgba(4, 10, 18, 0.78);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+      --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.55);
+      --shadow-glow-cyan: 0 0 14px rgba(77, 216, 255, 0.22);
+      --shadow-glow-accent: 0 0 14px rgba(255, 159, 48, 0.28);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg-primary: #0b1623;
+    --bg-secondary: #0f1e2e;
+    --bg-elevated: #142838;
+    --bg-header: rgba(11, 22, 35, 0.88);
+    --text-primary: #f0f0f0;
+    --text-secondary: #8b9bb4;
+    --primary: #ff9f30;
+    --secondary: #4dd8ff;
+    --accent: #ff9f30;
+    --accent-ink: #0b1623;
+    --accent-text: #ff9f30;
+    --grid-line: #1c2b3a;
+    --grid-major: #24374a;
+    --text-success: #00ff9d;
+    --text-warning: #ff9f30;
+    --text-error: #ff4d5e;
+    --border-default: #1c2b3a;
+    --border-accent: #ff9f30;
+    --border-success: #00ff9d;
+    --border-error: #ff4d5e;
+    --badge-accent-bg: rgba(255, 159, 48, 0.14);
+    --badge-cyan-bg: rgba(77, 216, 255, 0.10);
+    --badge-success-bg: rgba(0, 255, 157, 0.10);
+    --badge-error-bg: rgba(255, 77, 94, 0.12);
+    --backdrop-scrim: rgba(4, 10, 18, 0.78);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+    --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.55);
+    --shadow-glow-cyan: 0 0 14px rgba(77, 216, 255, 0.22);
+    --shadow-glow-accent: 0 0 14px rgba(255, 159, 48, 0.28);
+  }
 }
-@layer components{
-.wrap{width:100%;max-width:68rem;margin-inline:auto;padding-inline:clamp(1rem,4vw,2rem)}
-.wrap--narrow{max-width:54rem}
-.micro{font-size:.68rem;font-weight:500;letter-spacing:.13em;text-transform:uppercase;color:var(--text-secondary)}
-.skip-link{position:fixed;left:.75rem;top:-4rem;z-index:var(--z-toast);background:var(--primary);color:var(--accent-ink);padding:.75rem 1rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:.72rem;text-decoration:none;transition:top var(--transition-fast) var(--ease-standard)}
-.skip-link:focus{top:.75rem}
-.frame{position:relative;border:1px solid var(--border-accent);background:var(--bg-secondary)}
-.frame::before,.frame::after{content:"";position:absolute;width:11px;height:11px;background:linear-gradient(var(--border-accent),var(--border-accent)) center/11px 1px no-repeat,linear-gradient(var(--border-accent),var(--border-accent)) center/1px 11px no-repeat}
-.frame::before{top:-6px;left:-6px}
-.frame::after{bottom:-6px;right:-6px}
-.btn{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;min-width:44px;padding:.6rem 1.15rem;font:inherit;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--text-primary);background:transparent;border:1px solid var(--border-default);cursor:pointer;transition:all var(--transition-normal) var(--ease-standard)}
-.btn__icon{font-size:1.1rem}
-.btn--primary{background:var(--primary);border-color:var(--primary);color:var(--accent-ink)}
-.btn--primary:hover{filter:brightness(1.08);box-shadow:var(--shadow-glow-accent)}
-.btn--outline{border-color:var(--secondary)}
-.btn--outline:hover{box-shadow:var(--shadow-glow-cyan);color:var(--secondary)}
-.btn--ghost{border-color:transparent;color:var(--secondary)}
-.btn--ghost:hover{background:var(--bg-elevated);text-decoration:underline}
-.btn--danger{border-color:var(--border-error);color:var(--text-error)}
-.btn--danger:hover{background:var(--text-error);color:var(--accent-ink)}
-.btn:active{transform:scale(.97)}
-.btn:disabled{opacity:.5;filter:grayscale(1);cursor:not-allowed;transform:none;box-shadow:none}
-.btn.is-loading{pointer-events:none}
-.btn.is-loading .btn__icon{animation:spin .8s linear infinite}
-.btn.is-success{background:transparent;border-color:var(--border-success);color:var(--text-success)}
-.btn.is-error{background:transparent;border-color:var(--border-error);color:var(--text-error)}
-@keyframes spin{to{transform:rotate(1turn)}}
-.card{display:flex;flex-direction:column;align-items:flex-start; /* left-aligned card content */ gap:.85rem;position:relative;padding:1.4rem;background:var(--bg-secondary);border:1px solid var(--border-default);transition:all var(--transition-normal) var(--ease-standard)}
-.card:focus-within{border-color:var(--primary)}
-.card__icon{display:flex;align-items:center;justify-content:center;width:2.6rem;height:2.6rem;border:1px solid var(--border-default);background:var(--bg-elevated);color:var(--secondary)}
-.card__icon .material-symbols-outlined{font-size:1.3rem}
-.card__fig{margin-top:auto}
-.card--skeleton .card__sk{border:1px solid var(--border-default);background:linear-gradient(100deg,var(--bg-secondary) 40%,var(--bg-elevated) 50%,var(--bg-secondary) 60%);background-size:200% 100%;animation:shimmer 1.2s var(--ease-standard) infinite}
-@keyframes shimmer{to{background-position:-200% 0}}
-.card--empty{align-items:center;text-align:center}
-.row-3{display:flex;flex-wrap:wrap;gap:var(--spacing-gap);align-items:stretch; /* stretch: equal card heights */}
-.row-3>*{flex:1 1 13rem;min-width:0}
-.avatar{display:flex;align-items:center;justify-content:center;width:2.5rem;height:2.5rem;flex:0 0 auto;border:1px solid var(--border-default);background:var(--bg-elevated);color:var(--secondary);font-size:.72rem;font-weight:800;letter-spacing:.05em}
-.stamp{position:absolute;top:.9rem;right:.9rem;transform:rotate(-8deg);border:1px solid var(--border-success);color:var(--text-success);font-size:.58rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;padding:.28rem .5rem}
-.stars{display:flex;align-items:center;gap:.5rem;margin-top:auto}
-.stars__icons{display:flex;align-items:center;gap:.1rem;color:var(--primary)}
-.stars__icons .material-symbols-outlined{font-size:1rem;font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
-.status{min-height:1.4rem;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-secondary)}
-.status--ok{color:var(--text-success)}
-.input-group{display:flex;flex-direction:column;align-items:stretch; /* stretch: full-width label/input stack */ gap:.45rem;text-align:left}
-.input-group__row{display:flex;flex-wrap:wrap;gap:.75rem}
-.input-group__field{position:relative;flex:1 1 13rem}
-.input-group input{width:100%;min-height:44px;padding:.6rem 2.3rem .6rem .85rem;background:var(--bg-primary);border:1px solid var(--border-default);color:var(--text-primary);font:inherit;transition:border-color var(--transition-normal) var(--ease-standard),box-shadow var(--transition-normal) var(--ease-standard)}
-.input-group input::placeholder{color:var(--text-secondary)}
-.input-group input:hover{border-color:var(--secondary)}
-.input-group input:focus{outline:none;border-color:var(--secondary);box-shadow:0 0 0 2px var(--secondary)}
-.input-group input:disabled{opacity:.5;cursor:not-allowed}
-.input-group input:read-only{border-style:dashed}
-.input-group__icon{position:absolute;top:50%;right:.7rem;transform:translateY(-50%);font-size:1.1rem;display:none;pointer-events:none}
-.input-group.is-valid input{border-color:var(--border-success)}
-.input-group.is-invalid input{border-color:var(--border-error)}
-.input-group.is-valid .input-group__icon,.input-group.is-invalid .input-group__icon{display:inline-block}
-.input-group.is-valid .input-group__icon{color:var(--text-success)}
-.input-group.is-invalid .input-group__icon{color:var(--text-error)}
-.input-group__error{display:flex;align-items:center;gap:.4rem;min-height:1.35rem;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-error)}
+
+@layer reset {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+  h1, h2, h3, h4, p, ul, ol, figure, blockquote {
+    margin: 0;
+  }
+  ul, ol {
+    padding: 0;
+    list-style: none;
+  }
+  img, svg, pre, code {
+    max-width: 100%;
+  }
+  button, input {
+    font-family: inherit;
+  }
 }
-@layer sections{
-.header{position:sticky;top:0;z-index:var(--z-dropdown);background:var(--bg-primary);background:color-mix(in srgb,var(--bg-primary) 86%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--border-default);transition:box-shadow var(--transition-normal) var(--ease-standard)}
-.header--scrolled{box-shadow:var(--shadow-md)}
-.header__bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:3.75rem;position:relative}
-.brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--text-primary);font-weight:800;letter-spacing:.22em;font-size:.95rem}
-.brand__chip{display:flex;align-items:center;justify-content:center;width:2.1rem;height:2.1rem;border:1px solid var(--secondary);color:var(--secondary);box-shadow:var(--shadow-glow-cyan)}
-.brand__chip .material-symbols-outlined{font-size:1.15rem}
-.nav{display:flex;align-items:center}
-.nav__toggle{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;background:none;border:1px solid var(--border-default);color:var(--text-primary);cursor:pointer}
-.nav__panel{display:flex;flex-direction:column;align-items:flex-start; /* stacked links left-aligned */ gap:1rem;width:100%}
-.nav__list{display:flex;flex-direction:column;align-items:stretch; /* full-width tap targets */ gap:.2rem}
-.nav__link{display:block;padding:.6rem .25rem;color:var(--text-secondary);text-decoration:none;font-size:.72rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;border-bottom:1px dashed transparent;transition:color var(--transition-fast) var(--ease-standard),border-color var(--transition-fast) var(--ease-standard)}
-.nav__link:hover{color:var(--secondary);border-bottom-color:var(--secondary)}
-.js .nav__panel{display:none;position:absolute;top:100%;left:0;right:0;padding:1rem clamp(1rem,4vw,2rem) 1.25rem;background:var(--bg-secondary);border-bottom:1px solid var(--border-default);box-shadow:var(--shadow-md)}
-.js .nav__panel--open{display:flex}
-@media(min-width:768px){.nav__toggle{display:none}.nav__panel{flex-direction:row;align-items:center;gap:1.5rem;width:auto}.js .nav__panel{display:flex;position:static;padding:0;background:none;border:0;box-shadow:none}.nav__list{flex-direction:row;align-items:center;gap:1.4rem}}
-.hero{padding-block:clamp(2rem,6vw,3.75rem)}
-.hero__frame{padding:clamp(1.5rem,4vw,2.75rem)}
-.hero__grid{display:flex;flex-wrap:wrap;align-items:center;gap:clamp(1.5rem,4vw,3rem)}
-.hero__copy{flex:1 1 24rem;min-width:0;display:flex;flex-direction:column;align-items:flex-start; /* left-aligned copy */ gap:1.05rem}
-.hero__eyebrow{color:var(--primary)}
-.hero__sub{color:var(--text-secondary);max-width:34rem}
-.hero__actions{display:flex;flex-wrap:wrap;gap:.8rem}
-.hero__metrics{display:flex;flex-wrap:wrap;align-items:center;gap:1.25rem;margin-top:.35rem}
-.hero__metrics li{display:flex;flex-direction:column;gap:.1rem}
-.hero__metrics strong{font-size:1.35rem;font-weight:800;color:var(--secondary)}
-.hero__metrics li+li{border-left:1px solid var(--border-default);padding-left:1.25rem}
-.hero__metrics .micro{font-size:.6rem}
-.hero__fig{flex:1 1 20rem;min-width:15rem;display:flex;flex-direction:column;align-items:stretch; /* full-width figure */ gap:.55rem}
-@media(max-width:1023px){.hero__copy,.hero__fig{flex-basis:100%}}
-.schematic{position:relative;min-height:19rem;display:flex;align-items:center;justify-content:center;border:1px dashed var(--secondary);background:var(--bg-primary)}
-.schematic__core{display:flex;flex-direction:column;align-items:center;gap:.45rem;padding:1.1rem 1.7rem;border:1px solid var(--secondary);background:var(--bg-secondary);box-shadow:var(--shadow-glow-cyan);text-align:center}
-.schematic__core .material-symbols-outlined{font-size:1.9rem;color:var(--secondary)}
-.schematic__corelabel{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--secondary)}
-.schematic__mod{position:absolute;display:flex;align-items:center;justify-content:center;width:2.4rem;height:2.4rem;border:1px solid var(--secondary);background:var(--bg-secondary);color:var(--secondary)}
-.schematic__mod--a{top:1rem;left:1rem}
-.schematic__mod--b{top:1rem;right:1rem}
-.schematic__lead{position:absolute}
-.schematic__lead--1{top:2.15rem;left:3.55rem;width:1.2rem;border-top:1px dashed var(--secondary)}
-.schematic__lead--2{top:3.55rem;right:2.15rem;height:9.3rem;border-right:1px dashed var(--secondary)}
-.schematic__tag{position:absolute;font-size:.62rem;letter-spacing:.13em;text-transform:uppercase;color:var(--secondary);white-space:nowrap}
-.schematic__tag--1{top:1.78rem;left:4.9rem}
-.schematic__tag--2{top:13.2rem;right:2.4rem}
-.schematic__dim{position:absolute;font-size:.62rem;letter-spacing:.13em;color:var(--text-secondary)}
-.schematic__dim--a{bottom:.9rem;left:1rem}
-.schematic__dim--b{bottom:.9rem;right:1rem}
-.schematic__caption{text-align:center}
-.sec{padding-block:clamp(2.5rem,6vw,4.5rem)}
-.sec-head{display:flex;flex-direction:column;align-items:flex-start; /* annotation stack */ gap:.55rem;margin-bottom:2rem}
-.sec-head::after{content:"";display:block;width:100%;margin-top:.55rem;border-top:1px dashed var(--border-default)}
-.card--feature:hover{transform:translateY(-2px);border-color:var(--secondary);box-shadow:var(--shadow-glow-cyan),var(--shadow-md)}
-.card--feature p:not(.card__fig){color:var(--text-secondary);font-size:.9rem}
-.steps{display:flex;flex-wrap:wrap;gap:var(--spacing-gap);align-items:flex-start; /* top-align step chips for the connector */ position:relative}
-.step{flex:1 1 13rem;position:relative;display:flex;flex-direction:column;align-items:flex-start; /* left-align step copy */ gap:.7rem}
-.step__chip{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:3rem;height:3rem;border:1px solid var(--border-default);background:var(--bg-primary);color:var(--secondary);font-weight:800}
-.step__chip::after{content:"";position:absolute;top:-2px;right:-2px;width:.55rem;height:.55rem;border-top:2px solid var(--secondary);border-right:2px solid var(--secondary)}
-.step h3{display:flex;align-items:center;gap:.5rem}
-.step__icon{color:var(--primary);font-size:1.1rem}
-.step p{color:var(--text-secondary);font-size:.9rem}
-@media(min-width:768px){.steps::before{content:"";position:absolute;top:1.45rem;left:2rem;right:2rem;border-top:1px dashed var(--secondary)}}
-@media(max-width:767px){.step{padding-left:3.9rem}.step__chip{position:absolute;left:0;top:0}.step:not(:last-child)::before{content:"";position:absolute;left:1.44rem;top:3.3rem;bottom:-1.25rem;border-left:1px dashed var(--secondary)}}
-.testimonial__quote{font-size:.92rem}
-.testimonial__author{display:flex;align-items:center;gap:.75rem;margin-top:.4rem}
-.testimonial__who{display:flex;flex-direction:column;align-items:flex-start; /* author stack */ gap:.15rem}
-.testimonial__who strong{font-size:.85rem}
-.testimonial__who .micro{font-size:.6rem;letter-spacing:.1em}
-.price{display:flex;align-items:baseline; /* align amount with /MO */ gap:.4rem}
-.price strong{font-size:1.85rem;font-weight:800;color:var(--primary)}
-.price .micro{font-size:.65rem}
-.price__list{display:flex;flex-direction:column;align-items:flex-start; /* feature stack */ gap:.5rem}
-.price__list li{display:flex;align-items:center;gap:.5rem;color:var(--text-secondary);font-size:.82rem}
-.price__list .material-symbols-outlined{font-size:1rem;color:var(--text-success)}
-.price__btn{width:100%;margin-top:auto}
-.card--pricing--featured{border-color:var(--border-accent);box-shadow:var(--shadow-glow-accent)}
-@media(min-width:768px){.card--pricing--featured{transform:translateY(-.5rem)}}
-.badge{position:absolute;top:-.8rem;left:50%;transform:translateX(-50%);background:var(--primary);color:var(--accent-ink);font-size:.6rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase;padding:.22rem .7rem;white-space:nowrap}
-.pricing__note{margin-top:1.4rem;text-align:center;font-size:.62rem}
-.accordion{border-top:1px dashed var(--border-default)}
-.accordion__item{border-bottom:1px dashed var(--border-default)}
-.accordion__trigger{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;min-height:44px;padding:1rem .15rem;background:none;border:0;color:var(--text-primary);font:inherit;font-weight:700;font-size:.92rem;text-align:left;cursor:pointer;transition:color var(--transition-fast) var(--ease-standard)}
-.accordion__trigger:hover{color:var(--secondary)}
-.accordion__icon{color:var(--secondary);flex:0 0 auto;transition:transform var(--transition-normal) var(--ease-standard)}
-.accordion__item--closed .accordion__icon{transform:rotate(180deg)}
-.accordion__panel{display:grid;grid-template-rows:1fr;transition:grid-template-rows var(--transition-normal) var(--ease-standard)}
-.accordion__item--closed .accordion__panel{grid-template-rows:0fr}
-.accordion__inner{overflow:hidden;min-height:0}
-.accordion__inner p{color:var(--text-secondary);font-size:.88rem;padding-bottom:1.15rem;max-width:62ch}
-.cta__frame{display:flex;flex-direction:column;align-items:center; /* centered panel */ gap:1.15rem;padding:clamp(1.75rem,5vw,3rem);text-align:center}
-.cta__head{display:flex;flex-direction:column;align-items:center;gap:.55rem;max-width:38rem}
-.cta__sub{color:var(--text-secondary)}
-.cta__form{width:100%;max-width:33rem}
-.cta__btn{min-width:12rem}
-@media(max-width:639px){.input-group__row{flex-direction:column;align-items:stretch; /* full-width stacked controls */}.cta__btn{width:100%}}
-.footer{background:var(--bg-secondary);border-top:1px solid var(--border-default);padding-top:clamp(2.25rem,6vw,3.5rem)}
-.footer__top{display:flex;flex-wrap:wrap;gap:2rem 3rem;align-items:flex-start; /* top-aligned columns */}
-.footer__brand{flex:1 1 15rem;max-width:22rem;display:flex;flex-direction:column;align-items:flex-start; /* brand stack */ gap:.85rem}
-.footer__mission{color:var(--text-secondary);font-size:.85rem;max-width:20rem}
-.footer__status{display:flex;align-items:center;gap:.5rem;font-size:.68rem;letter-spacing:.13em;text-transform:uppercase;color:var(--text-success)}
-.footer__dot{display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:var(--text-success)}
-.footer__col{flex:1 1 8rem;display:flex;flex-direction:column;align-items:flex-start; /* column stack */ gap:.7rem}
-.footer__col ul{display:flex;flex-direction:column;align-items:flex-start; /* link stack */ gap:.5rem}
-.footer__col a{color:var(--text-secondary);text-decoration:none;font-size:.78rem;transition:color var(--transition-fast) var(--ease-standard)}
-.footer__col a:hover{color:var(--secondary);text-decoration:underline}
-.titleblock{display:flex;flex-wrap:wrap;margin-top:2.5rem;border:1px solid var(--border-default)}
-.titleblock p{flex:1 1 auto;padding:.55rem .8rem;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-secondary);text-align:center;border-right:1px solid var(--border-default)}
-.titleblock p:last-child{border-right:0}
-.js .reveal{opacity:0;transform:translateY(.75rem);transition:opacity var(--transition-normal) var(--ease-standard),transform var(--transition-normal) var(--ease-standard)}
-.js .reveal.is-visible{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.js .reveal{opacity:1;transform:none}.card--feature:hover,.card--pricing--featured{transform:none}}
+
+@layer base {
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    font-family: var(--font-base);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--text-primary);
+    background-color: var(--bg-primary);
+    background-image:
+      linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+    min-height: 100dvh;
+  }
+
+  main > section[id] {
+    scroll-margin-top: 76px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--secondary);
+    outline-offset: 2px;
+  }
+
+  .material-symbols-outlined {
+    font-family: 'Material Symbols Outlined';
+    font-weight: 400;
+    font-style: normal;
+    font-size: 20px;
+    line-height: 1;
+    display: inline-block;
+    vertical-align: middle;
+    user-select: none;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 16px;
+    top: -100px;
+    z-index: var(--z-toast);
+    padding: 10px 16px;
+    background: var(--primary);
+    color: var(--accent-ink);
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-decoration: none;
+    border: 1px solid var(--border-accent);
+  }
+  .skip-link:focus {
+    top: 12px;
+  }
+}
+
+@layer layout {
+  .container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .container {
+      padding-inline: 2rem;
+    }
+  }
+
+  .section {
+    padding-block: clamp(3.5rem, 6vw, 5.5rem);
+  }
+
+  .section__head {
+    margin-bottom: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .section__code {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    color: var(--secondary);
+    text-transform: uppercase;
+  }
+
+  .section__title {
+    font-size: clamp(1.625rem, 3vw, 2.375rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    max-width: 34ch;
+  }
+
+  .section__rule {
+    width: 100%;
+    height: 1px;
+    border: 0;
+    border-top: 1px dashed var(--border-default);
+    margin: 0.25rem 0 0;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  @media (min-width: 768px) {
+    .grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: stretch;
+    }
+  }
+}
+
+@layer components {
+  .scroll-sentinel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    width: 100%;
+    height: 68px;
+    border-radius: 0;
+    background: var(--bg-header);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-default);
+    display: flex;
+    align-items: center;
+  }
+  .site-header.is-scrolled {
+    box-shadow: var(--shadow-md);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .site-header {
+      background: var(--bg-primary);
+      backdrop-filter: none;
+    }
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    text-decoration: none;
+    color: var(--text-primary);
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+    min-height: 44px;
+  }
+
+  .brand__mark {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border-accent);
+    background: var(--badge-accent-bg);
+    color: var(--accent-text);
+  }
+
+  .nav__menu {
+    display: none;
+    position: fixed;
+    top: 68px;
+    left: 0;
+    right: 0;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-default);
+    padding: 1.25rem;
+    z-index: var(--z-dropdown);
+    flex-direction: column;
+    gap: 0.5rem;
+    box-shadow: var(--shadow-md);
+  }
+  .nav__menu.is-open {
+    display: flex;
+  }
+
+  .nav__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--text-secondary);
+    border-bottom: 1px dashed transparent;
+    white-space: nowrap;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nav__link:hover {
+      color: var(--secondary);
+      border-bottom-color: var(--secondary);
+    }
+  }
+
+  .nav__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    flex-shrink: 0;
+  }
+
+  .nav__cta {
+    display: none;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+  .icon-btn:active {
+    transform: scale(0.96);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .icon-btn:hover {
+      border-color: var(--secondary);
+      color: var(--secondary);
+    }
+  }
+
+  .nav__toggle {
+    display: inline-flex;
+  }
+
+  @media (min-width: 768px) {
+    .nav__toggle {
+      display: none;
+    }
+    .nav__menu {
+      display: flex;
+      position: static;
+      flex-direction: row;
+      align-items: center;
+      gap: 1.5rem;
+      background: transparent;
+      border-bottom: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+    .nav__cta {
+      display: inline-flex;
+    }
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.625rem 1.125rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+  .btn:active {
+    transform: scale(0.98);
+  }
+  .btn[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn--primary {
+    background: var(--primary);
+    color: var(--accent-ink);
+    border-color: var(--border-accent);
+  }
+  .btn--outline {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border-color: var(--secondary);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn--primary:hover {
+      box-shadow: var(--shadow-glow-accent);
+      transform: translateY(-1px);
+    }
+    .btn--outline:hover {
+      box-shadow: var(--shadow-glow-cyan);
+      color: var(--secondary);
+      transform: translateY(-1px);
+    }
+  }
+
+  /* Crosshair frame utility */
+  .crosshair-box {
+    position: relative;
+  }
+  .crosshair-box::before,
+  .crosshair-box::after {
+    content: "+";
+    position: absolute;
+    font-size: 0.875rem;
+    line-height: 1;
+    font-weight: 700;
+    color: var(--secondary);
+    pointer-events: none;
+  }
+  .crosshair-box::before {
+    top: -8px;
+    left: -5px;
+  }
+  .crosshair-box::after {
+    bottom: -8px;
+    right: -5px;
+  }
+
+  /* Hero */
+  .hero {
+    padding-block: clamp(1.5rem, 3.5vw, 2.75rem);
+  }
+
+  .hero__frame {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-accent);
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    box-shadow: var(--shadow-md);
+  }
+
+  .hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    align-items: center;
+  }
+  @media (min-width: 1024px) {
+    .hero__grid {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 2.5rem;
+    }
+  }
+
+  .hero__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.125rem;
+    min-width: 0;
+  }
+
+  .hero__eyebrow {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+    padding: 0.25rem 0.625rem;
+    border: 1px solid var(--border-accent);
+    background: var(--badge-accent-bg);
+  }
+
+  .hero__title {
+    font-size: clamp(2rem, 3.6vw, 3.125rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+    max-width: 16ch;
+  }
+
+  .hero__sub {
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    max-width: 52ch;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.875rem;
+    padding-top: 0.25rem;
+  }
+
+  .hero__stats {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px dashed var(--border-default);
+    padding-top: 1.125rem;
+    margin-top: 0.25rem;
+    gap: 1rem;
+  }
+  @media (max-width: 540px) {
+    .hero__stats {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+  }
+
+  .stat {
+    min-width: 0;
+    padding-right: 0.75rem;
+  }
+  .stat__value {
+    display: block;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat__label {
+    display: block;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+  }
+
+  /* Hero Exploded Blueprint Wireframe */
+  .blueprint-rig {
+    min-width: 0;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-default);
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+
+  .blueprint-rig__bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: var(--secondary);
+    border-bottom: 1px dashed var(--border-default);
+    padding-bottom: 0.625rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .blueprint-rig__stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .blueprint-node {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--secondary);
+    background: var(--bg-elevated);
+    min-width: 0;
+  }
+  .blueprint-node--dashed {
+    border-style: dashed;
+    border-color: var(--border-accent);
+  }
+
+  .blueprint-node__left {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .blueprint-node__icon {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border-default);
+    color: var(--secondary);
+    flex-shrink: 0;
+  }
+
+  .blueprint-node__name {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--text-primary);
+  }
+  .blueprint-node__spec {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .blueprint-node__tag {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--accent-text);
+    padding: 0.1875rem 0.5rem;
+    border: 1px solid var(--border-accent);
+    background: var(--badge-accent-bg);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .blueprint-leader {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-left: 1rem;
+    font-size: 0.75rem;
+    color: var(--secondary);
+    letter-spacing: 0.06em;
+  }
+  .blueprint-leader__line {
+    flex: 1;
+    height: 1px;
+    border-top: 1px dashed var(--secondary);
+  }
+
+  .blueprint-rig__caption {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    color: var(--text-secondary);
+    border-top: 1px dashed var(--border-default);
+    padding-top: 0.625rem;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--secondary);
+      box-shadow: var(--shadow-glow-cyan), var(--shadow-md);
+    }
+  }
+  .card:focus-within {
+    border-color: var(--border-accent);
+  }
+
+  .card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .card__chip {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--secondary);
+    background: var(--badge-cyan-bg);
+    color: var(--secondary);
+  }
+
+  .card__fig {
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card__title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--text-primary);
+  }
+
+  .card__body {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* How It Works - Connected Pipeline */
+  .steps {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  @media (min-width: 768px) {
+    .steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2rem;
+    }
+    .steps::before {
+      content: "";
+      position: absolute;
+      top: 22px;
+      left: 22px;
+      right: 22px;
+      height: 1px;
+      border-top: 1px dashed var(--secondary);
+      z-index: 0;
+    }
+  }
+
+  .step {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    min-width: 0;
+    padding: 1.25rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+  }
+
+  .step__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .step__num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--secondary);
+    color: var(--secondary);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .step__icon {
+    color: var(--accent-text);
+  }
+
+  /* Testimonials */
+  .card--testimonial {
+    position: relative;
+    justify-content: space-between;
+  }
+
+  .testimonial__quote-icon {
+    color: var(--secondary);
+  }
+
+  .testimonial__text {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--text-primary);
+  }
+
+  .testimonial__rating {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--accent-text);
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .testimonial__rating .material-symbols-outlined {
+    font-size: 16px;
+    font-variation-settings: 'FILL' 1;
+  }
+  .testimonial__score {
+    margin-left: 0.375rem;
+    color: var(--text-secondary);
+  }
+
+  .testimonial__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--border-default);
+  }
+
+  .monogram {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border-default);
+    background: var(--bg-elevated);
+    color: var(--secondary);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .testimonial__author {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .testimonial__role {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+  }
+
+  .stamp {
+    align-self: flex-start;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--text-success);
+    border: 1px solid var(--border-success);
+    background: var(--badge-success-bg);
+    padding: 0.1875rem 0.5rem;
+  }
+  @media (min-width: 768px) {
+    .stamp {
+      position: absolute;
+      top: 1.25rem;
+      right: 1.25rem;
+      transform: rotate(-4deg);
+    }
+  }
+
+  /* Pricing */
+  .card--pricing {
+    justify-content: space-between;
+  }
+
+  .card--pricing--featured {
+    border-color: var(--border-accent);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-glow-accent), var(--shadow-md);
+  }
+  :root[data-theme="dark"] .card--pricing--featured {
+    border-color: var(--border-accent);
+    background: var(--bg-elevated);
+  }
+
+  .pricing__head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  .pricing__code-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .pricing__code {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--secondary);
+  }
+
+  .pricing__badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--accent-text);
+    border: 1px solid var(--border-accent);
+    background: var(--badge-accent-bg);
+    padding: 0.125rem 0.5rem;
+  }
+
+  .pricing__price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.375rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .pricing__amount {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .pricing__period {
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+  }
+
+  .pricing__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    border-top: 1px dashed var(--border-default);
+    padding-top: 1rem;
+  }
+
+  .pricing__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+  .pricing__item .material-symbols-outlined {
+    font-size: 18px;
+    color: var(--text-success);
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .pricing__note {
+    margin-top: 1.5rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+    text-align: center;
+  }
+
+  /* FAQ Accordion */
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px dashed var(--border-default);
+  }
+
+  .faq-item {
+    border-bottom: 1px dashed var(--border-default);
+    background: var(--bg-secondary);
+  }
+
+  .faq-item__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.125rem 1.25rem;
+    cursor: pointer;
+    list-style: none;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    min-height: 44px;
+  }
+  .faq-item__summary::-webkit-details-marker {
+    display: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .faq-item__summary:hover {
+      color: var(--secondary);
+    }
+  }
+
+  .faq-item__chevron {
+    color: var(--secondary);
+    flex-shrink: 0;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+  .faq-item[open] .faq-item__chevron {
+    transform: rotate(180deg);
+  }
+
+  .faq-item__body {
+    padding: 0 1.25rem 1.25rem;
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+    max-width: 72ch;
+  }
+
+  /* Final CTA Band */
+  .cta-panel {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-accent);
+    padding: clamp(1.75rem, 4vw, 3rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    box-shadow: var(--shadow-md);
+  }
+
+  .cta-panel__head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    max-width: 58ch;
+  }
+
+  .cta-panel__title {
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--text-primary);
+  }
+
+  .cta-panel__sub {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+  }
+
+  .cta-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    max-width: 560px;
+  }
+  @media (min-width: 640px) {
+    .cta-form__row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .input-group__label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+  }
+
+  .input-group__field {
+    width: 100%;
+    height: 44px;
+    padding: 0 0.875rem;
+    font-size: 1rem;
+    color: var(--text-primary);
+    background: var(--bg-primary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+  }
+  .input-group__field::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.85;
+  }
+  .input-group__field:focus-visible {
+    outline: 2px solid var(--secondary);
+    outline-offset: 0;
+    border-color: var(--secondary);
+  }
+  .input-group__field[aria-invalid="true"] {
+    border-color: var(--border-error);
+  }
+
+  .input-group__error {
+    min-height: 1.25rem;
+    font-size: 0.75rem;
+    color: var(--text-error);
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .cta-form__submit {
+    margin-top: 1.45rem;
+  }
+  @media (max-width: 639px) {
+    .cta-form__submit {
+      margin-top: 0;
+      width: 100%;
+    }
+  }
+
+  .cta-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--border-success);
+    background: var(--badge-success-bg);
+    color: var(--text-success);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  /* Footer */
+  .site-footer {
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border-default);
+    padding-top: 3rem;
+    padding-bottom: 2rem;
+  }
+
+  .footer__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    margin-bottom: 2.5rem;
+  }
+  @media (min-width: 768px) {
+    .footer__grid {
+      grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .footer__brand-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.875rem;
+  }
+
+  .status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.625rem;
+    border: 1px solid var(--border-success);
+    background: var(--badge-success-bg);
+    color: var(--text-success);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+  .status-chip__dot {
+    width: 8px;
+    height: 8px;
+    background: var(--text-success);
+  }
+
+  .footer__col-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    margin-bottom: 0.75rem;
+  }
+
+  .footer__links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .footer__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .footer__link:hover {
+      color: var(--secondary);
+      text-decoration: underline;
+    }
+  }
+
+  .title-block {
+    display: flex;
+    flex-wrap: wrap;
+    border: 1px solid var(--border-default);
+    background: var(--bg-primary);
+  }
+
+  .title-block__cell {
+    padding: 0.625rem 0.875rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+    border-right: 1px solid var(--border-default);
+    border-bottom: 1px solid var(--border-default);
+    font-variant-numeric: tabular-nums;
+    flex: 1 1 auto;
+  }
+  .title-block__top-link {
+    color: var(--secondary);
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  /* Reveal motion */
+  .reveal-ready .reveal {
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+      opacity var(--transition-normal) var(--ease-out),
+      transform var(--transition-normal) var(--ease-out);
+  }
+  .reveal-ready .reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal-ready .reveal {
+      transform: none;
+      transition: opacity 180ms var(--ease-out);
+    }
+    .btn, .card, .icon-btn, .faq-item__chevron {
+      transition: opacity 120ms var(--ease-out);
+    }
+    .btn:hover, .card:hover, .btn:active, .icon-btn:active {
+      transform: none;
+    }
+  }
+}
+
+@layer utilities {
+  [hidden] {
+    display: none !important;
+  }
 }
 </style>
+<style id="pd-icon-fix">.material-symbols-outlined{font-family:'Material Symbols Outlined'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="header" id="top">
- <div class="wrap header__bar">
-  <a class="brand" href="#top" aria-label="STRATA — home"><span class="brand__chip" aria-hidden="true"><span class="material-symbols-outlined">architecture</span></span>STRATA</a>
-  <nav class="nav" aria-label="Primary">
-   <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-panel" aria-label="Toggle navigation menu"><span class="material-symbols-outlined" aria-hidden="true">menu</span></button>
-   <div class="nav__panel" id="nav-panel">
-    <ul class="nav__list">
-     <li><a class="nav__link" href="#features">Features</a></li>
-     <li><a class="nav__link" href="#process">Process</a></li>
-     <li><a class="nav__link" href="#pricing">Pricing</a></li>
-     <li><a class="nav__link" href="#faq">FAQ</a></li>
-    </ul>
-    <a class="btn btn--primary" href="#cta"><span class="material-symbols-outlined btn__icon" aria-hidden="true">bolt</span>Request access</a>
-   </div>
-  </nav>
- </div>
-</header>
-<main id="main">
-<section class="hero" aria-labelledby="hero-title">
- <div class="wrap">
-  <div class="frame hero__frame reveal">
-   <div class="hero__grid">
-    <div class="hero__copy">
-     <p class="micro hero__eyebrow">Technical brief — REV A</p>
-     <h1 id="hero-title">Telemetry infrastructure, drawn to spec.</h1>
-     <p class="hero__sub">STRATA ingests every signal on your test floor and plant line, streams it live, and keeps the record exact — one instrument panel for machines that can't lie.</p>
-     <div class="hero__actions">
-      <a class="btn btn--primary" href="#cta"><span class="material-symbols-outlined btn__icon" aria-hidden="true">bolt</span><span class="btn__label">Request access</span></a>
-      <a class="btn btn--outline" href="#features"><span class="material-symbols-outlined btn__icon" aria-hidden="true">grid_4x4</span><span class="btn__label">View spec sheet</span></a>
-     </div>
-     <ul class="hero__metrics">
-      <li><strong>±0.001</strong><span class="micro">Tolerance</span></li>
-      <li><strong>99.98%</strong><span class="micro">Uptime</span></li>
-      <li><strong>4.2B</strong><span class="micro">Points / day</span></li>
-     </ul>
-    </div>
-    <div class="hero__fig">
-     <div class="schematic" aria-hidden="true">
-      <div class="schematic__mod schematic__mod--a"><span class="material-symbols-outlined">hub</span></div>
-      <i class="schematic__lead schematic__lead--1"></i>
-      <span class="schematic__tag schematic__tag--1">Sensor array</span>
-      <div class="schematic__mod schematic__mod--b"><span class="material-symbols-outlined">speed</span></div>
-      <i class="schematic__lead schematic__lead--2"></i>
-      <span class="schematic__tag schematic__tag--2">Telemetry out</span>
-      <div class="schematic__core"><span class="material-symbols-outlined">memory</span><span class="schematic__corelabel">Data core</span></div>
-      <span class="schematic__dim schematic__dim--a">Scale 1:1</span>
-      <span class="schematic__dim schematic__dim--b">±0.001</span>
-     </div>
-     <p class="micro schematic__caption">FIG. 01 — System overview</p>
-    </div>
-   </div>
-  </div>
- </div>
-</section>
-<section class="sec" id="features" aria-labelledby="features-title">
- <div class="wrap reveal">
-  <header class="sec-head">
-   <p class="micro">SEC. 02 // Features</p>
-   <h2 id="features-title">Built like an instrument, not a dashboard.</h2>
-  </header>
-  <div class="row-3">
-   <article class="card card--feature">
-    <span class="card__icon" aria-hidden="true"><span class="material-symbols-outlined">precision_manufacturing</span></span>
-    <h3>Precision ingestion</h3>
-    <p>Native collectors for PLCs, SCADA, test rigs and device fleets sample at sub-millisecond intervals without dropping a frame — every point timestamped at the source.</p>
-    <p class="micro card__fig">FIG. 02 // Ingest</p>
-   </article>
-   <article class="card card--feature">
-    <span class="card__icon" aria-hidden="true"><span class="material-symbols-outlined">speed</span></span>
-    <h3>Real-time telemetry</h3>
-    <p>Streaming pipelines push live readings to dashboards and alert rules in under 80 ms end to end, with rollups computed continuously instead of overnight.</p>
-    <p class="micro card__fig">FIG. 03 // Stream</p>
-   </article>
-   <article class="card card--feature">
-    <span class="card__icon" aria-hidden="true"><span class="material-symbols-outlined">verified</span></span>
-    <h3>Fail-safe redundancy</h3>
-    <p>Multi-region write paths, hot standby replicas and 72-hour edge buffering keep the record continuous through node, link or availability-zone loss.</p>
-    <p class="micro card__fig">FIG. 04 // Redundancy</p>
-   </article>
-  </div>
- </div>
-</section>
-<section class="sec" id="process" aria-labelledby="process-title">
- <div class="wrap reveal">
-  <header class="sec-head">
-   <p class="micro">SEC. 03 // How it works</p>
-   <h2 id="process-title">Bare metal to live data in three operations.</h2>
-  </header>
-  <ol class="steps">
-   <li class="step">
-    <span class="step__chip">01</span>
-    <h3><span class="material-symbols-outlined step__icon" aria-hidden="true">hub</span>Connect</h3>
-    <p>Point STRATA at your historians, brokers and device fleets. Autodiscovery maps every tag, unit and sample rate — no hand-written collector configs.</p>
-   </li>
-   <li class="step">
-    <span class="step__chip">02</span>
-    <h3><span class="material-symbols-outlined step__icon" aria-hidden="true">straighten</span>Calibrate</h3>
-    <p>Import tolerances and SPC limits from revision-controlled spec sheets, then set alert thresholds once. They follow the data everywhere.</p>
-   </li>
-   <li class="step">
-    <span class="step__chip">03</span>
-    <h3><span class="material-symbols-outlined step__icon" aria-hidden="true">speed</span>Operate</h3>
-    <p>Watch telemetry stream live while alerts, rollups and scheduled exports run themselves. You review exceptions, not log files.</p>
-   </li>
-  </ol>
- </div>
-</section>
-<section class="sec" id="testimonials" aria-labelledby="testimonials-title">
- <div class="wrap reveal">
-  <header class="sec-head">
-   <p class="micro">SEC. 04 // Field reports</p>
-   <h2 id="testimonials-title">Reports from the floor.</h2>
-  </header>
-  <div class="row-3">
-   <article class="card card--testimonial">
-    <span class="card__icon" aria-hidden="true"><span class="material-symbols-outlined">format_quote</span></span>
-    <span class="stamp" aria-hidden="true">QC PASSED</span>
-    <blockquote class="testimonial__quote">"STRATA replaced three homegrown collectors and a spreadsheet nobody trusted. The tolerance alarms alone paid for the year."</blockquote>
-    <p class="stars"><span class="stars__icons" aria-hidden="true"><span class="material-symbols-outlined">grade</span><span class="material-symbols-outlined">grade</span><span class="material-symbols-outlined">grade</span><span class="material-symbols-outlined">grade</span><span class="material-symbols-outlined">grade</span></span><span class="micro">5/5</span></p>
-    <p class="testimonial__author"><span class="avatar" aria-hidden="true">DW</span><span class="testimonial__who"><strong>Dana Whitfield</strong><span class="micro">Lead test engineer — Vector Dynamics</span></span></p>
-   </article>
-   <article class="card card--testimonial">
-    <span class="card__icon" aria-hidden="true"><span class="material-symbols-outlined">format_quote</span></span>
-    <span class="stamp" aria-hidden="true">QC PASSED</span>
-    <blockquote class="testimonial__quote">"We stood it up during a full plant retrofit. Zero dropped samples across forty days of continuous runs on the line."</blockquote>
-    <p class="stars"><span class="stars__icons" aria-hidden="true"><span class="material-symbols-outlined">grade</span><span class="material-symbols-outlined">grade</span><span class="material-symbols-outlined">grade</span><span class="material-symbols-outlined">grade</span><span class="material-symbols-outlined">grade</span></span><span class="micro">5/5</span></p>
-    <p class="testimonial__author"><span class="avatar" aria-hidden="true">MO</span><span class="testimonial__who"><strong>Marcus Oyelaran</strong><span class="micro">Director of controls — Halcyon Manufacturing</span></span></p>
-   </article>
-   <article class="card card--testimonial">
-    <span class="card__icon" aria-hidden="true"><span class="material-symbols-outlined">format_quote</span></span>
-    <span class="stamp" aria-hidden="true">QC PASSED</span>
-    <blockquote class="testimonial__quote">"Spec-sheet import is the killer feature. Our SPC limits now live right next to the data they govern, and audit finally stopped asking."</blockquote>
-    <p class="stars"><span class="stars__icons" aria-hidden="true"><span class="material-symbols-outlined">grade</span><span class="material-symbols-outlined">grade</span><span class="material-symbols-outlined">grade</span><span class="material-symbols-outlined">grade</span><span class="material-symbols-outlined">grade</span></span><span class="micro">5/5</span></p>
-    <p class="testimonial__author"><span class="avatar" aria-hidden="true">PR</span><span class="testimonial__who"><strong>Priya Raman</strong><span class="micro">Quality systems lead — Northline Aerospace</span></span></p>
-   </article>
-  </div>
- </div>
-</section>
-<section class="sec" id="pricing" aria-labelledby="pricing-title">
- <div class="wrap reveal">
-  <header class="sec-head">
-   <p class="micro">SEC. 05 // Pricing</p>
-   <h2 id="pricing-title">Choose your specification.</h2>
-  </header>
-  <div class="row-3">
-   <article class="card card--pricing">
-    <p class="micro">Plan A-01 // Monitor</p>
-    <p class="price"><strong>$149</strong><span class="micro">/mo per site</span></p>
-    <ul class="price__list">
-     <li><span class="material-symbols-outlined" aria-hidden="true">check</span>12 data sources</li>
-     <li><span class="material-symbols-outlined" aria-hidden="true">check</span>30-day hot retention</li>
-     <li><span class="material-symbols-outlined" aria-hidden="true">check</span>Email + webhook alerts</li>
-     <li><span class="material-symbols-outlined" aria-hidden="true">check</span>2 seats, read-only API</li>
-    </ul>
-    <a class="btn btn--outline price__btn" href="#cta">Deploy Monitor</a>
-   </article>
-   <article class="card card--pricing card--pricing--featured">
-    <p class="badge">Primary spec</p>
-    <p class="micro">Plan B-02 // Operate</p>
-    <p class="price"><strong>$490</strong><span class="micro">/mo per site</span></p>
-    <ul class="price__list">
-     <li><span class="material-symbols-outlined" aria-hidden="true">check</span>250 data sources</li>
-     <li><span class="material-symbols-outlined" aria-hidden="true">check</span>13-month retention</li>
-     <li><span class="material-symbols-outlined" aria-hidden="true">check</span>SPC tolerance rules</li>
-     <li><span class="material-symbols-outlined" aria-hidden="true">check</span>Streaming alert routing</li>
-     <li><span class="material-symbols-outlined" aria-hidden="true">check</span>10 seats, full API</li>
-    </ul>
-    <a class="btn btn--primary price__btn" href="#cta">Deploy Operate</a>
-   </article>
-   <article class="card card--pricing">
-    <p class="micro">Plan C-03 // Scale</p>
-    <p class="price"><strong>$1,900</strong><span class="micro">/mo per site</span></p>
-    <ul class="price__list">
-     <li><span class="material-symbols-outlined" aria-hidden="true">check</span>Unlimited sources</li>
-     <li><span class="material-symbols-outlined" aria-hidden="true">check</span>7-year retention</li>
-     <li><span class="material-symbols-outlined" aria-hidden="true">check</span>On-prem edge nodes</li>
-     <li><span class="material-symbols-outlined" aria-hidden="true">check</span>SSO + audit log</li>
-    </ul>
-    <a class="btn btn--outline price__btn" href="#cta">Request Scale</a>
-   </article>
-  </div>
-  <p class="micro pricing__note">Prices per site, billed monthly. Annual invoices draw a 10% discount. Every plan ships the full API — no metered reads, no lock-in.</p>
- </div>
-</section>
-<section class="sec" id="faq" aria-labelledby="faq-title">
- <div class="wrap wrap--narrow reveal">
-  <header class="sec-head">
-   <p class="micro">SEC. 06 // FAQ</p>
-   <h2 id="faq-title">Interrogated frequently. Answered precisely.</h2>
-  </header>
-  <div class="accordion">
-   <div class="accordion__item">
-    <h3><button class="accordion__trigger" type="button" aria-expanded="true" aria-controls="faq-p1" id="faq-t1"><span>How long does a standard deployment take?</span><span class="material-symbols-outlined accordion__icon" aria-hidden="true">expand_more</span></button></h3>
-    <div class="accordion__panel" id="faq-p1" role="region" aria-labelledby="faq-t1"><div class="accordion__inner"><p>Most teams are streaming within an afternoon. Point STRATA at your brokers or historians over OPC UA, Modbus, MQTT or REST — autodiscovery maps tags, units and sample rates without custom collectors.</p></div></div>
-   </div>
-   <div class="accordion__item">
-    <h3><button class="accordion__trigger" type="button" aria-expanded="true" aria-controls="faq-p2" id="faq-t2"><span>Does STRATA replace our existing historians?</span><span class="material-symbols-outlined accordion__icon" aria-hidden="true">expand_more</span></button></h3>
-    <div class="accordion__panel" id="faq-p2" role="region" aria-labelledby="faq-t2"><div class="accordion__inner"><p>No. STRATA reads alongside them and writes back rollups on a schedule you control. Keep your system of record exactly where it is and add live telemetry on top.</p></div></div>
-   </div>
-   <div class="accordion__item">
-    <h3><button class="accordion__trigger" type="button" aria-expanded="true" aria-controls="faq-p3" id="faq-t3"><span>What happens when a connection drops?</span><span class="material-symbols-outlined accordion__icon" aria-hidden="true">expand_more</span></button></h3>
-    <div class="accordion__panel" id="faq-p3" role="region" aria-labelledby="faq-t3"><div class="accordion__inner"><p>Edge agents buffer locally for up to 72 hours, then backfill on reconnect with the original timestamps. No gaps, no duplicate points, no silent data loss.</p></div></div>
-   </div>
-   <div class="accordion__item">
-    <h3><button class="accordion__trigger" type="button" aria-expanded="true" aria-controls="faq-p4" id="faq-t4"><span>Can we export everything?</span><span class="material-symbols-outlined accordion__icon" aria-hidden="true">expand_more</span></button></h3>
-    <div class="accordion__panel" id="faq-p4" role="region" aria-labelledby="faq-t4"><div class="accordion__inner"><p>Yes. Every stream is queryable through the API and exportable as Parquet or CSV. Scheduled syncs to S3 or GCS are built in — your data is never held hostage.</p></div></div>
-   </div>
-   <div class="accordion__item">
-    <h3><button class="accordion__trigger" type="button" aria-expanded="true" aria-controls="faq-p5" id="faq-t5"><span>How is access controlled?</span><span class="material-symbols-outlined accordion__icon" aria-hidden="true">expand_more</span></button></h3>
-    <div class="accordion__panel" id="faq-p5" role="region" aria-labelledby="faq-t5"><div class="accordion__inner"><p>Role-based permissions, SSO via SAML or OIDC, and a full audit log on the Scale plan. Telemetry is encrypted in transit and at rest, in the region you choose.</p></div></div>
-   </div>
-  </div>
- </div>
-</section>
-<section class="sec" id="cta" aria-labelledby="cta-title">
- <div class="wrap reveal">
-  <div class="frame cta__frame">
-   <header class="cta__head">
-    <p class="micro">SEC. 07 // Deploy</p>
-    <h2 id="cta-title">Put your data on the drawing board.</h2>
-    <p class="cta__sub">Request pilot access and we'll provision a sandbox against your own historians within one business day.</p>
-   </header>
-   <form class="cta__form" id="cta-form" novalidate>
-    <div class="input-group" id="cta-group">
-     <label class="micro" for="cta-email">Work email</label>
-     <div class="input-group__row">
-      <span class="input-group__field">
-       <input id="cta-email" name="email" type="email" placeholder="name@firm.com" autocomplete="email" required>
-       <span class="material-symbols-outlined input-group__icon" aria-hidden="true"></span>
+
+<header class="site-header" id="site-header">
+  <div class="container nav">
+    <a class="brand" href="#main" aria-label="STRATA Home">
+      <span class="brand__mark" aria-hidden="true">
+        <span class="material-symbols-outlined">architecture</span>
       </span>
-      <button class="btn btn--primary cta__btn" id="cta-btn" type="submit"><span class="material-symbols-outlined btn__icon" aria-hidden="true">bolt</span><span class="btn__label">Request access</span></button>
-     </div>
-     <p class="input-group__error" id="cta-error" aria-live="polite"></p>
+      <span>STRATA</span>
+    </a>
+
+    <nav aria-label="Primary">
+      <ul class="nav__menu" id="nav-menu">
+        <li><a class="nav__link" href="#features">Capabilities</a></li>
+        <li><a class="nav__link" href="#how-it-works">Pipeline</a></li>
+        <li><a class="nav__link" href="#pricing">Pricing</a></li>
+        <li><a class="nav__link" href="#faq">Specs</a></li>
+      </ul>
+    </nav>
+
+    <div class="nav__actions">
+      <button
+        id="theme-toggle"
+        class="icon-btn"
+        type="button"
+        aria-pressed="false"
+        aria-label="Switch to dark mode"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true" id="theme-icon">dark_mode</span>
+      </button>
+      <a class="btn btn--primary nav__cta" href="#cta">Request Access</a>
+      <button
+        id="nav-toggle"
+        class="icon-btn nav__toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="nav-menu"
+        aria-label="Open navigation menu"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true" id="nav-icon">menu</span>
+      </button>
     </div>
-   </form>
-   <p class="status" id="cta-status" aria-live="polite"></p>
   </div>
- </div>
-</section>
+</header>
+
+<main id="main">
+  <div class="scroll-sentinel" id="scroll-sentinel" aria-hidden="true"></div>
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container">
+      <div class="hero__frame crosshair-box">
+        <div class="hero__grid">
+          <div class="hero__content">
+            <span class="hero__eyebrow">TECHNICAL BRIEF - REV A</span>
+            <h1 id="hero-title" class="hero__title">Telemetry built to exact tolerance.</h1>
+            <p class="hero__sub">Sub-millisecond ingestion, deterministic stream routing, and audit-grade diagnostics for distributed hardware fleets.</p>
+            <div class="hero__actions">
+              <a class="btn btn--primary" href="#cta">Request Access</a>
+              <a class="btn btn--outline" href="#how-it-works">Inspect Pipeline</a>
+            </div>
+            <div class="hero__stats">
+              <div class="stat">
+                <span class="stat__value">±0.001ms</span>
+                <span class="stat__label">Sync Tolerance</span>
+              </div>
+              <div class="stat">
+                <span class="stat__value">99.98%</span>
+                <span class="stat__label">Fleet Uptime</span>
+              </div>
+              <div class="stat">
+                <span class="stat__value">4.2B</span>
+                <span class="stat__label">Events / Day</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="blueprint-rig" aria-hidden="true">
+            <div class="blueprint-rig__bar">
+              <span>DWG: STR-001</span>
+              <span>SCALE 1:1</span>
+              <span>PTP LOCKED</span>
+            </div>
+            <div class="blueprint-rig__stack">
+              <div class="blueprint-node">
+                <div class="blueprint-node__left">
+                  <span class="blueprint-node__icon">
+                    <span class="material-symbols-outlined">memory</span>
+                  </span>
+                  <div>
+                    <div class="blueprint-node__name">SENSOR ARRAY</div>
+                    <div class="blueprint-node__spec">128-CH EDGE BUS / 400 kHz</div>
+                  </div>
+                </div>
+                <span class="blueprint-node__tag">0.12 ms</span>
+              </div>
+
+              <div class="blueprint-leader">
+                <span>BUS-01</span>
+                <span class="blueprint-leader__line"></span>
+                <span>DMA</span>
+              </div>
+
+              <div class="blueprint-node blueprint-node--dashed">
+                <div class="blueprint-node__left">
+                  <span class="blueprint-node__icon">
+                    <span class="material-symbols-outlined">hub</span>
+                  </span>
+                  <div>
+                    <div class="blueprint-node__name">DATA CORE</div>
+                    <div class="blueprint-node__spec">LOCK-FREE RING BUFFER</div>
+                  </div>
+                </div>
+                <span class="blueprint-node__tag">0.40 ms</span>
+              </div>
+
+              <div class="blueprint-leader">
+                <span>BUS-02</span>
+                <span class="blueprint-leader__line"></span>
+                <span>TLS 1.3</span>
+              </div>
+
+              <div class="blueprint-node">
+                <div class="blueprint-node__left">
+                  <span class="blueprint-node__icon">
+                    <span class="material-symbols-outlined">verified</span>
+                  </span>
+                  <div>
+                    <div class="blueprint-node__name">ARCHIVE VAULT</div>
+                    <div class="blueprint-node__spec">SHA-256 MERKLE LEDGER</div>
+                  </div>
+                </div>
+                <span class="blueprint-node__tag">IMMUTABLE</span>
+              </div>
+            </div>
+            <div class="blueprint-rig__caption">
+              <span>FIG. 01 - SYSTEM OVERVIEW</span>
+              <span>REV A</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="section" aria-labelledby="features-title">
+    <div class="container">
+      <header class="section__head">
+        <span class="section__code">Sec. 02 // Core Capabilities</span>
+        <h2 id="features-title" class="section__title">Deterministic observability from sensor to vault.</h2>
+        <hr class="section__rule">
+      </header>
+      <div class="grid-3">
+        <article class="card crosshair-box reveal">
+          <div class="card__top">
+            <span class="card__chip" aria-hidden="true">
+              <span class="material-symbols-outlined">precision_manufacturing</span>
+            </span>
+            <span class="card__fig">FIG. 02</span>
+          </div>
+          <h3 class="card__title">Precision Ingestion</h3>
+          <p class="card__body">Zero-drop edge collectors normalize binary CAN, Modbus, and gRPC frames at wire speed without garbage collection pauses.</p>
+        </article>
+
+        <article class="card crosshair-box reveal">
+          <div class="card__top">
+            <span class="card__chip" aria-hidden="true">
+              <span class="material-symbols-outlined">speed</span>
+            </span>
+            <span class="card__fig">FIG. 03</span>
+          </div>
+          <h3 class="card__title">Live Telemetry</h3>
+          <p class="card__body">Continuous stream queries evaluate rolling tolerances across ten thousand devices in under twelve milliseconds.</p>
+        </article>
+
+        <article class="card crosshair-box reveal">
+          <div class="card__top">
+            <span class="card__chip" aria-hidden="true">
+              <span class="material-symbols-outlined">grid_4x4</span>
+            </span>
+            <span class="card__fig">FIG. 04</span>
+          </div>
+          <h3 class="card__title">Fail-Safe Redundancy</h3>
+          <p class="card__body">Cryptographic checkpoints replicate across three availability zones with deterministic split-brain recovery.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="how-it-works" class="section" aria-labelledby="pipeline-title">
+    <div class="container">
+      <header class="section__head">
+        <span class="section__code">Sec. 03 // System Pipeline</span>
+        <h2 id="pipeline-title" class="section__title">Three steps from raw signal to signed record.</h2>
+        <hr class="section__rule">
+      </header>
+      <div class="steps">
+        <article class="step reveal">
+          <div class="step__head">
+            <span class="step__num">01</span>
+            <span class="material-symbols-outlined step__icon" aria-hidden="true">hub</span>
+          </div>
+          <h3 class="card__title">Connect Edge Nodes</h3>
+          <p class="card__body">Deploy static 14 MB collector binaries onto Linux gateways, test benches, or Kubernetes clusters.</p>
+        </article>
+
+        <article class="step reveal">
+          <div class="step__head">
+            <span class="step__num">02</span>
+            <span class="material-symbols-outlined step__icon" aria-hidden="true">straighten</span>
+          </div>
+          <h3 class="card__title">Calibrate Schemas</h3>
+          <p class="card__body">Enforce physical units, sampling intervals, and drift bounds in version-controlled blueprint manifests.</p>
+        </article>
+
+        <article class="step reveal">
+          <div class="step__head">
+            <span class="step__num">03</span>
+            <span class="material-symbols-outlined step__icon" aria-hidden="true">bolt</span>
+          </div>
+          <h3 class="card__title">Stream and Audit</h3>
+          <p class="card__body">Inspect high-frequency waveforms in real time and export tamper-evident Parquet logs on demand.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="testimonials" class="section" aria-labelledby="reports-title">
+    <div class="container">
+      <header class="section__head">
+        <span class="section__code">Sec. 04 // Field Reports</span>
+        <h2 id="reports-title" class="section__title">Verified across hardware and cloud production fleets.</h2>
+        <hr class="section__rule">
+      </header>
+      <div class="grid-3">
+        <article class="card card--testimonial reveal">
+          <span class="stamp" aria-hidden="true">QC PASSED</span>
+          <span class="material-symbols-outlined testimonial__quote-icon" aria-hidden="true">format_quote</span>
+          <p class="testimonial__text">&ldquo;Strata cut our sensor reconciliation window from four hours to nine seconds across forty propulsion test rigs.&rdquo;</p>
+          <div class="testimonial__rating" aria-label="Rated 5 out of 5">
+            <span class="material-symbols-outlined" aria-hidden="true">grade</span>
+            <span class="material-symbols-outlined" aria-hidden="true">grade</span>
+            <span class="material-symbols-outlined" aria-hidden="true">grade</span>
+            <span class="material-symbols-outlined" aria-hidden="true">grade</span>
+            <span class="material-symbols-outlined" aria-hidden="true">grade</span>
+            <span class="testimonial__score">5/5</span>
+          </div>
+          <div class="testimonial__meta">
+            <span class="monogram" aria-hidden="true">HM</span>
+            <div>
+              <div class="testimonial__author">Hannah Morales</div>
+              <div class="testimonial__role">Principal Controls Engineer, Kestrel Aero</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card card--testimonial reveal">
+          <span class="stamp" aria-hidden="true">QC PASSED</span>
+          <span class="material-symbols-outlined testimonial__quote-icon" aria-hidden="true">format_quote</span>
+          <p class="testimonial__text">&ldquo;Deterministic replay let our firmware group isolate an actuator timing fault we chased for six months.&rdquo;</p>
+          <div class="testimonial__rating" aria-label="Rated 5 out of 5">
+            <span class="material-symbols-outlined" aria-hidden="true">grade</span>
+            <span class="material-symbols-outlined" aria-hidden="true">grade</span>
+            <span class="material-symbols-outlined" aria-hidden="true">grade</span>
+            <span class="material-symbols-outlined" aria-hidden="true">grade</span>
+            <span class="material-symbols-outlined" aria-hidden="true">grade</span>
+            <span class="testimonial__score">5/5</span>
+          </div>
+          <div class="testimonial__meta">
+            <span class="monogram" aria-hidden="true">DK</span>
+            <div>
+              <div class="testimonial__author">David Kowalski</div>
+              <div class="testimonial__role">VP of Infrastructure, Northport Robotics</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card card--testimonial reveal">
+          <span class="stamp" aria-hidden="true">QC PASSED</span>
+          <span class="material-symbols-outlined testimonial__quote-icon" aria-hidden="true">format_quote</span>
+          <p class="testimonial__text">&ldquo;Every series tracks calibration lineage and clock drift bounds. Compliance audits now finish in minutes.&rdquo;</p>
+          <div class="testimonial__rating" aria-label="Rated 5 out of 5">
+            <span class="material-symbols-outlined" aria-hidden="true">grade</span>
+            <span class="material-symbols-outlined" aria-hidden="true">grade</span>
+            <span class="material-symbols-outlined" aria-hidden="true">grade</span>
+            <span class="material-symbols-outlined" aria-hidden="true">grade</span>
+            <span class="material-symbols-outlined" aria-hidden="true">grade</span>
+            <span class="testimonial__score">5/5</span>
+          </div>
+          <div class="testimonial__meta">
+            <span class="monogram" aria-hidden="true">PN</span>
+            <div>
+              <div class="testimonial__author">Priya Nair</div>
+              <div class="testimonial__role">Lead Telemetry Architect, Halcyon Grid</div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" class="section" aria-labelledby="pricing-title">
+    <div class="container">
+      <header class="section__head">
+        <span class="section__code">SEC. 05 // DEPLOYMENT TIERS</span>
+        <h2 id="pricing-title" class="section__title">Predictable node pricing without ingest surprises.</h2>
+        <hr class="section__rule">
+      </header>
+      <div class="grid-3">
+        <article class="card card--pricing reveal">
+          <div class="pricing__head">
+            <div class="pricing__code-row">
+              <span class="pricing__code">PLAN A-01 // MONITOR</span>
+            </div>
+            <div class="pricing__price">
+              <span class="pricing__amount">$290</span>
+              <span class="pricing__period">/MO</span>
+            </div>
+            <p class="card__body">Lab benches and pilot fleets with high-resolution signal capture.</p>
+            <ul class="pricing__list">
+              <li class="pricing__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Up to 50 edge nodes</span></li>
+              <li class="pricing__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>30-day hot retention</span></li>
+              <li class="pricing__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>100 Hz max ingest rate</span></li>
+              <li class="pricing__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Webhook and email alerts</span></li>
+            </ul>
+          </div>
+          <a class="btn btn--outline" href="#cta" data-plan="PLAN A-01">Select Monitor</a>
+        </article>
+
+        <article class="card card--pricing card--pricing--featured crosshair-box reveal">
+          <div class="pricing__head">
+            <div class="pricing__code-row">
+              <span class="pricing__code">PLAN B-02 // CLUSTER</span>
+              <span class="pricing__badge">PRIMARY SPEC</span>
+            </div>
+            <div class="pricing__price">
+              <span class="pricing__amount">$890</span>
+              <span class="pricing__period">/MO</span>
+            </div>
+            <p class="card__body">Production robotics and energy telemetry requiring sub-millisecond correlation.</p>
+            <ul class="pricing__list">
+              <li class="pricing__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Up to 500 edge nodes</span></li>
+              <li class="pricing__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>1-year hot retention</span></li>
+              <li class="pricing__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>10 kHz ingest + PTP sync</span></li>
+              <li class="pricing__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>SAML SSO and signed exports</span></li>
+            </ul>
+          </div>
+          <a class="btn btn--primary" href="#cta" data-plan="PLAN B-02">Select Cluster</a>
+        </article>
+
+        <article class="card card--pricing reveal">
+          <div class="pricing__head">
+            <div class="pricing__code-row">
+              <span class="pricing__code">PLAN C-03 // FOUNDRY</span>
+            </div>
+            <div class="pricing__price">
+              <span class="pricing__amount">$2,400</span>
+              <span class="pricing__period">/MO</span>
+            </div>
+            <p class="card__body">Sovereign deployments inside air-gapped plants or dedicated cloud VPCs.</p>
+            <ul class="pricing__list">
+              <li class="pricing__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Unlimited edge nodes</span></li>
+              <li class="pricing__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Custom retention policies</span></li>
+              <li class="pricing__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Air-gapped VPC container</span></li>
+              <li class="pricing__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Dedicated solutions engineer</span></li>
+            </ul>
+          </div>
+          <a class="btn btn--outline" href="#cta" data-plan="PLAN C-03">Select Foundry</a>
+        </article>
+      </div>
+      <p class="pricing__note">ALL TIERS INCLUDE TLS 1.3 INGESTION, GRPC + REST APIS, AND 99.98% SLA GUARANTEE.</p>
+    </div>
+  </section>
+
+  <section id="faq" class="section" aria-labelledby="faq-title">
+    <div class="container">
+      <header class="section__head">
+        <span class="section__code">Sec. 06 // Technical FAQ</span>
+        <h2 id="faq-title" class="section__title">Architecture specifications and operational answers.</h2>
+        <hr class="section__rule">
+      </header>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary class="faq-item__summary">
+            <span>How does Strata guarantee zero frame loss during network partitions?</span>
+            <span class="material-symbols-outlined faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__body">
+            Each edge collector writes incoming frames into a local memory-mapped ring buffer backed by NVMe storage. When upstream links drop, segments queue locally and replay in strict monotonic timestamp order once connectivity returns.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-item__summary">
+            <span>Can collectors run in air-gapped industrial facilities?</span>
+            <span class="material-symbols-outlined faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__body">
+            Yes. The Foundry tier ships as a single signed OCI bundle with zero external license callbacks. Telemetry archives export directly to local S3-compatible object storage or removable encrypted media.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-item__summary">
+            <span>What clock synchronization tolerance does the core engine support?</span>
+            <span class="material-symbols-outlined faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__body">
+            On IEEE 1588 PTP hardware networks, Strata preserves sub-microsecond alignment across distributed sensors. Over standard NTP links, drift metadata is recorded alongside each batch for deterministic post-hoc correction.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-item__summary">
+            <span>How are schema revisions validated before reaching production?</span>
+            <span class="material-symbols-outlined faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__body">
+            Schema blueprints use semantic versioning checked in CI before rollout. Incompatible unit or bit-width changes are rejected at compile time so historical queries remain unbroken.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-item__summary">
+            <span>What is the typical memory footprint per edge collector binary?</span>
+            <span class="material-symbols-outlined faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__body">
+            Written in static Rust with pre-allocated arenas, the collector occupies 18 MB of resident RAM at 10,000 samples per second on ARM64 and x86_64 gateways.
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="cta" class="section" aria-labelledby="cta-title">
+    <div class="container">
+      <div class="cta-panel crosshair-box">
+        <div class="cta-panel__head">
+          <span class="section__code">Sec. 07 // Commissioning</span>
+          <h2 id="cta-title" class="cta-panel__title">Provision your sandbox blueprint key.</h2>
+          <p class="cta-panel__sub">Connect one test collector to our staging cluster in under ten minutes with full gRPC schema validation.</p>
+        </div>
+
+        <form class="cta-form" id="cta-form" novalidate>
+          <div class="cta-form__row">
+            <div class="input-group">
+              <label class="input-group__label" for="cta-email">Engineering email</label>
+              <input
+                class="input-group__field"
+                id="cta-email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                placeholder="ops@company.com"
+                required
+                aria-describedby="cta-email-error"
+              >
+              <div class="input-group__error" id="cta-email-error" aria-live="polite"></div>
+            </div>
+            <button class="btn btn--primary cta-form__submit" type="submit">Request Access</button>
+          </div>
+          <div class="cta-status" id="cta-status" role="status" aria-live="polite" hidden>
+            <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+            <span>TRANSMISSION RECEIVED - CHECK YOUR INBOX</span>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
 </main>
-<footer class="footer">
- <div class="wrap">
-  <div class="footer__top">
-   <div class="footer__brand">
-    <a class="brand" href="#top"><span class="brand__chip" aria-hidden="true"><span class="material-symbols-outlined">architecture</span></span>STRATA</a>
-    <p class="footer__mission">Precision telemetry infrastructure for teams who measure twice.</p>
-    <p class="footer__status"><i class="footer__dot" aria-hidden="true"></i>[ Systems nominal ]</p>
-   </div>
-   <nav class="footer__col" aria-label="Product">
-    <h2 class="micro">Product</h2>
-    <ul>
-     <li><a href="#features">Features</a></li>
-     <li><a href="#process">How it works</a></li>
-     <li><a href="#pricing">Pricing</a></li>
-     <li><a href="#faq">FAQ</a></li>
-    </ul>
-   </nav>
-   <nav class="footer__col" aria-label="Resources">
-    <h2 class="micro">Resources</h2>
-    <ul>
-     <li><a href="#testimonials">Field reports</a></li>
-     <li><a href="#faq">Spec questions</a></li>
-     <li><a href="#cta">Pilot program</a></li>
-    </ul>
-   </nav>
-   <nav class="footer__col" aria-label="Contact">
-    <h2 class="micro">Contact</h2>
-    <ul>
-     <li><a href="#cta">Request access</a></li>
-     <li><a href="mailto:ops@strata.example">ops@strata.example</a></li>
-     <li><a href="#top">Return to top</a></li>
-    </ul>
-   </nav>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div class="footer__brand-col">
+        <a class="brand" href="#main">
+          <span class="brand__mark" aria-hidden="true">
+            <span class="material-symbols-outlined">architecture</span>
+          </span>
+          <span>STRATA</span>
+        </a>
+        <p class="card__body">Deterministic telemetry infrastructure for autonomous hardware and high-frequency systems.</p>
+        <div class="status-chip">
+          <span class="status-chip__dot" aria-hidden="true"></span>
+          <span>[ SYSTEMS NOMINAL ]</span>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="footer__col-title">Platform</h3>
+        <ul class="footer__links">
+          <li><a class="footer__link" href="#features">Precision Ingestion</a></li>
+          <li><a class="footer__link" href="#how-it-works">Pipeline Architecture</a></li>
+          <li><a class="footer__link" href="#pricing">Deployment Tiers</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer__col-title">Documentation</h3>
+        <ul class="footer__links">
+          <li><a class="footer__link" href="#faq">Schema Specifications</a></li>
+          <li><a class="footer__link" href="#faq">PTP Synchronization</a></li>
+          <li><a class="footer__link" href="#cta">Sandbox Provisioning</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer__col-title">Operations</h3>
+        <ul class="footer__links">
+          <li><a class="footer__link" href="#testimonials">Field Reports</a></li>
+          <li><a class="footer__link" href="#cta">Security &amp; Audit</a></li>
+          <li><a class="footer__link" href="#main">Back to Top</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="title-block">
+      <span class="title-block__cell">&copy; 2026 STRATA SYSTEMS</span>
+      <span class="title-block__cell">DOC NO. LP-001</span>
+      <span class="title-block__cell">REV A</span>
+      <span class="title-block__cell">SHEET 1 OF 1</span>
+      <span class="title-block__cell">DO NOT SCALE DRAWING</span>
+      <span class="title-block__cell"><a class="title-block__top-link" href="#main">TOP ^</a></span>
+    </div>
   </div>
-  <div class="titleblock">
-   <p>© 2026 STRATA</p>
-   <p>DOC NO. LP-001</p>
-   <p>REV A</p>
-   <p>SHEET 1 OF 1</p>
-   <p>DO NOT SCALE DRAWING</p>
-  </div>
- </div>
 </footer>
+
 <script>
-(function(){"use strict";
-var d=document;d.body.classList.add("js");
-var h=d.querySelector(".header");
-if(h){var os=function(){h.classList.toggle("header--scrolled",window.scrollY>8)};window.addEventListener("scroll",os,{passive:true});os()}
-var tg=d.querySelector(".nav__toggle"),pn=d.querySelector(".nav__panel");
-if(tg&&pn){var cl=function(){pn.classList.remove("nav__panel--open");tg.setAttribute("aria-expanded","false")};
-tg.addEventListener("click",function(){var o=!pn.classList.contains("nav__panel--open");pn.classList.toggle("nav__panel--open",o);tg.setAttribute("aria-expanded",String(o))});
-pn.addEventListener("click",function(e){if(e.target.closest("a"))cl()});
-d.addEventListener("keydown",function(e){if(e.key==="Escape"&&pn.classList.contains("nav__panel--open")){cl();tg.focus()}})}
-d.querySelectorAll(".accordion__item").forEach(function(it){var t=it.querySelector(".accordion__trigger");
-var st=function(o){it.classList.toggle("accordion__item--closed",!o);t.setAttribute("aria-expanded",String(o))};
-st(false);t.addEventListener("click",function(){st(t.getAttribute("aria-expanded")!=="true")})});
-var f=d.getElementById("cta-form");
-if(f){var g=d.getElementById("cta-group"),ip=d.getElementById("cta-email"),er=d.getElementById("cta-error"),sx=d.getElementById("cta-status"),bt=d.getElementById("cta-btn"),fi=g.querySelector(".input-group__icon"),bi=bt.querySelector(".btn__icon"),bl=bt.querySelector(".btn__label");
-var RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-var sb=function(s,i,x){bt.classList.remove("is-loading","is-success","is-error");if(s)bt.classList.add(s);bi.textContent=i;bl.textContent=x;bt.setAttribute("aria-busy",s==="is-loading"?"true":"false");bt.disabled=s==="is-loading"};
-var rs=function(){g.classList.remove("is-valid","is-invalid");fi.textContent="";er.textContent="";sx.textContent="";sx.classList.remove("status--ok");sb("","bolt","Request access")};
-ip.addEventListener("input",rs);
-f.addEventListener("submit",function(e){e.preventDefault();
-if(!RE.test(ip.value.trim())){rs();g.classList.add("is-invalid");fi.textContent="error";er.textContent="Invalid address — enter a valid work email (e.g. dana@firm.com)";sb("is-error","error","Retry");ip.focus();return}
-g.classList.add("is-valid");fi.textContent="check_circle";er.textContent="";
-sb("is-loading","progress_activity","Transmitting");sx.textContent="";sx.classList.remove("status--ok");
-window.setTimeout(function(){sb("is-success","check_circle","Received");sx.textContent="Transmission received — check your inbox for pilot credentials.";sx.classList.add("status--ok")},1100)})}
-var rv=d.querySelectorAll(".reveal");
-if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add("is-visible");io.unobserve(en.target)}})},{threshold:.15});rv.forEach(function(el){io.observe(el)})}else{rv.forEach(function(el){el.classList.add("is-visible")})}
+(function(){
+  var root = document.documentElement;
+  var toggleBtn = document.getElementById('theme-toggle');
+  var toggleIcon = document.getElementById('theme-icon');
+
+  function syncThemeUI(theme) {
+    var isDark = theme === 'dark';
+    toggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+    toggleBtn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+    toggleIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+  }
+
+  syncThemeUI(root.dataset.theme === 'dark' ? 'dark' : 'light');
+
+  toggleBtn.addEventListener('click', function() {
+    var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    syncThemeUI(next);
+    try {
+      localStorage.setItem('theme', next);
+    } catch (e) {}
+  });
+})();
+
+(function(){
+  var header = document.getElementById('site-header');
+  var sentinel = document.getElementById('scroll-sentinel');
+  if (header && sentinel && 'IntersectionObserver' in window) {
+    var headerObserver = new IntersectionObserver(function(entries) {
+      header.classList.toggle('is-scrolled', !entries[0].isIntersecting);
+    }, { threshold: 0 });
+    headerObserver.observe(sentinel);
+  }
+
+  var navToggle = document.getElementById('nav-toggle');
+  var navMenu = document.getElementById('nav-menu');
+  var navIcon = document.getElementById('nav-icon');
+
+  function setMenuOpen(open) {
+    navMenu.classList.toggle('is-open', open);
+    navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    navToggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+    navIcon.textContent = open ? 'close' : 'menu';
+  }
+
+  navToggle.addEventListener('click', function() {
+    setMenuOpen(!navMenu.classList.contains('is-open'));
+  });
+
+  navMenu.addEventListener('click', function(e) {
+    if (e.target.closest('a')) {
+      setMenuOpen(false);
+    }
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && navMenu.classList.contains('is-open')) {
+      setMenuOpen(false);
+      navToggle.focus();
+    }
+  });
+
+  document.addEventListener('click', function(e) {
+    if (navMenu.classList.contains('is-open') && !e.target.closest('.site-header')) {
+      setMenuOpen(false);
+    }
+  });
+})();
+
+(function(){
+  var reveals = document.querySelectorAll('.reveal');
+  if (!reveals.length || !('IntersectionObserver' in window)) return;
+  document.documentElement.classList.add('reveal-ready');
+  var revealObserver = new IntersectionObserver(function(entries, obs) {
+    var delay = 0;
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        var el = entry.target;
+        el.style.transitionDelay = delay + 'ms';
+        el.classList.add('is-visible');
+        delay = Math.min(delay + 50, 200);
+        obs.unobserve(el);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(function(el) {
+    revealObserver.observe(el);
+  });
+})();
+
+(function(){
+  var form = document.getElementById('cta-form');
+  var emailInput = document.getElementById('cta-email');
+  var errorBox = document.getElementById('cta-email-error');
+  var statusBox = document.getElementById('cta-status');
+
+  document.querySelectorAll('[data-plan]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      setTimeout(function() {
+        emailInput.focus();
+      }, 250);
+    });
+  });
+
+  function showError(msg) {
+    emailInput.setAttribute('aria-invalid', 'true');
+    errorBox.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true" style="font-size:16px">error</span><span>' + msg + '</span>';
+    statusBox.hidden = true;
+  }
+
+  function clearError() {
+    emailInput.removeAttribute('aria-invalid');
+    errorBox.textContent = '';
+  }
+
+  emailInput.addEventListener('input', function() {
+    if (emailInput.getAttribute('aria-invalid') === 'true') {
+      clearError();
+    }
+  });
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    var val = emailInput.value.trim();
+    var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+    if (!valid) {
+      showError('Enter a valid work email address.');
+      emailInput.focus();
+      return;
+    }
+    clearError();
+    statusBox.hidden = false;
+    form.reset();
+  });
 })();
 </script>
 </body>

@@ -1,337 +1,2296 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HeatGrid — Intensity Mapping for Modern Analytics</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HeatGrid | Intensity Mapping for Modern Analytics Teams</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..700,0..1,0&display=block" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap">
+<script>
+(function(){try{var t=localStorage.getItem("theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;}catch(e){}})();
+</script>
 <style>
-:root{--primary:#0066D6;--secondary:#0049A8;--bg-primary:#F5F8FC;--bg-secondary:#fefefe;--text-primary:#0B1220;--text-secondary:#42536B;--text-success:#0E8F5B;--text-error:#C62820;--border-default:#D8E2EF;--border-success:#0E8F5B;--border-error:#C62820;--heat-cold:#0080FF;--heat-cool:#7FC8FF;--heat-mid:#FFE066;--heat-warm:#FF9E3D;--heat-hot:#FF0000;--gradient-heat:linear-gradient(90deg,#0080FF,#FFE066,#FF0000);--gradient-heat-divergent:linear-gradient(90deg,#0080FF,#fefefe 50%,#FF0000);--gradient-primary:linear-gradient(135deg,#003FAD,#0066D6);--radius-sm:8px;--radius-md:12px;--radius-lg:18px;--shadow-sm:0 1px 2px rgba(11,18,32,.06),0 6px 18px rgba(11,18,32,.07);--shadow-md:0 12px 32px rgba(11,18,32,.16);--spacing-gap:1.5rem;--transition-fast:150ms;--transition-normal:400ms;--ease-standard:cubic-bezier(.4,0,.2,1);--z-dropdown:40;--z-modal:100;--z-toast:200;--font-display:'Space Grotesk',sans-serif;--font-base:'Inter',sans-serif;color-scheme:light}
-.dark{--bg-primary:#0D1321;--bg-secondary:#151D2E;--text-primary:#E8EEF7;--text-secondary:#93A4BD;--text-success:#4ADE9E;--text-error:#FF8A7A;--border-default:#28344C;--border-success:#2ECC8F;--border-error:#FF8A7A;--heat-cold:#4DA6FF;--heat-cool:#2F7BD6;--heat-mid:#1C2434;--heat-warm:#E8843C;--heat-hot:#FF4D4D;--shadow-sm:0 1px 2px rgba(0,0,0,.5),0 6px 18px rgba(0,0,0,.35);--shadow-md:0 12px 32px rgba(0,0,0,.55);color-scheme:dark}
-@media(prefers-color-scheme:dark){:root:not(.light){--bg-primary:#0D1321;--bg-secondary:#151D2E;--text-primary:#E8EEF7;--text-secondary:#93A4BD;--text-success:#4ADE9E;--text-error:#FF8A7A;--border-default:#28344C;--border-success:#2ECC8F;--border-error:#FF8A7A;--heat-cold:#4DA6FF;--heat-cool:#2F7BD6;--heat-mid:#1C2434;--heat-warm:#E8843C;--heat-hot:#FF4D4D;--shadow-sm:0 1px 2px rgba(0,0,0,.5),0 6px 18px rgba(0,0,0,.35);--shadow-md:0 12px 32px rgba(0,0,0,.55);color-scheme:dark}}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:var(--font-base);background:var(--bg-primary);color:var(--text-primary);line-height:1.6;overflow-x:clip}
-h1,h2,h3{font-family:var(--font-display);line-height:1.15;letter-spacing:-.01em}
-h2{font-size:clamp(1.6rem,3vw,2.15rem)}
-h3{font-size:1.12rem}
-p{color:var(--text-secondary)}
-.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-size:24px;line-height:1;display:inline-block;white-space:nowrap;font-variation-settings:'FILL' 1;user-select:none}
-:where(a,button,summary,input):focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-.wrap{max-width:1100px;margin:0 auto;padding:0 1.25rem}
-.section{padding:4.25rem 0}
-.section__head{max-width:640px;margin:0 auto 2.6rem;text-align:center;display:flex;flex-direction:column;align-items:center;gap:.7rem}
-.kicker{font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--primary)}
-.skip{position:fixed;left:1rem;top:-4rem;z-index:var(--z-toast);background:var(--primary);color:#fff;font-weight:600;padding:.7rem 1.1rem;border-radius:var(--radius-sm);text-decoration:none;transition:top var(--transition-fast)}
-.skip:focus{top:1rem}
-.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.55rem 1.3rem;border:1px solid transparent;border-radius:var(--radius-md);font-family:var(--font-base);font-size:.95rem;font-weight:600;text-decoration:none;cursor:pointer;transition:filter var(--transition-fast),box-shadow var(--transition-fast),transform var(--transition-fast),background-color var(--transition-fast)}
-.btn--lg{min-height:52px;padding:.8rem 1.7rem}
-.btn--primary{background:var(--primary);color:#fff}
-.btn--primary:hover{filter:brightness(1.08);box-shadow:var(--shadow-md)}
-.btn--secondary{background:var(--bg-secondary);border-color:var(--border-default);color:var(--text-primary)}
-.btn--secondary:hover{border-color:var(--primary);color:var(--primary)}
-.btn--danger{background:var(--text-error);color:var(--bg-primary)}
-.btn:active{transform:scale(.97)}
-.btn[disabled]{opacity:.5;filter:grayscale(.6);cursor:not-allowed}
-.btn--loading{pointer-events:none;cursor:not-allowed}
-.btn--loading .btn__label{visibility:hidden}
-.btn--loading::before{content:"";position:absolute;width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite}
-.btn--success{background:var(--text-success);color:var(--bg-primary)}
-.btn--success::before{content:"check";font-family:'Material Symbols Rounded';font-size:20px}
-@keyframes spin{to{transform:rotate(1turn)}}
-.icon-btn{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-sm);color:var(--text-primary);cursor:pointer;transition:border-color var(--transition-fast),color var(--transition-fast)}
-.icon-btn:hover{border-color:var(--primary);color:var(--primary)}
-.nav{position:sticky;top:0;z-index:var(--z-dropdown);background:color-mix(in srgb,var(--bg-primary) 86%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--border-default)}
-.nav__inner{display:flex;align-items:center;gap:1rem;min-height:64px}
-.nav__brand{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--font-display);font-weight:700;font-size:1.2rem;color:var(--text-primary);text-decoration:none}
-.nav__brand .ms{color:var(--primary)}
-.nav__links{display:flex;align-items:center;gap:1.6rem;margin-left:auto}
-.nav__link{color:var(--text-secondary);font-size:.92rem;font-weight:600;text-decoration:none;transition:color var(--transition-fast)}
-.nav__link:hover{color:var(--primary)}
-.nav__actions{display:flex;align-items:center;gap:.6rem}
-.nav__burger{display:none}
-@media(max-width:760px){.nav__links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:var(--bg-secondary);border-bottom:1px solid var(--border-default);padding:.5rem 1.25rem 1rem;box-shadow:var(--shadow-md)}.nav--open .nav__links{display:flex}.nav__link{display:flex;align-items:center;padding:.85rem 0;min-height:44px}.nav__burger{display:inline-flex}.nav__cta{display:none}}
-.hero{position:relative;padding:4rem 0 4.5rem}
-.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(var(--border-default) 1px,transparent 1px),linear-gradient(90deg,var(--border-default) 1px,transparent 1px);background-size:42px 42px;opacity:.4;pointer-events:none;mask-image:linear-gradient(180deg,transparent,#000 14%,#000 82%,transparent);-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%,#000 82%,transparent)}
-.hero__inner{position:relative;display:flex;flex-direction:column;align-items:center;gap:3rem}
-.hero__copy{display:flex;flex-direction:column;align-items:flex-start;gap:1.2rem;max-width:580px} /* exception: left-aligned copy column */
-.hero__copy h1{font-size:clamp(2.05rem,4.6vw,3rem)}
-.hero__sub{font-size:1.05rem;max-width:34em}
-.hero__actions{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
-.badge{display:inline-flex;align-items:center;gap:.5rem;background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:999px;padding:.4rem .9rem;font-size:.78rem;font-weight:600;color:var(--text-secondary)}
-.badge::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--heat-hot);animation:pulse 2s infinite}
-@keyframes pulse{50%{opacity:.35}}
-.heatmap-card{background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);padding:1.1rem;display:flex;flex-direction:column;gap:.7rem;width:100%;max-width:520px}
-.heatmap-card__head{display:flex;align-items:center;justify-content:space-between;gap:.6rem;font-size:.85rem;font-weight:600;color:var(--text-secondary)}
-.heatmap-card__live{display:inline-flex;align-items:center;gap:.4rem;color:var(--heat-hot);font-size:.7rem;font-weight:700;letter-spacing:.1em}
-.heatmap-card__live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--heat-hot);animation:pulse 1.6s infinite}
-.heatmap-card__hint{font-size:.72rem}
-/* exception: the data matrix is grid — cell-based by design */
-.heatmap{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.heatmap--div{--heat-cold:#1565D8;--heat-cool:#9CC4EC;--heat-mid:var(--bg-primary);--heat-warm:#F09A7F;--heat-hot:#E5231B;grid-template-columns:repeat(5,1fr)}
-.heatmap__cell{position:relative;aspect-ratio:1;border:0;border-radius:5px;background:var(--heat-mid);cursor:pointer;padding:0;transition:background-color var(--transition-normal) var(--ease-standard),transform var(--transition-fast)}
-.heatmap__cell:hover{transform:scale(1.08);outline:2px solid var(--primary);outline-offset:1px;z-index:1}
-.heatmap__cell.is-open{outline:2px solid var(--primary);outline-offset:1px;z-index:2}
-.heatmap__cell[data-intensity="0"]{background:var(--heat-cold)}
-.heatmap__cell[data-intensity="1"]{background:color-mix(in oklab,var(--heat-cold) 75%,var(--heat-cool))}
-.heatmap__cell[data-intensity="2"]{background:color-mix(in oklab,var(--heat-cool) 75%,var(--heat-cold))}
-.heatmap__cell[data-intensity="3"]{background:var(--heat-cool)}
-.heatmap__cell[data-intensity="4"]{background:color-mix(in oklab,var(--heat-cool) 45%,var(--heat-mid))}
-.heatmap__cell[data-intensity="5"]{background:var(--heat-mid)}
-.heatmap__cell[data-intensity="6"]{background:color-mix(in oklab,var(--heat-mid) 55%,var(--heat-warm))}
-.heatmap__cell[data-intensity="7"]{background:var(--heat-warm)}
-.heatmap__cell[data-intensity="8"]{background:color-mix(in oklab,var(--heat-warm) 60%,var(--heat-hot))}
-.heatmap__cell[data-intensity="9"]{background:color-mix(in oklab,var(--heat-warm) 25%,var(--heat-hot))}
-.heatmap__cell[data-intensity="10"]{background:var(--heat-hot)}
-.heatmap__cell::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%) scale(.94);opacity:0;pointer-events:none;white-space:nowrap;z-index:var(--z-dropdown);background:var(--text-primary);color:var(--bg-primary);font-size:.74rem;font-weight:600;padding:.35rem .6rem;border-radius:var(--radius-sm);box-shadow:var(--shadow-md);transition:opacity var(--transition-fast),transform var(--transition-fast)}
-.heatmap__cell.is-open::after{opacity:1;transform:translateX(-50%) scale(1)}
-.heatmap__cell:nth-child(7n+1)::after{left:0;transform:scale(.94)}
-.heatmap__cell:nth-child(7n+1).is-open::after{transform:scale(1)}
-.heatmap__cell:nth-child(7n)::after{left:auto;right:0;transform:scale(.94)}
-.heatmap__cell:nth-child(7n).is-open::after{transform:scale(1)}
-.legend{display:flex;flex-direction:column;gap:.35rem}
-.legend__bar{height:10px;border-radius:999px;background:var(--gradient-heat)}
-.legend__row{display:flex;align-items:center;justify-content:space-between;font-size:.68rem;font-weight:600;color:var(--text-secondary)}
-.grid3{display:flex;flex-wrap:wrap;align-items:stretch;gap:var(--spacing-gap)} /* exception: equal-height cards */
-.grid3>*{flex:1 1 300px}
-.card{display:flex;flex-direction:column;align-items:flex-start;gap:.8rem;background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);padding:1.6rem;transition:transform var(--transition-fast) var(--ease-standard),box-shadow var(--transition-fast),border-color var(--transition-fast)} /* exception: cards stack content from the top */
-.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
-.card:focus-within{border-color:var(--primary)}
-.card__icon{width:46px;height:46px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--radius-md);background:var(--gradient-primary);color:#fff}
-.card__icon .ms{font-size:26px}
-.card p{font-size:.93rem}
-.demo-note{font-size:.78rem}
-.steps{display:flex;flex-direction:column;align-items:stretch;gap:2rem;position:relative} /* exception: connector line only works in the desktop row */
-@media(min-width:820px){.steps{flex-direction:row;align-items:flex-start;gap:1rem}.steps::before{content:"";position:absolute;top:23px;left:16.66%;right:16.66%;height:2px;border-radius:2px;background:var(--gradient-heat);opacity:.7}}
-.steps__item{flex:1;display:flex;flex-direction:column;align-items:center;gap:1rem;text-align:center}
-.step__num{width:46px;height:46px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--bg-primary);border:1px solid var(--border-default);box-shadow:var(--shadow-sm);font-family:var(--font-display);font-weight:700;color:var(--secondary);position:relative;z-index:1}
-.step__card{align-items:center;text-align:center}
-.step__card .ms{color:var(--primary);font-size:30px}
-.step__card p{font-size:.9rem}
-.tier__price{font-family:var(--font-display);font-size:2.3rem;font-weight:700;color:var(--text-primary)}
-.tier__per{font-size:.85rem}
-.tier__list{list-style:none;display:flex;flex-direction:column;gap:.55rem;margin:.25rem 0 1rem}
-.tier__list li{display:flex;align-items:center;gap:.55rem;font-size:.9rem;color:var(--text-secondary)}
-.tier__list li::before{content:"check";font-family:'Material Symbols Rounded';font-size:17px;color:var(--text-success)}
-.tier .btn{margin-top:auto;width:100%}
-.card--featured{border:2px solid transparent;background:linear-gradient(var(--bg-secondary),var(--bg-secondary)) padding-box,var(--gradient-heat) border-box;box-shadow:var(--shadow-md)}
-.badge--hot{align-self:flex-start;background:var(--heat-warm);color:#241300;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.3rem .8rem;border-radius:999px}
-.quote{gap:1rem}
-.quote blockquote{font-size:.98rem;color:var(--text-primary)}
-.quote__who{display:flex;align-items:center;gap:.8rem;margin-top:auto}
-.avatar{width:44px;min-width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--gradient-primary);color:#fff;font-family:var(--font-display);font-weight:700;font-size:.85rem}
-.quote__name{font-weight:700;font-size:.92rem;color:var(--text-primary)}
-.quote__role{font-size:.8rem}
-.stars{font-family:'Material Symbols Rounded';font-variation-settings:'FILL' 1;color:var(--heat-warm);font-size:17px;letter-spacing:2px}
-.faq{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:.8rem}
-.faq details{background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-md);transition:border-color var(--transition-fast)}
-.faq details[open]{border-color:var(--primary)}
-.faq summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:52px;padding:.75rem 1.1rem;cursor:pointer;font-weight:600;color:var(--text-primary);list-style:none}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary .ms{color:var(--text-secondary);transition:transform var(--transition-normal) var(--ease-standard)}
-.faq details[open] summary .ms{transform:rotate(180deg)}
-.faq details p{padding:0 1.1rem 1rem;font-size:.93rem}
-.faq details[open] p{animation:reveal var(--transition-normal) var(--ease-standard)}
-@keyframes reveal{from{opacity:0;transform:translateY(-4px)}}
-.cta{display:flex;flex-direction:column;align-items:center;gap:.9rem;text-align:center;background:var(--gradient-primary);border-radius:var(--radius-lg);padding:3rem 1.5rem;box-shadow:var(--shadow-md)}
-.cta h2{color:#fff}
-.cta>p{color:#D9E8FF;max-width:44em}
-.cta__form{display:flex;flex-direction:column;align-items:stretch;gap:.7rem;width:100%;max-width:540px;margin-top:.4rem}
-@media(min-width:720px){.cta__form{flex-direction:row;align-items:flex-start}} /* exception: error messages below input need top alignment */
-.cta .input-group__label{color:#EAF3FF}
-.input-group{position:relative;display:flex;flex-direction:column;gap:.3rem;flex:1}
-.input-group__label{font-size:.78rem;font-weight:600;line-height:1.2}
-.input-group__input{width:100%;min-height:48px;border-radius:var(--radius-md);border:1.5px solid var(--border-default);background:var(--bg-secondary);color:var(--text-primary);font:400 .95rem var(--font-base);padding:0 2.4rem 0 .95rem;transition:border-color var(--transition-fast),box-shadow var(--transition-fast)}
-.input-group__input::placeholder{color:var(--text-secondary);opacity:.7}
-.input-group__input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 30%,transparent)}
-.input-group.is-valid .input-group__input{border-color:var(--border-success)}
-.input-group.is-invalid .input-group__input{border-color:var(--border-error)}
-.input-group::after{content:"";position:absolute;top:34px;right:.8rem;font-family:'Material Symbols Rounded';font-size:20px;line-height:1;opacity:0;pointer-events:none}
-.input-group.is-valid::after{content:"check";color:var(--text-success);opacity:1}
-.input-group.is-invalid::after{content:"error";color:var(--text-error);opacity:1}
-.cta .input-group.is-valid::after{color:#7BE8B8}
-.cta .input-group.is-invalid::after{color:#FFB3A6}
-.input-group__msg{min-height:1.05rem;font-size:.78rem;font-weight:600;color:var(--text-error)}
-.cta .input-group__msg{color:#FFD4CB}
-.cta__confirm{min-height:1.4rem;font-weight:600;font-size:.9rem;color:#C9F5DF}
-.footer{border-top:1px solid var(--border-default);padding:3.25rem 0 2rem;margin-top:2rem}
-.footer__cols{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2rem}
-.footer__brand{display:flex;flex-direction:column;align-items:flex-start;gap:.5rem;max-width:230px} /* exception: left-aligned brand column */
-.footer__tag{font-size:.85rem}
-.footer__col h3{font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.6rem}
-.footer__col ul{list-style:none;display:flex;flex-direction:column;align-items:flex-start;gap:.45rem}
-.footer__col a{color:var(--text-secondary);font-size:.9rem;text-decoration:none;transition:color var(--transition-fast)}
-.footer__col a:hover{color:var(--primary)}
-.footer__social{display:flex;align-items:center;justify-content:center;gap:.6rem;margin:2.2rem 0 1.2rem}
-.footer__social .icon-btn{background:transparent}
-.footer__copy{text-align:center;font-size:.85rem}
-.footer__fine{text-align:center;font-size:.74rem;margin-top:.4rem}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;transition-duration:1ms!important}html{scroll-behavior:auto}}
+:root {
+  color-scheme: light;
+  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-base: "Inter", system-ui, -apple-system, sans-serif;
+
+  --bg-primary: #F5F8FC;
+  --bg-secondary: #FEFEFE;
+  --bg-muted: #EAF0F8;
+  --bg-header: rgba(245, 248, 252, 0.92);
+  --grid-line: rgba(11, 18, 32, 0.05);
+
+  --text-primary: #0B1220;
+  --text-secondary: #3E4C63;
+  --text-tertiary: #566680;
+
+  --primary: #005BB5;
+  --primary-hover: #00478F;
+  --on-primary: #FEFEFE;
+  --primary-tint: #E2EEFC;
+
+  --secondary: #E4ECF7;
+  --secondary-hover: #D4E1F2;
+  --on-secondary: #0B1220;
+
+  --danger: #C91D1D;
+  --on-danger: #FEFEFE;
+  --text-success: #0E6B42;
+  --border-success: #168051;
+  --bg-success: #E6F5EE;
+  --text-error: #B81D1D;
+  --border-error: #C91D1D;
+  --bg-error: #FCECEC;
+
+  --border-default: #D2DCEB;
+  --border-strong: #9EB1CC;
+  --focus-ring: #005BB5;
+
+  --heat-cold: #0080FF;
+  --heat-cool: #66B2FF;
+  --heat-mid: #F0F5FB;
+  --heat-warm: #FFE066;
+  --on-warm: #0B1220;
+  --heat-hot: #FF0000;
+
+  --heat-0: #E6EFFA;
+  --heat-1: #99CCFF;
+  --heat-2: #4DA6FF;
+  --heat-3: #0080FF;
+  --heat-4: #4BB5C1;
+  --heat-5: #FFE066;
+  --heat-6: #FFB833;
+  --heat-7: #FF8811;
+  --heat-8: #FF5500;
+  --heat-9: #FF2200;
+  --heat-10: #D60000;
+
+  --div-neg-3: #0066CC;
+  --div-neg-2: #4DA6FF;
+  --div-neg-1: #B3D9FF;
+  --div-zero: #EAF0F8;
+  --div-pos-1: #FFCC99;
+  --div-pos-2: #FF704D;
+  --div-pos-3: #D90000;
+
+  --gradient-heat: linear-gradient(90deg, #0080FF 0%, #FFE066 50%, #FF0000 100%);
+  --gradient-heat-divergent: linear-gradient(90deg, #0066CC 0%, #EAF0F8 50%, #D90000 100%);
+  --cta-bg: linear-gradient(135deg, #004A99 0%, #0066CC 100%);
+  --cta-text: #FEFEFE;
+  --cta-muted: #DCE9F9;
+  --cta-btn-bg: #FEFEFE;
+  --cta-btn-text: #0B1220;
+
+  --shadow-sm: 0 1px 2px rgba(11, 18, 32, 0.06);
+  --shadow-md: 0 10px 26px rgba(11, 18, 32, 0.09);
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+
+  --spacing-gap: 1.5rem;
+  --transition-fast: 150ms;
+  --transition-normal: 240ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  --z-header: 40;
+  --z-dropdown: 50;
+  --z-tooltip: 60;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-primary: #0D1321;
+  --bg-secondary: #151D2E;
+  --bg-muted: #1C263B;
+  --bg-header: rgba(13, 19, 33, 0.92);
+  --grid-line: rgba(232, 238, 247, 0.05);
+
+  --text-primary: #E8EEF7;
+  --text-secondary: #B1C0D6;
+  --text-tertiary: #8A9BB5;
+
+  --primary: #4DA6FF;
+  --primary-hover: #70B8FF;
+  --on-primary: #0B1220;
+  --primary-tint: #183152;
+
+  --secondary: #1E2940;
+  --secondary-hover: #283654;
+  --on-secondary: #E8EEF7;
+
+  --danger: #FF5C5C;
+  --on-danger: #0B1220;
+  --text-success: #5EEAD4;
+  --border-success: #2DD4BF;
+  --bg-success: #112D2B;
+  --text-error: #FF8080;
+  --border-error: #FF5C5C;
+  --bg-error: #36171C;
+
+  --border-default: #26334D;
+  --border-strong: #3E527A;
+  --focus-ring: #70B8FF;
+
+  --heat-cold: #4DA6FF;
+  --heat-cool: #2D75BD;
+  --heat-mid: #1C2434;
+  --heat-warm: #FFE066;
+  --on-warm: #0B1220;
+  --heat-hot: #FF4D4D;
+
+  --heat-0: #1C2434;
+  --heat-1: #1E446E;
+  --heat-2: #2B6CB0;
+  --heat-3: #4DA6FF;
+  --heat-4: #3EA3A3;
+  --heat-5: #FFE066;
+  --heat-6: #FFB833;
+  --heat-7: #FF8C24;
+  --heat-8: #FF6624;
+  --heat-9: #FF4D4D;
+  --heat-10: #FF2E2E;
+
+  --div-neg-3: #4DA6FF;
+  --div-neg-2: #2B6CB0;
+  --div-neg-1: #1C3557;
+  --div-zero: #1C2434;
+  --div-pos-1: #5E2B2B;
+  --div-pos-2: #CC3D3D;
+  --div-pos-3: #FF4D4D;
+
+  --gradient-heat: linear-gradient(90deg, #4DA6FF 0%, #FFE066 50%, #FF4D4D 100%);
+  --gradient-heat-divergent: linear-gradient(90deg, #4DA6FF 0%, #1C2434 50%, #FF4D4D 100%);
+  --cta-bg: linear-gradient(135deg, #133663 0%, #1B4E8C 100%);
+  --cta-text: #E8EEF7;
+  --cta-muted: #C6D8F0;
+  --cta-btn-bg: #FFE066;
+  --cta-btn-text: #0B1220;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.42);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg-primary: #0D1321;
+    --bg-secondary: #151D2E;
+    --bg-muted: #1C263B;
+    --bg-header: rgba(13, 19, 33, 0.92);
+    --grid-line: rgba(232, 238, 247, 0.05);
+    --text-primary: #E8EEF7;
+    --text-secondary: #B1C0D6;
+    --text-tertiary: #8A9BB5;
+    --primary: #4DA6FF;
+    --primary-hover: #70B8FF;
+    --on-primary: #0B1220;
+    --primary-tint: #183152;
+    --secondary: #1E2940;
+    --secondary-hover: #283654;
+    --on-secondary: #E8EEF7;
+    --danger: #FF5C5C;
+    --on-danger: #0B1220;
+    --text-success: #5EEAD4;
+    --border-success: #2DD4BF;
+    --bg-success: #112D2B;
+    --text-error: #FF8080;
+    --border-error: #FF5C5C;
+    --bg-error: #36171C;
+    --border-default: #26334D;
+    --border-strong: #3E527A;
+    --focus-ring: #70B8FF;
+    --heat-cold: #4DA6FF;
+    --heat-cool: #2D75BD;
+    --heat-mid: #1C2434;
+    --heat-warm: #FFE066;
+    --on-warm: #0B1220;
+    --heat-hot: #FF4D4D;
+    --heat-0: #1C2434;
+    --heat-1: #1E446E;
+    --heat-2: #2B6CB0;
+    --heat-3: #4DA6FF;
+    --heat-4: #3EA3A3;
+    --heat-5: #FFE066;
+    --heat-6: #FFB833;
+    --heat-7: #FF8C24;
+    --heat-8: #FF6624;
+    --heat-9: #FF4D4D;
+    --heat-10: #FF2E2E;
+    --div-neg-3: #4DA6FF;
+    --div-neg-2: #2B6CB0;
+    --div-neg-1: #1C3557;
+    --div-zero: #1C2434;
+    --div-pos-1: #5E2B2B;
+    --div-pos-2: #CC3D3D;
+    --div-pos-3: #FF4D4D;
+    --gradient-heat: linear-gradient(90deg, #4DA6FF 0%, #FFE066 50%, #FF4D4D 100%);
+    --gradient-heat-divergent: linear-gradient(90deg, #4DA6FF 0%, #1C2434 50%, #FF4D4D 100%);
+    --cta-bg: linear-gradient(135deg, #133663 0%, #1B4E8C 100%);
+    --cta-text: #E8EEF7;
+    --cta-muted: #C6D8F0;
+    --cta-btn-bg: #FFE066;
+    --cta-btn-text: #0B1220;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.42);
+  }
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-base);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-primary);
+  background-color: var(--bg-primary);
+  overflow-x: hidden;
+  max-width: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+img, svg, pre, code {
+  max-width: 100%;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  margin: 0;
+  color: var(--text-primary);
+  letter-spacing: -0.03em;
+}
+
+p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button, input {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.material-symbols-rounded {
+  font-family: "Material Symbols Rounded";
+  font-weight: 500;
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -100px;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background-color: var(--primary);
+  color: var(--on-primary);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .container {
+    padding-inline: 2rem;
+  }
+}
+
+.section {
+  padding-block: clamp(4rem, 7vw, 6rem);
+  scroll-margin-top: 4.5rem;
+}
+
+.section--alt {
+  background-color: var(--bg-secondary);
+  border-block: 1px solid var(--border-default);
+}
+
+.section__head {
+  max-width: 40rem;
+  margin-bottom: 2.5rem;
+}
+
+.section__eyebrow {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary);
+  margin-bottom: 0.75rem;
+}
+
+.section__title {
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  line-height: 1.12;
+  margin-bottom: 0.75rem;
+  text-wrap: balance;
+}
+
+.section__sub {
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  max-width: 58ch;
+}
+
+/* Header */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  width: 100%;
+  border-radius: 0;
+  background-color: var(--bg-header);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-default);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .site-header {
+    backdrop-filter: none;
+    background-color: var(--bg-primary);
+  }
+}
+
+.nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 68px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  min-height: 44px;
+  flex-shrink: 0;
+}
+
+.brand__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--gradient-heat);
+  color: var(--on-warm);
+}
+
+.nav-links {
+  display: none;
+  align-items: center;
+  gap: 0.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-links a {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 0.875rem;
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+}
+
+.icon-btn:active {
+  transform: scale(0.97);
+}
+
+.nav-cta-desktop {
+  display: none;
+}
+
+.menu-btn {
+  display: inline-flex;
+}
+
+@media (min-width: 768px) {
+  .nav-links {
+    display: flex;
+  }
+  .nav-cta-desktop {
+    display: inline-flex;
+  }
+  .menu-btn {
+    display: none;
+  }
+}
+
+.mobile-nav {
+  background-color: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-default);
+  padding: 1rem 1.25rem 1.25rem;
+}
+
+.mobile-nav__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+
+.mobile-nav__list a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+@media (min-width: 768px) {
+  .mobile-nav {
+    display: none !important;
+  }
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.625rem 1.25rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn--primary {
+  background-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.btn--secondary {
+  background-color: var(--secondary);
+  color: var(--on-secondary);
+  border-color: var(--border-default);
+}
+
+.btn--danger {
+  background-color: var(--danger);
+  color: var(--on-danger);
+}
+
+.btn--compact {
+  min-height: 40px;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+}
+
+.btn--full {
+  width: 100%;
+}
+
+.btn--loading {
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.btn__spinner {
+  display: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 700ms linear infinite;
+}
+
+.btn--loading .btn__spinner {
+  display: inline-block;
+}
+
+.btn--loading .btn__icon {
+  display: none;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-links a:hover {
+    color: var(--text-primary);
+    background-color: var(--bg-muted);
+  }
+  .icon-btn:hover {
+    background-color: var(--bg-muted);
+    border-color: var(--border-strong);
+  }
+  .btn--primary:hover {
+    background-color: var(--primary-hover);
+  }
+  .btn--secondary:hover {
+    background-color: var(--secondary-hover);
+    border-color: var(--border-strong);
+  }
+  .heatmap__cell:hover {
+    transform: scale(1.12);
+    z-index: 2;
+    box-shadow: 0 0 0 2px var(--text-primary);
+  }
+}
+
+/* Hero */
+.hero {
+  position: relative;
+  padding-block: clamp(2.5rem, 5vw, 4.25rem);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: center;
+}
+
+@media (min-width: 960px) {
+  .hero__grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 3rem;
+  }
+}
+
+.hero__content {
+  min-width: 0;
+}
+
+.hero__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.3125rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--primary-tint);
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+
+.hero__title {
+  font-size: clamp(2.125rem, 4.2vw, 3.375rem);
+  line-height: 1.06;
+  margin-bottom: 1rem;
+  text-wrap: balance;
+}
+
+.hero__sub {
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  max-width: 48ch;
+  margin-bottom: 1.75rem;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+/* Interactive Heatmap Widget */
+.heatmap-panel {
+  min-width: 0;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-md);
+}
+
+.heatmap-panel__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.heatmap-panel__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.heatmap-panel__title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--text-primary);
+}
+
+.heatmap-panel__stats {
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+}
+
+.seg-tabs {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-muted);
+  border: 1px solid var(--border-default);
+  gap: 4px;
+}
+
+.seg-tabs__btn {
+  min-height: 32px;
+  padding: 0.25rem 0.75rem;
+  border: 0;
+  border-radius: 4px;
+  background-color: transparent;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+}
+
+.seg-tabs__btn[aria-pressed="true"] {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.heatmap-wrap {
+  position: relative;
+  padding: 0.75rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-muted);
+}
+
+.heatmap-axes {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.heatmap-rows {
+  display: grid;
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  align-items: center;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  text-align: right;
+  padding-right: 0.25rem;
+}
+
+.heatmap {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+  position: relative;
+}
+
+.heatmap__cell {
+  width: 100%;
+  aspect-ratio: 1 / 0.85;
+  min-height: 28px;
+  border: 0;
+  border-radius: 4px;
+  padding: 0;
+  cursor: pointer;
+  position: relative;
+  transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+}
+
+.heatmap__cell:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 1px;
+  z-index: 3;
+}
+
+.heatmap__cell[data-intensity="0"] { background-color: var(--heat-0); }
+.heatmap__cell[data-intensity="1"] { background-color: var(--heat-1); }
+.heatmap__cell[data-intensity="2"] { background-color: var(--heat-2); }
+.heatmap__cell[data-intensity="3"] { background-color: var(--heat-3); }
+.heatmap__cell[data-intensity="4"] { background-color: var(--heat-4); }
+.heatmap__cell[data-intensity="5"] { background-color: var(--heat-5); }
+.heatmap__cell[data-intensity="6"] { background-color: var(--heat-6); }
+.heatmap__cell[data-intensity="7"] { background-color: var(--heat-7); }
+.heatmap__cell[data-intensity="8"] { background-color: var(--heat-8); }
+.heatmap__cell[data-intensity="9"] { background-color: var(--heat-9); }
+.heatmap__cell[data-intensity="10"] { background-color: var(--heat-10); }
+
+.heatmap--divergent .heatmap__cell[data-intensity="0"] { background-color: var(--div-neg-3); }
+.heatmap--divergent .heatmap__cell[data-intensity="1"] { background-color: var(--div-neg-2); }
+.heatmap--divergent .heatmap__cell[data-intensity="2"] { background-color: var(--div-neg-2); }
+.heatmap--divergent .heatmap__cell[data-intensity="3"] { background-color: var(--div-neg-1); }
+.heatmap--divergent .heatmap__cell[data-intensity="4"] { background-color: var(--div-neg-1); }
+.heatmap--divergent .heatmap__cell[data-intensity="5"] { background-color: var(--div-zero); }
+.heatmap--divergent .heatmap__cell[data-intensity="6"] { background-color: var(--div-pos-1); }
+.heatmap--divergent .heatmap__cell[data-intensity="7"] { background-color: var(--div-pos-1); }
+.heatmap--divergent .heatmap__cell[data-intensity="8"] { background-color: var(--div-pos-2); }
+.heatmap--divergent .heatmap__cell[data-intensity="9"] { background-color: var(--div-pos-2); }
+.heatmap--divergent .heatmap__cell[data-intensity="10"] { background-color: var(--div-pos-3); }
+
+.heatmap-cols {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+  margin-left: 2.75rem;
+  margin-top: 0.375rem;
+  font-size: 0.6875rem;
+  color: var(--text-tertiary);
+  text-align: center;
+}
+
+.tooltip {
+  position: absolute;
+  z-index: var(--z-tooltip);
+  top: 0.5rem;
+  right: 0.5rem;
+  max-width: 15rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--text-primary);
+  color: var(--bg-secondary);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  box-shadow: var(--shadow-md);
+  pointer-events: auto;
+}
+
+.tooltip--left {
+  right: auto;
+  left: 0.5rem;
+}
+
+.tooltip--bottom {
+  top: auto;
+  bottom: 0.5rem;
+}
+
+.tooltip__title {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.125rem;
+}
+
+.legend {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.legend__bar {
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--gradient-heat);
+  border: 1px solid var(--border-default);
+}
+
+.legend__bar--divergent {
+  background: var(--gradient-heat-divergent);
+}
+
+.legend__ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-tertiary);
+}
+
+/* Features Bento (3 items: 1 wide/tall + 2 stacked) */
+.bento {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-gap);
+}
+
+@media (min-width: 768px) {
+  .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bento__item--lead {
+    grid-row: span 2;
+    background-color: var(--primary-tint);
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+}
+
+.card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-muted);
+  color: var(--primary);
+  border: 1px solid var(--border-default);
+}
+
+.card__title {
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+.card__body {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.feature-visual {
+  margin-top: auto;
+  padding: 0.875rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+}
+
+.bento__item--lead .feature-visual {
+  background-color: var(--bg-secondary);
+}
+
+.scale-strip {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 3px;
+  margin-bottom: 0.5rem;
+}
+
+.scale-strip span {
+  height: 18px;
+  border-radius: 3px;
+}
+
+.scale-strip span:nth-child(1) { background-color: var(--heat-0); }
+.scale-strip span:nth-child(2) { background-color: var(--heat-1); }
+.scale-strip span:nth-child(3) { background-color: var(--heat-2); }
+.scale-strip span:nth-child(4) { background-color: var(--heat-3); }
+.scale-strip span:nth-child(5) { background-color: var(--heat-4); }
+.scale-strip span:nth-child(6) { background-color: var(--heat-5); }
+.scale-strip span:nth-child(7) { background-color: var(--heat-6); }
+.scale-strip span:nth-child(8) { background-color: var(--heat-7); }
+.scale-strip span:nth-child(9) { background-color: var(--heat-8); }
+.scale-strip span:nth-child(10) { background-color: var(--heat-9); }
+.scale-strip span:nth-child(11) { background-color: var(--heat-10); }
+
+.feature-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.kpi-item {
+  min-width: 0;
+}
+
+.kpi-item__val {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.kpi-item__lbl {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+}
+
+.geo-map {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-muted);
+}
+
+.geo-land {
+  fill: var(--border-strong);
+  opacity: 0.45;
+}
+
+.geo-hot { fill: var(--heat-hot); }
+.geo-warm { fill: var(--heat-warm); }
+.geo-cold { fill: var(--heat-cold); }
+
+/* How It Works: 3-step horizontal timeline */
+.steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (min-width: 768px) {
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+    position: relative;
+  }
+  .steps::before {
+    content: "";
+    position: absolute;
+    top: 22px;
+    left: 3rem;
+    right: 3rem;
+    height: 2px;
+    background: var(--gradient-heat);
+    z-index: 0;
+  }
+}
+
+.step {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.step__head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.step__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-primary);
+  border: 2px solid var(--primary);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.step__icon {
+  color: var(--text-tertiary);
+}
+
+.step__title {
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+.step__desc {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+/* Testimonials */
+.testimonials {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-gap);
+}
+
+@media (min-width: 768px) {
+  .testimonials {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.quote-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+  min-width: 0;
+  padding: 1.5rem;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+
+.quote-card__stars {
+  display: inline-flex;
+  gap: 2px;
+  color: var(--primary);
+}
+
+.quote-card__text {
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.quote-card__author {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  background-color: var(--primary-tint);
+  color: var(--primary);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.875rem;
+  flex-shrink: 0;
+}
+
+.author__name {
+  display: block;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--text-primary);
+}
+
+.author__role {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--text-tertiary);
+}
+
+/* Pricing */
+.pricing-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-gap);
+  align-items: stretch;
+}
+
+@media (min-width: 768px) {
+  .pricing-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.pricing-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+  padding: 1.75rem 1.5rem;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.pricing-card--featured,
+:root[data-theme="dark"] .pricing-card--featured {
+  background:
+    linear-gradient(var(--bg-secondary), var(--bg-secondary)) padding-box,
+    var(--gradient-heat) border-box;
+  border: 2px solid transparent;
+  box-shadow: var(--shadow-md);
+}
+
+.pricing-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.pricing-card__tier {
+  font-size: 1.125rem;
+}
+
+.badge-popular {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--heat-warm);
+  color: var(--on-warm);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.pricing-card__price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+
+.pricing-card__amount {
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-primary);
+}
+
+.pricing-card__period {
+  font-size: 0.875rem;
+  color: var(--text-tertiary);
+}
+
+.pricing-card__list {
+  list-style: none;
+  margin: 0 0 auto;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.pricing-card__list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+
+.pricing-card__list .material-symbols-rounded {
+  color: var(--primary);
+  font-size: 18px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+/* FAQ Accordion */
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 48rem;
+}
+
+.faq-item {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+
+.faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.125rem 1.25rem;
+  min-height: 48px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.0625rem;
+  color: var(--text-primary);
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item__chevron {
+  color: var(--text-tertiary);
+  flex-shrink: 0;
+  transition: transform var(--transition-fast) var(--ease-out);
+}
+
+.faq-item[open] .faq-item__chevron {
+  transform: rotate(180deg);
+}
+
+.faq-item__answer {
+  padding: 0 1.25rem 1.125rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* Final CTA Band */
+.cta-band {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--cta-bg);
+  color: var(--cta-text);
+  padding: clamp(2.25rem, 5vw, 3.5rem);
+}
+
+.cta-band__accent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--gradient-heat);
+}
+
+.cta-band__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  align-items: center;
+}
+
+@media (min-width: 768px) {
+  .cta-band__grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  }
+}
+
+.cta-band__title {
+  color: var(--cta-text);
+  font-size: clamp(1.625rem, 3vw, 2.25rem);
+  line-height: 1.15;
+  margin-bottom: 0.625rem;
+}
+
+.cta-band__sub {
+  color: var(--cta-muted);
+  font-size: 1rem;
+  max-width: 44ch;
+}
+
+.cta-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.input-group__label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--cta-text);
+}
+
+.input-group__row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+@media (min-width: 560px) {
+  .input-group__row {
+    flex-direction: row;
+    align-items: stretch;
+  }
+}
+
+.input-group__control {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0.625rem 0.875rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 1rem;
+}
+
+.input-group__control::placeholder {
+  color: var(--text-tertiary);
+}
+
+.cta-form__submit {
+  background-color: var(--cta-btn-bg);
+  color: var(--cta-btn-text);
+  min-height: 46px;
+}
+
+.form-feedback {
+  min-height: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.375rem 0.625rem;
+  border-radius: var(--radius-sm);
+}
+
+.form-feedback--success {
+  background-color: var(--bg-success);
+  color: var(--text-success);
+  border: 1px solid var(--border-success);
+}
+
+.form-feedback--error {
+  background-color: var(--bg-error);
+  color: var(--text-error);
+  border: 1px solid var(--border-error);
+}
+
+/* Footer */
+.site-footer {
+  border-top: 1px solid var(--border-default);
+  background-color: var(--bg-secondary);
+  padding-block: 3.5rem 2.25rem;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  margin-bottom: 2.5rem;
+}
+
+@media (min-width: 768px) {
+  .footer-grid {
+    grid-template-columns: minmax(0, 1.4fr) repeat(4, minmax(0, 1fr));
+  }
+}
+
+.footer__brand-desc {
+  font-size: 0.875rem;
+  margin-top: 0.75rem;
+  max-width: 28ch;
+}
+
+.footer__heading {
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.75rem;
+}
+
+.footer__links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.footer__links a {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  display: inline-block;
+  padding-block: 0.125rem;
+}
+
+.footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-default);
+  font-size: 0.8125rem;
+  color: var(--text-tertiary);
+}
+
+.footer__social {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 120ms !important;
+    transform: none !important;
+  }
+}
 </style>
+<style id="pd-icon-fix">.material-symbols-rounded{font-family:'Material Symbols Rounded'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="nav" id="top">
-  <div class="wrap nav__inner">
-    <a class="nav__brand" href="#top"><span class="ms" aria-hidden="true">grid_on</span>HeatGrid</a>
-    <nav class="nav__links" id="navLinks" aria-label="Primary">
-      <a class="nav__link" href="#features">Features</a>
-      <a class="nav__link" href="#how">How it works</a>
-      <a class="nav__link" href="#pricing">Pricing</a>
-      <a class="nav__link" href="#faq">FAQ</a>
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<header class="site-header">
+  <div class="container nav-bar">
+    <a class="brand" href="#top" aria-label="HeatGrid home">
+      <span class="brand__mark" aria-hidden="true">
+        <span class="material-symbols-rounded">grid_on</span>
+      </span>
+      <span>HeatGrid</span>
+    </a>
+
+    <nav aria-label="Primary">
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how-it-works">How It Works</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
     </nav>
-    <div class="nav__actions">
-      <button class="icon-btn" id="themeToggle" type="button" aria-pressed="false" aria-label="Switch to dark mode"><span class="ms" id="themeIcon" aria-hidden="true">dark_mode</span></button>
-      <a class="btn btn--primary nav__cta" href="#cta">Get started</a>
-      <button class="icon-btn nav__burger" id="burger" type="button" aria-expanded="false" aria-controls="navLinks"><span class="ms" aria-hidden="true">menu</span></button>
+
+    <div class="nav-actions">
+      <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+        <span id="theme-icon" class="material-symbols-rounded" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="btn btn--primary btn--compact nav-cta-desktop" href="#get-started">Get Started</a>
+      <button id="menu-toggle" class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open navigation menu">
+        <span id="menu-icon" class="material-symbols-rounded" aria-hidden="true">menu</span>
+      </button>
     </div>
+  </div>
+
+  <div id="mobile-nav" class="mobile-nav" hidden>
+    <nav aria-label="Mobile">
+      <ul class="mobile-nav__list">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how-it-works">How It Works</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+      <a class="btn btn--primary btn--full" href="#get-started">Get Started</a>
+    </nav>
   </div>
 </header>
-<main id="main">
-<section class="hero">
-  <div class="wrap hero__inner">
-    <div class="hero__copy">
-      <p class="badge">Real-time heatmap analytics</p>
-      <h1>See your data glow — intensity mapping for modern analytics teams</h1>
-      <p class="hero__sub">HeatGrid streams events from your warehouse straight into color-scaled matrices: 1M cells at 60&nbsp;fps, divergent ± deltas, and boards anyone on the team can read at a glance.</p>
-      <div class="hero__actions">
-        <a class="btn btn--primary btn--lg" href="#cta">Start free trial</a>
-        <a class="btn btn--secondary btn--lg" href="#demo">View live demo</a>
-      </div>
-    </div>
-    <div class="heatmap-card" id="demo">
-      <div class="heatmap-card__head"><span>Request intensity — 7 regions</span><span class="heatmap-card__live">LIVE</span></div>
-      <p class="heatmap-card__hint">Click or focus any cell for exact values.</p>
-      <div class="heatmap" id="grid" role="group" aria-label="Heatmap of request intensity for seven regions, values in thousands of requests per minute"></div>
-      <div class="legend" role="img" aria-label="Color legend: scale runs from 0, low, through 5, medium, to 10, critical">
-        <div class="legend__bar"></div>
-        <div class="legend__row"><span>0 · low</span><span>5 · medium</span><span>10 · critical</span></div>
-      </div>
-    </div>
-  </div>
-</section>
-<section class="section" id="features">
-  <div class="wrap">
-    <div class="section__head"><p class="kicker">Features</p><h2>Analytics you read at a glance</h2><p>Three engines, one color language — every value maps to a position on a scale you control.</p></div>
-    <div class="grid3">
-      <article class="card"><span class="card__icon"><span class="ms" aria-hidden="true">bolt</span></span><h3>Real-Time Intensity Mapping</h3><p>Pipe events from Kafka, Kinesis, or ClickHouse and watch cells re-color in under 200&nbsp;ms. HeatGrid renders 1M cells at 60&nbsp;fps with no sampling and no pre-aggregation.</p></article>
-      <article class="card"><span class="card__icon"><span class="ms" aria-hidden="true">compare_arrows</span></span><h3>Divergent ± Analysis</h3><p>Flip any metric to a divergent scale — blue below baseline, red above, neutral at zero — and spot regressions without scrolling a single table.</p>
-        <div class="heatmap heatmap--div" id="divMap" role="group" aria-label="Divergent deltas versus baseline: blue is negative, red is positive"></div>
-        <p class="demo-note">Divergent scale: blue = below baseline, red = above, zero renders neutral.</p></article>
-      <article class="card"><span class="card__icon"><span class="ms" aria-hidden="true">public</span></span><h3>Matrix &amp; Geographic Layouts</h3><p>Render the same dataset as a region-by-hour matrix or a geographic heat surface. Layouts are cosmetic; the intensity model underneath stays identical.</p></article>
-    </div>
-  </div>
-</section>
-<section class="section" id="how">
-  <div class="wrap">
-    <div class="section__head"><p class="kicker">How it works</p><h2>From raw stream to red-hot insight</h2><p>Three steps, no pipelines to babysit.</p></div>
-    <div class="steps">
-      <div class="steps__item"><span class="step__num" aria-hidden="true">01</span><div class="card step__card"><span class="ms" aria-hidden="true">cable</span><h3>Connect your data source</h3><p>Point HeatGrid at Postgres, BigQuery, Snowflake, or a live Kafka topic. Schemas are detected and rollups are automatic.</p></div></div>
-      <div class="steps__item"><span class="step__num" aria-hidden="true">02</span><div class="card step__card"><span class="ms" aria-hidden="true">palette</span><h3>Configure your color scale</h3><p>Choose sequential or divergent, drag your breakpoints, and preview both themes. Every palette ships WCAG-checked contrast tokens.</p></div></div>
-      <div class="steps__item"><span class="step__num" aria-hidden="true">03</span><div class="card step__card"><span class="ms" aria-hidden="true">insights</span><h3>Explore, share, decide</h3><p>Slice by dimension, annotate spikes, and export a board, a PNG snapshot, or a CSV of the underlying cells in one click.</p></div></div>
-    </div>
-  </div>
-</section>
-<section class="section" id="pricing">
-  <div class="wrap">
-    <div class="section__head"><p class="kicker">Pricing</p><h2>Scales with your data, not your seat count</h2><p>Every plan includes unlimited viewers and the full color-scale editor.</p></div>
-    <div class="grid3">
-      <article class="card tier"><h3>Starter</h3><p class="tier__price">$0 <span class="tier__per">/ forever</span></p><p>For side projects and first boards.</p>
-        <ul class="tier__list"><li>1 workspace</li><li>2 data sources</li><li>100K cells per board</li><li>Community support</li></ul>
-        <a class="btn btn--secondary" href="#cta">Create free account</a></article>
-      <article class="card card--featured tier"><span class="badge--hot">Most popular</span><h3>Pro</h3><p class="tier__price">$49 <span class="tier__per">/ editor / month</span></p><p>For teams shipping analytics weekly.</p>
-        <ul class="tier__list"><li>Unlimited workspaces</li><li>20 data sources</li><li>5M cells at 60 fps</li><li>Divergent scales &amp; annotations</li><li>SSO and audit log</li></ul>
-        <a class="btn btn--primary" href="#cta">Start 14-day trial</a></article>
-      <article class="card tier"><h3>Enterprise</h3><p class="tier__price">Custom</p><p>For regulated, large-scale deployments.</p>
-        <ul class="tier__list"><li>Self-hosted / VPC deployment</li><li>SOC 2 Type II &amp; SSO/SCIM</li><li>99.99% uptime SLA</li><li>Dedicated solutions engineer</li></ul>
-        <a class="btn btn--secondary" href="#cta">Talk to sales</a></article>
-    </div>
-  </div>
-</section>
-<section class="section" id="testimonials">
-  <div class="wrap">
-    <div class="section__head"><p class="kicker">Testimonials</p><h2>Trusted by data teams who live in color</h2><p>From streaming platforms to fintech scale-ups.</p></div>
-    <div class="grid3">
-      <figure class="card quote"><span class="stars" aria-label="Rated 5 out of 5">star star star star star</span><blockquote>“We replaced three dashboards with one heatmap board. Error-budget regressions now show up as a red band minutes before PagerDuty fires.”</blockquote><figcaption class="quote__who"><span class="avatar" aria-hidden="true">MO</span><span><span class="quote__name">Maya Okafor</span><br><span class="quote__role">Data Engineer, Streamly</span></span></figcaption></figure>
-      <figure class="card quote"><span class="stars" aria-label="Rated 5 out of 5">star star star star star</span><blockquote>“The divergent scale changed our weekly review. Growth and churn deltas read in one glance, and the PNG export drops straight into our RFCs.”</blockquote><figcaption class="quote__who"><span class="avatar" aria-hidden="true">DR</span><span><span class="quote__name">Daniel Reyes</span><br><span class="quote__role">Analytics Lead, Northwind Systems</span></span></figcaption></figure>
-    </div>
-  </div>
-</section>
-<section class="section" id="faq">
-  <div class="wrap">
-    <div class="section__head"><p class="kicker">FAQ</p><h2>Questions about heatmap analytics</h2></div>
-    <div class="faq">
-      <details><summary>How do I configure a custom color scale?<span class="ms" aria-hidden="true">expand_more</span></summary><p>Open the scale editor on any board and choose sequential (cool→hot) or divergent (±) mode. Drag breakpoints, lock domain bounds, and preview both light and dark themes — every palette is checked against WCAG AA before you can publish.</p></details>
-      <details><summary>How does HeatGrid perform on large datasets?<span class="ms" aria-hidden="true">expand_more</span></summary><p>Cells are GPU-rendered in tiled canvases, so a 1M-cell board draws at 60 fps in the browser. Server-side rollups and incremental streaming keep updates under 200 ms without shipping raw rows to the client.</p></details>
-      <details><summary>Can I export or embed my boards?<span class="ms" aria-hidden="true">expand_more</span></summary><p>Yes — export a PNG or SVG snapshot, download the underlying cells as CSV, or embed an interactive board via a signed iframe snippet. Scheduled email digests ship on Pro and above.</p></details>
-    </div>
-  </div>
-</section>
-<section class="section" id="cta">
-  <div class="wrap">
-    <div class="cta">
-      <h2>Ready to see your data glow?</h2>
-      <p>Start a 14-day free trial — no credit card required. Your first board is live in under 10 minutes.</p>
-      <form class="cta__form" id="trialForm" novalidate>
-        <div class="input-group" id="emailGroup">
-          <label class="input-group__label" for="email">Work email</label>
-          <input class="input-group__input" id="email" type="email" name="email" autocomplete="email" placeholder="you@company.com" required>
-          <p class="input-group__msg" id="emailMsg" aria-live="polite"></p>
+
+<main id="main-content">
+  <section id="top" class="hero" aria-labelledby="hero-title">
+    <div class="container hero__grid">
+      <div class="hero__content">
+        <span class="hero__badge">
+          <span class="material-symbols-rounded" aria-hidden="true">bolt</span>
+          <span>Live WebGL2 Matrix Engine</span>
+        </span>
+        <h1 id="hero-title" class="hero__title">See your data glow in real time</h1>
+        <p class="hero__sub">Intensity mapping for modern analytics teams. Render one million matrix cells at 60 fps with accessible color scales.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="#get-started">Start free trial</a>
+          <a class="btn btn--secondary" href="#features">View live demo</a>
         </div>
-        <button class="btn btn--primary btn--lg" id="trialBtn" type="submit"><span class="btn__label">Start free trial</span></button>
-      </form>
-      <p class="cta__confirm" id="ctaConfirm" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="heatmap-panel" aria-label="Interactive cluster latency heatmap">
+        <div class="heatmap-panel__top">
+          <div class="heatmap-panel__meta">
+            <span class="heatmap-panel__title">Edge Cluster Density (req/s)</span>
+            <span class="heatmap-panel__stats tabular">1,000,000 cells · 60 fps · p99 14.2 ms</span>
+          </div>
+          <div class="seg-tabs" role="group" aria-label="Color scale mode">
+            <button id="scale-seq" class="seg-tabs__btn" type="button" aria-pressed="true">Sequential</button>
+            <button id="scale-div" class="seg-tabs__btn" type="button" aria-pressed="false">Divergent</button>
+          </div>
+        </div>
+
+        <div class="heatmap-wrap">
+          <div class="heatmap-axes">
+            <div class="heatmap-rows" aria-hidden="true">
+              <span>US-E</span>
+              <span>US-W</span>
+              <span>EU-C</span>
+              <span>EU-N</span>
+              <span>AP-S</span>
+              <span>AP-N</span>
+            </div>
+            <div id="hero-heatmap" class="heatmap" role="grid" aria-label="Regional throughput matrix"></div>
+          </div>
+          <div class="heatmap-cols tabular" aria-hidden="true">
+            <span>00h</span><span>02h</span><span>04h</span><span>06h</span><span>08h</span>
+            <span>10h</span><span>12h</span><span>14h</span><span>16h</span><span>18h</span>
+          </div>
+          <div id="heatmap-tooltip" class="tooltip" role="tooltip" hidden>
+            <span id="tooltip-region" class="tooltip__title"></span>
+            <span id="tooltip-detail" class="tabular"></span>
+          </div>
+        </div>
+
+        <div class="legend" aria-label="Intensity scale legend">
+          <div id="legend-bar" class="legend__bar"></div>
+          <div id="legend-ticks" class="legend__ticks tabular">
+            <span>0k</span>
+            <span>25k</span>
+            <span>50k</span>
+            <span>75k</span>
+            <span>100k+</span>
+          </div>
+        </div>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
+
+  <section id="features" class="section" aria-labelledby="features-title">
+    <div class="container">
+      <div class="section__head">
+        <span class="section__eyebrow">Capabilities</span>
+        <h2 id="features-title" class="section__title">Built for high-density signal clarity</h2>
+        <p class="section__sub">Inspect millions of telemetry buckets without frame drops, muddy palettes, or unreadable micro-labels.</p>
+      </div>
+
+      <div class="bento">
+        <article class="card bento__item bento__item--lead">
+          <div class="card__icon" aria-hidden="true">
+            <span class="material-symbols-rounded">bolt</span>
+          </div>
+          <h3 class="card__title">Real-Time Intensity Mapping</h3>
+          <p class="card__body">Stream Kafka, ClickHouse, or Prometheus buckets straight into quantized GPU buffers with smooth 11-stop thermal interpolation.</p>
+          <div class="feature-visual">
+            <div class="scale-strip" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="feature-kpi-row tabular">
+              <div class="kpi-item">
+                <span class="kpi-item__val">1M cells</span>
+                <span class="kpi-item__lbl">Max canvas matrix</span>
+              </div>
+              <div class="kpi-item">
+                <span class="kpi-item__val">60 fps</span>
+                <span class="kpi-item__lbl">Pan and zoom rate</span>
+              </div>
+              <div class="kpi-item">
+                <span class="kpi-item__val">0.4 ms</span>
+                <span class="kpi-item__lbl">Bucket re-binning</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card bento__item">
+          <div class="card__icon" aria-hidden="true">
+            <span class="material-symbols-rounded">compare_arrows</span>
+          </div>
+          <h3 class="card__title">Divergent Delta Analysis</h3>
+          <p class="card__body">Center baselines around zero so regressions flare red while throughput gains cool cleanly into high-contrast blue.</p>
+          <div class="feature-visual">
+            <div class="legend__bar legend__bar--divergent" aria-hidden="true"></div>
+            <div class="legend__ticks tabular">
+              <span>-50%</span>
+              <span>0% baseline</span>
+              <span>+50%</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card bento__item">
+          <div class="card__icon" aria-hidden="true">
+            <span class="material-symbols-rounded">public</span>
+          </div>
+          <h3 class="card__title">Matrix and Geographic Layouts</h3>
+          <p class="card__body">Switch between calendar grids, cohort matrices, and spatial node clusters without rebuilding your query pipeline.</p>
+          <div class="feature-visual">
+            <svg class="geo-map" viewBox="0 0 320 96" role="img" aria-label="Regional node intensity mini-map">
+              <rect class="geo-land" x="22" y="18" width="76" height="44" rx="8"></rect>
+              <rect class="geo-land" x="128" y="14" width="64" height="36" rx="8"></rect>
+              <rect class="geo-land" x="210" y="24" width="84" height="48" rx="8"></rect>
+              <circle class="geo-hot" cx="56" cy="36" r="8"></circle>
+              <circle class="geo-warm" cx="82" cy="48" r="6"></circle>
+              <circle class="geo-cold" cx="152" cy="30" r="7"></circle>
+              <circle class="geo-hot" cx="174" cy="38" r="5"></circle>
+              <circle class="geo-warm" cx="242" cy="46" r="8"></circle>
+              <circle class="geo-cold" cx="272" cy="56" r="6"></circle>
+            </svg>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="how-it-works" class="section section--alt" aria-labelledby="workflow-title">
+    <div class="container">
+      <div class="section__head">
+        <span class="section__eyebrow">Workflow</span>
+        <h2 id="workflow-title" class="section__title">From raw warehouse tables to thermal insight</h2>
+        <p class="section__sub">Deploy your first live matrix in minutes using native SQL aggregations or streaming SDKs.</p>
+      </div>
+
+      <ol class="steps">
+        <li class="step">
+          <div class="step__head">
+            <span class="step__num tabular">01</span>
+            <span class="material-symbols-rounded step__icon" aria-hidden="true">database</span>
+          </div>
+          <h3 class="step__title">Connect your data source</h3>
+          <p class="step__desc">Link Postgres, ClickHouse, Snowflake, or OpenTelemetry streams with read-only credentials and automatic schema inference.</p>
+        </li>
+        <li class="step">
+          <div class="step__head">
+            <span class="step__num tabular">02</span>
+            <span class="material-symbols-rounded step__icon" aria-hidden="true">palette</span>
+          </div>
+          <h3 class="step__title">Configure your color scale</h3>
+          <p class="step__desc">Select sequential, divergent, or monochromatic stops calibrated for WCAG contrast and color-vision safety.</p>
+        </li>
+        <li class="step">
+          <div class="step__head">
+            <span class="step__num tabular">03</span>
+            <span class="material-symbols-rounded step__icon" aria-hidden="true">insights</span>
+          </div>
+          <h3 class="step__title">Explore, share, decide</h3>
+          <p class="step__desc">Inspect individual bucket percentiles, embed interactive matrices in incident channels, and alert on threshold spikes.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="testimonials" class="section" aria-labelledby="testimonials-title">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="testimonials-title" class="section__title">Trusted by data and reliability teams</h2>
+        <p class="section__sub">Engineering groups rely on HeatGrid to spot tail-latency clusters before customers notice.</p>
+      </div>
+
+      <div class="testimonials">
+        <article class="quote-card">
+          <div>
+            <div class="quote-card__stars" aria-label="5 out of 5 stars">
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+            </div>
+            <blockquote class="quote-card__text">
+              <p>&ldquo;Replacing twenty overlapping line charts with one divergent HeatGrid cut our incident triage time by forty percent.&rdquo;</p>
+            </blockquote>
+          </div>
+          <div class="quote-card__author">
+            <span class="avatar" aria-hidden="true">NP</span>
+            <div>
+              <span class="author__name">Nadia Patel</span>
+              <span class="author__role">Staff Data Engineer, Northstar Cloud</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="quote-card">
+          <div>
+            <div class="quote-card__stars" aria-label="5 out of 5 stars">
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+            </div>
+            <blockquote class="quote-card__text">
+              <p>&ldquo;Our product analysts inspect 400k cohort buckets directly in the browser without waiting on warehouse exports.&rdquo;</p>
+            </blockquote>
+          </div>
+          <div class="quote-card__author">
+            <span class="avatar" aria-hidden="true">ML</span>
+            <div>
+              <span class="author__name">Marcus Lindholm</span>
+              <span class="author__role">Head of Analytics, FreightPulse</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="quote-card">
+          <div>
+            <div class="quote-card__stars" aria-label="5 out of 5 stars">
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+            </div>
+            <blockquote class="quote-card__text">
+              <p>&ldquo;Keyboard cell navigation and dark-canvas color tuning made every board review clear on both projectors and laptops.&rdquo;</p>
+            </blockquote>
+          </div>
+          <div class="quote-card__author">
+            <span class="avatar" aria-hidden="true">SO</span>
+            <div>
+              <span class="author__name">Sora Okamoto</span>
+              <span class="author__role">CTO, Kestrel Telemetry</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" class="section section--alt" aria-labelledby="pricing-title">
+    <div class="container">
+      <div class="section__head">
+        <span class="section__eyebrow">Pricing</span>
+        <h2 id="pricing-title" class="section__title">Predictable capacity for every team size</h2>
+        <p class="section__sub">Start with live matrix rendering for free, then scale warehouse connectors as your telemetry grows.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <article class="pricing-card">
+          <div class="pricing-card__top">
+            <h3 class="pricing-card__tier">Starter</h3>
+          </div>
+          <div class="pricing-card__price tabular">
+            <span class="pricing-card__amount">$0</span>
+            <span class="pricing-card__period">/ month</span>
+          </div>
+          <ul class="pricing-card__list">
+            <li><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Up to 100k cells per matrix</span></li>
+            <li><span class="material-symbols-rounded" aria-hidden="true">check</span><span>3 live SQL or CSV datasets</span></li>
+            <li><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Sequential and divergent scales</span></li>
+          </ul>
+          <a class="btn btn--secondary btn--full" href="#get-started">Start free trial</a>
+        </article>
+
+        <article class="pricing-card pricing-card--featured">
+          <div class="pricing-card__top">
+            <h3 class="pricing-card__tier">Pro</h3>
+            <span class="badge-popular">Most popular</span>
+          </div>
+          <div class="pricing-card__price tabular">
+            <span class="pricing-card__amount">$49</span>
+            <span class="pricing-card__period">/ seat / month</span>
+          </div>
+          <ul class="pricing-card__list">
+            <li><span class="material-symbols-rounded" aria-hidden="true">check</span><span>1M+ cells at 60 fps WebGL2</span></li>
+            <li><span class="material-symbols-rounded" aria-hidden="true">check</span><span>ClickHouse, Snowflake, Kafka sync</span></li>
+            <li><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Custom perceptually uniform ramps</span></li>
+            <li><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Threshold webhooks and PNG/SVG export</span></li>
+          </ul>
+          <a class="btn btn--primary btn--full" href="#get-started">Start free trial</a>
+        </article>
+
+        <article class="pricing-card">
+          <div class="pricing-card__top">
+            <h3 class="pricing-card__tier">Enterprise</h3>
+          </div>
+          <div class="pricing-card__price tabular">
+            <span class="pricing-card__amount">$249</span>
+            <span class="pricing-card__period">/ month base</span>
+          </div>
+          <ul class="pricing-card__list">
+            <li><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Self-hosted VPC deployment</span></li>
+            <li><span class="material-symbols-rounded" aria-hidden="true">check</span><span>SAML SSO and role-based access</span></li>
+            <li><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Dedicated solution engineering SLA</span></li>
+          </ul>
+          <a class="btn btn--secondary btn--full" href="#get-started">Contact sales</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="section" aria-labelledby="faq-title">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="faq-title" class="section__title">Frequently asked questions</h2>
+        <p class="section__sub">Answers on color calibration, warehouse connectors, accessibility, and browser rendering performance.</p>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>
+            <span>How does HeatGrid maintain 60 fps with one million cells?</span>
+            <span class="material-symbols-rounded faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__answer">
+            HeatGrid packs aggregated bucket values into typed arrays and maps intensity stops inside a single GPU fragment pass, avoiding thousands of DOM nodes during pan and zoom.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span>Can we customize sequential and divergent color scales?</span>
+            <span class="material-symbols-rounded faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__answer">
+            Yes. Every workspace includes thermal sequential, blue-to-red divergent, and single-hue monochromatic ramps, plus custom OKLCH stop definitions with automatic contrast checks.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span>Which data sources connect out of the box?</span>
+            <span class="material-symbols-rounded faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__answer">
+            Native connectors cover ClickHouse, PostgreSQL, BigQuery, Snowflake, Prometheus, and Kafka streams, alongside JSON and Arrow IPC ingestion via our REST API.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span>How do you support keyboard navigation and screen readers?</span>
+            <span class="material-symbols-rounded faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__answer">
+            Every interactive matrix exposes grid landmarks, arrow and tab traversal, spoken region and intensity labels, numeric legend ticks, and zero reliance on color alone.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span>What export formats are supported for incident reports?</span>
+            <span class="material-symbols-rounded faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__answer">
+            Export snapshots as high-DPI PNG, vector SVG, or raw Parquet and CSV bucket tables, or share live read-only links with locked time windows.
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="get-started" class="section" aria-labelledby="cta-title">
+    <div class="container">
+      <div class="cta-band">
+        <div class="cta-band__accent" aria-hidden="true"></div>
+        <div class="cta-band__grid">
+          <div>
+            <h2 id="cta-title" class="cta-band__title">Start mapping live telemetry in five minutes</h2>
+            <p class="cta-band__sub">Enter your work email to launch a sandbox workspace preloaded with sample cluster datasets.</p>
+          </div>
+
+          <form id="cta-form" class="cta-form" novalidate>
+            <div class="input-group">
+              <label class="input-group__label" for="cta-email">Work email</label>
+              <div class="input-group__row">
+                <input id="cta-email" class="input-group__control" type="email" name="email" autocomplete="email" placeholder="alex@company.com" required>
+                <button id="cta-submit" class="btn cta-form__submit" type="submit">
+                  <span class="btn__spinner" aria-hidden="true"></span>
+                  <span>Start free trial</span>
+                </button>
+              </div>
+            </div>
+            <div id="cta-feedback" class="form-feedback" role="status" aria-live="polite" hidden></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
-<footer class="footer">
-  <div class="wrap">
-    <div class="footer__cols">
-      <div class="footer__brand"><a class="nav__brand" href="#top"><span class="ms" aria-hidden="true">grid_on</span>HeatGrid</a><p class="footer__tag">Intensity mapping for modern analytics teams.</p></div>
-      <nav class="footer__col" aria-label="Product"><h3>Product</h3><ul><li><a href="#features">Features</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#how">Changelog</a></li><li><a href="#features">Integrations</a></li></ul></nav>
-      <nav class="footer__col" aria-label="Resources"><h3>Resources</h3><ul><li><a href="#faq">Documentation</a></li><li><a href="#features">API reference</a></li><li><a href="#how">Guides</a></li><li><a href="#cta">Status</a></li></ul></nav>
-      <nav class="footer__col" aria-label="Company"><h3>Company</h3><ul><li><a href="#top">About</a></li><li><a href="#cta">Careers</a></li><li><a href="#cta">Contact</a></li><li><a href="#top">Press</a></li></ul></nav>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="#top" aria-label="HeatGrid home">
+          <span class="brand__mark" aria-hidden="true">
+            <span class="material-symbols-rounded">grid_on</span>
+          </span>
+          <span>HeatGrid</span>
+        </a>
+        <p class="footer__brand-desc">High-density thermal and divergent matrix analytics for engineering and product teams.</p>
+      </div>
+
+      <div>
+        <h3 class="footer__heading">Product</h3>
+        <ul class="footer__links">
+          <li><a href="#features">Matrix Engine</a></li>
+          <li><a href="#how-it-works">Connectors</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer__heading">Resources</h3>
+        <ul class="footer__links">
+          <li><a href="#faq">Documentation</a></li>
+          <li><a href="#features">Color Calibration</a></li>
+          <li><a href="#how-it-works">Query Guides</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer__heading">Company</h3>
+        <ul class="footer__links">
+          <li><a href="#testimonials">Customers</a></li>
+          <li><a href="#get-started">Contact Sales</a></li>
+          <li><a href="#top">Changelog</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer__heading">Legal</h3>
+        <ul class="footer__links">
+          <li><a href="#get-started">Privacy Policy</a></li>
+          <li><a href="#get-started">Terms of Service</a></li>
+          <li><a href="#get-started">Security</a></li>
+        </ul>
+      </div>
     </div>
-    <div class="footer__social">
-      <a class="icon-btn" href="#cta" aria-label="Email us"><span class="ms" aria-hidden="true">mail</span></a>
-      <a class="icon-btn" href="#cta" aria-label="Blog feed"><span class="ms" aria-hidden="true">rss_feed</span></a>
-      <a class="icon-btn" href="#cta" aria-label="Community forum"><span class="ms" aria-hidden="true">forum</span></a>
+
+    <div class="footer__bottom">
+      <span>&copy; 2026 HeatGrid Inc. All rights reserved.</span>
+      <div class="footer__social" aria-label="HeatGrid channels">
+        <a class="icon-btn" href="#get-started" aria-label="HeatGrid developer portal">
+          <span class="material-symbols-rounded" aria-hidden="true">code</span>
+        </a>
+        <a class="icon-btn" href="#get-started" aria-label="HeatGrid global status">
+          <span class="material-symbols-rounded" aria-hidden="true">public</span>
+        </a>
+        <a class="icon-btn" href="#get-started" aria-label="Email HeatGrid support">
+          <span class="material-symbols-rounded" aria-hidden="true">mail</span>
+        </a>
+        <a class="icon-btn" href="#get-started" aria-label="Share HeatGrid">
+          <span class="material-symbols-rounded" aria-hidden="true">share</span>
+        </a>
+      </div>
     </div>
-    <p class="footer__copy">© 2026 HeatGrid Analytics, Inc. All rights reserved.</p>
-    <p class="footer__fine">HeatGrid renders million-cell boards entirely in the browser — on Enterprise plans, your data never leaves your VPC.</p>
   </div>
 </footer>
+
 <script>
-const $=(s,c=document)=>c.querySelector(s),$$=(s,c=document)=>[...c.querySelectorAll(s)];
-const WORD=i=>i<=2?'low':i<=4?'moderate':i<=6?'medium':i<=8?'high':'critical';
-function paint(c,name,disp,i){c.dataset.intensity=i;c.dataset.tip=name+' — '+disp+' — '+WORD(i);c.setAttribute('aria-label',name+', '+disp+', '+WORD(i)+' intensity')}
-function cell(el,name,disp,i){const b=document.createElement('button');b.type='button';b.className='heatmap__cell';paint(b,name,disp,i);el.append(b)}
-const grid=$('#grid'),RG=['Seattle','Berlin','São Paulo','Mumbai','Sydney','Toronto','Nairobi'];
-const V=[62,71,88,95,84,66,58,55,61,74,81,77,63,49,70,82,91,86,72,64,55,40,52,68,85,92,70,58,44,35,47,60,73,66,55,38,30,41,54,62,50,43,28,22,33,45,57,64,53];
-RG.forEach((rg,r)=>{for(let c=0;c<7;c++){const v=V[r*7+c];cell(grid,rg,v+'k req/min',Math.min(10,Math.round(v/10)))}});
-[['Checkout conversion','−18 pts',1],['Signup rate','+0 pts',5],['P95 latency','+9 pts',8],['Churn','−4 pts',3],['Net revenue','+27 pts',10]].forEach(d=>cell($('#divMap'),d[0]+' Δ',d[1],d[2]));
-const closeTips=()=>$$('.is-open').forEach(c=>c.classList.remove('is-open'));
-document.addEventListener('click',e=>{const c=e.target.closest('.heatmap__cell');if(c){const was=c.classList.contains('is-open');closeTips();if(!was)c.classList.add('is-open')}else closeTips()});
-$$('.heatmap').forEach(m=>m.addEventListener('focusout',e=>{if(!m.contains(e.relatedTarget))closeTips()}));
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;closeTips();if($('.nav').classList.contains('nav--open'))closeNav()});
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches){setInterval(()=>{for(let k=0;k<4;k++){const idx=Math.random()*grid.children.length|0,c=grid.children[idx],i=Math.random()*11|0,v=i*9+(Math.random()*9|0)+4;paint(c,RG[idx/7|0],v+'k req/min',i)}},1600)}
-const burger=$('#burger'),nav=$('.nav');
-function closeNav(){nav.classList.remove('nav--open');burger.setAttribute('aria-expanded','false');burger.firstElementChild.textContent='menu'}
-burger.addEventListener('click',()=>{const o=nav.classList.toggle('nav--open');burger.setAttribute('aria-expanded',o);burger.firstElementChild.textContent=o?'close':'menu'});
-const root=document.documentElement,tt=$('#themeToggle'),ti=$('#themeIcon'),mq=matchMedia('(prefers-color-scheme: dark)');
-function theme(d){root.classList.toggle('dark',d);root.classList.toggle('light',!d);tt.setAttribute('aria-pressed',d);tt.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');ti.textContent=d?'light_mode':'dark_mode'}
-let saved=null;try{saved=localStorage.getItem('theme')}catch(e){}
-theme(saved?saved==='dark':mq.matches);
-tt.addEventListener('click',()=>{const d=!root.classList.contains('dark');try{localStorage.setItem('theme',d?'dark':'light')}catch(e){}theme(d)});
-$$('.faq details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)$$('.faq details').forEach(o=>{if(o!==d)o.open=false})}));
-const form=$('#trialForm'),inp=$('#email'),grp=$('#emailGroup'),msg=$('#emailMsg'),btn=$('#trialBtn'),lab=btn.querySelector('.btn__label'),cfm=$('#ctaConfirm'),OK=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-function validate(){const v=inp.value.trim();let s='';if(!v)s='Enter your work email to continue.';else if(!OK.test(v))s='That address looks incomplete — double-check the domain.';grp.classList.toggle('is-invalid',!!s);grp.classList.toggle('is-valid',!s&&!!v);msg.textContent=s;return !s}
-inp.addEventListener('blur',validate);
-form.addEventListener('submit',e=>{e.preventDefault();if(!validate())return;btn.classList.add('btn--loading');btn.setAttribute('aria-busy','true');lab.textContent='Sending…';setTimeout(()=>{btn.classList.remove('btn--loading');btn.classList.add('btn--success');btn.setAttribute('aria-busy','false');lab.textContent='Request sent';grp.classList.add('is-valid');msg.textContent='';cfm.textContent='Thanks — we sent an activation link to '+inp.value+'. Your first board takes under 10 minutes.'},1400)});
+(function() {
+  var root = document.documentElement;
+  var themeToggle = document.getElementById("theme-toggle");
+  var themeIcon = document.getElementById("theme-icon");
+
+  function syncThemeUI(theme) {
+    var isDark = theme === "dark";
+    themeToggle.setAttribute("aria-pressed", String(isDark));
+    themeToggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+    themeIcon.textContent = isDark ? "light_mode" : "dark_mode";
+  }
+
+  syncThemeUI(root.dataset.theme === "dark" ? "dark" : "light");
+
+  themeToggle.addEventListener("click", function() {
+    var next = root.dataset.theme === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem("theme", next);
+    } catch (e) {}
+    syncThemeUI(next);
+  });
+
+  var menuToggle = document.getElementById("menu-toggle");
+  var menuIcon = document.getElementById("menu-icon");
+  var mobileNav = document.getElementById("mobile-nav");
+
+  function closeMobileNav(restoreFocus) {
+    mobileNav.hidden = true;
+    menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.setAttribute("aria-label", "Open navigation menu");
+    menuIcon.textContent = "menu";
+    if (restoreFocus) {
+      menuToggle.focus();
+    }
+  }
+
+  menuToggle.addEventListener("click", function() {
+    var isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+    if (isOpen) {
+      closeMobileNav(false);
+    } else {
+      mobileNav.hidden = false;
+      menuToggle.setAttribute("aria-expanded", "true");
+      menuToggle.setAttribute("aria-label", "Close navigation menu");
+      menuIcon.textContent = "close";
+    }
+  });
+
+  mobileNav.addEventListener("click", function(event) {
+    if (event.target.closest("a")) {
+      closeMobileNav(false);
+    }
+  });
+
+  document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+      if (!mobileNav.hidden) {
+        closeMobileNav(true);
+      }
+      hideTooltip();
+    }
+  });
+
+  document.addEventListener("click", function(event) {
+    if (!mobileNav.hidden && !event.target.closest(".site-header")) {
+      closeMobileNav(false);
+    }
+    if (!event.target.closest(".heatmap-wrap")) {
+      hideTooltip();
+    }
+  });
+
+  var regions = ["US-E", "US-W", "EU-C", "EU-N", "AP-S", "AP-N"];
+  var hours = ["00:00", "02:00", "04:00", "06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00"];
+  var seedMatrix = [
+    [1, 2, 3, 5, 7, 8, 9, 8, 6, 4],
+    [0, 1, 2, 4, 6, 7, 8, 7, 5, 3],
+    [2, 3, 5, 6, 8, 9, 10, 8, 5, 3],
+    [1, 1, 3, 4, 5, 6, 7, 6, 4, 2],
+    [3, 4, 6, 8, 9, 7, 6, 5, 4, 3],
+    [2, 2, 4, 6, 7, 8, 7, 5, 3, 2]
+  ];
+
+  var intensityWords = [
+    "idle", "minimal", "low", "moderate", "elevated",
+    "balanced", "warm", "high", "intense", "critical", "peak"
+  ];
+
+  var heatmapEl = document.getElementById("hero-heatmap");
+  var tooltipEl = document.getElementById("heatmap-tooltip");
+  var tooltipRegion = document.getElementById("tooltip-region");
+  var tooltipDetail = document.getElementById("tooltip-detail");
+  var scaleSeqBtn = document.getElementById("scale-seq");
+  var scaleDivBtn = document.getElementById("scale-div");
+  var legendBar = document.getElementById("legend-bar");
+  var legendTicks = document.getElementById("legend-ticks");
+  var isDivergent = false;
+  var activeCell = null;
+
+  function formatCellLabel(r, c, level) {
+    var val = level * 10 + ((r * 3 + c * 2) % 9);
+    var delta = (level - 5) * 10;
+    var metricText = isDivergent
+      ? (delta >= 0 ? "+" + delta : String(delta)) + "% vs baseline"
+      : val + "k req/s";
+    return {
+      metric: metricText,
+      word: intensityWords[level] || "moderate",
+      full: regions[r] + " at " + hours[c] + ", " + metricText + ", intensity " + intensityWords[level]
+    };
+  }
+
+  function showTooltip(cell) {
+    var r = Number(cell.dataset.row);
+    var c = Number(cell.dataset.col);
+    var level = Number(cell.dataset.intensity);
+    var info = formatCellLabel(r, c, level);
+    tooltipRegion.textContent = regions[r] + " at " + hours[c];
+    tooltipDetail.textContent = info.metric + " (" + info.word + ")";
+    tooltipEl.classList.toggle("tooltip--left", c >= 5);
+    tooltipEl.classList.toggle("tooltip--bottom", r < 3);
+    tooltipEl.hidden = false;
+    activeCell = cell;
+  }
+
+  function hideTooltip() {
+    tooltipEl.hidden = true;
+    activeCell = null;
+  }
+
+  function updateCellAttributes(cell) {
+    var r = Number(cell.dataset.row);
+    var c = Number(cell.dataset.col);
+    var level = Number(cell.dataset.intensity);
+    cell.setAttribute("aria-label", formatCellLabel(r, c, level).full);
+  }
+
+  var cells = [];
+  for (var r = 0; r < regions.length; r++) {
+    for (var c = 0; c < hours.length; c++) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "heatmap__cell";
+      btn.dataset.row = String(r);
+      btn.dataset.col = String(c);
+      btn.dataset.intensity = String(seedMatrix[r][c]);
+      updateCellAttributes(btn);
+      btn.addEventListener("click", function() {
+        if (activeCell === this && !tooltipEl.hidden) {
+          hideTooltip();
+        } else {
+          showTooltip(this);
+        }
+      });
+      heatmapEl.appendChild(btn);
+      cells.push(btn);
+    }
+  }
+
+  function setScaleMode(divergent) {
+    isDivergent = divergent;
+    heatmapEl.classList.toggle("heatmap--divergent", divergent);
+    legendBar.classList.toggle("legend__bar--divergent", divergent);
+    scaleSeqBtn.setAttribute("aria-pressed", String(!divergent));
+    scaleDivBtn.setAttribute("aria-pressed", String(divergent));
+    legendTicks.innerHTML = divergent
+      ? "<span>-50%</span><span>-25%</span><span>0%</span><span>+25%</span><span>+50%</span>"
+      : "<span>0k</span><span>25k</span><span>50k</span><span>75k</span><span>100k+</span>";
+    for (var i = 0; i < cells.length; i++) {
+      updateCellAttributes(cells[i]);
+    }
+    if (activeCell && !tooltipEl.hidden) {
+      showTooltip(activeCell);
+    }
+  }
+
+  scaleSeqBtn.addEventListener("click", function() { setScaleMode(false); });
+  scaleDivBtn.addEventListener("click", function() { setScaleMode(true); });
+
+  var prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!prefersReduced) {
+    window.setInterval(function() {
+      if (!tooltipEl.hidden || document.hidden) {
+        return;
+      }
+      for (var i = 0; i < 6; i++) {
+        var idx = Math.floor(Math.random() * cells.length);
+        var cell = cells[idx];
+        var cur = Number(cell.dataset.intensity);
+        var delta = Math.random() > 0.5 ? 1 : -1;
+        var next = Math.max(0, Math.min(10, cur + delta));
+        cell.dataset.intensity = String(next);
+        updateCellAttributes(cell);
+      }
+    }, 1800);
+  }
+
+  var ctaForm = document.getElementById("cta-form");
+  var ctaEmail = document.getElementById("cta-email");
+  var ctaSubmit = document.getElementById("cta-submit");
+  var ctaFeedback = document.getElementById("cta-feedback");
+
+  ctaForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+    var value = ctaEmail.value.trim();
+    var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+    ctaFeedback.className = "form-feedback";
+    if (!valid) {
+      ctaFeedback.classList.add("form-feedback--error");
+      ctaFeedback.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">error</span><span>Enter a valid work email address.</span>';
+      ctaFeedback.hidden = false;
+      ctaEmail.focus();
+      return;
+    }
+
+    ctaSubmit.disabled = true;
+    ctaSubmit.classList.add("btn--loading");
+    ctaFeedback.hidden = true;
+
+    window.setTimeout(function() {
+      ctaSubmit.disabled = false;
+      ctaSubmit.classList.remove("btn--loading");
+      ctaFeedback.classList.add("form-feedback--success");
+      ctaFeedback.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">check_circle</span><span>Sandbox invite sent to ' + value + '.</span>';
+      ctaFeedback.hidden = false;
+      ctaForm.reset();
+    }, 600);
+  });
+})();
 </script>
 </body>
 </html>

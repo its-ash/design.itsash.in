@@ -1,97 +1,37 @@
-# System Prompt: Build "RALLY — pong, reconsidered" Landing Page
+# THEME: RALLY - pong, reconsidered
+> Extends `common.md`. Theme rules override `common.md` on conflict.
 
-You are a Senior Frontend Engineer and Expert UI Designer. Build the complete landing page on the first attempt. All user-facing copy must be in **English**.
+## IDENTITY
+- vibe: 2020s contemporary interactive/game aesthetic; playful, precise modern Pong reimagining; bold monochrome type, generous whitespace, soft neumorphic surfaces.
+- brand: fictional brand "RALLY"; English copy only, real on-theme text (no lorem ipsum); Tailwind CSS (CDN/CLI) or `@layer`/`@apply` CSS mapping to variables; strict BEM (`.feature-card__title`, `.feature-card--featured`).
 
----
+## TOKENS
+- light: `--primary: #f4f1ea; --secondary: #a39d8f; --bg-primary: #fdfcf8; --bg-secondary: #f4f1ea; --text-primary: #191713; --text-secondary: #a39d8f`; define `--text-success`, `--text-error`, `--border-default`, `--border-error`, `--border-success`; pair light bg with `--text-primary` and dark surfaces with light text.
+- dark: `@media (prefers-color-scheme: dark)` + `.dark`; bg derived from `#191713`, light text `#fdfcf8`, muted `#a39d8f`; invert neumorphic shadow tones.
+- shape: dual neumorphic box-shadows on `--bg-primary`/`--bg-secondary` (light top-left `#ffffff`-tinted, dark bottom-right `#191713`-tinted low opacity); `--radius-sm`, `--radius-md`, `--radius-lg`, `--shadow-sm`, `--shadow-md`, `--spacing-gap`, `--z-dropdown`, `--z-modal`, `--z-toast`; `aspect-ratio` for hero panel and 1:1 circular avatars; dashed `--secondary` Pong-court section dividers.
+- motion: `--transition-fast`, `--transition-normal`, `--ease-standard`; card lift `translateY(-2px)` + shadow shift; nav link underline-slide; btn active `scale(0.97)`; btn loading rotating Material `progress` icon without layout shift.
 
-## 1. STRICT RULES & ARCHITECTURE
+## TYPOGRAPHY & ICONS
+- fonts: Google Fonts `Space Grotesk` (`--font-display`, display/headings) + `Inter` (`--font-base`, body).
+- scale: bold monochrome display hierarchy over generous whitespace; `aspect-ratio` media framing.
+- icons: Google Material Symbols only (`progress` spinner, FAQ chevron, social icons); no inline SVGs or local icon files.
 
-**1.1 CSS-First Architecture & Zero Inline CSS**
-- All styling lives in `style.css`. **No `style="..."` attributes in HTML.**
-- Target everything via class/ID selectors only.
-- HTML stays semantic and clean; theme changes require CSS edits only.
+## COMPONENT OVERRIDES
+- btn: `.btn`, `.btn-primary`, `.btn-secondary`, `.btn-danger`; neumorphic raised surface; hover brightness/shadow shift; active `scale(0.97)`; loading swaps in rotating `progress` Material Symbol.
+- card: neumorphic raised surface on `--bg-secondary`; hover `translateY(-2px)` + shadow elevation; `:focus-within` border highlight; `.skeleton` shimmer keyframe in CSS.
+- other: `.input-group` newsletter signup (in footer or final CTA); native `<details>`/`<summary>` FAQ with rotating Material chevron on `[open]`; theme toggle `aria-label="Toggle dark mode"`.
 
-**1.2 CSS Variables & Theme Tokens**
-Define in `:root`:
-- Colors: `--primary: #f4f1ea; --secondary: #a39d8f; --bg-primary: #fdfcf8; --bg-secondary: #f4f1ea; --text-primary: #191713; --text-secondary: #a39d8f; --text-success`, `--text-error`, `--border-default`, `--border-error`, `--border-success`.
-- Contrast pairing: light backgrounds pair with `--text-primary` (dark); dark surfaces pair with light text — enforced everywhere.
-- Radii/shadows: `--radius-sm`, `--radius-md`, `--radius-lg`, `--shadow-sm`, `--shadow-md`.
-- Spacing/transitions: `--spacing-gap`, `--transition-fast`, `--transition-normal`, `--ease-standard`.
-- Stacking: `--z-dropdown`, `--z-modal`, `--z-toast`.
+## SECTIONS
+- header: wordmark "RALLY", links (Features, How It Works, Pricing, FAQ) with underline-slide hover, theme toggle, CTA button.
+- hero: H1 "Pong, reconsidered.", subcopy, dual CTAs ("Play Now" primary, "Watch Rally" secondary), pure-CSS neumorphic "paddle & ball" `aspect-ratio` decorative panel (divs with `border-radius` and shadows, no images).
+- features: 3 neumorphic cards ("Instant Matchmaking", "Adaptive Difficulty", "Global Leaderboards") with Material icon, title, description.
+- how_it_works: 3 numbered steps in flex row (stack on mobile); step number styled as neumorphic badge.
+- testimonials: 3 quote cards with 1:1 circular `aspect-ratio` avatar placeholders, quote, name/handle.
+- pricing: 3 tiers (Casual / Rally Pro / Champion); middle tier emphasized with `--secondary` ring + "Most Popular" badge; price, feature list, CTA.
+- faq: native `<details>`/`<summary>` (CSS-only, no JS) with rotating Material chevron on `[open]`.
+- cta: full-width dark band (`--text-primary` bg, light text) with headline + CTA button (+ optional newsletter `.input-group`).
+- footer: logo, columns (Product, Company, Support), Material Symbols social links, copyright (+ optional newsletter `.input-group`).
 
-**1.3 Mandatory Dark Mode**
-- Define dark tokens under `@media (prefers-color-scheme: dark)` **and** a `.dark` class on `<html>`/`<body>` (dark background derived from `#191713`, light text `#fdfcf8`, muted `#a39d8f`).
-- Theme toggle button in the nav with `aria-pressed` and `aria-label` ("Toggle dark mode"); persist choice in `localStorage`, fall back to `prefers-color-scheme`.
-- No HTML restructuring needed to switch themes.
-
-**1.4 Flexbox Layout & Mobile-First**
-- Every flex container defaults to `align-items: center` unless justified otherwise.
-- Mobile-first: sections stack into single columns on small viewports; **no horizontal scrolling** at any width.
-
-**1.5 Framework**
-- Use Tailwind CSS (CDN or CLI) or custom CSS with `@layer`/`@apply`; all utilities map back to the CSS variables above. Reusable classes: `.btn`, `.card`, `.input-group`, `.section`, `.container`.
-
-**1.6 Typography & Icons**
-- Google Fonts: **Space Grotesk** (display/headings) + **Inter** (body), bound to `--font-base` / `--font-display`.
-- Icons: Google Material Symbols only. **No inline SVGs, no local icon files.**
-
----
-
-## 2. THEME DIRECTION — "RALLY — pong, reconsidered"
-
-- **Mood:** 2020s contemporary interactive/game aesthetic; playful but precise. Think a modern reimagining of Pong: bold monochrome type, generous whitespace, soft neumorphic surfaces.
-- **Neumorphism:** On `--bg-primary`/`--bg-secondary` surfaces, use dual box-shadows (light top-left `#ffffff`-tinted, dark bottom-right `#191713`-tinted at low opacity) for raised cards, buttons, and the pricing cards. In dark mode, invert shadow tones.
-- **Signature motif:** A subtle Pong-court divider line (dashed `--secondary` border) between sections; the hero features a decorative neumorphic "paddle & ball" composition built purely from CSS (divs with border-radius and shadows — no new images).
-- **Aspect Ratio:** Use `aspect-ratio` for the hero decorative panel and testimonial avatars (1:1 circles).
-- **Hover Effects:** Cards lift (`transform: translateY(-2px)` + shadow shift), buttons brighten, nav links underline-slide, pricing tier highlights with a `--secondary` ring.
-
----
-
-## 3. REQUIRED SECTIONS (in order)
-
-1. **Nav:** Logo wordmark "RALLY", links (Features, How It Works, Pricing, FAQ), theme toggle, CTA button.
-2. **Hero:** Headline "Pong, reconsidered." + subcopy + two CTAs ("Play Now" primary, "Watch Rally" secondary) + neumorphic decorative panel.
-3. **Features:** 3 neumorphic cards (e.g., "Instant Matchmaking", "Adaptive Difficulty", "Global Leaderboards") each with a Google Icon, title, description.
-4. **How It Works:** 3 numbered steps in a flex row (stack on mobile), step number styled as a neumorphic badge.
-5. **Testimonials:** 3 quote cards with circular avatar placeholders, quote, name/handle.
-6. **Pricing:** 3 tiers (Casual / Rally Pro / Champion) — middle tier visually emphasized (ring + "Most Popular" badge). Each tier: price, feature list, CTA button.
-7. **FAQ:** Use native `<details>`/`<summary>` styled via CSS (no JS needed), with a Material Symbols chevron that rotates on `[open]`.
-8. **Final CTA:** Full-width dark band (`--text-primary` background, light text) with headline + button.
-9. **Footer:** Logo, secondary link columns (Product, Company, Support), social icon links (Material Symbols), copyright line.
-
----
-
-## 4. COMPONENT STATE SPECIFICATIONS
-
-**Buttons (`.btn`, `.btn-primary`, `.btn-secondary`, `.btn-danger`)**
-- Default: `display:flex; align-items:center; justify-content:center; gap:0.5rem;` min 44×44px touch target.
-- Hover: brightness/shadow shift, `cursor: pointer`.
-- Focus: visible focus ring via `outline`/`box-shadow` using CSS variables.
-- Active: `transform: scale(0.97)`.
-- Loading: disabled interaction, CSS spinner (Material Symbols `progress` with rotation animation) without layout shift.
-- Disabled: `opacity: 0.5`, greyscale, `cursor: not-allowed`.
-
-**Cards**
-- Default: neumorphic raised surface on `--bg-secondary`.
-- Hover: `translateY(-2px)` + shadow elevation.
-- `:focus-within`: border highlight for keyboard users.
-- Skeleton: shimmer animation class defined in CSS (not required on load, but available).
-
-**Forms (newsletter signup in footer or final CTA)**
-- States: empty, focused (ring), filled, valid (success border/icon), invalid (error border, `--text-error` message, error icon), disabled.
-- Structure: flex `.input-group` wrapping label, input, error container with `aria-live="polite"`.
-
-**Accessibility & Motion**
-- Sufficient contrast in both themes; never color-only state signals (pair icons/text with color).
-- Semantic HTML5 (`header`, `main`, `section`, `footer`, `nav`), logical focus order, full keyboard operability.
-- All transitions use `var(--transition-normal)`; wrap animations in `@media (prefers-reduced-motion: no-preference)`.
-- Every click/hover produces visible feedback.
-
----
-
-## 5. DELIVERABLES
-
-- **Files:** `index.html`, `style.css`, `script.js` (theme toggle + any minimal interactivity only; single deferred `<script src="script.js" defer>` — no inline script blocks).
-- **Naming:** One consistent convention (BEM: `.feature-card__title`, `.feature-card--featured`) throughout — never mix conventions.
-- **Copy:** Write real, on-theme English copy for all sections — no lorem ipsum.
-- **Responsive:** No horizontal overflow at 320px–1920px; test both light and dark themes.
+## DO / DONT
+- do: separate sections with dashed `--secondary` Pong-court divider lines; build hero paddle & ball purely in CSS; invert neumorphic shadow tones in dark mode.
+- dont: use inline SVGs, local icon files, or external images for hero artwork; drop the `--secondary` highlight ring on the featured pricing tier.

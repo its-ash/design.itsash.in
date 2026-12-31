@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const props = withDefaults(defineProps<{ search?: boolean }>(), { search: true });
+const props = withDefaults(defineProps<{ search?: boolean; count?: string }>(), { search: true, count: '' });
 const { theme, toggle } = useTheme();
 const q = ref('');
 const field = useTemplateRef<HTMLInputElement>('field');
@@ -27,59 +27,79 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
 
 <template>
   <header class="hd">
-    <NuxtLink to="/" class="hd__brand" aria-label="UI-Prompt, library home">
-      <img class="hd__mark" src="/favicon.svg" width="22" height="22" alt="" />
-      <span class="hd__word">UI<em>-Prompt</em></span>
-    </NuxtLink>
+    <div class="hd__inner">
+      <div class="hd__left">
+        <NuxtLink to="/" class="hd__brand" aria-label="design-x, library home">
+          <img class="hd__mark" src="/favicon.svg" width="22" height="22" alt="" />
+          <span class="hd__word">design-x</span>
+        </NuxtLink>
+        <span v-if="count" class="hd__count mono">{{ count }} styles</span>
+      </div>
 
-    <form v-if="search" class="hd__search" role="search" @submit.prevent="submit">
-      <label for="hd-q" class="sr-only">Search the library</label>
-      <span class="material-symbols-rounded hd__icon" aria-hidden="true">search</span>
-      <input
-        id="hd-q"
-        ref="field"
-        v-model="q"
-        class="hd__input"
-        type="search"
-        placeholder="Search the library"
-        autocomplete="off"
-        maxlength="80"
-        enterkeyhint="search"
-      />
-      <kbd class="hd__kbd mono" aria-hidden="true">/</kbd>
-    </form>
+      <form v-if="search" class="hd__search" role="search" @submit.prevent="submit">
+        <label for="hd-q" class="sr-only">Search the library</label>
+        <span class="material-symbols-rounded hd__icon" aria-hidden="true">search</span>
+        <input
+          id="hd-q"
+          ref="field"
+          v-model="q"
+          class="hd__input"
+          type="search"
+          placeholder="Search styles"
+          autocomplete="off"
+          maxlength="80"
+          enterkeyhint="search"
+        />
+        <kbd class="hd__kbd mono" aria-hidden="true">/</kbd>
+      </form>
 
-    <button
-      class="hd__mode"
-      type="button"
-      aria-label="Dark theme"
-      :aria-pressed="theme === 'dark'"
-      data-allow-mismatch="attribute"
-      @click="toggle"
-    >
-      <span class="material-symbols-rounded hd__sun" aria-hidden="true">light_mode</span>
-      <span class="material-symbols-rounded hd__moon" aria-hidden="true">dark_mode</span>
-    </button>
+      <div class="hd__actions">
+        <button
+          class="hd__mode"
+          type="button"
+          :aria-label="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+          :aria-pressed="theme === 'dark'"
+          data-allow-mismatch="attribute"
+          @click="toggle"
+        >
+          <span class="material-symbols-rounded hd__sun" aria-hidden="true">light_mode</span>
+          <span class="material-symbols-rounded hd__moon" aria-hidden="true">dark_mode</span>
+        </button>
+      </div>
+    </div>
   </header>
 </template>
 
 <style scoped>
 .hd {
+  width: 100%;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-raised);
+}
+
+.hd__inner {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 1rem;
-  height: 60px;
+  max-width: 1680px;
+  height: 56px;
+  margin: 0 auto;
   padding: 0 clamp(1rem, 3vw, 2rem);
-  border-bottom: 1px solid var(--border);
-  background: var(--bg);
+}
+
+.hd__left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
 }
 
 .hd__brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.625rem;
+  gap: 0.5rem;
   min-height: 44px;
-  margin-right: auto;
   text-decoration: none;
   color: var(--text);
 }
@@ -88,42 +108,55 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
   display: block;
   width: 22px;
   height: 22px;
-  image-rendering: pixelated;
+  border-radius: var(--radius-xs);
 }
 
 .hd__word {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
   line-height: 1;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.025em;
 }
 
-.hd__word em {
-  color: var(--accent);
+.hd__count {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--bg-muted);
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  white-space: nowrap;
 }
 
 .hd__search {
-  flex: 0 1 26rem;
+  flex: 0 1 24rem;
   min-width: 0;
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  height: 44px;
-  padding: 0 0.5rem 0 0.75rem;
-  border: 1px solid var(--border-ui);
+  height: 38px;
+  padding: 0 0.375rem 0 0.75rem;
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
-  background: var(--bg-raised);
-  transition: border-color var(--transition-fast);
+  background: var(--bg);
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
 }
 
 .hd__search:focus-within {
-  border-color: var(--text);
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  border-color: var(--accent);
+  background: var(--bg-raised);
+  outline: 2px solid var(--accent-soft);
+  outline-offset: 0;
 }
 
 .hd__icon {
-  font-size: 20px;
+  font-size: 18px;
   color: var(--text-faint);
 }
 
@@ -133,7 +166,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
   height: 100%;
   border: 0;
   background: none;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
 }
 
 .hd__input:focus {
@@ -151,30 +184,39 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
 .hd__kbd {
   display: grid;
   place-items: center;
-  min-width: 1.5rem;
-  height: 1.5rem;
+  min-width: 1.375rem;
+  height: 1.375rem;
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
+  background: var(--bg-raised);
   font-size: 0.75rem;
   color: var(--text-faint);
 }
 
-.hd__mode {
+.hd__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   flex-shrink: 0;
+}
+
+.hd__mode {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--border-ui);
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
+  background: var(--bg);
   color: var(--text);
   transition:
     background-color var(--transition-fast),
+    border-color var(--transition-fast),
     transform var(--transition-fast);
 }
 
 .hd__mode .material-symbols-rounded {
-  font-size: 20px;
+  font-size: 19px;
 }
 
 .hd__sun {
@@ -202,30 +244,41 @@ html[data-theme='dark'] .hd__moon {
 @media (hover: hover) and (pointer: fine) {
   .hd__mode:hover {
     background: var(--bg-hover);
+    border-color: var(--border-ui);
   }
 }
 
 .hd__mode:active {
-  transform: scale(0.95);
+  transform: scale(0.96);
+}
+
+@media (pointer: coarse) {
+  .hd__mode {
+    width: 44px;
+    height: 44px;
+  }
+
+  .hd__search {
+    height: 44px;
+  }
+
+  .hd__input {
+    font-size: 1rem;
+  }
 }
 
 @media (max-width: 640px) {
-  .hd {
+  .hd__inner {
     gap: 0.5rem;
   }
 
-  .hd__kbd {
+  .hd__kbd,
+  .hd__count {
     display: none;
   }
 
   .hd__search {
     flex-basis: 12rem;
-  }
-}
-
-@media (max-width: 420px) {
-  .hd__word {
-    font-size: 1.3rem;
   }
 }
 

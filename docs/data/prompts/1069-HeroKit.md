@@ -1,178 +1,38 @@
-# Coding-AI Prompt: Complete Landing Page — HeroKit Theme
+# THEME: HeroKit
+> Extends `common.md`. Theme rules override `common.md` on conflict.
 
-## 1. Project Overview & Theme
+## IDENTITY
+- vibe: dark editorial poster aesthetic; obsidian black canvas with single Pale Lemon chromatic accent, massive tight-tracked display type, thin borders, 8px radii, zero shadows, zero gradients, generous negative space, left-anchored alignment
+- brand: fictional brand name, product, and English copy required; never use "HeroKit", its logo, trademarks, or product names; no lorem-ipsum-only submissions
 
-Build a complete, responsive landing page for a fictional brand. You must invent a fictional brand name, product, and all user-facing copy. Do NOT use the real brand name "HeroKit", its logo, trademarks, or product names anywhere in the page. The page must be delivered as three separate files: `index.html`, `style.css`, and `script.js`. No inline `<script>` blocks beyond a single deferred entry-point reference. No inline CSS (`style="..."`) anywhere in the HTML.
+## TOKENS
+- light: `--color-paper`: `#ffffff` (inverted testimonial/footer surfaces); use `#fefefe` for near-white background (never pure `#ffffff`); `--color-obsidian`: `#000000` (text on light/lemon); `--color-graphite`: `#333333`; `--color-mist`: `#999999`; `--color-steel`: `#808080`
+- dark: default obsidian palette: `--color-obsidian`: `#000000` (canvas/cards); `--color-pale-lemon`: `#ffffa7` (single chromatic accent, hero wash, primary CTA, 6px status dot, featured pricing accent, nav hover invert); `--color-electric-yellow`: `#fddd05` (nav "Try for free" button); `--color-paper`: `#ffffff` (text on dark, outlined borders, browser frame border); `--color-graphite`: `#333333` (card border); `--color-mist`: `#999999` (muted/asset name); `--color-steel`: `#808080` (browser traffic-light dots); mirror `.dark` and `@media (prefers-color-scheme: dark)`
+- shape: max-width 1200px; `--spacing-*`: 8/12/16/20/24/32/36/40/64/80/128/192px; `--spacing-gap`: 10px; section gap 80px; card padding 20px; element gap 10px; `--radius-sm`/`--radius-md`/`--radius-lg`: 8px (8px strictly everywhere, never mix); `--shadow-sm`/`--shadow-md`: `none` (no shadows, no UI gradients); `--z-dropdown`: 100, `--z-modal`: 200, `--z-toast`: 300
+- motion: `--transition-fast`: `150ms ease`; `--transition-normal`: `250ms ease`; `--ease-standard`: `cubic-bezier(0.4, 0, 0.2, 1)`; zero hover elevation or scale on cards
 
-**Theme:** Dark editorial poster aesthetic. Obsidian black canvas (`#000000`) with a single chromatic accent — Pale Lemon (`#ffffa7`). Display type is huge, tight-tracked, editorial-poster style. Components stay light: thin borders, 8px radii, no drop shadows, no gradients. Generous density and negative space.
+## TYPOGRAPHY & ICONS
+- fonts: Google Fonts bound to `--font-base`: `Inter` (PP Neue Montreal substitute) primary, wide grotesque substitute for secondary display, system sans-serif stack for 12px micro labels; weight 400 throughout (weight 500 only for nav links)
+- scale: `--text-caption`: 12px; `--text-body-sm`: 16px; `--text-body`: 20px (body strictly 16-20px); `--text-subheading`: 30px (ls -0.6px); `--text-heading`: 32px; `--text-heading-lg`: 50px (ls -1px); `--text-display`: 120px; `--text-display-lg`: 144px (ls -4.8px, lh 1.0); body ls -0.16px; lh 1.0-1.4
+- icons: Google Material Symbols/Icons only (pricing checkmarks, UI icons, small lemon bolt icon beside nav wordmark)
 
-## 2. CSS-First Architecture & Tokens
+## COMPONENT OVERRIDES
+- btn: Primary Pale Lemon (`#ffffa7` bg, `#000000` text, 8px radius, 14px 20px padding, Inter 16px w400, ls -0.16px, no border, max 1 per viewport); Nav Electric Yellow (`#fddd05` bg, `#000000` text, 8px radius, 8px 16px padding, 16px w400); Ghost Nav Link (transparent, `#ffffff` text, Inter 16px w500, 14px v-padding, hover inverts to `#ffffa7` bg + `#000000` text); Outlined Ghost (transparent, 1px `#ffffff` border, `#ffffff` text, 8px radius, 8px 16px padding)
+- card: Product Gallery Card (`#000000` bg, 1px `#333333` border, 8px radius, 20px padding, edge-to-edge image; footer: 6px `#ffffa7` dot + bullet + 12px uppercase "HERO" `#ffffff` + asset name `#999999`; no hover elevation, scale, or shadow)
+- other: Browser Frame Mockup (1px `#ffffff` border, 8px radius, `#0a0a0a` interior, 80-120px centered margin, top bar three 6px `#808080` dots); Status Badge Dot (6px `#ffffa7` circle + 12px uppercase `#ffffff` label, no border/padding)
 
-Keep all styling strictly inside `style.css`. Use class/ID selectors only. Store all visual tokens in `:root` using CSS variables, and provide dark-mode overrides under `@media (prefers-color-scheme: dark)` and a `.dark` class selector. User theme choice must persist via `localStorage`, falling back to `prefers-color-scheme` on first visit, with a visible toggle control carrying correct `aria-pressed`/`aria-label`.
+## SECTIONS
+- header: sticky ~56px full-bleed (transparent over canvas, `#000000` on scroll, no bottom border/shadow); left `#ffffff` wordmark + lemon bolt icon; right 3 ghost nav links + Electric Yellow "Try for free" CTA + theme toggle, 10px gap
+- hero: full-bleed `#ffffa7` Pale Lemon bg, 80px padding; split layout: left max-width 480px with 120px Inter `#000000` headline (lh 1.0, ls -4.8px), 20px w400 `#000000` subhead, CTA group; right floating 3D render (warm amber bubbles) bleeding off canvas edges
+- features: 3-column Product Gallery Card grid, 10px gutters, image + dot/HERO/asset-name footer
+- how_it_works: 3 steps, left-anchored editorial layout, 30px subheadings, 20px body, 80px section gaps
+- testimonials: quote, author name, role cards on inverted `#ffffff` or `#000000` with border, zero shadows
+- pricing: 3 tiers, 8px radius bordered cards, one tier highlighted with `#ffffa7` accent, Material Icon checkmarks
+- faq: keyboard-accessible accordion with `aria-expanded` and smooth CSS transitions
+- cta: full-bleed `#000000` Obsidian, 80px vertical padding, centered 50px `#ffffff` headline (ls -1px), single `#ffffa7` filled CTA
+- footer: inverted `#ffffff` or `#000000` surface, secondary links, 12px system sans-serif micro labels
+- extra: Logo Sticker Strip below hero on `#000000`, 12px caption "Works with your favorite site builder" above single horizontal row of white platform logos (no cards, borders, or hover)
 
-### Color Tokens
-
-```css
-:root {
-  --color-pale-lemon: #ffffa7;
-  --color-electric-yellow: #fddd05;
-  --color-obsidian: #000000;
-  --color-paper: #ffffff;
-  --color-graphite: #333333;
-  --color-mist: #999999;
-  --color-steel: #808080;
-}
-```
-
-Contrast pairing: light backgrounds pair with dark text, dark backgrounds pair with light text. Light mode background must not be pure white; use `#fefefe` where a near-white is needed.
-
-### Typography Tokens
-
-Use Google Fonts. Primary face: Inter (substitute for PP Neue Montreal). Secondary display: a wide grotesque substitute. System sans-serif stack for micro labels. Bind fonts to `--font-base`. Use Google Material Symbols/Icons for all icons; no raw inline SVGs or local icon files.
-
-Type scale tokens:
-
-```css
---text-caption: 12px;
---text-body-sm: 16px;
---text-body: 20px;
---text-subheading: 30px;
---text-heading: 32px;
---text-heading-lg: 50px;
---text-display: 120px;
---text-display-lg: 144px;
-```
-
-Letter spacing: `-0.16px` at body, `-0.6px` at subheading, `-4.8px` at display. Line heights: 1.0–1.4. Single weight 400 throughout; weight 500 only for navigation links.
-
-### Spacing & Shape Tokens
-
-```css
---spacing-8: 8px;
---spacing-12: 12px;
---spacing-16: 16px;
---spacing-20: 20px;
---spacing-24: 24px;
---spacing-32: 32px;
---spacing-36: 36px;
---spacing-40: 40px;
---spacing-64: 64px;
---spacing-80: 80px;
---spacing-128: 128px;
---spacing-192: 192px;
---radius-sm: 8px;
---radius-md: 8px;
---radius-lg: 8px;
---shadow-sm: none;
---shadow-md: none;
---spacing-gap: 10px;
---transition-fast: 150ms ease;
---transition-normal: 250ms ease;
---ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
---z-dropdown: 100;
---z-modal: 200;
---z-toast: 300;
-```
-
-All border radii are 8px. No drop shadows. No gradients on UI surfaces.
-
-## 3. Layout Standards
-
-Build layout with Flexbox. Every flex container must default to `align-items: center` unless explicitly justified otherwise. Mobile-first responsive: convert rows to columns on small viewports, prevent horizontal scrolling. Page max-width 1200px, centered. Section gap 80px. Card padding 20px. Element gap 10px. Full-bleed sections alternating Obsidian and (at most one) Pale Lemon wash.
-
-## 4. Component Specifications
-
-### Button Component
-- **Primary Filled (Pale Lemon):** Background `#ffffa7`, text `#000000`, 8px radius, padding 14px 20px, Inter 16px weight 400, letter-spacing -0.16px. No border. One per viewport maximum.
-- **Primary Filled (Electric Yellow):** Background `#fddd05`, text `#000000`, 8px radius, padding 8px 16px, 16px weight 400. Used in nav "Try for free".
-- **Ghost Navigation Link:** No background, text `#ffffff`, Inter Medium 16px, padding 14px vertical. Hover inverts to Pale Lemon fill with `#000000` text.
-- **Outlined Ghost Button:** Transparent background, 1px `#ffffff` border, text `#ffffff`, 8px radius, padding 8px 16px.
-
-States for all buttons: default, hover (brightness/shadow shift, cursor pointer), focus (distinct ring via CSS variables), active (transform scale 0.97), loading (disabled, CSS spinner, no dimension distortion), disabled (opacity 0.5, greyscale, cursor not-allowed), success/error (temporary feedback via `--text-success`/`--text-error`). Minimum touch target 44x44px. Flex layout with `align-items: center; justify-content: center; gap: 0.5rem`.
-
-### Card Component (Product Gallery)
-- Background `#000000`, 1px border `#333333`, 8px radius, 20px padding. Image fills card body edge-to-edge. Footer row: 6px Pale Lemon status dot, 12px uppercase "HERO" label in `#ffffff`, asset name in `#999999`. No hover elevation, no scale, no shadow.
-
-### Form & Input
-States: empty, focused (outline ring), filled, valid (success border/icon), invalid (error border, red text, error icon), disabled, read-only. Flex container wrapping label, input, and error feedback container.
-
-### Modal / Popup
-States: opening, open, loading, success/error, closing (CSS transitions). Centered flex container, backdrop overlay, Google Icon close button, keyboard focus trapping, close via Esc or overlay click.
-
-### Navigation (Sticky Top)
-Height ~56px, transparent over canvas (Obsidian on scroll), full-bleed. Left: fictional wordmark in `#ffffff` with small lemon bolt icon. Right: three ghost nav links + Electric Yellow "Try for free" button, 10px gap. No shadow, no border bottom.
-
-### Browser Frame Mockup
-1px border (use `#ffffff` per spec example), 8px radius, dark interior `#0a0a0a`, centered with 80–120px margin. Top bar: three 6px `#808080` traffic-light dots. Content area fills with screenshot/animation.
-
-### Logo Sticker Strip
-Single horizontal row of platform logos in white on Obsidian. Caption "Works with your favorite site builder" at 12px above. No cards, no borders, no hover.
-
-### Status Badge Dot
-6px filled circle Pale Lemon paired with 12px uppercase label in `#ffffff`. No border, no padding around dot.
-
-### Asset Tag (HERO label)
-12px Inter weight 400 uppercase, text `#ffffff`, bullet separator between dot and label.
-
-## 5. Required Sections
-
-Build these sections in order:
-
-1. **Hero:** Full-bleed Pale Lemon `#ffffa7` background. Display headline 120px Inter, `#000000`, line-height 1.0, letter-spacing -4.8px. Subhead 20px weight 400 `#000000`, max-width ~480px. CTA button group below. Right side: floating 3D render (warm amber bubbles) bleeding off canvas edges. 80px section padding. Split layout: headline+CTA left max-width 480px, render right.
-
-2. **Logo Sticker Strip:** Social proof platforms. Caption 12px above. White logos on Obsidian.
-
-3. **Features:** 3 product gallery cards in 3-column grid, 10px gutters. Each card: image, footer with status dot + "HERO" label + asset name.
-
-4. **How It Works:** 3 steps. Left-anchored editorial layout. 30px subheadings, 20px body. 80px section gaps.
-
-5. **Testimonials:** Cards with quote, author name, role. Inverted surface `#ffffff` or Obsidian with border. No shadows.
-
-6. **Pricing:** 3 tiers. Cards with border, 8px radius. Highlight one tier with Pale Lemon accent. Feature lists with Google Material Icons checkmarks.
-
-7. **FAQ:** Accordion-style. Question/answer pairs. Keyboard accessible, `aria-expanded`. Smooth CSS transitions.
-
-8. **Final CTA:** Section divider style: full-bleed Obsidian, 80px vertical padding, centered 50px headline in `#ffffff`, letter-spacing -1px, followed by single Pale Lemon filled CTA button.
-
-9. **Footer:** Secondary links, micro labels at 12px system sans-serif. Inverted surface `#ffffff` or Obsidian.
-
-## 6. UX & Accessibility
-
-- Responsive by default, fluid sizing, no horizontal overflow.
-- CSS transitions on all state changes (`transition: var(--transition-normal)`), respecting `prefers-reduced-motion`.
-- Sufficient contrast in both light and dark modes. Never rely solely on color for state. Semantic HTML5. Correct ARIA roles/labels. Logical DOM/focus order. Full keyboard operability. `aria-live` regions for dynamic feedback.
-- Mandatory visual feedback on every click, hover, submission.
-- Destructive actions visually distinct in both themes.
-- Focus rings on all interactive elements.
-
-## 7. Naming Convention
-
-Use BEM naming consistently: `.block`, `.block__element`, `.block--modifier`. Do not mix conventions.
-
-## 8. Edit Mode
-
-Not applicable — this is a from-scratch build.
-
-## 9. Deliverables
-
-- `index.html`, `style.css`, `script.js`
-- Google Fonts `<link>` tags in HTML head
-- Google Material Symbols/Icons via CDN
-- All copy in English
-- Fictional brand name, product, and copy — never "HeroKit" or its trademarks
-- No lorem-ipsum-only submissions; use realistic invented copy
-
-## 10. Special Constraints
-
-- Never introduce a second chromatic accent beyond Pale Lemon
-- Never use drop shadows or scale-on-hover for elevation
-- Never set body type below 16px or above 20px
-- Never mix border radii; 8px only
-- Never place Pale Lemon on a light section background
-- Never add gradients to UI surfaces
-- Never center-align body copy or nav items; left-anchored editorial style
-- Display headlines at 100–120px with letter-spacing -4.8px and line-height 1.0
-- Let 3D renders bleed off canvas edges in hero/section openers
-- Maintain 80px section gaps and 10px element gaps
-
-Output only the three files' contents as specified. No preamble, no closing commentary.
+## DO / DONT
+- do: BEM naming strictly (`.block__element--modifier`); 8px radius everywhere; 80px section gaps and 10px element gaps; 100-120px display headlines at ls -4.8px and lh 1.0; bleed 3D renders off canvas edges; left-anchor editorial copy/nav; full-bleed Obsidian sections with at most one Pale Lemon wash
+- dont: never add a second chromatic accent beyond Pale Lemon (except `#fddd05` nav CTA); never use drop shadows, UI surface gradients, or scale-on-hover; never set body <16px or >20px; never mix border radii; never place Pale Lemon on a light section background; never center-align body copy or nav items

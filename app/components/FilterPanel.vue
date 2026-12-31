@@ -14,9 +14,12 @@ defineProps<{ all: Facet; cats: Facet[]; eras: Facet[]; tags: Facet[]; idp: stri
 
 <template>
   <div class="fp">
-    <section class="fp__grp" :aria-labelledby="`${idp}-cat`">
-      <h2 :id="`${idp}-cat`" class="fp__h mono">Category</h2>
-      <ul class="fp__list">
+    <details class="fp__grp" open>
+      <summary :id="`${idp}-cat`" class="fp__sum">
+        <span class="fp__h">Category</span>
+        <span class="material-symbols-rounded fp__chev" aria-hidden="true">expand_more</span>
+      </summary>
+      <ul class="fp__list" :aria-labelledby="`${idp}-cat`">
         <li v-for="c in [all, ...cats]" :key="c.slug">
           <NuxtLink
             :to="c.to"
@@ -30,11 +33,14 @@ defineProps<{ all: Facet; cats: Facet[]; eras: Facet[]; tags: Facet[]; idp: stri
           </NuxtLink>
         </li>
       </ul>
-    </section>
+    </details>
 
-    <section class="fp__grp" :aria-labelledby="`${idp}-era`">
-      <h2 :id="`${idp}-era`" class="fp__h mono">Era</h2>
-      <ul class="fp__chips">
+    <details class="fp__grp" open>
+      <summary :id="`${idp}-era`" class="fp__sum">
+        <span class="fp__h">Era</span>
+        <span class="material-symbols-rounded fp__chev" aria-hidden="true">expand_more</span>
+      </summary>
+      <ul class="fp__chips" :aria-labelledby="`${idp}-era`">
         <li v-for="e in eras" :key="e.slug">
           <NuxtLink
             :to="e.to"
@@ -43,15 +49,19 @@ defineProps<{ all: Facet; cats: Facet[]; eras: Facet[]; tags: Facet[]; idp: stri
             :aria-current="e.on ? 'true' : undefined"
             :prefetch="false"
           >
-            {{ e.label }} <span class="fp__n mono">{{ e.count }}</span>
+            <span>{{ e.label }}</span>
+            <span class="fp__n mono">{{ e.count }}</span>
           </NuxtLink>
         </li>
       </ul>
-    </section>
+    </details>
 
-    <section class="fp__grp" :aria-labelledby="`${idp}-tag`">
-      <h2 :id="`${idp}-tag`" class="fp__h mono">Mood and material</h2>
-      <ul class="fp__chips">
+    <details class="fp__grp" open>
+      <summary :id="`${idp}-tag`" class="fp__sum">
+        <span class="fp__h">Mood and material</span>
+        <span class="material-symbols-rounded fp__chev" aria-hidden="true">expand_more</span>
+      </summary>
+      <ul class="fp__chips" :aria-labelledby="`${idp}-tag`">
         <li v-for="t in tags" :key="t.slug">
           <NuxtLink
             :to="t.to"
@@ -61,11 +71,12 @@ defineProps<{ all: Facet; cats: Facet[]; eras: Facet[]; tags: Facet[]; idp: stri
             :prefetch="false"
           >
             <span v-if="t.on" class="material-symbols-rounded fp__x" aria-hidden="true">check</span>
-            {{ t.label }} <span class="fp__n mono">{{ t.count }}</span>
+            <span>{{ t.label }}</span>
+            <span class="fp__n mono">{{ t.count }}</span>
           </NuxtLink>
         </li>
       </ul>
-    </section>
+    </details>
   </div>
 </template>
 
@@ -73,21 +84,46 @@ defineProps<{ all: Facet; cats: Facet[]; eras: Facet[]; tags: Facet[]; idp: stri
 .fp {
   display: flex;
   flex-direction: column;
-  gap: 1.75rem;
+  gap: 1.5rem;
 }
 
 .fp__grp {
   display: flex;
   flex-direction: column;
-  gap: 0.625rem;
+}
+
+.fp__sum {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 32px;
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+  list-style: none;
+  border-radius: var(--radius-sm);
+  color: var(--text-dim);
+}
+
+.fp__sum::-webkit-details-marker {
+  display: none;
 }
 
 .fp__h {
-  font-size: 0.6875rem;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-dim);
+}
+
+.fp__chev {
+  font-size: 18px;
   color: var(--text-faint);
+  transition: transform var(--transition-fast);
+}
+
+.fp__grp:not([open]) > .fp__sum .fp__chev {
+  transform: rotate(-90deg);
 }
 
 .fp__list {
@@ -102,14 +138,16 @@ defineProps<{ all: Facet; cats: Facet[]; eras: Facet[]; tags: Facet[]; idp: stri
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  min-height: 40px;
-  padding: 0 0.75rem;
+  min-height: 36px;
+  padding: 0 0.625rem;
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
-  font-size: 0.9063rem;
-  color: var(--text);
+  font-size: 0.875rem;
+  color: var(--text-dim);
   text-decoration: none;
   transition:
     background-color var(--transition-fast),
+    border-color var(--transition-fast),
     color var(--transition-fast);
 }
 
@@ -126,19 +164,19 @@ defineProps<{ all: Facet; cats: Facet[]; eras: Facet[]; tags: Facet[]; idp: stri
 }
 
 .fp__row--on {
-  background: var(--ink);
-  color: var(--ink-on);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
   font-weight: 600;
 }
 
-.fp__row--on .fp__n,
-.fp__chip--on .fp__n {
-  color: inherit;
-  opacity: 0.8;
+.fp__row--on .fp__n {
+  color: var(--accent);
 }
 
 .fp__row--zero {
   color: var(--text-faint);
+  opacity: 0.7;
 }
 
 .fp__chips {
@@ -152,12 +190,13 @@ defineProps<{ all: Facet; cats: Facet[]; eras: Facet[]; tags: Facet[]; idp: stri
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  min-height: 36px;
-  padding: 0 0.75rem;
-  border: 1px solid var(--border-strong);
+  min-height: 32px;
+  padding: 0 0.625rem;
+  border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  font-size: 0.8438rem;
-  color: var(--text);
+  background: var(--bg-raised);
+  font-size: 0.8125rem;
+  color: var(--text-dim);
   text-decoration: none;
   transition:
     background-color var(--transition-fast),
@@ -172,26 +211,47 @@ defineProps<{ all: Facet; cats: Facet[]; eras: Facet[]; tags: Facet[]; idp: stri
   font-weight: 600;
 }
 
+.fp__chip--on .fp__n {
+  color: inherit;
+  opacity: 0.85;
+}
+
 .fp__x {
-  font-size: 16px;
-  margin-left: -0.25rem;
+  font-size: 15px;
+  margin-left: -0.125rem;
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .fp__sum:hover .fp__h {
+    color: var(--text);
+  }
+
   .fp__row:not(.fp__row--on):hover {
     background: var(--bg-hover);
+    color: var(--text);
   }
 
   .fp__chip:not(.fp__chip--on):hover {
-    border-color: var(--border-ui);
+    border-color: var(--border-strong);
     background: var(--bg-hover);
+    color: var(--text);
   }
 }
 
 @media (pointer: coarse) {
+  .fp__sum {
+    min-height: 44px;
+  }
+
   .fp__row,
   .fp__chip {
     min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fp__chev {
+    transition: none;
   }
 }
 </style>

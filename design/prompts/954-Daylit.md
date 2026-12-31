@@ -1,193 +1,38 @@
-# Landing Page Build Prompt — "Daylit" Theme
+# THEME: Daylit
+> Extends `common.md`. Theme rules override `common.md` on conflict.
 
-## 1. Project Overview
+## IDENTITY
+- vibe: warm parchment-and-wine fintech aesthetic with lemon-whisper highlights, citrine accents, soft rose-glow gradients, and flat geometric illustrations
+- brand: fictional fintech brand, product, and realistic English copy; never use "Daylit" or real trademarks
 
-Build a complete, responsive landing page for a fictional fintech brand (invent a unique brand name, product name, and all copy — never use "Daylit" or any real trademark). The page must include these sections in order: Hero, Features (3 cards), How It Works (3 steps), Testimonials, Pricing (3 tiers), FAQ, Final CTA, Footer with secondary links. Deliver three separate files: `index.html`, `style.css`, `script.js`. No inline `<script>` blocks beyond a single deferred entry-point reference. Use a single consistent class-naming convention (BEM) across the entire deliverable.
+## TOKENS
+- light: `--color-parchment: #fbf9f6` (page canvas; `#fefefe` only where near-white needed); `--color-pure-white: #ffffff` (cards); `--color-wine-ink: #4d1520` (primary text/actions); `--color-midnight-wine: #360912` (inverted dark surface); `--color-lemon-whisper: #faffa7` (banner, highlight fill, accent); `--color-butter-cream: #feffe1` (highlight fill); `--color-blush-rust: #662f3d`; `--color-citrine-pop: #e6b800`; `--color-mauve-ash: #825b63`; `--color-linen-beige: #f2eee7` (muted border); `--color-sandstone: #d3cac3` (muted border); `--color-driftwood: #aaa49f`; `--color-slate-smoke: #717182` (secondary text); `--color-charcoal-ink: #101828`; `--color-dawn-glow: #e9e3d8`; `--color-rose-whisper: #d7a0a0`; `--color-plum-echo: #906c7b`; map to semantic `--primary`, `--secondary`, `--bg-primary`, `--bg-secondary`, `--text-primary`, `--text-secondary`, `--text-success`, `--text-error`, `--border-default`, `--border-error`, `--border-success` with contrast pairing
+- dark: invert canvas to `#360912` (midnight wine) or darkened parchment; cards to `#4d1520`/`#662f3d` tints; text to `#fbf9f6`/`#faffa7`; borders to `#662f3d`/`#825b63`; preserve warm tone (no cold grays) and contrast pairing; keep `#faffa7` as accent fill only (never text on dark)
+- shape: 4px spacing scale (4, 8, 12, 16, 20, 24, 32, 40, 60, 64, 76, 80, 88, 92, 96, 128px); max-width 1200px (24-40px horizontal pad), section gap 80px, card pad 24px, element gap 8px; radius 6px (cards/buttons/inputs/nav links), 13px (illustration panels), 24px (large buttons), 1440px (pill badges only); `--shadow-xl: rgba(77,21,32,0.16) 19px 32px 73px 0px` hero-scale elevation only (plus `--shadow-sm`, `--shadow-md`)
+- motion: `--transition-fast`, `--transition-normal`, `--ease-standard`, `--z-dropdown`, `--z-modal`, `--z-toast`
 
-## 2. Architecture Rules
+## TYPOGRAPHY & ICONS
+- fonts: Google Fonts Tt Commons Pro (sub Switzer/General Sans/Inter) 400/500/600 (`--font-base`), Geist Mono (sub JetBrains Mono/IBM Plex Mono) 400/500 uppercase pill badges
+- scale: 9-85px range; `--text-body-sm: 14px/1.5`, `--text-body: 16px/1.5` (16-18px 400, lh 1.5-1.6, `-0.012em`), `--text-subheading: 22px/1.33`, `--text-heading-sm: 32px/1.2`, `--text-heading: 44px/1.15`, `--text-heading-lg: 56px/1.0`, `--text-display: 76px/0.95` (display 56-85px weight 400, `-0.021em` to `-0.04em`, lh 1.0-1.05); pill badges Geist Mono 12-14px 500 uppercase
+- icons: Google Material Symbols/Icons only (including social icons, carets, close `x`); no raw inline SVGs or local icon files
 
-### 2.1 CSS-First, Zero Inline CSS
-- All styling lives in `style.css`. No `style="..."` attributes in HTML.
-- Target elements via class/ID selectors only. Keep HTML semantic and styling-agnostic.
+## COMPONENT OVERRIDES
+- btn: Primary filled (`#4d1520` bg, white or `#faffa7` text, 6px radius [24px large], pad 10px 20px or 12px 20px, 16px 500, optional trailing yellow grid/dot icon); Ghost/text (transparent, no border, `#4d1520` or `#717182` 16px 500, optional right chevron)
+- card: `#ffffff` bg, 1px `#f2eee7` border, 6px radius, 24px pad (`--shadow-xl` hero-scale only); Testimonial (`#faffa7` or `#feffe1` bg, 1px matching border, 6-13px radius, 20-24px pad, company `#4d1520` 14px 600, quote `#4d1520` 15-16px 400, 32px circular avatar, author 14px 500 `#4d1520`, role `#717182`)
+- other: Pill badge (`#faffa7` or `#906c7b` bg, `#4d1520` or white text, 1440px radius, pad 4px 12px or 6px 14px, Geist Mono 12-14px 500 uppercase, optional left `+` icon); Illustration panel (13px radius, `#faffa7`/`#feffe1` fill, flat geometric wine-on-lemon/cream illustrations, optional gradient 3 overlay); Logo bar (`#fbf9f6` bg, "Trusted by" `#717182` left, grayscale/muted logos 40-48px high, 8-10px gaps)
 
-### 2.2 CSS Variables & Theme Tokens
-Define all tokens in `:root` (light mode) and under `@media (prefers-color-scheme: dark)` plus a `.dark` class. Required tokens:
+## SECTIONS
+- header: optional full-bleed `#faffa7` announcement banner (`#4d1520` 14px centered + right `x` close) + `#fbf9f6` nav bar (64-80px height, optional 1px `#f2eee7` bottom border, logo left, nav links 14-15px 500 `#4d1520` 24-32px gap + carets, right: Login, Capital, filled Book a Demo, theme toggle)
+- hero: 2-col split: left text (56-68px 400 `#4d1520` headline, subhead, CTAs) backed by soft gradient 1 glow; right 13px-radius geometric illustration panel (`#faffa7`/`#feffe1`)
+- features: 3-col flex row (stack mobile), `#ffffff` cards, 6px radius, 24px pad, Material Symbol icon, title, description
+- how_it_works: 3-step horizontal flow (stack mobile) with pill-style numbered badges, title, description, connecting line/arrow
+- testimonials: 2-3 warm-tinted cards (`#faffa7`/`#feffe1`) in flex row/wrap with quote, 32px circular avatar, author, role
+- pricing: 3 cards; middle tier highlighted via elevated shadow or border accent; tier name, price, features, CTA
+- faq: accordion items with `aria-expanded` and keyboard operability
+- cta: centered headline, subtext, primary CTA; optional `#faffa7` accent or inverted dark band (gradient 2)
+- footer: multi-col links (Product, Company, Resources, Legal), logo, Material Symbol social icons, copyright; optional inverted dark surface
+- extra: 3 large-scale atmospheric gradients only (never text/buttons/small UI): (1) hero glow `linear-gradient(51.57deg, rgb(238,143,162) 20%, rgb(255,255,255) 77%)`, (2) footer/CTA `linear-gradient(49deg, rgb(77,21,32) 20%, rgb(179,49,74) 162%)`, (3) illustration overlay `linear-gradient(120deg, rgba(250,255,167,0), rgba(255,187,117,0.4))`; imagery flat geometric illustrations only (no photography, people, or product screenshots)
 
-Colors:
-- `--color-wine-ink: #4d1520`
-- `--color-midnight-wine: #360912`
-- `--color-lemon-whisper: #faffa7`
-- `--color-blush-rust: #662f3d`
-- `--color-citrine-pop: #e6b800`
-- `--color-mauve-ash: #825b63`
-- `--color-parchment: #fbf9f6`
-- `--color-pure-white: #ffffff`
-- `--color-linen-beige: #f2eee7`
-- `--color-sandstone: #d3cac3`
-- `--color-driftwood: #aaa49f`
-- `--color-slate-smoke: #717182`
-- `--color-charcoal-ink: #101828`
-- `--color-butter-cream: #feffe1`
-- `--color-dawn-glow: #e9e3d8`
-- `--color-rose-whisper: #d7a0a0`
-- `--color-plum-echo: #906c7b`
-
-Standardized tokens:
-- `--primary`, `--secondary`, `--bg-primary`, `--bg-secondary`, `--text-primary`, `--text-secondary`, `--text-success`, `--text-error`, `--border-default`, `--border-error`, `--border-success`
-- `--radius-sm`, `--radius-md`, `--radius-lg`, `--shadow-sm`, `--shadow-md`
-- `--spacing-gap`, `--transition-fast`, `--transition-normal`, `--ease-standard`
-- `--z-dropdown`, `--z-modal`, `--z-toast`
-
-Contrast pairing: every light background token pairs with a dark text token and vice versa in both light and dark themes. Light mode background uses `#fbf9f6` (not pure white); use `#fefefe` only where near-white is needed.
-
-### 2.3 Mandatory Dark Mode
-- Provide dark mode color tokens under `@media (prefers-color-scheme: dark)` and `.dark` class.
-- Theme switching via CSS variables only, no HTML restructuring.
-- Persist user choice in `localStorage`, fall back to `prefers-color-scheme` on first visit.
-- Visible toggle control with correct `aria-pressed`/`aria-label`.
-
-### 2.4 Flexbox Layout & Mobile-First
-- All layouts use Flexbox. Every flex container defaults to `align-items: center` unless explicitly justified otherwise.
-- Mobile-responsive out of the box: rows collapse to columns on small viewports. No horizontal scrolling.
-
-### 2.5 Tailwind CSS Integration
-- Use Tailwind CSS (or clean custom CSS driven by Tailwind `@layer`/`@apply`). Utility classes must map back to CSS variables or generic reusable class names (`.btn`, `.card`, `.input-group`).
-
-### 2.6 Typography & Icons (Google Fonts Mandatory)
-- Text: Google Font `<link>`/`@import` for Tt Commons Pro (substitute Switzer/General Sans/Inter if unavailable), Geist Mono (substitute JetBrains Mono/IBM Plex Mono), bind to `--font-base`.
-- Icons: Google Material Symbols/Icons only. No raw inline SVGs or local icon files.
-
-## 3. Theme Specification — Daylit
-
-### Colors & Surfaces
-- Page canvas: `#fbf9f6` (parchment). Card surface: `#ffffff`. Highlight fills: `#feffe1`, `#faffa7`. Inverted dark surface: `#360912`.
-- Primary text/action: `#4d1520` (wine ink). Secondary text: `#717182`. Muted borders: `#f2eee7`, `#d3cac3`.
-
-### Typography
-- Primary: Tt Commons Pro, weights 400/500/600, sizes 9–85px. Display 56–85px at weight 400 with letter-spacing -0.021em to -0.04em, line-height 1.0–1.05. Body 16–18px at weight 400, line-height 1.5–1.6, letter-spacing -0.012em.
-- Mono accent: Geist Mono, weights 400/500, sizes 12–14px, uppercase for pill badges.
-- Type scale tokens: `--text-body-sm` (14px/1.5), `--text-body` (16px/1.5), `--text-subheading` (22px/1.33), `--text-heading-sm` (32px/1.2), `--text-heading` (44px/1.15), `--text-heading-lg` (56px/1.0), `--text-display` (76px/0.95).
-
-### Spacing & Shapes
-- Base unit 4px. Spacing scale: 4,8,12,16,20,24,32,40,60,64,76,80,88,92,96,128px.
-- Border radius: cards/buttons/inputs/nav links 6px; badges 1440px; large buttons 24px; illustration cards 13px.
-- Shadow: `--shadow-xl: rgba(77,21,32,0.16) 19px 32px 73px 0px` — hero-scale elevation only.
-- Page max-width 1200px, section gap 80px, card padding 24px, element gap 8px.
-
-### Gradients (atmospheric, large-scale only — never on text/buttons/small UI)
-1. `linear-gradient(51.57deg, rgb(238,143,162) 20%, rgb(255,255,255) 77%)` — soft background glow behind hero headlines.
-2. `linear-gradient(49deg, rgb(77,21,32) 20%, rgb(179,49,74) 162%)` — footer/inverted CTA.
-3. `linear-gradient(120deg, rgba(250,255,167,0), rgba(255,187,117,0.4))` — decorative overlay in illustration panels.
-
-### Imagery
-Illustration-only, no photography. Flat geometric compositions in brand palette (wine outlines on lemon/cream fills), in 13px-radius panels. No people, no lifestyle photography, no product screenshots.
-
-## 4. Component Specifications
-
-### 4.1 Button
-- Default: flex, `align-items: center`, `justify-content: center`, gap 0.5rem, min 44x44px touch target.
-- Hover: brightness/shadow shift, `cursor: pointer`.
-- Focus: distinct focus ring via CSS variables.
-- Active: `transform: scale(0.97)`.
-- Loading: disable interactions, prevent double-clicks, CSS spinner or animated Google Icon, no dimension distortion.
-- Disabled: `opacity: 0.5`, greyscale, `cursor: not-allowed`.
-- Success/Error: temporary feedback via `--text-success`/`--text-error`.
-- Primary filled: `#4d1520` bg, white/`#faffa7` text, 6px radius, padding 10px 20px or 12px 20px, weight 500 at 16px. Optional trailing yellow grid/dot icon.
-- Ghost/text: no bg/border, `#4d1520` or `#717182` text at 16px weight 500, optional right-arrow chevron.
-- Large button radius 24px where specified.
-
-### 4.2 Card
-- Default: flex layout, `#ffffff` bg, 1px `#f2eee7` border, 6px radius, 24px padding. Optional `--shadow-xl` for hero-scale elevation only.
-- Hover: elevation/shadow shift or `transform: translateY(-2px)`.
-- Focus-within: highlight border when child link/button focused.
-- Loading (skeleton): shimmer animation in CSS, no layout jumps.
-- Empty state: Google Icon + guidance text.
-
-### 4.3 Form & Input
-- States: empty, focused (outline ring), filled, valid (success border/icon), invalid (error border, red text, error icon), disabled, read-only.
-- Structure: flex container wrapping label, input, dedicated error feedback container.
-
-### 4.4 Modal/Popup
-- States: opening, open, loading, success/error, closing (CSS transitions).
-- Centered flex container (`align-items: center`), backdrop overlay, Google Icon close button, keyboard focus trapping, close via Esc or overlay click.
-
-### 4.5 Additional Components (from theme)
-- Navigation bar: full-width, `#fbf9f6` bg, 64–80px height. Logo left, nav links center-right (14–15px weight 500, `#4d1520`, 24–32px gap, caret icons), right side: Login, Capital, Book a Demo (filled). Optional thin `#f2eee7` bottom border.
-- Announcement banner: full-bleed `#faffa7` bg, `#4d1520` text at 14px centered, close (×) button right.
-- Hero headline: 56–68px, weight 400, `#4d1520`, letter-spacing -0.021 to -0.04em, line-height 1.0–1.05.
-- Testimonial card: warm tinted bg (`#faffa7` or `#feffe1`), 1px matching border, 6–13px radius, 20–24px padding. Company name `#4d1520` 14px weight 600. Quote `#4d1520` 15–16px weight 400. Author line with 32px circular avatar, name weight 500 14px `#4d1520`, role `#717182`.
-- Logo bar: parchment bg, grayscale/muted logos 40–48px height, 8–10px gaps, "Trusted by" label `#717182` left.
-- Pill badge/tag: `#faffa7` or `#906c7b` bg, `#4d1520` or white text, 1440px radius, padding 4px 12px or 6px 14px, Geist Mono 500 12–14px uppercase. Optional left '+' icon.
-- Illustration panel: 13px radius, `#faffa7` or `#feffe1` fill, flat geometric illustrations, 2-column hero (text left, visual right).
-- Body text block: Tt Commons Pro 400 at 18px, `#4d1520` primary or `#717182` secondary, line-height 1.5–1.6, letter-spacing -0.012em, comfortable width within 1200px column.
-
-## 5. UX & Micro-Interactions (Global)
-
-- Responsive by default: fluid sizing, breakpoints, no horizontal overflow.
-- Smooth animations: CSS transitions on all state changes (`transition: var(--transition-normal)`), respect `prefers-reduced-motion`.
-- Accessibility: sufficient contrast in both light and dark modes. Never rely solely on color for state. Semantic HTML5, correct ARIA roles/labels, logical DOM/focus order, full keyboard operability, `aria-live` regions for dynamic feedback.
-- Mandatory visual feedback on every click/hover/submission.
-- Destructive actions visually distinct in both themes.
-
-## 6. Do's and Don'ts
-
-Do:
-- Use `#4d1520` as default text and primary button fill.
-- Set canvas to `#fbf9f6`.
-- Use 6px radius for cards/buttons/inputs; 1440px for pills only.
-- Use weight 400 for display headings 44px+.
-- Apply wine-tinted shadow only on hero-scale elevated cards.
-- Use `#faffa7` as decorative accent fill, never as text on dark surfaces.
-- Center content within 1200px max-width with 24–40px horizontal padding.
-
-Don't:
-- No cold grays (`#e5e7eb`, `#f3f4f6`, `#6b7280`).
-- No 8px or 12px radius on cards/buttons.
-- No weight 600/700 on body or headings (max 600 for emphasis).
-- No pure black `#000000` text — use `#4d1520`.
-- No drop shadows on buttons/nav/small elements.
-- No blue/green/standard semantic status colors — communicate via opacity, position, single brand hue.
-- No center-aligned body paragraphs longer than two lines — left-align; center only headlines and short CTAs.
-
-## 7. Dark Mode Color Mapping
-
-In dark mode, invert surfaces: canvas becomes `#360912` (midnight wine) or a darkened parchment; cards become `#4d1520`/`#662f3d` tints; text becomes `#fbf9f6`/`#faffa7`; borders become `#662f3d`/`#825b63`. Preserve contrast pairing and the warm tone — avoid cold grays. Keep `#faffa7` as accent fill (not text on dark). Ensure all interactive states remain visible.
-
-## 8. Section Requirements
-
-### Hero
-- Announcement banner at top (optional).
-- 2-column layout: left text (headline 56–68px, subheading, CTA buttons), right illustration panel (13px radius, lemon/cream fill, flat geometric illustration).
-- Gradient glow behind headline (gradient 1).
-
-### Features (3 cards)
-- 3-column flex row (collapses to 1 column mobile). Each card: icon (Material Symbol), title, description. White bg, 6px radius, 24px padding.
-
-### How It Works (3 steps)
-- 3-step horizontal flow (collapses mobile). Numbered badges (pill style), title, description, connecting line/arrow.
-
-### Testimonials
-- 2–3 testimonial cards in flex row/wrap. Warm tinted bg, quote, author with avatar.
-
-### Pricing (3 tiers)
-- 3 pricing cards. Middle tier highlighted (elevated shadow or border accent). Each: tier name, price, feature list, CTA button.
-
-### FAQ
-- Accordion-style questions. Expand/collapse via CSS + minimal JS. `aria-expanded`, keyboard operable.
-
-### Final CTA
-- Centered headline, subtext, primary CTA button. Optional inverted dark band (gradient 2) or lemon accent.
-
-### Footer
-- Multi-column links (Product, Company, Resources, Legal). Brand logo, social icons (Material Symbols). Copyright. Inverted dark surface optional.
-
-## 9. Deliverables
-
-- `index.html`, `style.css`, `script.js`.
-- All user-facing copy in English (invent fictional brand/product/copy).
-- No lorem-ipsum-only submissions where real copy is implied — provide meaningful placeholder copy for all sections.
-- No unrequested placeholders.
-
-## 10. Output
-
-Generate the complete code for all three files. Ensure every rule above is satisfied. Do not include any preamble or commentary — output only the code.
+## DO / DONT
+- do: `#4d1520` default text and primary button fill; `#fbf9f6` canvas; 6px radius cards/buttons/inputs, 1440px pills only; weight 400 for display >=44px; `--shadow-xl` on hero-scale cards only; `#faffa7` as decorative accent fill; left-align body copy; flat geometric illustrations only
+- dont: no cold grays (`#e5e7eb`, `#f3f4f6`, `#6b7280`); no 8px/12px radius on cards/buttons; no 600/700 on body or headings (max 600 emphasis); no pure `#000000` text; no drop shadows on buttons/nav/small UI; no blue/green/standard status colors (use opacity, position, single brand hue); no `#faffa7` as text on dark surfaces; no centered body paragraphs >2 lines; no photography/people/screenshots; no "Daylit" trademarks

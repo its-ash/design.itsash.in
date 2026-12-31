@@ -1,671 +1,1913 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="color-scheme" content="light dark">
-<title>RockWorks - Stone-Age Workflow Tools</title>
+<title>FlintOps | Stone-Cold Quarry &amp; Mammoth Freight Logistics</title>
+<meta name="description" content="Coordinate quarry crews, rolling-stone routes, and daily slate manifests with FlintOps.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;700&family=Rock+Salt&family=Kalam:wght@400;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Roboto+Slab:wght@400;700&family=Rock+Salt&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
 <script>
-(function(){var t=localStorage.getItem("theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;})();
+(function () {
+  try {
+    var saved = localStorage.getItem('theme');
+    var theme = (saved === 'dark' || saved === 'light')
+      ? saved
+      : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.dataset.theme = theme;
+  } catch (err) {
+    document.documentElement.dataset.theme = 'light';
+  }
+})();
 </script>
 <style>
-/* ============ TOKENS ============ */
-:root{
-  --bg-primary:#d8c9a8; --bg-secondary:#cabb96; --bg-strong:#b8a67d;
-  --text-primary:#2c2013; --text-secondary:#52422b;
-  --text-on-primary:#f4e9cf;
-  --primary:#8a3b1f; --secondary:#4a6b4a; --ochre:#b5772b; --char:#2c2013;
-  --border-default:#7a6242; --border-success:#4a6b4a; --border-error:#9a2b16;
-  --text-success:#3d5a3d; --text-error:#9a2b16;
-  --radius-sm:2px; --radius-md:5px; --radius-lg:9px; --radius-pill:999px;
-  --shadow-sm:0 2px 3px rgba(44,32,19,0.35);
-  --shadow-md:0 5px 10px rgba(44,32,19,0.4);
-  --shadow-lg:0 12px 22px rgba(44,32,19,0.45);
-  --shadow-carve:inset 0 2px 3px rgba(44,32,19,0.4), inset 0 -1px 0 rgba(255,247,224,0.15);
-  --daub-texture:repeating-linear-gradient(115deg, rgba(44,32,19,0.06) 0 2px, transparent 2px 6px);
-  --char-mark:linear-gradient(180deg, rgba(44,32,19,0.08), transparent 60%);
-  --font-base:'Roboto Slab','Rockwell',Georgia,serif;
-  --font-display:'Rock Salt','Kalam',cursive;
-  --font-mono:'Courier Prime',ui-monospace,monospace;
-  --transition-fast:120ms; --transition-normal:240ms;
-  --ease-standard:cubic-bezier(0.4,0,0.2,1);
-  --z-header:40; --z-modal:200;
-  color-scheme:light;
+@layer tokens, base, layout, components, utilities;
+
+@layer tokens {
+  :root {
+    color-scheme: light;
+    --bg-primary: #d8c9a8;
+    --bg-secondary: #cabb96;
+    --bg-strong: #b8a67d;
+    --text-primary: #2c2013;
+    --text-secondary: #4e3e27;
+    --text-on-primary: #f4e9cf;
+    --text-on-inverted: #f2e8d0;
+    --primary: #8a3b1f;
+    --secondary: #4a6b4a;
+    --ochre: #b5772b;
+    --char: #2c2013;
+    --border-default: #7a6242;
+    --border-success: #3d5a3d;
+    --border-error: #9a2b16;
+    --text-success: #2f4d2f;
+    --text-error: #8c2210;
+    --badge-bg: color-mix(in oklch, var(--ochre) 24%, var(--bg-primary));
+    --success-bg: color-mix(in oklch, var(--secondary) 18%, var(--bg-primary));
+    --error-bg: color-mix(in oklch, var(--border-error) 14%, var(--bg-primary));
+    --daub-texture: repeating-linear-gradient(115deg, rgba(44, 32, 19, 0.055) 0 2px, transparent 2px 6px);
+    --char-mark: linear-gradient(180deg, rgba(44, 32, 19, 0.08), transparent 60%);
+    --cave-band: linear-gradient(135deg, rgba(181, 119, 43, 0.22), rgba(138, 59, 31, 0.14));
+    --cave-ring: radial-gradient(circle, rgba(181, 119, 43, 0.28) 0 38%, transparent 39% 56%, rgba(138, 59, 31, 0.2) 57% 68%, transparent 69%);
+    --shadow-sm: 0 2px 3px rgba(44, 32, 19, 0.3);
+    --shadow-md: 0 6px 14px rgba(44, 32, 19, 0.34);
+    --shadow-carve: inset 0 2px 3px rgba(44, 32, 19, 0.35), inset 0 -1px 0 rgba(255, 247, 224, 0.2);
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 10px;
+    --radius-pill: 999px;
+    --font-base: 'Roboto Slab', Rockwell, Georgia, serif;
+    --font-display: 'Rock Salt', cursive;
+    --font-mono: 'Courier Prime', ui-monospace, monospace;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --transition-fast: 140ms;
+    --transition-normal: 240ms;
+    --z-header: 40;
+    --z-drawer: 80;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg-primary: #1f1710;
+      --bg-secondary: #2c2013;
+      --bg-strong: #3b2c1c;
+      --text-primary: #f2e8d0;
+      --text-secondary: #c7b58e;
+      --text-on-primary: #1c130b;
+      --text-on-inverted: #f2e8d0;
+      --primary: #d06a3a;
+      --secondary: #8fb08c;
+      --ochre: #d18f3e;
+      --char: #3b2c1c;
+      --border-default: #5a4a33;
+      --border-success: #8fb08c;
+      --border-error: #e58a74;
+      --text-success: #a3d4a3;
+      --text-error: #f09c88;
+      --badge-bg: color-mix(in oklch, var(--ochre) 22%, var(--bg-secondary));
+      --success-bg: color-mix(in oklch, var(--secondary) 16%, var(--bg-secondary));
+      --error-bg: color-mix(in oklch, var(--border-error) 16%, var(--bg-secondary));
+      --daub-texture: repeating-linear-gradient(115deg, rgba(244, 233, 207, 0.045) 0 2px, transparent 2px 6px);
+      --char-mark: linear-gradient(180deg, rgba(0, 0, 0, 0.25), transparent 60%);
+      --cave-band: linear-gradient(135deg, rgba(209, 143, 62, 0.2), rgba(208, 106, 58, 0.16));
+      --cave-ring: radial-gradient(circle, rgba(209, 143, 62, 0.22) 0 38%, transparent 39% 56%, rgba(208, 106, 58, 0.18) 57% 68%, transparent 69%);
+      --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.48);
+      --shadow-md: 0 8px 18px rgba(0, 0, 0, 0.54);
+      --shadow-carve: inset 0 2px 3px rgba(0, 0, 0, 0.58), inset 0 -1px 0 rgba(244, 233, 207, 0.12);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg-primary: #1f1710;
+    --bg-secondary: #2c2013;
+    --bg-strong: #3b2c1c;
+    --text-primary: #f2e8d0;
+    --text-secondary: #c7b58e;
+    --text-on-primary: #1c130b;
+    --text-on-inverted: #f2e8d0;
+    --primary: #d06a3a;
+    --secondary: #8fb08c;
+    --ochre: #d18f3e;
+    --char: #3b2c1c;
+    --border-default: #5a4a33;
+    --border-success: #8fb08c;
+    --border-error: #e58a74;
+    --text-success: #a3d4a3;
+    --text-error: #f09c88;
+    --badge-bg: color-mix(in oklch, var(--ochre) 22%, var(--bg-secondary));
+    --success-bg: color-mix(in oklch, var(--secondary) 16%, var(--bg-secondary));
+    --error-bg: color-mix(in oklch, var(--border-error) 16%, var(--bg-secondary));
+    --daub-texture: repeating-linear-gradient(115deg, rgba(244, 233, 207, 0.045) 0 2px, transparent 2px 6px);
+    --char-mark: linear-gradient(180deg, rgba(0, 0, 0, 0.25), transparent 60%);
+    --cave-band: linear-gradient(135deg, rgba(209, 143, 62, 0.2), rgba(208, 106, 58, 0.16));
+    --cave-ring: radial-gradient(circle, rgba(209, 143, 62, 0.22) 0 38%, transparent 39% 56%, rgba(208, 106, 58, 0.18) 57% 68%, transparent 69%);
+    --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.48);
+    --shadow-md: 0 8px 18px rgba(0, 0, 0, 0.54);
+    --shadow-carve: inset 0 2px 3px rgba(0, 0, 0, 0.58), inset 0 -1px 0 rgba(244, 233, 207, 0.12);
+  }
 }
-:root[data-theme="dark"]{
-  --bg-primary:#1f1710; --bg-secondary:#2c2013; --bg-strong:#3b2c1c;
-  --text-primary:#f2e8d0; --text-secondary:#c7b58e;
-  --primary:#d06a3a; --text-on-primary:#241a10;
-  --secondary:#8fb08c; --ochre:#d18f3e; --char:#f2e8d0;
-  --border-default:#5a4a33; --border-success:#8fb08c; --border-error:#e58a74;
-  --text-success:#9ccf9c; --text-error:#e58a74;
-  --shadow-sm:0 2px 3px rgba(0,0,0,0.5);
-  --shadow-md:0 5px 10px rgba(0,0,0,0.55);
-  --shadow-lg:0 12px 22px rgba(0,0,0,0.6);
-  --shadow-carve:inset 0 2px 3px rgba(0,0,0,0.6), inset 0 -1px 0 rgba(244,233,207,0.12);
-  --daub-texture:repeating-linear-gradient(115deg, rgba(244,233,207,0.05) 0 2px, transparent 2px 6px);
-  --char-mark:linear-gradient(180deg, rgba(244,233,207,0.07), transparent 60%);
-  color-scheme:dark;
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: hidden;
+    max-width: 100%;
+    font-family: var(--font-base);
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--text-primary);
+    background-color: var(--bg-primary);
+    background-image: var(--daub-texture);
+  }
+
+  h1, h2, h3, p, ul, ol, figure, blockquote {
+    margin: 0;
+  }
+
+  img, svg, pre, code {
+    max-width: 100%;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--secondary);
+    outline-offset: 2px;
+  }
+
+  section[id] {
+    scroll-margin-top: 84px;
+  }
+
+  .material-symbols-rounded {
+    font-family: 'Material Symbols Rounded';
+    font-weight: normal;
+    font-style: normal;
+    font-size: 22px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    -webkit-font-smoothing: antialiased;
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    user-select: none;
+    flex-shrink: 0;
+  }
 }
-/* ============ BASE ============ */
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-[hidden]{display:none!important}
-html{scroll-behavior:smooth}
-body{
-  font-family:var(--font-base);font-size:1rem;line-height:1.6;
-  color:var(--text-primary);background:var(--bg-primary);
-  background-image:var(--daub-texture);
-  transition:background-color var(--transition-normal) var(--ease-standard),color var(--transition-normal) var(--ease-standard);
-  overflow-x:hidden;
+
+@layer layout {
+  .container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  .section {
+    padding-block: clamp(3.5rem, 6.5vw, 5.5rem);
+  }
+
+  .section--tinted {
+    background-color: var(--bg-secondary);
+    background-image: var(--daub-texture);
+    border-top: 1px solid var(--border-default);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .section__head {
+    max-width: 42rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .section__title {
+    font-family: var(--font-base);
+    font-weight: 700;
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    margin-bottom: 0.75rem;
+  }
+
+  .section__sub {
+    font-size: 1.0625rem;
+    color: var(--text-secondary);
+    max-width: 60ch;
+  }
+
+  @media (min-width: 768px) {
+    .container {
+      padding-inline: 2rem;
+    }
+  }
 }
-img{max-width:100%}
-h1,h2,h3{font-family:var(--font-display);line-height:1.3;letter-spacing:-0.01em;font-weight:400}
-h1{font-size:clamp(1.6rem,3.4vw,2.6rem)}
-h2{font-size:clamp(1.3rem,2.6vw,1.9rem);margin-bottom:0.75rem}
-h3{font-size:1.05rem;margin-bottom:0.5rem}
-p{max-width:65ch}
-a{color:var(--primary);text-decoration:none}
-a:hover{text-decoration:underline}
-:focus-visible{outline:3px solid var(--secondary);outline-offset:2px;border-radius:var(--radius-sm)}
-.material-symbols-rounded{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;font-size:1.4em;line-height:1;vertical-align:middle}
-.skip-link{position:absolute;left:-9999px;top:0;background:var(--primary);color:var(--text-on-primary);padding:0.75rem 1.25rem;z-index:var(--z-modal);border-radius:var(--radius-md)}
-.skip-link:focus{left:1rem;top:1rem}
-.container{max-width:1200px;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem}
-@media(min-width:768px){.container{padding-left:2rem;padding-right:2rem}}
-section{padding-top:clamp(4rem,8vw,7rem);padding-bottom:clamp(4rem,8vw,7rem);scroll-margin-top:5.5rem}
-.section-head{max-width:60ch;margin-bottom:2.5rem}
-.section-head p{color:var(--text-secondary)}
-/* ============ BUTTONS ============ */
-.btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;
-  min-height:44px;min-width:44px;padding:0.7rem 1.4rem;
-  font-family:var(--font-display);font-size:0.85rem;font-weight:400;
-  color:var(--text-primary);background:var(--bg-strong);background-image:var(--daub-texture);
-  border:2px solid var(--border-default);border-radius:var(--radius-md);
-  box-shadow:var(--shadow-sm),var(--shadow-carve);cursor:pointer;
-  transition:transform var(--transition-fast) var(--ease-standard),box-shadow var(--transition-normal) var(--ease-standard),filter var(--transition-fast) var(--ease-standard),background-color var(--transition-normal) var(--ease-standard);
+
+@layer components {
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -100px;
+    z-index: 200;
+    padding: 0.75rem 1rem;
+    background-color: var(--primary);
+    color: var(--text-on-primary);
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    border-radius: var(--radius-sm);
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .skip-link:focus {
+    top: 0.75rem;
+  }
+
+  /* Header */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    width: 100%;
+    border-radius: 0;
+    background-color: var(--bg-secondary);
+    background-image: var(--daub-texture);
+    border-bottom: 1px solid var(--border-default);
+    box-shadow: var(--shadow-sm), var(--shadow-carve);
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 68px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 44px;
+    min-width: 0;
+    color: var(--text-primary);
+  }
+
+  .brand__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    background-color: var(--primary);
+    color: var(--text-on-primary);
+    box-shadow: var(--shadow-carve);
+  }
+
+  .brand__name {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .nav__links {
+    display: none;
+    align-items: center;
+    gap: 1.5rem;
+    list-style: none;
+    padding: 0;
+  }
+
+  .nav__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 700;
+    font-size: 0.9375rem;
+    color: var(--text-primary);
+    padding-inline: 0.25rem;
+    border-bottom: 2px solid transparent;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .nav__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .nav__cta-desk {
+    display: none;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+    box-shadow: var(--shadow-carve);
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .icon-btn:active {
+    transform: scale(0.97);
+  }
+
+  .nav__toggle {
+    display: inline-flex;
+  }
+
+  .mobile-menu {
+    background-color: var(--bg-secondary);
+    background-image: var(--daub-texture);
+    border-top: 1px solid var(--border-default);
+    padding: 1rem 1.25rem 1.5rem;
+  }
+
+  .mobile-menu__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+    margin-bottom: 1rem;
+  }
+
+  .mobile-menu__link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 0.75rem;
+    font-weight: 700;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-default);
+  }
+
+  @media (min-width: 768px) {
+    .nav__links {
+      display: flex;
+    }
+
+    .nav__cta-desk {
+      display: inline-flex;
+    }
+
+    .nav__toggle,
+    .mobile-menu {
+      display: none !important;
+    }
+  }
+
+  /* Buttons & Badges */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.5rem 1.125rem;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    white-space: nowrap;
+    border: 1px solid var(--border-default);
+    box-shadow: var(--shadow-sm), var(--shadow-carve);
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .btn--lg {
+    min-height: 48px;
+    padding: 0.625rem 1.375rem;
+    font-size: 0.9375rem;
+  }
+
+  .btn--primary {
+    background-color: var(--primary);
+    color: var(--text-on-primary);
+    border-color: var(--primary);
+  }
+
+  .btn--ghost {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+  }
+
+  .btn--danger {
+    background-color: var(--border-error);
+    color: var(--text-on-primary);
+    border-color: var(--border-error);
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn.is-loading {
+    opacity: 0.8;
+    pointer-events: none;
+  }
+
+  .btn.is-success {
+    background-color: var(--border-success);
+    color: var(--text-on-primary);
+    border-color: var(--border-success);
+  }
+
+  .btn.is-error {
+    background-color: var(--border-error);
+    color: var(--text-on-primary);
+    border-color: var(--border-error);
+  }
+
+  .btn[disabled],
+  .btn.is-disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .btn__spinner {
+    display: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: var(--radius-pill);
+  }
+
+  .btn.is-loading .btn__spinner {
+    display: inline-block;
+    animation: spin-slab 650ms linear infinite;
+  }
+
+  @keyframes spin-slab {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--badge-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--ochre);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  /* Hero */
+  .hero {
+    padding-block: clamp(2.25rem, 4.5vw, 3.75rem);
+  }
+
+  .hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.25rem;
+    align-items: center;
+  }
+
+  .hero__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.125rem;
+    min-width: 0;
+  }
+
+  .hero__title {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3.1vw, 2.625rem);
+    line-height: 1.28;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    text-wrap: balance;
+    max-width: 22ch;
+  }
+
+  .hero__sub {
+    font-size: 1.0625rem;
+    color: var(--text-secondary);
+    max-width: 48ch;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.875rem;
+    margin-top: 0.25rem;
+  }
+
+  /* Cave-painting / Carved Slate Visual */
+  .cave-panel {
+    position: relative;
+    min-width: 0;
+    padding: 1.25rem;
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-secondary);
+    background-image: var(--char-mark), var(--daub-texture);
+    border: 1px solid var(--border-default);
+    box-shadow: var(--shadow-md), var(--shadow-carve);
+  }
+
+  .cave-panel__band {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-strong);
+    background-image: var(--cave-band);
+    margin-bottom: 1rem;
+  }
+
+  .cave-panel__motif {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--primary);
+  }
+
+  .cave-panel__ring {
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-pill);
+    background-image: var(--cave-ring);
+    flex-shrink: 0;
+  }
+
+  .cave-panel__title {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.875rem;
+    color: var(--text-primary);
+  }
+
+  .cave-ledger {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    margin-bottom: 1rem;
+  }
+
+  .cave-ledger__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 0.875rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-primary);
+    box-shadow: var(--shadow-carve);
+    min-width: 0;
+  }
+
+  .cave-ledger__route {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    font-weight: 700;
+    font-size: 0.9375rem;
+  }
+
+  .cave-ledger__route span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cave-ledger__metric {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .cave-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+
+  .cave-stat {
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-strong);
+    box-shadow: var(--shadow-carve);
+    min-width: 0;
+  }
+
+  .cave-stat__val {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 1.125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+
+  .cave-stat__lbl {
+    font-size: 0.75rem;
+    color: var(--text-primary);
+  }
+
+  @media (min-width: 900px) {
+    .hero__grid {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 3rem;
+    }
+  }
+
+  /* Features Bento Grid (3 cards) */
+  .bento-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+    min-width: 0;
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-secondary);
+    background-image: var(--daub-texture);
+    border: 1px solid var(--border-default);
+    box-shadow: var(--shadow-md), var(--shadow-carve);
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .card--tonal {
+    background-color: var(--bg-strong);
+    background-image: var(--cave-band), var(--daub-texture);
+  }
+
+  .card:focus-within {
+    border-color: var(--ochre);
+  }
+
+  .card__chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-primary);
+    color: var(--primary);
+    box-shadow: var(--shadow-carve);
+  }
+
+  .card__title {
+    font-family: var(--font-base);
+    font-weight: 700;
+    font-size: 1.25rem;
+    line-height: 1.25;
+    color: var(--text-primary);
+  }
+
+  .card__body {
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+  }
+
+  .card__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    align-self: flex-start;
+    min-height: 44px;
+    font-weight: 700;
+    font-size: 0.9375rem;
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--primary);
+  }
+
+  @media (min-width: 768px) {
+    .bento-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bento-grid > .card:first-child {
+      grid-row: span 2;
+    }
+  }
+
+  /* How It Works (3 steps connected by rope line) */
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    list-style: none;
+    padding: 0;
+  }
+
+  .step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+    flex: 1 1 0;
+    padding: 1.25rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-default);
+    box-shadow: var(--shadow-carve);
+  }
+
+  .step__head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .step__num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-pill);
+    background-color: var(--primary);
+    color: var(--text-on-primary);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+    box-shadow: var(--shadow-carve);
+    flex-shrink: 0;
+  }
+
+  .step__icon {
+    color: var(--ochre);
+  }
+
+  .step__title {
+    font-family: var(--font-base);
+    font-weight: 700;
+    font-size: 1.125rem;
+    color: var(--text-primary);
+  }
+
+  .step__text {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+  }
+
+  @media (min-width: 768px) {
+    .steps {
+      flex-direction: row;
+      align-items: stretch;
+      gap: 2rem;
+    }
+
+    .step:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      top: 32px;
+      right: -2rem;
+      width: 2rem;
+      height: 0;
+      border-top: 2px dashed var(--border-default);
+      pointer-events: none;
+    }
+  }
+
+  /* Testimonials */
+  .quotes-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .quote-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.25rem;
+    min-width: 0;
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-secondary);
+    background-image: var(--daub-texture);
+    border: 1px solid var(--border-default);
+    box-shadow: var(--shadow-sm), var(--shadow-carve);
+  }
+
+  .quote-card__glyph {
+    color: var(--ochre);
+  }
+
+  .quote-card__text {
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--text-primary);
+  }
+
+  .quote-card__author {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .stone-disc {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-strong);
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.875rem;
+    box-shadow: var(--shadow-carve);
+    flex-shrink: 0;
+  }
+
+  .quote-card__name {
+    font-weight: 700;
+    font-size: 0.9375rem;
+    color: var(--text-primary);
+  }
+
+  .quote-card__role {
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+  }
+
+  @media (min-width: 768px) {
+    .quotes-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* Pricing */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: stretch;
+  }
+
+  .card--pricing {
+    background-color: var(--bg-primary);
+  }
+
+  .card--featured {
+    background-color: var(--bg-strong);
+    background-image: var(--cave-band), var(--daub-texture);
+    border-color: var(--ochre);
+    box-shadow: var(--shadow-md), var(--shadow-carve);
+  }
+
+  :root[data-theme="dark"] .card--featured {
+    background-color: var(--bg-strong);
+    border-color: var(--ochre);
+  }
+
+  .pricing__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 30px;
+  }
+
+  .pricing__price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-block: 0.5rem;
+  }
+
+  .pricing__amount {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 2.25rem;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+
+  .pricing__unit {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  .pricing__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    list-style: none;
+    padding: 0;
+    margin-block: 0.75rem 1.25rem;
+  }
+
+  .pricing__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+    color: var(--text-primary);
+  }
+
+  .pricing__item .material-symbols-rounded {
+    color: var(--secondary);
+    font-size: 20px;
+    margin-top: 2px;
+  }
+
+  .pricing__foot {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .pricing__note {
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+    text-align: center;
+  }
+
+  .pricing__status {
+    min-height: 1.5rem;
+    margin-top: 1.25rem;
+    font-weight: 700;
+    font-size: 0.9375rem;
+    color: var(--text-success);
+    text-align: center;
+  }
+
+  @media (min-width: 768px) {
+    .pricing-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* FAQ Accordion */
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    max-width: 48rem;
+  }
+
+  .faq-item {
+    border-radius: var(--radius-md);
+    background-color: var(--bg-secondary);
+    background-image: var(--daub-texture);
+    border: 1px solid var(--border-default);
+    box-shadow: var(--shadow-carve);
+  }
+
+  .faq-item__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 52px;
+    padding: 0.875rem 1.25rem;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--text-primary);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq-item__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item__chevron {
+    transition: transform var(--transition-normal) var(--ease-out);
+  }
+
+  .faq-item[open] .faq-item__chevron {
+    transform: rotate(180deg);
+  }
+
+  .faq-item__body {
+    padding: 0 1.25rem 1.125rem;
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+  }
+
+  /* Inverted Final CTA Slab */
+  .cta-slab {
+    padding: clamp(2.5rem, 5vw, 4rem);
+    border-radius: var(--radius-lg);
+    background-color: var(--char);
+    background-image: var(--daub-texture);
+    color: var(--text-on-inverted);
+    border: 1px solid var(--border-default);
+    box-shadow: var(--shadow-md), var(--shadow-carve);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    align-items: center;
+  }
+
+  .cta-slab__title {
+    font-family: var(--font-base);
+    font-weight: 700;
+    font-size: clamp(1.5rem, 2.8vw, 2.25rem);
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+    color: var(--text-on-inverted);
+  }
+
+  .cta-slab__sub {
+    color: var(--text-on-inverted);
+    opacity: 0.88;
+    max-width: 48ch;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .form-group__label {
+    font-weight: 700;
+    font-size: 0.875rem;
+    color: var(--text-on-inverted);
+  }
+
+  .form-group__row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+
+  .input {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0.625rem 0.875rem;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-base);
+    font-size: 1rem;
+    color: var(--text-primary);
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-default);
+    box-shadow: var(--shadow-carve);
+  }
+
+  .input::placeholder {
+    color: var(--text-secondary);
+  }
+
+  .input:focus {
+    outline: 3px solid var(--ochre);
+    outline-offset: 2px;
+  }
+
+  .form-group.is-invalid .input {
+    border-color: var(--border-error);
+  }
+
+  .form-group.is-valid .input {
+    border-color: var(--border-success);
+  }
+
+  .form-group__feedback {
+    min-height: 1.5rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--text-on-inverted);
+  }
+
+  .form-group.is-invalid .form-group__feedback {
+    color: var(--border-error);
+  }
+
+  .form-group.is-valid .form-group__feedback {
+    color: var(--secondary);
+  }
+
+  @media (min-width: 640px) {
+    .form-group__row {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+
+    .form-group__row .input {
+      flex: 1 1 auto;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .cta-slab {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    }
+  }
+
+  /* Footer */
+  .site-footer {
+    background-color: var(--bg-secondary);
+    background-image: var(--daub-texture);
+    border-top: 1px solid var(--border-default);
+    box-shadow: var(--shadow-carve);
+    padding-block: 3rem 2rem;
+  }
+
+  .footer__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .footer__col-title {
+    font-family: var(--font-base);
+    font-weight: 700;
+    font-size: 0.9375rem;
+    margin-bottom: 0.875rem;
+    color: var(--text-primary);
+  }
+
+  .footer__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+  }
+
+  .footer__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+  }
+
+  .footer__socials {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin-top: 1rem;
+  }
+
+  .footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-default);
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  @media (min-width: 768px) {
+    .footer__grid {
+      grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* Hover states gated by pointer capability */
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover,
+    .icon-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--ochre);
+    }
+
+    .nav__link:hover {
+      border-bottom-color: var(--ochre);
+    }
+
+    .footer__link:hover,
+    .card__link:hover {
+      color: var(--text-primary);
+    }
+  }
 }
-.btn:hover{filter:brightness(1.06);box-shadow:var(--shadow-md),var(--shadow-carve);transform:translateY(-1px);text-decoration:none}
-.btn:active{transform:scale(0.97)}
-.btn[disabled],.btn.is-disabled{opacity:0.5;filter:grayscale(0.7);cursor:not-allowed;transform:none}
-.btn--primary{background:var(--primary);color:var(--text-on-primary);border-color:var(--primary)}
-:root[data-theme="dark"] .btn--primary{background:var(--primary);color:var(--text-on-primary);border-color:var(--primary)}
-.btn--ghost{background:transparent;color:var(--text-primary);border-color:var(--border-default)}
-.btn--danger{background:var(--border-error);color:var(--text-on-primary);border-color:var(--border-error)}
-.btn--lg{min-height:52px;padding:0.9rem 1.8rem;font-size:0.95rem}
-.btn.is-loading{pointer-events:none;opacity:0.85}
-.btn.is-loading .material-symbols-rounded{animation:spin 1s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-/* ============ NAV ============ */
-.nav{
-  position:sticky;top:0;z-index:var(--z-header);
-  background:var(--bg-secondary);background-image:var(--daub-texture);
-  border-bottom:2px solid var(--border-default);box-shadow:var(--shadow-carve);
-  transition:background-color var(--transition-normal) var(--ease-standard);
+
+@layer utilities {
+  [hidden] {
+    display: none !important;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition: opacity 150ms ease !important;
+    }
+
+    .btn:hover,
+    .icon-btn:hover,
+    .card:hover,
+    .faq-item[open] .faq-item__chevron {
+      transform: none !important;
+    }
+
+    html {
+      scroll-behavior: auto;
+    }
+  }
 }
-.nav__inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:64px;flex-wrap:wrap;padding-top:0.4rem;padding-bottom:0.4rem}
-.nav__brand{display:flex;align-items:center;gap:0.5rem;font-family:var(--font-display);font-size:1rem;color:var(--text-primary)}
-.nav__brand:hover{text-decoration:none}
-.nav__brand .material-symbols-rounded{color:var(--primary);font-size:1.6em}
-.nav__links{display:flex;align-items:center;gap:0.25rem;list-style:none;flex-wrap:wrap}
-.nav__link{display:inline-flex;align-items:center;min-height:44px;padding:0.4rem 0.75rem;color:var(--text-primary);font-weight:700;font-size:0.95rem;position:relative}
-.nav__link::after{content:"";position:absolute;left:0.75rem;right:0.75rem;bottom:6px;height:3px;background:var(--ochre);border-radius:var(--radius-pill);transform:scaleX(0);transform-origin:left;transition:transform var(--transition-normal) var(--ease-standard)}
-.nav__link:hover{text-decoration:none}
-.nav__link:hover::after{transform:scaleX(1)}
-.nav__actions{display:flex;align-items:center;gap:0.5rem}
-.nav__toggle{
-  display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;
-  background:var(--bg-strong);background-image:var(--daub-texture);color:var(--text-primary);
-  border:2px solid var(--border-default);border-radius:var(--radius-md);
-  box-shadow:var(--shadow-carve);cursor:pointer;
-  transition:transform var(--transition-fast) var(--ease-standard),filter var(--transition-fast) var(--ease-standard);
-}
-.nav__toggle:hover{filter:brightness(1.08)}
-.nav__toggle:active{transform:scale(0.95)}
-.nav__menu-btn{display:none}
-@media(max-width:767px){
-  .nav__menu-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;background:var(--bg-strong);border:2px solid var(--border-default);border-radius:var(--radius-md);color:var(--text-primary);cursor:pointer;box-shadow:var(--shadow-carve)}
-  .nav__links{display:none;flex-basis:100%;flex-direction:column;align-items:stretch;padding-bottom:0.5rem}
-  .nav__links.is-open{display:flex}
-}
-/* ============ BADGE ============ */
-.badge{
-  display:inline-flex;align-items:center;gap:0.4rem;padding:0.35rem 0.9rem;
-  font-family:var(--font-display);font-size:0.7rem;color:var(--text-on-primary);
-  background:var(--ochre);border:2px solid var(--border-default);border-radius:var(--radius-pill);
-  box-shadow:var(--shadow-sm),var(--shadow-carve);
-}
-:root[data-theme="dark"] .badge{color:#241a10}
-/* ============ HERO ============ */
-.hero{padding-top:clamp(2.5rem,5vw,5rem);padding-bottom:clamp(3rem,6vw,6rem)}
-.hero__inner{display:flex;align-items:center;gap:2.5rem;flex-wrap:wrap}
-.hero__copy{flex:1 1 320px;display:flex;flex-direction:column;align-items:flex-start;gap:1.1rem}
-.hero__sub{color:var(--text-secondary);font-size:1.05rem}
-.hero__ctas{display:flex;gap:0.75rem;flex-wrap:wrap}
-.hero__stats{display:flex;gap:1.5rem;flex-wrap:wrap;font-family:var(--font-mono);font-size:0.9rem;color:var(--text-secondary);margin-top:0.5rem}
-.hero__stats strong{display:block;font-size:1.3rem;color:var(--text-primary)}
-.hero__panel{
-  flex:1 1 340px;min-height:300px;position:relative;overflow:hidden;
-  background:var(--bg-secondary);background-image:var(--daub-texture);
-  border:2px solid var(--border-default);border-radius:12px 9px 13px 8px;
-  box-shadow:var(--shadow-md),var(--shadow-carve);
-  display:flex;align-items:center;justify-content:center;
-}
-.hero__panel::before{content:"";position:absolute;inset:0;background:var(--char-mark)}
-.hero__panel::after{
-  content:"";position:absolute;left:8%;right:8%;top:12%;height:26%;
-  background:repeating-linear-gradient(90deg,var(--ochre) 0 14px,transparent 14px 34px);
-  opacity:0.5;border-radius:var(--radius-sm);
-}
-.hero__glyphs{display:flex;gap:2.2rem;color:var(--primary);opacity:0.85;position:relative;z-index:1}
-.hero__glyphs .material-symbols-rounded{font-size:3.2rem;transform:rotate(-8deg)}
-.hero__glyphs .material-symbols-rounded:nth-child(2){transform:rotate(6deg);color:var(--ochre)}
-.hero__glyphs .material-symbols-rounded:nth-child(3){transform:rotate(-4deg);color:var(--secondary)}
-/* ============ CARDS ============ */
-.card{
-  display:flex;flex-direction:column;gap:0.6rem;padding:1.5rem;
-  background:var(--bg-secondary);background-image:var(--daub-texture);
-  border:2px solid var(--border-default);border-radius:9px 7px 10px 6px;
-  box-shadow:var(--shadow-md),var(--shadow-carve);
-  transition:transform var(--transition-normal) var(--ease-standard),box-shadow var(--transition-normal) var(--ease-standard),border-color var(--transition-normal) var(--ease-standard),background-color var(--transition-normal) var(--ease-standard);
-}
-.card--interactive:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg),var(--shadow-carve)}
-.card:focus-within{border-color:var(--ochre)}
-.card__chip{
-  display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;
-  background:var(--bg-strong);border:2px solid var(--border-default);border-radius:var(--radius-md);
-  box-shadow:var(--shadow-carve);color:var(--primary);margin-bottom:0.4rem;
-}
-.card__chip .material-symbols-rounded{font-size:1.8rem}
-.card p{color:var(--text-secondary);font-size:0.95rem}
-.card__link{display:inline-flex;align-items:center;gap:0.3rem;font-weight:700;min-height:44px}
-.grid-3{display:flex;gap:1.5rem;flex-wrap:wrap}
-.grid-3>*{flex:1 1 260px}
-/* ============ STEPS ============ */
-.steps{display:flex;gap:1.5rem;flex-wrap:wrap;position:relative}
-.steps::before{content:"";position:absolute;top:38px;left:8%;right:8%;border-top:3px dashed var(--border-default);z-index:0}
-.step{flex:1 1 240px;display:flex;flex-direction:column;align-items:flex-start;gap:0.6rem;position:relative;z-index:1}
-.step__disc{
-  display:flex;align-items:center;justify-content:center;width:76px;height:76px;
-  font-family:var(--font-mono);font-weight:700;font-size:1.3rem;color:var(--text-on-primary);
-  background:var(--primary);border:2px solid var(--border-default);border-radius:50% 46% 52% 48%;
-  box-shadow:var(--shadow-md),var(--shadow-carve);
-}
-.step .material-symbols-rounded{color:var(--ochre);font-size:1.8rem}
-.step p{color:var(--text-secondary);font-size:0.95rem}
-@media(max-width:767px){
-  .steps{flex-direction:column}
-  .steps::before{top:5%;bottom:5%;left:38px;right:auto;border-top:none;border-left:3px dashed var(--border-default)}
-}
-/* ============ TESTIMONIALS ============ */
-.quote__mark{font-family:var(--font-display);font-size:2rem;color:var(--ochre);line-height:1}
-.quote__text{font-size:1rem}
-.quote__foot{display:flex;align-items:center;gap:0.8rem;margin-top:auto;padding-top:0.75rem}
-.quote__avatar{
-  display:flex;align-items:center;justify-content:center;width:48px;height:48px;flex:none;
-  font-family:var(--font-display);font-size:0.8rem;color:var(--text-on-primary);
-  background:var(--secondary);border:2px solid var(--border-default);border-radius:50% 44% 50% 46%;
-  box-shadow:var(--shadow-carve);
-}
-:root[data-theme="dark"] .quote__avatar{color:#241a10}
-.quote__who{font-size:0.85rem;color:var(--text-secondary)}
-.quote__who strong{display:block;color:var(--text-primary);font-size:0.95rem}
-/* ============ PRICING ============ */
-.card--pricing{position:relative}
-.card--pricing .price{font-family:var(--font-mono);font-size:2rem;font-weight:700}
-.card--pricing .price span{font-size:0.9rem;color:var(--text-secondary);font-weight:400}
-.card--pricing ul{list-style:none;display:flex;flex-direction:column;gap:0.5rem;margin:0.5rem 0 1rem}
-.card--pricing li{display:flex;align-items:center;gap:0.5rem;font-size:0.92rem;color:var(--text-secondary)}
-.card--pricing li .material-symbols-rounded{color:var(--secondary);font-size:1.2rem}
-.card--pricing .btn{margin-top:auto}
-.card--featured{border-color:var(--ochre);transform:scale(1.02);box-shadow:var(--shadow-lg),var(--shadow-carve)}
-:root[data-theme="dark"] .card--featured{border-color:var(--ochre)}
-.card--featured:hover{transform:scale(1.02) translateY(-2px)}
-.card--featured .badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);white-space:nowrap}
-.pricing__note{text-align:center;margin-top:2rem;font-family:var(--font-mono);font-size:0.9rem;color:var(--text-secondary);display:flex;align-items:center;justify-content:center;gap:0.5rem;flex-wrap:wrap}
-/* ============ FAQ ============ */
-.faq__list{display:flex;flex-direction:column;gap:0.9rem;max-width:820px}
-.faq details{
-  background:var(--bg-secondary);background-image:var(--daub-texture);
-  border:2px solid var(--border-default);border-radius:var(--radius-lg);
-  box-shadow:var(--shadow-sm),var(--shadow-carve);overflow:hidden;
-}
-.faq summary{
-  display:flex;align-items:center;justify-content:space-between;gap:1rem;
-  min-height:56px;padding:0.9rem 1.2rem;cursor:pointer;font-weight:700;list-style:none;
-}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary .material-symbols-rounded{color:var(--ochre);transition:transform var(--transition-normal) var(--ease-standard)}
-.faq details[open] summary .material-symbols-rounded{transform:rotate(180deg)}
-.faq__body{padding:0 1.2rem 1.1rem;color:var(--text-secondary);font-size:0.95rem}
-/* ============ CTA ============ */
-.cta{background:var(--char);color:#f4e9cf;background-image:var(--daub-texture)}
-:root[data-theme="dark"] .cta{background:var(--bg-strong);color:var(--text-primary)}
-.cta h2{color:inherit}
-.cta p{color:inherit;opacity:0.85}
-.cta__inner{display:flex;flex-direction:column;gap:1.25rem;align-items:flex-start}
-.form-group{display:flex;flex-direction:column;gap:0.4rem;flex:1 1 280px}
-.form-group label{font-weight:700;font-size:0.9rem}
-.form-group__helper{font-size:0.8rem;opacity:0.75}
-.form-group__error{font-size:0.85rem;color:#ffb4a2;display:flex;align-items:center;gap:0.3rem;min-height:1.3em}
-:root[data-theme="dark"] .form-group__error{color:var(--text-error)}
-.input{
-  min-height:48px;padding:0.7rem 1rem;font-family:var(--font-base);font-size:1rem;
-  color:var(--text-primary);background:var(--bg-primary);
-  border:2px solid var(--border-default);border-radius:var(--radius-md);
-  box-shadow:var(--shadow-carve);width:100%;
-  transition:border-color var(--transition-fast) var(--ease-standard),background-color var(--transition-normal) var(--ease-standard);
-}
-.input:focus{outline:none;border-color:var(--ochre);box-shadow:var(--shadow-carve),0 0 0 3px color-mix(in srgb,var(--ochre) 35%,transparent)}
-.input.is-valid{border-color:var(--border-success)}
-.input.is-invalid{border-color:var(--border-error)}
-.cta__form{display:flex;gap:1rem;align-items:flex-end;flex-wrap:wrap;width:100%}
-.form-success{display:flex;align-items:center;gap:0.6rem;font-weight:700;padding:0.9rem 0}
-.form-success .material-symbols-rounded{color:var(--text-success)}
-/* ============ FOOTER ============ */
-.footer{
-  background:var(--bg-secondary);background-image:var(--daub-texture);
-  border-top:2px solid var(--border-default);box-shadow:var(--shadow-carve);
-  padding:3rem 0 2rem;
-}
-.footer__grid{display:flex;gap:2.5rem;flex-wrap:wrap;justify-content:space-between}
-.footer__brand{flex:1 1 240px;display:flex;flex-direction:column;gap:0.6rem}
-.footer__col{flex:1 1 150px;display:flex;flex-direction:column;gap:0.4rem}
-.footer__col h3{font-size:0.85rem}
-.footer__col a{display:inline-flex;align-items:center;min-height:36px;color:var(--text-secondary);font-size:0.92rem}
-.footer__col a:hover{color:var(--primary)}
-.footer__social{display:flex;gap:0.5rem;margin-top:0.4rem}
-.footer__social a{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;color:var(--text-primary);background:var(--bg-strong);border:2px solid var(--border-default);border-radius:var(--radius-md);box-shadow:var(--shadow-carve)}
-.footer__social a:hover{filter:brightness(1.08)}
-.footer__bottom{margin-top:2.5rem;padding-top:1.25rem;border-top:2px dashed var(--border-default);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-family:var(--font-mono);font-size:0.85rem;color:var(--text-secondary)}
-/* ============ MOTION PREFS ============ */
-@media(prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:120ms!important}
-  .btn:active,.btn:hover,.card--interactive:hover{transform:none}
-}
-@media(prefers-reduced-transparency:reduce){.nav{backdrop-filter:none}}
 </style>
+<style id="pd-icon-fix">.material-symbols-rounded{font-family:'Material Symbols Rounded'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 
-<header class="nav">
-  <div class="container nav__inner">
-    <a class="nav__brand" href="#top" aria-label="RockWorks home">
-      <span class="material-symbols-rounded" aria-hidden="true">terrain</span>
-      RockWorks
+<header class="site-header">
+  <div class="container nav">
+    <a class="brand" href="#top">
+      <span class="brand__mark" aria-hidden="true">
+        <span class="material-symbols-rounded">terrain</span>
+      </span>
+      <span class="brand__name">FlintOps</span>
     </a>
-    <button class="nav__menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
-      <span class="material-symbols-rounded" aria-hidden="true">expand_more</span>
-    </button>
-    <ul class="nav__links" id="nav-links">
-      <li><a class="nav__link" href="#features">Features</a></li>
-      <li><a class="nav__link" href="#how">How It Works</a></li>
-      <li><a class="nav__link" href="#pricing">Pricing</a></li>
-      <li><a class="nav__link" href="#faq">FAQ</a></li>
-    </ul>
+
+    <nav aria-label="Primary">
+      <ul class="nav__links">
+        <li><a class="nav__link" href="#features">Features</a></li>
+        <li><a class="nav__link" href="#how-it-works">How It Works</a></li>
+        <li><a class="nav__link" href="#pricing">Pricing</a></li>
+        <li><a class="nav__link" href="#faq">FAQ</a></li>
+      </ul>
+    </nav>
+
     <div class="nav__actions">
-      <button class="nav__toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
-        <span class="material-symbols-rounded" id="theme-icon" aria-hidden="true">dark_mode</span>
+      <a class="btn btn--primary nav__cta-desk" href="#cta">Start Carving</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+        <span id="theme-icon" class="material-symbols-rounded" aria-hidden="true">dark_mode</span>
+      </button>
+      <button id="menu-toggle" class="icon-btn nav__toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
+        <span id="menu-icon" class="material-symbols-rounded" aria-hidden="true">menu</span>
       </button>
     </div>
+  </div>
+
+  <div id="mobile-menu" class="mobile-menu" hidden>
+    <ul class="mobile-menu__list">
+      <li><a class="mobile-menu__link" href="#features">Features</a></li>
+      <li><a class="mobile-menu__link" href="#how-it-works">How It Works</a></li>
+      <li><a class="mobile-menu__link" href="#pricing">Pricing</a></li>
+      <li><a class="mobile-menu__link" href="#faq">FAQ</a></li>
+    </ul>
+    <a class="btn btn--primary" href="#cta">Start Carving</a>
   </div>
 </header>
 
 <main id="main">
-  <!-- HERO -->
-  <section class="hero" id="top" aria-labelledby="hero-title">
-    <div class="container hero__inner">
+  <section id="top" class="hero" aria-labelledby="hero-title">
+    <div class="container hero__grid">
       <div class="hero__copy">
-        <span class="badge"><span class="material-symbols-rounded" aria-hidden="true">rocket_launch</span>Now with 100% more wheel</span>
-        <h1 id="hero-title">Workflow tools carved from solid rock.</h1>
-        <p class="hero__sub">RockWorks is the project toolkit for tribes who ship. Track hunts, assign chores, and move boulders, all on one slab.</p>
-        <div class="hero__ctas">
-          <a class="btn btn--primary btn--lg" href="#pricing"><span class="material-symbols-rounded" aria-hidden="true">handyman</span>Start Carving</a>
-          <a class="btn btn--ghost btn--lg" href="#how">See How</a>
-        </div>
-        <div class="hero__stats" aria-label="Product statistics">
-          <div><strong>4,000</strong>tribes on board</div>
-          <div><strong>12</strong>boulders moved daily</div>
-          <div><strong>0</strong>wheels reinvented</div>
+        <span class="badge">
+          <span class="material-symbols-rounded" aria-hidden="true">construction</span>
+          Now with 100% more wheel
+        </span>
+        <h1 id="hero-title" class="hero__title">Ship mammoth freight before sundown.</h1>
+        <p class="hero__sub">Coordinate quarry crews, log rolling-stone routes, and carve daily manifests without losing a single chisel.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary btn--lg" href="#pricing">Start Carving Free</a>
+          <a class="btn btn--ghost btn--lg" href="#how-it-works">See How It Works</a>
         </div>
       </div>
-      <div class="hero__panel" aria-hidden="true">
-        <div class="hero__glyphs">
-          <span class="material-symbols-rounded">front_hand</span>
-          <span class="material-symbols-rounded">fireplace</span>
-          <span class="material-symbols-rounded">forest</span>
+
+      <aside class="cave-panel" aria-hidden="true">
+        <div class="cave-panel__band">
+          <div class="cave-panel__motif">
+            <span class="material-symbols-rounded">front_hand</span>
+            <span class="material-symbols-rounded">front_hand</span>
+            <span class="cave-panel__title">SLATE DISPATCH // VALLEY B</span>
+          </div>
+          <div class="cave-panel__ring"></div>
         </div>
-      </div>
+
+        <div class="cave-ledger">
+          <div class="cave-ledger__row">
+            <div class="cave-ledger__route">
+              <span class="material-symbols-rounded">forest</span>
+              <span>Timber Ridge to Hearth Gate</span>
+            </div>
+            <span class="cave-ledger__metric">18 carts</span>
+          </div>
+          <div class="cave-ledger__row">
+            <div class="cave-ledger__route">
+              <span class="material-symbols-rounded">fireplace</span>
+              <span>Kiln South to Obsidian Dock</span>
+            </div>
+            <span class="cave-ledger__metric">94% full</span>
+          </div>
+          <div class="cave-ledger__row">
+            <div class="cave-ledger__route">
+              <span class="material-symbols-rounded">camping</span>
+              <span>North Herd Relay Camp</span>
+            </div>
+            <span class="cave-ledger__metric">12 min</span>
+          </div>
+        </div>
+
+        <div class="cave-stats">
+          <div class="cave-stat">
+            <div class="cave-stat__val">99.4%</div>
+            <div class="cave-stat__lbl">On-time wheels</div>
+          </div>
+          <div class="cave-stat">
+            <div class="cave-stat__val">14m</div>
+            <div class="cave-stat__lbl">Chisel sync</div>
+          </div>
+          <div class="cave-stat">
+            <div class="cave-stat__val">4,200</div>
+            <div class="cave-stat__lbl">Active crews</div>
+          </div>
+        </div>
+      </aside>
     </div>
   </section>
 
-  <!-- FEATURES -->
-  <section id="features" aria-labelledby="features-title">
+  <section id="features" class="section section--tinted" aria-labelledby="features-title">
     <div class="container">
-      <div class="section-head">
-        <h2 id="features-title">Built for the modern cave dweller</h2>
-        <p>Primitive materials, suspiciously advanced results. Every feature is hewn by hand and tested against actual mammoths.</p>
+      <div class="section__head">
+        <h2 id="features-title" class="section__title">Built for mud, boulders, and deadline tribes.</h2>
+        <p class="section__sub">Replace scattered wall smudges with carved dispatch boards your foremen can read in torchlight.</p>
       </div>
-      <div class="grid-3">
-        <article class="card card--interactive">
-          <span class="card__chip"><span class="material-symbols-rounded" aria-hidden="true">construction</span></span>
-          <h3>Slab Boards</h3>
-          <p>Drag tasks across stone columns. Each slab holds up to forty cave paintings of work in progress before it cracks.</p>
-          <a class="card__link" href="#pricing">Learn more<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></a>
-        </article>
-        <article class="card card--interactive">
-          <span class="card__chip"><span class="material-symbols-rounded" aria-hidden="true">camping</span></span>
-          <h3>Tribe Chat</h3>
-          <p>Send smoke signals that arrive instantly. Channels for every cave, direct grunts for sensitive negotiations.</p>
-          <a class="card__link" href="#pricing">Learn more<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></a>
-        </article>
-        <article class="card card--interactive">
-          <span class="card__chip"><span class="material-symbols-rounded" aria-hidden="true">history_edu</span></span>
-          <h3>Tally Reports</h3>
-          <p>Weekly progress etched into the wall forever. Great for reviews, terrible for quietly deleting your mistakes.</p>
-          <a class="card__link" href="#pricing">Learn more<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></a>
-        </article>
-      </div>
-    </div>
-  </section>
 
-  <!-- HOW IT WORKS -->
-  <section id="how" aria-labelledby="how-title">
-    <div class="container">
-      <div class="section-head">
-        <h2 id="how-title">Three steps to a sharper tribe</h2>
-        <p>No fire required. Setup takes less time than sharpening a flint, and the results last considerably longer.</p>
-      </div>
-      <div class="steps">
-        <div class="step">
-          <span class="step__disc" aria-hidden="true">01</span>
-          <span class="material-symbols-rounded" aria-hidden="true">cabin</span>
-          <h3>Claim your cave</h3>
-          <p>Pick a workspace name and invite your tribe by drumbeat or email, whichever reaches them first.</p>
-        </div>
-        <div class="step">
-          <span class="step__disc" aria-hidden="true">02</span>
-          <span class="material-symbols-rounded" aria-hidden="true">front_hand</span>
-          <h3>Paint the plan</h3>
-          <p>Sketch hunts, chores, and launches on the wall. Assign each mark to the hunter responsible.</p>
-        </div>
-        <div class="step">
-          <span class="step__disc" aria-hidden="true">03</span>
-          <span class="material-symbols-rounded" aria-hidden="true">rocket_launch</span>
-          <h3>Move the boulder</h3>
-          <p>Track progress in real time and celebrate each milestone with a ceremonial wheel roll.</p>
-        </div>
-      </div>
-    </div>
-  </section>
+      <div class="bento-grid">
+        <article class="card card--tonal">
+          <div>
+            <div class="card__chip" aria-hidden="true">
+              <span class="material-symbols-rounded">handyman</span>
+            </div>
+            <h3 class="card__title" style="margin-top: 1rem;">Chisel-Proof Route Manifests</h3>
+            <p class="card__body" style="margin-top: 0.5rem;">Every load of granite, flint, and firewood gets a permanent slate ID. Rain, stampedes, and clumsy apprentices cannot wipe your delivery history.</p>
+            <p class="card__body" style="margin-top: 0.75rem;">Foremen tap once at the pass gate to verify axle weight, team count, and sunset clearance before rolling down the ridge.</p>
+          </div>
+          <a class="card__link" href="#how-it-works">
+            Explore manifest flow
+            <span class="material-symbols-rounded" aria-hidden="true">rocket_launch</span>
+          </a>
+        </article>
 
-  <!-- TESTIMONIALS -->
-  <section id="testimonials" aria-labelledby="quotes-title">
-    <div class="container">
-      <div class="section-head">
-        <h2 id="quotes-title">Word travels fast by mammoth</h2>
-        <p>Tribes across the valley have strong opinions, and they painted them on our wall.</p>
-      </div>
-      <div class="grid-3">
         <article class="card">
-          <span class="quote__mark" aria-hidden="true">&ldquo;</span>
-          <p class="quote__text">We planned an entire mammoth migration on Slab Boards. Only two hunters got lost, a new record.</p>
-          <div class="quote__foot">
-            <span class="quote__avatar" aria-hidden="true">UG</span>
-            <p class="quote__who"><strong>Ugga Flint</strong>Hunt Coordinator, Bedrock Clan</p>
+          <div>
+            <div class="card__chip" aria-hidden="true">
+              <span class="material-symbols-rounded">fireplace</span>
+            </div>
+            <h3 class="card__title" style="margin-top: 1rem;">Smoke-Signal Alerts</h3>
+            <p class="card__body" style="margin-top: 0.5rem;">Spot mudslides or tar-pit detours miles ahead. Automatic ridge relays reroute caravans before cargo cools.</p>
+          </div>
+          <a class="card__link" href="#pricing">
+            Compare relay tiers
+            <span class="material-symbols-rounded" aria-hidden="true">rocket_launch</span>
+          </a>
+        </article>
+
+        <article class="card">
+          <div>
+            <div class="card__chip" aria-hidden="true">
+              <span class="material-symbols-rounded">history_edu</span>
+            </div>
+            <h3 class="card__title" style="margin-top: 1rem;">Ochre Audit Trails</h3>
+            <p class="card__body" style="margin-top: 0.5rem;">Export clean shell-tallies for tribe treasurers and quarry guilds without copying numbers by hand.</p>
+          </div>
+          <a class="card__link" href="#faq">
+            Read guild rules
+            <span class="material-symbols-rounded" aria-hidden="true">rocket_launch</span>
+          </a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="how-it-works" class="section" aria-labelledby="how-title">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="how-title" class="section__title">From cave sketch to rolling convoy in three steps.</h2>
+        <p class="section__sub">No iron gears required. Train any runner crew before the second campfire burns out.</p>
+      </div>
+
+      <ol class="steps">
+        <li class="step">
+          <div class="step__head">
+            <span class="step__num">01</span>
+            <span class="material-symbols-rounded step__icon" aria-hidden="true">cabin</span>
+          </div>
+          <h3 class="step__title">Stake Your Quarry Yards</h3>
+          <p class="step__text">Pin pit entrances, timber depots, and river crossings onto one shared parchment grid.</p>
+        </li>
+
+        <li class="step">
+          <div class="step__head">
+            <span class="step__num">02</span>
+            <span class="material-symbols-rounded step__icon" aria-hidden="true">construction</span>
+          </div>
+          <h3 class="step__title">Assign Wheel &amp; Herd Teams</h3>
+          <p class="step__text">Match stone-cart tonnage to mammoth stamina and auto-balance uphill hauls across shifts.</p>
+        </li>
+
+        <li class="step">
+          <div class="step__head">
+            <span class="step__num">03</span>
+            <span class="material-symbols-rounded step__icon" aria-hidden="true">check</span>
+          </div>
+          <h3 class="step__title">Stamp &amp; Settle at Dusk</h3>
+          <p class="step__text">Confirm final slab drop-offs with handprint sign-off and settle shell tallies instantly.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="testimonials" class="section section--tinted" aria-labelledby="testimonials-title">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="testimonials-title" class="section__title">Trusted by valleys that haul heavy.</h2>
+        <p class="section__sub">Foremen, scribes, and caravan bosses running thousands of wheels every moon.</p>
+      </div>
+
+      <div class="quotes-grid">
+        <article class="quote-card">
+          <span class="material-symbols-rounded quote-card__glyph" aria-hidden="true">format_quote</span>
+          <blockquote class="quote-card__text">“We cut missing basalt shipments to zero in two moons. Even Og stopped miscounting axles at the north ford.”</blockquote>
+          <div class="quote-card__author">
+            <div class="stone-disc" aria-hidden="true">BC</div>
+            <div>
+              <div class="quote-card__name">Bram Cragwell</div>
+              <div class="quote-card__role">Quarry Lead, Slatehaul Freight</div>
+            </div>
           </div>
         </article>
-        <article class="card">
-          <span class="quote__mark" aria-hidden="true">&ldquo;</span>
-          <p class="quote__text">Tally Reports ended our weekly arguing circle. The wall remembers everything, so nobody has to.</p>
-          <div class="quote__foot">
-            <span class="quote__avatar" aria-hidden="true">BR</span>
-            <p class="quote__who"><strong>Bram Rubble</strong>Chief of Chores, Slate Hollow</p>
+
+        <article class="quote-card">
+          <span class="material-symbols-rounded quote-card__glyph" aria-hidden="true">format_quote</span>
+          <blockquote class="quote-card__text">“Our end-of-season shell audits used to take six campfires. FlintOps prints the whole ledger before soup cools.”</blockquote>
+          <div class="quote-card__author">
+            <div class="stone-disc" aria-hidden="true">TF</div>
+            <div>
+              <div class="quote-card__name">Tala Flint</div>
+              <div class="quote-card__role">Chief Scribe, Basalt Ledger</div>
+            </div>
           </div>
         </article>
-        <article class="card">
-          <span class="quote__mark" aria-hidden="true">&ldquo;</span>
-          <p class="quote__text">Tribe Chat replaced our smoke signals. The old signals still work, but now nobody coughs in meetings.</p>
-          <div class="quote__foot">
-            <span class="quote__avatar" aria-hidden="true">NA</span>
-            <p class="quote__who"><strong>Nala Ashdown</strong>Signal Keeper, Ember Valley</p>
+
+        <article class="quote-card">
+          <span class="material-symbols-rounded quote-card__glyph" aria-hidden="true">format_quote</span>
+          <blockquote class="quote-card__text">“Smoke alerts saved forty carts of kiln brick during the spring thaw. Worth every shiny pebble.”</blockquote>
+          <div class="quote-card__author">
+            <div class="stone-disc" aria-hidden="true">GM</div>
+            <div>
+              <div class="quote-card__name">Garrick Moss</div>
+              <div class="quote-card__role">Hearth Ops, Mammoth &amp; Sons</div>
+            </div>
           </div>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- PRICING -->
-  <section id="pricing" aria-labelledby="pricing-title">
+  <section id="pricing" class="section" aria-labelledby="pricing-title">
     <div class="container">
-      <div class="section-head">
-        <h2 id="pricing-title">Pricing, carved in stone</h2>
-        <p>One price per moon. No hidden pebbles. Cancel anytime by rolling your slab into the river.</p>
+      <div class="section__head">
+        <h2 id="pricing-title" class="section__title">Fair shell pricing, carved in stone.</h2>
+        <p class="section__sub">Pick the slab size that fits your tribe. Upgrade or split herds anytime with zero penalty.</p>
       </div>
-      <div class="grid-3">
+
+      <div class="pricing-grid">
         <article class="card card--pricing">
-          <h3>Pebble</h3>
-          <p class="price">0 shells <span>/ per moon</span></p>
-          <ul>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>1 cave workspace</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Up to 5 tribe members</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Basic tally reports</li>
-          </ul>
-          <button class="btn" type="button" data-demo-btn>Choose Pebble</button>
+          <div>
+            <div class="pricing__top">
+              <h3 class="card__title">Campfire</h3>
+            </div>
+            <div class="pricing__price">
+              <span class="pricing__amount">$19</span>
+              <span class="pricing__unit">per moon</span>
+            </div>
+            <p class="card__body">For small flint workshops and single-ridge sled crews.</p>
+            <ul class="pricing__list">
+              <li class="pricing__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Up to 5 active carts</span></li>
+              <li class="pricing__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Daily slate manifest exports</span></li>
+              <li class="pricing__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Torchlight dark mode included</span></li>
+            </ul>
+          </div>
+          <div class="pricing__foot">
+            <button class="btn btn--ghost pricing-cta" type="button" data-plan="Campfire">
+              <span class="btn__spinner" aria-hidden="true"></span>
+              <span class="btn__label">Pick Campfire</span>
+            </button>
+            <p class="pricing__note">Carved in stone 30-day guarantee</p>
+          </div>
         </article>
+
         <article class="card card--pricing card--featured">
-          <span class="badge">Most Popular</span>
-          <h3>Boulder</h3>
-          <p class="price">12 shells <span>/ per moon</span></p>
-          <ul>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Unlimited cave workspaces</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Up to 40 tribe members</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Tribe Chat and smoke relay</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Priority fire support</li>
-          </ul>
-          <button class="btn btn--primary" type="button" data-demo-btn>Choose Boulder</button>
+          <div>
+            <div class="pricing__top">
+              <h3 class="card__title">Quarry Guild</h3>
+              <span class="badge">Most Popular</span>
+            </div>
+            <div class="pricing__price">
+              <span class="pricing__amount">$49</span>
+              <span class="pricing__unit">per moon</span>
+            </div>
+            <p class="card__body">For busy valleys coordinating multiple herds and kiln yards.</p>
+            <ul class="pricing__list">
+              <li class="pricing__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Up to 40 active carts</span></li>
+              <li class="pricing__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Smoke-signal detour alerts</span></li>
+              <li class="pricing__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Multi-scribe approval trails</span></li>
+            </ul>
+          </div>
+          <div class="pricing__foot">
+            <button class="btn btn--primary pricing-cta" type="button" data-plan="Quarry Guild">
+              <span class="btn__spinner" aria-hidden="true"></span>
+              <span class="btn__label">Claim Quarry Guild</span>
+            </button>
+            <p class="pricing__note">Carved in stone 30-day guarantee</p>
+          </div>
         </article>
+
         <article class="card card--pricing">
-          <h3>Mountain</h3>
-          <p class="price">30 shells <span>/ per moon</span></p>
-          <ul>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Everything in Boulder</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Unlimited tribe members</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Dedicated shaman support</li>
-          </ul>
-          <button class="btn" type="button" data-demo-btn>Choose Mountain</button>
+          <div>
+            <div class="pricing__top">
+              <h3 class="card__title">Empire Valley</h3>
+            </div>
+            <div class="pricing__price">
+              <span class="pricing__amount">$129</span>
+              <span class="pricing__unit">per moon</span>
+            </div>
+            <p class="card__body">For cross-mountain alliances and megafauna fleets.</p>
+            <ul class="pricing__list">
+              <li class="pricing__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Unlimited carts &amp; quarries</span></li>
+              <li class="pricing__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Dedicated signal runner</span></li>
+              <li class="pricing__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Custom obsidian tablet sync</span></li>
+            </ul>
+          </div>
+          <div class="pricing__foot">
+            <button class="btn btn--ghost pricing-cta" type="button" data-plan="Empire Valley">
+              <span class="btn__spinner" aria-hidden="true"></span>
+              <span class="btn__label">Choose Empire</span>
+            </button>
+            <p class="pricing__note">Carved in stone 30-day guarantee</p>
+          </div>
         </article>
       </div>
-      <p class="pricing__note"><span class="material-symbols-rounded" aria-hidden="true">history_edu</span>Every plan comes with our carved-in-stone guarantee: if it breaks, we re-chisel it free.</p>
+
+      <p id="pricing-status" class="pricing__status" aria-live="polite"></p>
     </div>
   </section>
 
-  <!-- FAQ -->
-  <section id="faq" class="faq" aria-labelledby="faq-title">
+  <section id="faq" class="section section--tinted" aria-labelledby="faq-title">
     <div class="container">
-      <div class="section-head">
-        <h2 id="faq-title">Questions from the fire circle</h2>
-        <p>Everything tribes ask before trading their shells. Still curious? Send a raven to our support cave.</p>
+      <div class="section__head">
+        <h2 id="faq-title" class="section__title">Questions from the campfire.</h2>
+        <p class="section__sub">Straight answers before your tribe trades a single clam shell.</p>
       </div>
-      <div class="faq__list">
-        <details>
-          <summary>Do I need to invent the wheel first?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-          <p class="faq__body">No. RockWorks ships with two wheels included, pre-rounded. You may admire them, roll them ceremonially, or use them for actual transport.</p>
+
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary class="faq-item__summary">
+            <span>Does FlintOps work when rain washes out our mud roads?</span>
+            <span class="material-symbols-rounded faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__body">Yes. Offline slate mode queues handprint check-ins locally and syncs with the valley relay as soon as the ridge clears.</div>
         </details>
-        <details>
-          <summary>What happens if my stone slab cracks?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-          <p class="faq__body">Every board is backed up to a second, secret slab stored in a dry cave. Cracks affect only the aesthetic, never your data.</p>
+
+        <details class="faq-item">
+          <summary class="faq-item__summary">
+            <span>Can we import old wall carvings and bone tallies?</span>
+            <span class="material-symbols-rounded faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__body">Yes. Upload your existing notch sheets or CSV tabs and our scribe importer maps every quarry code in under five minutes.</div>
         </details>
-        <details>
-          <summary>Can I pay in something other than shells?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-          <p class="faq__body">We accept shells, polished bones, and all major credit cards. Livestock is considered on a case-by-case basis at the Mountain tier.</p>
+
+        <details class="faq-item">
+          <summary class="faq-item__summary">
+            <span>What happens if a mammoth refuses to pull after noon?</span>
+            <span class="material-symbols-rounded faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__body">Drag the stalled load onto any rested backup team. Downstream kiln gates receive an updated arrival mark automatically.</div>
         </details>
-        <details>
-          <summary>Is there a free trial of the paid tiers?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-          <p class="faq__body">Yes. Boulder and Mountain include a full moon cycle of free use. If you are not moving more boulders by the next full moon, pay nothing.</p>
+
+        <details class="faq-item">
+          <summary class="faq-item__summary">
+            <span>Are contracts locked in granite?</span>
+            <span class="material-symbols-rounded faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__body">Never. Every plan runs moon-to-moon and includes a full 30-day carved-in-stone refund window.</div>
         </details>
-        <details>
-          <summary>How do smoke signals work in the rain?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-          <p class="faq__body">Tribe Chat automatically reroutes messages through our waterproof drum network during storms. Delivery times may vary with drum enthusiasm.</p>
+
+        <details class="faq-item">
+          <summary class="faq-item__summary">
+            <span>Do scouts need special training to stamp manifests?</span>
+            <span class="material-symbols-rounded faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__body">No reading required for yard runners. Color-coded ochre and moss glyphs confirm pass clearance with one tap.</div>
         </details>
       </div>
     </div>
   </section>
 
-  <!-- FINAL CTA -->
-  <section class="cta" id="join" aria-labelledby="cta-title">
-    <div class="container cta__inner">
-      <h2 id="cta-title">Join the tribe before the next moon</h2>
-      <p>Get one carved dispatch per moon: product updates, cave productivity tips, and the occasional wheel joke.</p>
-      <form class="cta__form" id="newsletter-form" novalidate>
-        <div class="form-group">
-          <label for="email">Email address</label>
-          <input class="input" id="email" name="email" type="email" autocomplete="email" placeholder="ugga@bedrock.stone" aria-describedby="email-helper email-error">
-          <p class="form-group__helper" id="email-helper">We never share your address with rival tribes.</p>
-          <p class="form-group__error" id="email-error" aria-live="polite"></p>
+  <section id="cta" class="section" aria-labelledby="cta-title">
+    <div class="container">
+      <div class="cta-slab">
+        <div>
+          <h2 id="cta-title" class="cta-slab__title">Get the weekly Quarry Dispatch.</h2>
+          <p class="cta-slab__sub">Receive route templates, axle maintenance charts, and your free 14-day tribe workspace invite.</p>
         </div>
-        <button class="btn btn--primary" id="newsletter-submit" type="submit">
-          <span class="material-symbols-rounded" aria-hidden="true">send</span>Subscribe
-        </button>
-      </form>
-      <p class="form-success" id="form-success" hidden>
-        <span class="material-symbols-rounded" aria-hidden="true">check</span>
-        Carved in stone. Your first dispatch arrives with the next moon.
-      </p>
+
+        <form id="newsletter-form" class="form-group" novalidate>
+          <label class="form-group__label" for="email-input">Tribe email address</label>
+          <div class="form-group__row">
+            <input id="email-input" class="input" type="email" name="email" autocomplete="email" placeholder="bram@slatehaul.org" required>
+            <button id="newsletter-btn" class="btn btn--primary btn--lg" type="submit">
+              <span class="btn__spinner" aria-hidden="true"></span>
+              <span class="material-symbols-rounded" aria-hidden="true">send</span>
+              <span class="btn__label">Send Carrier</span>
+            </button>
+          </div>
+          <div id="form-feedback" class="form-group__feedback" aria-live="polite"></div>
+        </form>
+      </div>
     </div>
   </section>
 </main>
 
-<footer class="footer">
+<footer class="site-footer">
   <div class="container">
     <div class="footer__grid">
-      <div class="footer__brand">
-        <a class="nav__brand" href="#top">
-          <span class="material-symbols-rounded" aria-hidden="true">terrain</span>
-          RockWorks
+      <div>
+        <a class="brand" href="#top">
+          <span class="brand__mark" aria-hidden="true">
+            <span class="material-symbols-rounded">terrain</span>
+          </span>
+          <span class="brand__name">FlintOps</span>
         </a>
-        <p style="color:var(--text-secondary);font-size:0.92rem">Stone-age tools for suspiciously modern results. Hewn with pride since 10,000 BC, rebranded last Tuesday.</p>
-        <div class="footer__social">
-          <a href="#top" aria-label="RockWorks on the cave wall"><span class="material-symbols-rounded" aria-hidden="true">front_hand</span></a>
-          <a href="#top" aria-label="RockWorks smoke signal channel"><span class="material-symbols-rounded" aria-hidden="true">fireplace</span></a>
-          <a href="#top" aria-label="Email the tribe"><span class="material-symbols-rounded" aria-hidden="true">mail</span></a>
+        <p class="card__body" style="margin-top: 0.75rem; max-width: 32ch;">Heavy-haul logistics engineered for stone wheels, steep passes, and dependable firekeepers.</p>
+        <div class="footer__socials">
+          <a class="icon-btn" href="#cta" aria-label="FlintOps Dispatch Feed">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6.18" cy="17.82" r="2.18"/><path d="M4 4.44v2.83c7.03 0 12.73 5.7 12.73 12.73h2.83c0-8.59-6.97-15.56-15.56-15.56zm0 5.66v2.83c3.9 0 7.07 3.17 7.07 7.07h2.83c0-5.47-4.43-9.9-9.9-9.9z"/></svg>
+          </a>
+          <a class="icon-btn" href="#cta" aria-label="FlintOps on GitHub">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2A10 10 0 0 0 8.84 21.5c.5.08.66-.23.66-.5v-1.69C6.73 19.91 6.14 18 6.14 18A2.69 2.69 0 0 0 5 16.5c-.91-.62.07-.6.07-.6a2.1 2.1 0 0 1 1.53 1.03 2.15 2.15 0 0 0 2.91.83 2.16 2.16 0 0 1 .63-1.34C8 17.17 5.62 16.31 5.62 12.5a3.87 3.87 0 0 1 1-2.68 3.58 3.58 0 0 1 .1-2.64s.84-.27 2.75 1.02a9.58 9.58 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02a3.58 3.58 0 0 1 .1 2.64 3.87 3.87 0 0 1 1 2.68c0 3.82-2.34 4.66-4.57 4.91a2.39 2.39 0 0 1 .69 1.85V21c0 .27.16.59.67.5A10 10 0 0 0 12 2z"/></svg>
+          </a>
+          <a class="icon-btn" href="mailto:hello@flintops.example" aria-label="Mail FlintOps">
+            <span class="material-symbols-rounded" aria-hidden="true">mail</span>
+          </a>
         </div>
       </div>
-      <nav class="footer__col" aria-label="Product links">
-        <h3>Product</h3>
-        <a href="#features">Features</a>
-        <a href="#how">How It Works</a>
-        <a href="#pricing">Pricing</a>
-        <a href="#faq">FAQ</a>
-      </nav>
-      <nav class="footer__col" aria-label="Tribe links">
-        <h3>The Tribe</h3>
-        <a href="#testimonials">Wall of Praise</a>
-        <a href="#join">Newsletter</a>
-        <a href="#top">Cave Careers</a>
-      </nav>
-      <nav class="footer__col" aria-label="Legal links">
-        <h3>Cave Legal</h3>
-        <a href="#top">Stone Tablet Terms</a>
-        <a href="#top">Privacy Petroglyphs</a>
-        <a href="#top">Cookie Crumbs Policy</a>
-      </nav>
+
+      <div>
+        <h3 class="footer__col-title">Product</h3>
+        <ul class="footer__list">
+          <li><a class="footer__link" href="#features">Features</a></li>
+          <li><a class="footer__link" href="#how-it-works">How It Works</a></li>
+          <li><a class="footer__link" href="#pricing">Pricing</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer__col-title">The Tribe</h3>
+        <ul class="footer__list">
+          <li><a class="footer__link" href="#testimonials">Valley Stories</a></li>
+          <li><a class="footer__link" href="#faq">Campfire FAQ</a></li>
+          <li><a class="footer__link" href="#cta">Quarry Dispatch</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer__col-title">Cave Legal</h3>
+        <ul class="footer__list">
+          <li><a class="footer__link" href="#faq">Slate Privacy</a></li>
+          <li><a class="footer__link" href="#faq">Guild Charter</a></li>
+          <li><a class="footer__link" href="#pricing">Refund Pledge</a></li>
+        </ul>
+      </div>
     </div>
+
     <div class="footer__bottom">
-      <span>&copy; 2026 RockWorks Quarry Co. No dinosaurs were consulted.</span>
-      <span>Carved by hand. Rendered by browser.</span>
+      <span>&copy; 2026 FlintOps Quarry Systems. All rights carved in basalt.</span>
+      <span>Built without iron nails or cloud bloat.</span>
     </div>
   </div>
 </footer>
 
 <script>
-(function(){
-  "use strict";
-  /* ---- Theme toggle ---- */
-  var root=document.documentElement;
-  var toggle=document.getElementById("theme-toggle");
-  var icon=document.getElementById("theme-icon");
-  function applyTheme(t){
-    root.dataset.theme=t;
-    var dark=t==="dark";
-    toggle.setAttribute("aria-pressed",String(dark));
-    toggle.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode");
-    icon.textContent=dark?"light_mode":"dark_mode";
+(function () {
+  var root = document.documentElement;
+  var themeBtn = document.getElementById('theme-toggle');
+  var themeIcon = document.getElementById('theme-icon');
+
+  function syncThemeUI(theme) {
+    if (!themeBtn || !themeIcon) return;
+    var isDark = theme === 'dark';
+    themeBtn.setAttribute('aria-pressed', String(isDark));
+    themeBtn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+    themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
   }
-  applyTheme(root.dataset.theme==="dark"?"dark":"light");
-  toggle.addEventListener("click",function(){
-    var next=root.dataset.theme==="dark"?"light":"dark";
-    localStorage.setItem("theme",next);
-    applyTheme(next);
-  });
 
-  /* ---- Mobile nav disclosure ---- */
-  var menuBtn=document.getElementById("menu-btn");
-  var navLinks=document.getElementById("nav-links");
-  menuBtn.addEventListener("click",function(){
-    var open=navLinks.classList.toggle("is-open");
-    menuBtn.setAttribute("aria-expanded",String(open));
-    menuBtn.setAttribute("aria-label",open?"Close menu":"Open menu");
-  });
-  navLinks.addEventListener("click",function(e){
-    if(e.target.closest("a")){navLinks.classList.remove("is-open");menuBtn.setAttribute("aria-expanded","false");}
-  });
-  document.addEventListener("keydown",function(e){
-    if(e.key==="Escape"&&navLinks.classList.contains("is-open")){
-      navLinks.classList.remove("is-open");menuBtn.setAttribute("aria-expanded","false");menuBtn.focus();
-    }
-  });
+  syncThemeUI(root.dataset.theme === 'dark' ? 'dark' : 'light');
 
-  /* ---- Pricing demo buttons: loading state ---- */
-  var demoBtns=document.querySelectorAll("[data-demo-btn]");
-  demoBtns.forEach(function(btn){
-    btn.addEventListener("click",function(){
-      if(btn.classList.contains("is-loading"))return;
-      var original=btn.innerHTML;
-      btn.classList.add("is-loading");
-      btn.innerHTML='<span class="material-symbols-rounded" aria-hidden="true">progress_activity</span>Carving...';
-      setTimeout(function(){
-        btn.classList.remove("is-loading");
-        btn.innerHTML='<span class="material-symbols-rounded" aria-hidden="true">check</span>Slab Reserved';
-        setTimeout(function(){btn.innerHTML=original;},2200);
-      },1200);
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function () {
+      var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem('theme', next);
+      } catch (err) {}
+      syncThemeUI(next);
+    });
+  }
+
+  var menuBtn = document.getElementById('menu-toggle');
+  var menuIcon = document.getElementById('menu-icon');
+  var mobileMenu = document.getElementById('mobile-menu');
+
+  function setMenuOpen(open) {
+    if (!menuBtn || !mobileMenu || !menuIcon) return;
+    mobileMenu.hidden = !open;
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    menuIcon.textContent = open ? 'close' : 'menu';
+  }
+
+  if (menuBtn && mobileMenu) {
+    menuBtn.addEventListener('click', function () {
+      setMenuOpen(mobileMenu.hidden);
+    });
+
+    mobileMenu.addEventListener('click', function (e) {
+      if (e.target && e.target.closest('a')) {
+        setMenuOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !mobileMenu.hidden) {
+        setMenuOpen(false);
+        menuBtn.focus();
+      }
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!mobileMenu.hidden && !mobileMenu.contains(e.target) && !menuBtn.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    });
+  }
+
+  var pricingBtns = document.querySelectorAll('.pricing-cta');
+  var pricingStatus = document.getElementById('pricing-status');
+
+  pricingBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var plan = btn.getAttribute('data-plan') || 'Selected';
+      var label = btn.querySelector('.btn__label');
+      if (!label || btn.classList.contains('is-loading')) return;
+      var origText = label.textContent;
+      btn.classList.remove('is-success', 'is-error');
+      btn.classList.add('is-loading');
+      label.textContent = 'Chiseling...';
+
+      window.setTimeout(function () {
+        btn.classList.remove('is-loading');
+        btn.classList.add('is-success');
+        label.textContent = 'Slab Reserved';
+        if (pricingStatus) {
+          pricingStatus.textContent = plan + ' slab reserved for your 14-day valley trial.';
+        }
+        window.setTimeout(function () {
+          btn.classList.remove('is-success');
+          label.textContent = origText;
+        }, 2400);
+      }, 450);
     });
   });
 
-  /* ---- Newsletter form ---- */
-  var form=document.getElementById("newsletter-form");
-  var email=document.getElementById("email");
-  var error=document.getElementById("email-error");
-  var submitBtn=document.getElementById("newsletter-submit");
-  var success=document.getElementById("form-success");
-  form.addEventListener("submit",function(e){
-    e.preventDefault();
-    var val=email.value.trim();
-    error.textContent="";
-    email.classList.remove("is-valid","is-invalid");
-    if(!val){
-      error.innerHTML='<span class="material-symbols-rounded" aria-hidden="true">error</span>Please carve your email address first.';
-      email.classList.add("is-invalid");email.focus();return;
-    }
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)){
-      error.innerHTML='<span class="material-symbols-rounded" aria-hidden="true">error</span>That address looks like it was chiseled wrong. Check it and retry.';
-      email.classList.add("is-invalid");email.focus();return;
-    }
-    email.classList.add("is-valid");
-    submitBtn.classList.add("is-loading");
-    submitBtn.disabled=true;
-    submitBtn.innerHTML='<span class="material-symbols-rounded" aria-hidden="true">progress_activity</span>Sending raven...';
-    setTimeout(function(){
-      form.hidden=true;
-      success.hidden=false;
-    },1400);
-  });
+  var form = document.getElementById('newsletter-form');
+  var emailInput = document.getElementById('email-input');
+  var submitBtn = document.getElementById('newsletter-btn');
+  var feedback = document.getElementById('form-feedback');
+
+  if (form && emailInput && submitBtn && feedback) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var val = emailInput.value.trim();
+      var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+
+      form.classList.remove('is-valid', 'is-invalid');
+      submitBtn.classList.remove('is-success', 'is-error');
+
+      if (!valid) {
+        form.classList.add('is-invalid');
+        submitBtn.classList.add('is-error');
+        feedback.textContent = 'Enter a valid email address so our runner knows where to drop the slate.';
+        emailInput.focus();
+        return;
+      }
+
+      var label = submitBtn.querySelector('.btn__label');
+      submitBtn.classList.add('is-loading');
+      if (label) label.textContent = 'Sending...';
+      feedback.textContent = 'Dispatching carrier pigeon to ' + val + '...';
+
+      window.setTimeout(function () {
+        submitBtn.classList.remove('is-loading');
+        submitBtn.classList.add('is-success');
+        form.classList.add('is-valid');
+        if (label) label.textContent = 'Dispatched';
+        feedback.textContent = 'Confirmed. Check ' + val + ' for your Quarry Dispatch invite.';
+        emailInput.value = '';
+      }, 500);
+    });
+  }
 })();
 </script>
 </body>

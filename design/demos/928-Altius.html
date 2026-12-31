@@ -1,624 +1,1737 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vanta - Infrastructure for teams that ship</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caldera | Deterministic Stream Routing</title>
+<meta name="description" content="Route, transform, and replay high-throughput telemetry streams across regions with deterministic sub-second latency.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;500&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
+<script>
+(function(){
+  try{
+    var t=localStorage.getItem("theme");
+    if(t!=="dark"&&t!=="light"){
+      t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+    }
+    document.documentElement.dataset.theme=t;
+  }catch(e){
+    document.documentElement.dataset.theme="dark";
+  }
+})();
+</script>
 <style>
 :root {
+  color-scheme: light;
+  --color-vapor-peach: #feeae6;
+  --color-near-white: #fefefe;
+  --color-linen: #f7f6ff;
   --color-obsidian-ember: #190501;
   --color-dark-cocoa: #340a01;
   --color-molten-core: #631303;
   --color-signal-red: #951c04;
   --color-flare-orange: #fa5838;
   --color-warm-blush: #fcac9c;
-  --color-vapor-peach: #feeae6;
-  --color-linen: #f7f6ff;
   --color-warm-ash: #baadab;
-  --color-pure-black: #000000;
   --color-mist: #cccccc;
-  --color-text-success: #2d7a3e;
-  --color-text-error: #c0392b;
+  --color-cinder-brown: #5c281e;
+  --color-cinder-muted: #6e3c32;
+  --color-cocoa-soft: #d4cbd0;
+  --color-ember-mid: #240702;
+  --color-pure-black: #000000;
 
-  --font-matter: 'Inter', system-ui, sans-serif;
-  --font-fabrikatmono: 'JetBrains Mono', monospace;
+  --bg-canvas: var(--color-vapor-peach);
+  --bg-surface: var(--color-near-white);
+  --bg-surface-alt: var(--color-linen);
+  --bg-header: var(--color-vapor-peach);
+  --bg-break: var(--color-obsidian-ember);
+  --bg-break-card: var(--color-dark-cocoa);
+  --bg-pill-track: var(--color-linen);
+  --bg-pill-active: var(--color-near-white);
 
-  --text-caption: 0.875rem;
-  --text-body: 1rem;
-  --text-subheading: 1.25rem;
-  --text-heading-sm: 1.5rem;
-  --text-heading: 3rem;
-  --text-display: 3.75rem;
-
-  --spacing-1: 0.25rem;
-  --spacing-2: 0.5rem;
-  --spacing-3: 0.75rem;
-  --spacing-4: 1rem;
-  --spacing-5: 1.25rem;
-  --spacing-6: 1.5rem;
-  --spacing-8: 2rem;
-  --spacing-10: 2.5rem;
-  --spacing-12: 3rem;
-  --spacing-16: 4rem;
-  --spacing-20: 5rem;
-  --spacing-24: 6rem;
-  --spacing-32: 8rem;
-
-  --radius-tag: 0.25rem;
-  --radius-card: 0.5rem;
-  --radius-input: 0.25rem;
-  --radius-button: 0.25rem;
-
-  --shadow-lg: rgb(99,19,3) 0px 0px 20px 0px inset;
-
-  --z-dropdown: 100;
-  --z-modal: 200;
-  --z-toast: 300;
-
-  --transition-fast: 150ms ease-out;
-  --transition-normal: 250ms ease-out;
-  --transition-slow: 400ms ease-out;
-  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
-
-  --bg-page: #fefefe;
-  --bg-surface: #ffffff;
-  --bg-dark: var(--color-obsidian-ember);
-  --bg-dark-elevated: var(--color-dark-cocoa);
-  --bg-light-section: var(--color-vapor-peach);
   --text-primary: var(--color-obsidian-ember);
-  --text-on-dark: var(--color-linen);
-  --text-muted: var(--color-warm-ash);
-  --border-color: var(--color-warm-ash);
+  --text-secondary: var(--color-cinder-brown);
+  --text-muted: var(--color-cinder-muted);
+  --text-break-primary: var(--color-linen);
+  --text-break-secondary: var(--color-cocoa-soft);
+  --text-accent: var(--color-signal-red);
+  --text-break-accent: var(--color-flare-orange);
+
+  --accent-bar: var(--color-flare-orange);
+  --border-subtle: var(--color-warm-ash);
   --border-input: var(--color-mist);
   --border-accent: var(--color-signal-red);
-  --accent: var(--color-flare-orange);
-  --accent-on-light: var(--color-signal-red);
-  --on-accent: var(--color-linen);
-}
+  --border-break: var(--color-signal-red);
+  --border-ghost: var(--color-obsidian-ember);
+  --focus-ring: var(--color-signal-red);
+  --focus-ring-break: var(--color-flare-orange);
 
-:root[data-theme="dark"] {
-  --bg-page: var(--color-obsidian-ember);
-  --bg-surface: var(--color-dark-cocoa);
-  --bg-dark: var(--color-obsidian-ember);
-  --bg-dark-elevated: var(--color-dark-cocoa);
-  --bg-light-section: var(--color-dark-cocoa);
-  --text-primary: var(--color-linen);
-  --text-on-dark: var(--color-linen);
-  --text-muted: var(--color-warm-ash);
-  --border-color: var(--color-warm-ash);
-  --border-input: var(--color-signal-red);
-  --border-accent: var(--color-signal-red);
-  --accent: var(--color-flare-orange);
-  --accent-on-light: var(--color-flare-orange);
-  --on-accent: var(--color-linen);
+  --btn-primary-bg: linear-gradient(180deg, #340a01 0%, #631303 100%);
+  --btn-primary-text: var(--color-linen);
+  --shadow-ember: rgb(99, 19, 3) 0px 0px 20px 0px inset;
+  --shadow-none: none;
+
+  --font-matter: "Inter", system-ui, -apple-system, sans-serif;
+  --font-fabrikatmono: "JetBrains Mono", ui-monospace, monospace;
+  --font-base: var(--font-matter);
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  --duration-fast: 150ms;
+  --duration-normal: 220ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --z-header: 40;
+  --z-dropdown: 50;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg-page: var(--color-obsidian-ember);
+    color-scheme: dark;
+    --bg-canvas: var(--color-obsidian-ember);
     --bg-surface: var(--color-dark-cocoa);
-    --bg-dark: var(--color-obsidian-ember);
-    --bg-dark-elevated: var(--color-dark-cocoa);
-    --bg-light-section: var(--color-dark-cocoa);
+    --bg-surface-alt: var(--color-ember-mid);
+    --bg-header: var(--color-obsidian-ember);
+    --bg-break: var(--color-vapor-peach);
+    --bg-break-card: var(--color-linen);
+    --bg-pill-track: var(--color-dark-cocoa);
+    --bg-pill-active: var(--color-molten-core);
+
     --text-primary: var(--color-linen);
-    --text-on-dark: var(--color-linen);
+    --text-secondary: var(--color-cocoa-soft);
     --text-muted: var(--color-warm-ash);
-    --border-color: var(--color-warm-ash);
+    --text-break-primary: var(--color-obsidian-ember);
+    --text-break-secondary: var(--color-cinder-brown);
+    --text-accent: var(--color-flare-orange);
+    --text-break-accent: var(--color-signal-red);
+
+    --border-subtle: var(--color-signal-red);
     --border-input: var(--color-signal-red);
     --border-accent: var(--color-signal-red);
-    --accent: var(--color-flare-orange);
-    --accent-on-light: var(--color-flare-orange);
-    --on-accent: var(--color-linen);
+    --border-break: var(--color-warm-ash);
+    --border-ghost: var(--color-linen);
+    --focus-ring: var(--color-flare-orange);
+    --focus-ring-break: var(--color-signal-red);
   }
 }
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
-body {
-  font-family: var(--font-matter);
-  font-size: var(--text-body);
-  line-height: 1.6;
-  color: var(--text-primary);
-  background: var(--bg-page);
-  -webkit-font-smoothing: antialiased;
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: var(--color-obsidian-ember);
+  --bg-surface: var(--color-dark-cocoa);
+  --bg-surface-alt: var(--color-ember-mid);
+  --bg-header: var(--color-obsidian-ember);
+  --bg-break: var(--color-vapor-peach);
+  --bg-break-card: var(--color-linen);
+  --bg-pill-track: var(--color-dark-cocoa);
+  --bg-pill-active: var(--color-molten-core);
+
+  --text-primary: var(--color-linen);
+  --text-secondary: var(--color-cocoa-soft);
+  --text-muted: var(--color-warm-ash);
+  --text-break-primary: var(--color-obsidian-ember);
+  --text-break-secondary: var(--color-cinder-brown);
+  --text-accent: var(--color-flare-orange);
+  --text-break-accent: var(--color-signal-red);
+
+  --border-subtle: var(--color-signal-red);
+  --border-input: var(--color-signal-red);
+  --border-accent: var(--color-signal-red);
+  --border-break: var(--color-warm-ash);
+  --border-ghost: var(--color-linen);
+  --focus-ring: var(--color-flare-orange);
+  --focus-ring-break: var(--color-signal-red);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
   overflow-x: hidden;
-}
-img { max-width: 100%; display: block; }
-a { color: inherit; text-decoration: none; }
-button { font-family: inherit; cursor: pointer; border: none; background: none; }
-input, textarea, select { font-family: inherit; font-size: var(--text-body); }
-[hidden] { display: none !important; }
-
-.container { max-width: 1200px; margin: 0 auto; padding: 0 1.25rem; }
-@media (min-width: 768px) { .container { padding: 0 2rem; } }
-
-.section { padding: clamp(4rem, 8vw, 7rem) 0; }
-.section--dark { background: var(--bg-dark); color: var(--text-on-dark); }
-.section--peach { background: var(--bg-light-section); color: var(--text-primary); }
-
-.nav {
-  position: sticky; top: 0; z-index: var(--z-dropdown);
-  background: var(--bg-dark);
-  height: 64px; display: flex; align-items: center;
-  backdrop-filter: blur(8px);
-}
-.nav__inner { display: flex; align-items: center; justify-content: space-between; width: 100%; }
-.nav__logo { font-family: var(--font-fabrikatmono); font-weight: 500; font-size: 1.25rem; color: var(--color-flare-orange); letter-spacing: -0.02em; }
-.nav__links { display: flex; align-items: center; gap: 2rem; list-style: none; }
-.nav__link { color: var(--color-linen); font-size: var(--text-body); font-weight: 500; transition: color var(--transition-fast); }
-.nav__link:hover { color: var(--color-flare-orange); }
-.nav__social { display: flex; gap: 0.5rem; }
-.nav__social-btn {
-  width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
-  border: 1px solid var(--color-flare-orange); border-radius: var(--radius-button);
-  color: var(--color-flare-orange); transition: background var(--transition-fast);
-}
-.nav__social-btn:hover { background: rgba(250,88,56,0.1); }
-.nav__social-btn svg { width: 18px; height: 18px; fill: currentColor; }
-.nav__toggle { display: none; }
-.theme-toggle {
-  width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
-  border: 1px solid var(--color-flare-orange); border-radius: var(--radius-button);
-  color: var(--color-flare-orange); transition: background var(--transition-fast);
-}
-.theme-toggle:hover { background: rgba(250,88,56,0.1); }
-.theme-toggle .material-symbols-rounded { font-size: 20px; }
-
-@media (max-width: 767px) {
-  .nav__links { display: none; }
-  .nav__links.open { display: flex; flex-direction: column; position: absolute; top: 64px; left: 0; right: 0; background: var(--bg-dark); padding: 1rem; gap: 1rem; z-index: var(--z-dropdown); }
-  .nav__toggle { display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; color: var(--color-linen); }
+  max-width: 100%;
 }
 
-.hero { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: var(--bg-dark); padding: 6rem 0 4rem; position: relative; overflow: hidden; }
-.hero__eyebrow { font-family: var(--font-fabrikatmono); font-size: var(--text-caption); text-transform: uppercase; letter-spacing: -0.05em; color: var(--color-flare-orange); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; }
-.hero__eyebrow::before { content: ''; width: 12px; height: 12px; border: 1px solid var(--color-flare-orange); display: inline-block; }
-.hero__headline { font-size: var(--text-display); font-weight: 700; color: var(--color-linen); letter-spacing: -2.58px; line-height: 1.05; max-width: 900px; margin-bottom: 1.5rem; }
-.hero__sub { font-size: var(--text-body); color: var(--color-linen); opacity: 0.7; max-width: 560px; margin-bottom: 2rem; line-height: 1.6; }
-.hero__ctas { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-bottom: 3rem; }
-.hero__bars { display: flex; align-items: flex-end; gap: 6px; justify-content: center; }
-.hero__bar { background: var(--color-flare-orange); border-radius: 2px; width: clamp(40px, 5vw, 80px); height: 240px; }
+body {
+  margin: 0;
+  font-family: var(--font-base);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--text-primary);
+  background: var(--bg-canvas);
+  overflow-x: hidden;
+  max-width: 100%;
+  -webkit-font-smoothing: antialiased;
+}
 
+img, svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+h1, h2, h3, p, ul, ol, figure, blockquote {
+  margin: 0;
+}
+
+ul, ol {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.section--break :focus-visible {
+  outline-color: var(--focus-ring-break);
+}
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: var(--space-4);
+  z-index: var(--z-dropdown);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.skip-link:focus {
+  top: var(--space-3);
+}
+
+.material-symbols-outlined {
+  font-family: "Material Symbols Outlined";
+  font-weight: normal;
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  direction: ltr;
+  user-select: none;
+}
+
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: var(--space-5);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Header */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  width: 100%;
+  border-radius: 0;
+  background: var(--bg-header);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  height: 64px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font-weight: 700;
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.brand__mark {
+  flex-shrink: 0;
+  color: var(--accent-bar);
+}
+
+.nav-desktop {
+  display: none;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.nav-desktop__link {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  padding: var(--space-2) var(--space-1);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.header-cta {
+  display: none;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.icon-btn:active {
+  transform: scale(0.98);
+}
+
+#menu-toggle {
+  display: inline-flex;
+}
+
+.mobile-nav {
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-header);
+  padding: var(--space-4) var(--space-5) var(--space-6);
+}
+
+.mobile-nav__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mobile-nav__link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: var(--space-2);
+  font-size: 1rem;
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+}
+
+.mobile-nav__cta {
+  margin-top: var(--space-3);
+  width: 100%;
+}
+
+/* Buttons */
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-  padding: 8px 20px; border-radius: var(--radius-button); font-size: var(--text-body); font-weight: 500;
-  min-height: 44px; transition: all var(--transition-fast); cursor: pointer; border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 8px 20px;
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  transition: transform var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out);
 }
-.btn--filled {
-  background: linear-gradient(180deg, var(--color-dark-cocoa), var(--color-molten-core));
-  color: var(--color-linen); box-shadow: var(--shadow-lg);
+
+.btn:active {
+  transform: scale(0.98);
 }
-.btn--filled:hover { filter: brightness(1.15); }
-.btn--filled:active { transform: scale(0.97); }
-.btn--filled:focus-visible { outline: 2px solid var(--color-flare-orange); outline-offset: 2px; }
-.btn--filled:disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; }
-.btn--ghost { background: transparent; border: 1px solid var(--color-linen); color: var(--color-linen); }
-.btn--ghost:hover { background: rgba(247,246,255,0.08); }
-.btn--ghost:active { transform: scale(0.97); }
-.btn--ghost:focus-visible { outline: 2px solid var(--color-flare-orange); outline-offset: 2px; }
 
-.section-header { margin-bottom: 2.5rem; }
-.section-header__tag { font-family: var(--font-fabrikatmono); font-size: var(--text-caption); text-transform: uppercase; letter-spacing: -0.05em; color: var(--color-flare-orange); display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
-.section-header__tag::before { content: ''; width: 12px; height: 12px; border: 1px solid var(--color-flare-orange); display: inline-block; }
-.section-header__heading { font-size: var(--text-heading); font-weight: 700; letter-spacing: -1.92px; line-height: 1.1; }
-.section--dark .section-header__heading { color: var(--color-linen); }
-.section--peach .section-header__heading { color: var(--color-obsidian-ember); }
-.section--peach .section-header__tag { color: var(--color-signal-red); }
-.section--peach .section-header__tag::before { border-color: var(--color-signal-red); }
+.btn--primary {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  box-shadow: var(--shadow-ember);
+}
 
-.investor-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; align-items: center; justify-items: center; }
-.investor-grid__logo { font-family: var(--font-fabrikatmono); font-size: 1.125rem; font-weight: 500; color: var(--color-linen); opacity: 0.7; }
-.investor-eyebrow { font-family: var(--font-fabrikatmono); font-size: var(--text-caption); text-transform: uppercase; letter-spacing: -0.05em; color: var(--color-flare-orange); text-align: center; margin-bottom: 2rem; }
-@media (max-width: 767px) { .investor-grid { grid-template-columns: repeat(2, 1fr); } }
+.btn--ghost {
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border-ghost);
+}
 
-.features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
-@media (max-width: 767px) { .features-grid { grid-template-columns: 1fr; } }
+.section--break .btn--ghost {
+  color: var(--text-break-primary);
+  border-color: var(--text-break-primary);
+}
+
+/* Typography & Section Headers */
+.section {
+  padding-block: var(--space-16);
+  scroll-margin-top: 64px;
+}
+
+.section--break {
+  background: var(--bg-break);
+  color: var(--text-break-primary);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-fabrikatmono);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  color: var(--text-accent);
+}
+
+.section--break .eyebrow {
+  color: var(--text-break-accent);
+}
+
+.eyebrow__box {
+  width: 12px;
+  height: 12px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.section-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin-bottom: var(--space-10);
+  max-width: 680px;
+}
+
+.section-header--center {
+  align-items: center;
+  text-align: center;
+  margin-inline: auto;
+}
+
+.section-title {
+  font-size: clamp(2rem, 4.5vw, 3rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -1.92px;
+  text-wrap: balance;
+}
+
+.section-sub {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  max-width: 60ch;
+}
+
+.section--break .section-sub {
+  color: var(--text-break-secondary);
+}
+
+/* Hero */
+.hero {
+  padding-top: var(--space-10);
+  padding-bottom: var(--space-12);
+}
+
+.hero__stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-4);
+  max-width: 820px;
+  margin-inline: auto;
+}
+
+.hero__title {
+  font-size: clamp(2.375rem, 5.2vw, 3.75rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -2.58px;
+  text-wrap: balance;
+}
+
+.hero__sub {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  max-width: 54ch;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.hero__spectrum {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-1);
+  max-width: 960px;
+  margin: var(--space-10) auto 0;
+  align-items: end;
+}
+
+.spectrum-bar {
+  min-width: 0;
+  height: 120px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-bar);
+  transform-origin: bottom;
+}
+
+.spectrum-bar--1, .spectrum-bar--12 { opacity: 0.14; }
+.spectrum-bar--2, .spectrum-bar--11 { opacity: 0.26; }
+.spectrum-bar--3, .spectrum-bar--10 { opacity: 0.42; }
+.spectrum-bar--4, .spectrum-bar--9 { opacity: 0.62; }
+.spectrum-bar--5, .spectrum-bar--8 { opacity: 0.82; }
+.spectrum-bar--6, .spectrum-bar--7 { opacity: 1; }
+
+/* Logo Grid */
+.logos {
+  padding-block: var(--space-12);
+}
+
+.logos__eyebrow {
+  display: block;
+  text-align: center;
+  font-family: var(--font-fabrikatmono);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  color: var(--text-accent);
+  margin-bottom: var(--space-6);
+}
+
+.logos__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.logo-item {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-fabrikatmono);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  opacity: 0.72;
+}
+
+/* Features Grid */
+.features-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
 
 .feature-card {
-  background: var(--color-dark-cocoa); border: 1px solid var(--color-signal-red); border-radius: var(--radius-card);
-  padding: 2rem; display: flex; flex-direction: column; gap: 1rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-8);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-accent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-none);
+  transition: transform var(--duration-normal) var(--ease-out);
 }
-.feature-card__number { font-family: var(--font-fabrikatmono); font-size: var(--text-caption); color: var(--color-flare-orange); }
-.feature-card__icon { color: var(--color-flare-orange); font-size: 24px; align-self: flex-end; }
-.feature-card__title { font-size: var(--text-heading-sm); font-weight: 700; color: var(--color-linen); letter-spacing: -0.8px; line-height: 1.2; }
-.feature-card__body { font-size: var(--text-body); color: var(--color-linen); opacity: 0.8; line-height: 1.6; }
 
-.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
-@media (max-width: 767px) { .steps { grid-template-columns: 1fr; } }
-.step-card {
-  background: var(--color-dark-cocoa); border: 1px solid var(--color-signal-red); border-radius: var(--radius-card);
-  padding: 2rem; display: flex; flex-direction: column; gap: 1rem;
+.feature-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
 }
-.step-card__num { font-family: var(--font-fabrikatmono); font-size: var(--text-caption); color: var(--color-flare-orange); }
-.step-card__title { font-size: var(--text-heading-sm); font-weight: 700; color: var(--color-linen); letter-spacing: -0.8px; }
-.step-card__body { font-size: var(--text-body); color: var(--color-linen); opacity: 0.8; }
 
+.feature-card__index {
+  font-family: var(--font-fabrikatmono);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-accent);
+}
+
+.feature-card__icon {
+  color: var(--text-accent);
+}
+
+.feature-card__title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.8px;
+}
+
+.feature-card__body {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* Break 1: Problem Statement + Testimonials */
 .problem-card {
-  background: var(--color-linen); border: 1px solid var(--color-warm-ash); border-radius: var(--radius-card);
-  padding: 2.5rem; display: flex; gap: 2rem; align-items: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: center;
+  padding: var(--space-6);
+  background: var(--bg-break-card);
+  color: var(--text-break-primary);
+  border: 1px solid var(--border-break);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-12);
 }
-.problem-card__visual { flex: 1; min-height: 160px; background: linear-gradient(135deg, var(--color-warm-blush), var(--color-vapor-peach)); border-radius: var(--radius-card); display: flex; align-items: center; justify-content: center; }
-.problem-card__text { flex: 1; font-size: var(--text-body); color: var(--color-obsidian-ember); line-height: 1.6; }
-@media (max-width: 767px) { .problem-card { flex-direction: column; } }
 
-.testimonials-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
-@media (max-width: 767px) { .testimonials-grid { grid-template-columns: 1fr; } }
-.testimonial-card {
-  background: var(--color-linen); border: 1px solid var(--color-warm-ash); border-radius: var(--radius-card);
-  padding: 2rem; display: flex; flex-direction: column; gap: 1rem;
+.problem-card__visual {
+  min-width: 0;
+  display: flex;
+  justify-content: center;
 }
-.testimonial-card__quote { font-size: var(--text-body); color: var(--color-obsidian-ember); line-height: 1.6; font-style: italic; }
-.testimonial-card__attr { display: flex; align-items: center; gap: 0.75rem; }
-.testimonial-card__avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--color-flare-orange); color: var(--color-linen); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.875rem; }
-.testimonial-card__name { font-weight: 700; font-size: var(--text-body); color: var(--color-obsidian-ember); }
-.testimonial-card__role { font-size: var(--text-caption); color: var(--color-warm-ash); }
 
-.pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; align-items: stretch; }
-@media (max-width: 767px) { .pricing-grid { grid-template-columns: 1fr; } }
-.pricing-card {
-  background: var(--color-dark-cocoa); border: 1px solid var(--color-signal-red); border-radius: var(--radius-card);
-  padding: 2rem; display: flex; flex-direction: column; gap: 1.5rem;
+.problem-card__svg {
+  width: 100%;
+  max-width: 340px;
+  color: var(--accent-bar);
 }
-.pricing-card--featured { border-color: var(--color-flare-orange); box-shadow: 0 0 0 1px var(--color-flare-orange); }
-.pricing-card__name { font-size: var(--text-heading-sm); font-weight: 700; color: var(--color-linen); }
-.pricing-card__price { font-size: var(--text-display); font-weight: 700; color: var(--color-linen); letter-spacing: -2.58px; line-height: 1; }
-.pricing-card__price span { font-size: var(--text-body); font-weight: 400; color: var(--color-warm-ash); }
-.pricing-card__features { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; flex: 1; }
-.pricing-card__features li { font-size: var(--text-body); color: var(--color-linen); opacity: 0.8; display: flex; align-items: center; gap: 0.5rem; }
-.pricing-card__features li::before { content: '✓'; color: var(--color-flare-orange); font-weight: 700; }
 
-.faq { display: flex; flex-direction: column; gap: 1rem; }
-.faq__item { background: var(--color-dark-cocoa); border: 1px solid var(--color-signal-red); border-radius: var(--radius-card); padding: 1.25rem 1.5rem; }
-.faq__item summary { font-weight: 500; color: var(--color-linen); cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
-.faq__item summary::-webkit-details-marker { display: none; }
-.faq__item summary::after { content: '+'; color: var(--color-flare-orange); font-size: 1.25rem; }
-.faq__item[open] summary::after { content: '−'; }
-.faq__item p { margin-top: 1rem; color: var(--color-linen); opacity: 0.8; line-height: 1.6; }
-
-.final-cta { text-align: center; }
-.final-cta__headline { font-size: var(--text-heading); font-weight: 700; color: var(--color-linen); letter-spacing: -1.92px; margin-bottom: 1rem; }
-.final-cta__sub { font-size: var(--text-body); color: var(--color-linen); opacity: 0.7; margin-bottom: 2rem; max-width: 500px; margin-left: auto; margin-right: auto; }
-.final-cta__btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
-
-.footer { background: var(--bg-dark); padding: 4rem 0 2rem; }
-.footer__inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
-.footer__copy { font-size: var(--text-caption); color: var(--color-warm-ash); }
-.footer__social { display: flex; gap: 0.5rem; }
-.footer__social-btn {
-  width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
-  border: 1px solid var(--color-flare-orange); border-radius: var(--radius-button);
-  color: var(--color-flare-orange);
+.problem-card__content {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
-.footer__social-btn svg { width: 16px; height: 16px; fill: currentColor; }
 
-.input-group { display: flex; flex-direction: column; gap: 0.5rem; }
-.input-group__label { font-size: var(--text-caption); font-weight: 500; color: var(--text-primary); }
-.input-group__input {
-  padding: 10px 12px; border: 1px solid var(--border-input); border-radius: var(--radius-input);
-  background: transparent; color: var(--text-primary); font-size: var(--text-body);
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+.problem-card__title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.8px;
 }
-.input-group__input:focus { outline: none; box-shadow: 0 0 0 2px var(--color-flare-orange); border-color: var(--color-flare-orange); }
-.input-group__helper { font-size: var(--text-caption); color: var(--text-muted); }
-.input-group__error { font-size: var(--text-caption); color: var(--color-text-error); }
+
+.problem-card__text {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-break-secondary);
+}
+
+.quotes-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.quote-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  background: var(--bg-break-card);
+  color: var(--text-break-primary);
+  border: 1px solid var(--border-break);
+  border-radius: var(--radius-md);
+}
+
+.quote-card__text {
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.quote-card__author {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.quote-card__monogram {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-break);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: var(--font-fabrikatmono);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-break-accent);
+}
+
+.quote-card__meta {
+  min-width: 0;
+}
+
+.quote-card__name {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.quote-card__role {
+  font-size: 0.875rem;
+  color: var(--text-break-secondary);
+}
+
+/* How It Works: Stacked Step Rows */
+.steps-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.step-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  padding-block: var(--space-8);
+  border-bottom: 1px solid var(--border-subtle);
+  align-items: start;
+}
+
+.step-row__head {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+}
+
+.step-row__num {
+  font-family: var(--font-fabrikatmono);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-accent);
+  flex-shrink: 0;
+}
+
+.step-row__title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.8px;
+}
+
+.step-row__detail {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.step-row__body {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.step-row__spec {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-fabrikatmono);
+  font-size: 0.875rem;
+  color: var(--text-accent);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Pricing */
+.pricing-top {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-6);
+  margin-bottom: var(--space-10);
+}
+
+.billing-tabs {
+  display: inline-flex;
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-pill-track);
+  gap: var(--space-1);
+}
+
+.billing-tab {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.billing-tab[aria-selected="true"] {
+  background: var(--bg-pill-active);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+}
+
+.pricing-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: stretch;
+}
+
+.price-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: var(--space-8);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.price-card--featured {
+  border-color: var(--border-accent);
+}
+
+.price-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.price-card__name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.price-card__badge {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-accent);
+  font-family: var(--font-fabrikatmono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  color: var(--text-accent);
+}
+
+.price-card__amount {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.price-card__num {
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -1.6px;
+}
+
+.price-card__unit {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.price-card__desc {
+  margin-top: var(--space-3);
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+
+.price-card__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.price-card__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: 0.9375rem;
+}
+
+.price-card__check {
+  color: var(--text-accent);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.price-card__cta {
+  width: 100%;
+}
+
+/* FAQ Accordion */
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 820px;
+}
+
+.faq-item {
+  background: var(--bg-break-card);
+  color: var(--text-break-primary);
+  border: 1px solid var(--border-break);
+  border-radius: var(--radius-md);
+}
+
+.faq-item__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 56px;
+  padding: var(--space-4) var(--space-6);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq-item__summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item__icon {
+  flex-shrink: 0;
+  color: var(--text-break-accent);
+  transition: transform var(--duration-normal) var(--ease-out);
+}
+
+.faq-item[open] .faq-item__icon {
+  transform: rotate(180deg);
+}
+
+.faq-item__body {
+  padding: 0 var(--space-6) var(--space-5);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-break-secondary);
+}
+
+/* Final CTA */
+.cta-band {
+  text-align: center;
+}
+
+.cta-band__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+  max-width: 680px;
+  margin-inline: auto;
+}
+
+.cta-band__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+/* Footer */
+.site-footer {
+  padding-block: var(--space-16);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.site-footer__top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  justify-content: space-between;
+}
+
+.site-footer__brand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 340px;
+}
+
+.site-footer__tagline {
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-6);
+}
+
+.site-footer__link {
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.site-footer__bottom {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.site-footer__copy {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.social-links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.social-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--text-accent);
+  color: var(--text-accent);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.social-btn:active {
+  transform: scale(0.98);
+}
+
+/* Reveal motion */
+.js-ready .reveal {
+  opacity: 0;
+  transform: translateY(12px) scale(0.97);
+  transition: opacity var(--duration-normal) var(--ease-out), transform var(--duration-normal) var(--ease-out);
+}
+
+.js-ready .reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Responsive Breakpoints (must follow base rules) */
+@media (min-width: 768px) {
+  .container {
+    padding-inline: var(--space-8);
+  }
+
+  .nav-desktop {
+    display: flex;
+  }
+
+  .header-cta {
+    display: inline-flex;
+  }
+
+  #menu-toggle {
+    display: none;
+  }
+
+  .mobile-nav {
+    display: none !important;
+  }
+
+  .hero {
+    padding-top: var(--space-12);
+    padding-bottom: var(--space-16);
+  }
+
+  .hero__spectrum {
+    gap: var(--space-2);
+    margin-top: var(--space-12);
+  }
+
+  .spectrum-bar {
+    height: 200px;
+  }
+
+  .logos__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .features-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .problem-card {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: var(--space-10);
+  }
+
+  .quotes-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .step-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: var(--space-8);
+  }
+
+  .pricing-top {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .pricing-top .section-header {
+    margin-bottom: 0;
+  }
+
+  .pricing-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .site-footer__top {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .site-footer__bottom {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-desktop__link:hover,
+  .site-footer__link:hover {
+    opacity: 0.72;
+  }
+
+  .btn:hover,
+  .icon-btn:hover,
+  .social-btn:hover,
+  .feature-card:hover {
+    transform: translateY(-2px);
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .nav { backdrop-filter: none; background: var(--bg-dark); }
+  html {
+    scroll-behavior: auto;
+  }
+
+  .js-ready .reveal {
+    transform: none;
+    transition: opacity 200ms linear;
+  }
+
+  .btn,
+  .icon-btn,
+  .social-btn,
+  .feature-card,
+  .faq-item__icon,
+  .billing-tab,
+  .nav-desktop__link {
+    transition: opacity 200ms linear;
+  }
+
+  .btn:hover,
+  .icon-btn:hover,
+  .social-btn:hover,
+  .feature-card:hover,
+  .btn:active,
+  .icon-btn:active,
+  .social-btn:active {
+    transform: none;
+  }
 }
 </style>
-<style id="pd-icon-fix">.material-symbols-rounded{font-family:'Material Symbols Rounded'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
+<style id="pd-icon-fix">.material-symbols-outlined{font-family:'Material Symbols Outlined'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 
-<nav class="nav">
-  <div class="container nav__inner">
-    <a href="#" class="nav__logo">VANTA</a>
-    <ul class="nav__links" id="nav-links">
-      <li><a href="#features" class="nav__link">Features</a></li>
-      <li><a href="#how" class="nav__link">How it works</a></li>
-      <li><a href="#pricing" class="nav__link">Pricing</a></li>
-      <li><a href="#faq" class="nav__link">FAQ</a></li>
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="#top" aria-label="Caldera home">
+      <svg class="brand__mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="2" y="8" width="4" height="12" rx="1" fill="currentColor" opacity="0.45"/>
+        <rect x="10" y="3" width="4" height="18" rx="1" fill="currentColor"/>
+        <rect x="18" y="6" width="4" height="15" rx="1" fill="currentColor" opacity="0.72"/>
+      </svg>
+      <span>Caldera</span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="Primary navigation">
+      <a class="nav-desktop__link" href="#features">Features</a>
+      <a class="nav-desktop__link" href="#workflow">Architecture</a>
+      <a class="nav-desktop__link" href="#pricing">Pricing</a>
+      <a class="nav-desktop__link" href="#faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="btn btn--primary header-cta" href="#cta">Start free</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <button id="menu-toggle" class="icon-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+        <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+      </button>
+    </div>
+  </div>
+
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+    <ul class="mobile-nav__list">
+      <li><a class="mobile-nav__link" href="#features">Features</a></li>
+      <li><a class="mobile-nav__link" href="#workflow">Architecture</a></li>
+      <li><a class="mobile-nav__link" href="#pricing">Pricing</a></li>
+      <li><a class="mobile-nav__link" href="#faq">FAQ</a></li>
     </ul>
-    <div style="display:flex;align-items:center;gap:0.5rem;">
-      <div class="nav__social">
-        <a href="#" class="nav__social-btn" aria-label="X"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
-        <a href="#" class="nav__social-btn" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
-      </div>
-      <button id="theme-toggle" type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch to dark mode">
-        <span class="material-symbols-rounded">dark_mode</span>
-      </button>
-      <button class="nav__toggle" id="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
-        <span class="material-symbols-rounded">menu</span>
-      </button>
-    </div>
-  </div>
-</nav>
+    <a class="btn btn--primary mobile-nav__cta" href="#cta">Start free</a>
+  </nav>
+</header>
 
-<section class="hero">
-  <div class="container">
-    <div class="hero__eyebrow">Infrastructure for builders</div>
-    <h1 class="hero__headline">Ship faster with infrastructure that scales with you</h1>
-    <p class="hero__sub">Vanta gives engineering teams a single platform to deploy, observe, and scale services without the operational overhead.</p>
-    <div class="hero__ctas">
-      <button class="btn btn--filled">Start building</button>
-      <button class="btn btn--ghost">View docs</button>
-    </div>
-    <div class="hero__bars">
-      <div class="hero__bar" style="opacity:0.3;height:120px;"></div>
-      <div class="hero__bar" style="opacity:0.4;height:160px;"></div>
-      <div class="hero__bar" style="opacity:0.5;height:200px;"></div>
-      <div class="hero__bar" style="opacity:0.7;height:240px;"></div>
-      <div class="hero__bar" style="opacity:0.85;height:240px;"></div>
-      <div class="hero__bar" style="opacity:1;height:240px;"></div>
-      <div class="hero__bar" style="opacity:0.85;height:240px;"></div>
-      <div class="hero__bar" style="opacity:0.7;height:240px;"></div>
-      <div class="hero__bar" style="opacity:0.5;height:200px;"></div>
-      <div class="hero__bar" style="opacity:0.4;height:160px;"></div>
-      <div class="hero__bar" style="opacity:0.3;height:120px;"></div>
-      <div class="hero__bar" style="opacity:0.2;height:80px;"></div>
-    </div>
-  </div>
-</section>
-
-<section class="section section--dark">
-  <div class="container">
-    <p class="investor-eyebrow">Trusted by leading investors and builders</p>
-    <div class="investor-grid">
-      <span class="investor-grid__logo">MERIDIAN</span>
-      <span class="investor-grid__logo">AETHER</span>
-      <span class="investor-grid__logo">NOVA</span>
-      <span class="investor-grid__logo">PULSE</span>
-      <span class="investor-grid__logo">FORGE</span>
-      <span class="investor-grid__logo">ORBIT</span>
-      <span class="investor-grid__logo">DRIFT</span>
-      <span class="investor-grid__logo">LYNX</span>
-    </div>
-  </div>
-</section>
-
-<section class="section section--peach" id="features">
-  <div class="container">
-    <div class="section-header">
-      <div class="section-header__tag">Features</div>
-      <h2 class="section-header__heading">Everything your team needs to ship with confidence</h2>
-    </div>
-    <div class="features-grid">
-      <div class="feature-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span class="feature-card__number">01</span>
-          <span class="material-symbols-rounded feature-card__icon">rocket_launch</span>
+<main id="main">
+  <section id="top" class="hero">
+    <div class="container">
+      <div class="hero__stack">
+        <h1 class="hero__title">Thermal speed for event pipelines</h1>
+        <p class="hero__sub">Route, transform, and replay high-throughput telemetry streams across regions with deterministic sub-second latency.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="#pricing">Start deploying</a>
+          <a class="btn btn--ghost" href="#workflow">Read architecture</a>
         </div>
-        <h3 class="feature-card__title">Instant deploys</h3>
-        <p class="feature-card__body">Push to main and your service is live in seconds. No pipelines to configure, no YAML to maintain.</p>
       </div>
-      <div class="feature-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span class="feature-card__number">02</span>
-          <span class="material-symbols-rounded feature-card__icon">monitoring</span>
-        </div>
-        <h3 class="feature-card__title">Built-in observability</h3>
-        <p class="feature-card__body">Logs, metrics, and traces in one place. Find the root cause before your users notice.</p>
-      </div>
-      <div class="feature-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span class="feature-card__number">03</span>
-          <span class="material-symbols-rounded feature-card__icon">auto_fix_high</span>
-        </div>
-        <h3 class="feature-card__title">Auto-scaling</h3>
-        <p class="feature-card__body">Handle traffic spikes without manual intervention. Scale to zero when idle and save on compute.</p>
-      </div>
-    </div>
-  </div>
-</section>
 
-<section class="section section--dark" id="how">
-  <div class="container">
-    <div class="section-header">
-      <div class="section-header__tag">How it works</div>
-      <h2 class="section-header__heading">From code to production in three steps</h2>
-    </div>
-    <div class="steps">
-      <div class="step-card">
-        <span class="step-card__num">01</span>
-        <h3 class="step-card__title">Connect your repo</h3>
-        <p class="step-card__body">Link your GitHub or GitLab repository. Vanta detects your framework and configures the build automatically.</p>
-      </div>
-      <div class="step-card">
-        <span class="step-card__num">02</span>
-        <h3 class="step-card__title">Deploy with one click</h3>
-        <p class="step-card__body">Every push triggers a build. Preview deployments for every branch so you can test before merging.</p>
-      </div>
-      <div class="step-card">
-        <span class="step-card__num">03</span>
-        <h3 class="step-card__title">Monitor and scale</h3>
-        <p class="step-card__body">Watch real-time metrics and let Vanta handle scaling. Set alerts and get notified before issues escalate.</p>
+      <div class="hero__spectrum" aria-hidden="true">
+        <div class="spectrum-bar spectrum-bar--1"></div>
+        <div class="spectrum-bar spectrum-bar--2"></div>
+        <div class="spectrum-bar spectrum-bar--3"></div>
+        <div class="spectrum-bar spectrum-bar--4"></div>
+        <div class="spectrum-bar spectrum-bar--5"></div>
+        <div class="spectrum-bar spectrum-bar--6"></div>
+        <div class="spectrum-bar spectrum-bar--7"></div>
+        <div class="spectrum-bar spectrum-bar--8"></div>
+        <div class="spectrum-bar spectrum-bar--9"></div>
+        <div class="spectrum-bar spectrum-bar--10"></div>
+        <div class="spectrum-bar spectrum-bar--11"></div>
+        <div class="spectrum-bar spectrum-bar--12"></div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="section section--peach">
-  <div class="container">
-    <div class="section-header">
-      <div class="section-header__tag">The problem</div>
-      <h2 class="section-header__heading">Infrastructure should not slow you down</h2>
+  <section class="logos" aria-labelledby="logos-heading">
+    <div class="container">
+      <h2 id="logos-heading" class="logos__eyebrow">Trusted by leading infrastructure teams and builders</h2>
+      <ul class="logos__grid">
+        <li class="logo-item">BOREAL LABS</li>
+        <li class="logo-item">KESTREL CLOUD</li>
+        <li class="logo-item">FERRITE DATA</li>
+        <li class="logo-item">REDWOOD GRID</li>
+        <li class="logo-item">STRATA COMPUTE</li>
+        <li class="logo-item">NORTHSTAR IO</li>
+        <li class="logo-item">HALCYON SYS</li>
+        <li class="logo-item">FOUNDRY CORE</li>
+      </ul>
     </div>
-    <div class="problem-card">
-      <div class="problem-card__visual">
-        <span class="material-symbols-rounded" style="font-size:48px;color:var(--color-signal-red);">warning</span>
-      </div>
-      <p class="problem-card__text">Most teams spend more time managing infrastructure than building product. Kubernetes clusters, CI pipelines, monitoring dashboards, and scaling scripts eat weeks of engineering time. Vanta removes that burden so your team can focus on what matters.</p>
-    </div>
-  </div>
-</section>
+  </section>
 
-<section class="section section--dark">
-  <div class="container">
-    <div class="section-header">
-      <div class="section-header__tag">Testimonials</div>
-      <h2 class="section-header__heading">Teams that ship with Vanta</h2>
-    </div>
-    <div class="testimonials-grid">
-      <div class="testimonial-card">
-        <p class="testimonial-card__quote">"We cut our deploy time from 40 minutes to under 2. The team actually enjoys shipping now."</p>
-        <div class="testimonial-card__attr">
-          <div class="testimonial-card__avatar">MR</div>
-          <div>
-            <div class="testimonial-card__name">Maya Reyes</div>
-            <div class="testimonial-card__role">VP Engineering, Meridian</div>
+  <section id="features" class="section" aria-labelledby="features-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow"><span class="eyebrow__box" aria-hidden="true"></span>Core engine</span>
+        <h2 id="features-heading" class="section-title">Built for burst workloads</h2>
+        <p class="section-sub">Three isolated primitives keep ingestion steady even when downstream warehouses stall or traffic spikes tenfold.</p>
+      </div>
+
+      <div class="features-grid">
+        <article class="feature-card reveal">
+          <div class="feature-card__top">
+            <span class="feature-card__index tabular">01</span>
+            <span class="material-symbols-outlined feature-card__icon" aria-hidden="true">bolt</span>
           </div>
-        </div>
-      </div>
-      <div class="testimonial-card">
-        <p class="testimonial-card__quote">"Observability used to mean three different tools. Now it is one dashboard and zero surprises."</p>
-        <div class="testimonial-card__attr">
-          <div class="testimonial-card__avatar">DK</div>
-          <div>
-            <div class="testimonial-card__name">David Kim</div>
-            <div class="testimonial-card__role">Staff Engineer, Aether</div>
+          <h3 class="feature-card__title">Zero-cold routing</h3>
+          <p class="feature-card__body">Pre-warmed edge collectors accept structured events in under 12ms with automatic schema validation at ingest.</p>
+        </article>
+
+        <article class="feature-card reveal">
+          <div class="feature-card__top">
+            <span class="feature-card__index tabular">02</span>
+            <span class="material-symbols-outlined feature-card__icon" aria-hidden="true">hub</span>
           </div>
+          <h3 class="feature-card__title">Regional state mesh</h3>
+          <p class="feature-card__body">Pin partitions to legal jurisdictions while streaming aggregated metrics across continents without duplicate writes.</p>
+        </article>
+
+        <article class="feature-card reveal">
+          <div class="feature-card__top">
+            <span class="feature-card__index tabular">03</span>
+            <span class="material-symbols-outlined feature-card__icon" aria-hidden="true">shield</span>
+          </div>
+          <h3 class="feature-card__title">Deterministic replay</h3>
+          <p class="feature-card__body">Rewind immutable append logs to any timestamp offset and re-run transformations against isolated staging sinks.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--break" aria-labelledby="proof-heading">
+    <div class="container">
+      <article class="problem-card reveal">
+        <div class="problem-card__visual">
+          <svg class="problem-card__svg" viewBox="0 0 340 200" fill="none" role="img" aria-label="Diagram of three ingest collectors feeding a single deterministic router">
+            <rect x="12" y="20" width="84" height="40" rx="4" stroke="currentColor" stroke-width="1.25"/>
+            <rect x="12" y="80" width="84" height="40" rx="4" stroke="currentColor" stroke-width="1.25"/>
+            <rect x="12" y="140" width="84" height="40" rx="4" stroke="currentColor" stroke-width="1.25"/>
+            <path d="M96 40H148V100H188M96 100H188M96 160H148V100" stroke="currentColor" stroke-width="1.25"/>
+            <rect x="188" y="64" width="140" height="72" rx="4" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="208" y1="90" x2="308" y2="90" stroke="currentColor" stroke-width="1.25" opacity="0.65"/>
+            <line x1="208" y1="110" x2="276" y2="110" stroke="currentColor" stroke-width="1.25" opacity="0.65"/>
+          </svg>
+        </div>
+        <div class="problem-card__content">
+          <span class="eyebrow"><span class="eyebrow__box" aria-hidden="true"></span>Why brokers stall</span>
+          <h2 id="proof-heading" class="problem-card__title">Eliminate retry storms before they page on-call</h2>
+          <p class="problem-card__text">Traditional queues couple consumer lag directly to producer memory. Caldera isolates backpressure in NVMe ring buffers so slow sinks never drop live telemetry.</p>
+        </div>
+      </article>
+
+      <div class="quotes-grid">
+        <figure class="quote-card reveal">
+          <blockquote class="quote-card__text">&ldquo;We cut regional log pipeline spend by 42% in the first month while holding p99 delivery under 180ms.&rdquo;</blockquote>
+          <figcaption class="quote-card__author">
+            <span class="quote-card__monogram" aria-hidden="true">PN</span>
+            <div class="quote-card__meta">
+              <div class="quote-card__name">Priya Nair</div>
+              <div class="quote-card__role">VP Engineering, Boreal Labs</div>
+            </div>
+          </figcaption>
+        </figure>
+
+        <figure class="quote-card reveal">
+          <blockquote class="quote-card__text">&ldquo;Replaying 14 billion billing events after a schema fix took 22 minutes instead of a weekend backfill.&rdquo;</blockquote>
+          <figcaption class="quote-card__author">
+            <span class="quote-card__monogram" aria-hidden="true">ML</span>
+            <div class="quote-card__meta">
+              <div class="quote-card__name">Marcus Lindqvist</div>
+              <div class="quote-card__role">Principal Architect, Kestrel Cloud</div>
+            </div>
+          </figcaption>
+        </figure>
+
+        <figure class="quote-card reveal">
+          <blockquote class="quote-card__text">&ldquo;Caldera replaced three brittle Kafka clusters with one declarative manifest our platform team audits in Git.&rdquo;</blockquote>
+          <figcaption class="quote-card__author">
+            <span class="quote-card__monogram" aria-hidden="true">HC</span>
+            <div class="quote-card__meta">
+              <div class="quote-card__name">Hannah Cho</div>
+              <div class="quote-card__role">Head of Platform, Ferrite Data</div>
+            </div>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="workflow" class="section" aria-labelledby="workflow-heading">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow"><span class="eyebrow__box" aria-hidden="true"></span>Workflow</span>
+        <h2 id="workflow-heading" class="section-title">Three steps to deterministic streams</h2>
+        <p class="section-sub">Deploy a single typed configuration and let regional workers handle partitioning, compaction, and sink retries.</p>
+      </div>
+
+      <ol class="steps-list">
+        <li class="step-row reveal">
+          <div class="step-row__head">
+            <span class="step-row__num tabular">01</span>
+            <h3 class="step-row__title">Declare source contracts</h3>
+          </div>
+          <div class="step-row__detail">
+            <p class="step-row__body">Point HTTP, gRPC, or OpenTelemetry exporters at your regional endpoint. Invalid payloads route to a dead-letter bucket with field-level diagnostics.</p>
+            <code class="step-row__spec tabular">caldera init stream.toml --region eu-central</code>
+          </div>
+        </li>
+
+        <li class="step-row reveal">
+          <div class="step-row__head">
+            <span class="step-row__num tabular">02</span>
+            <h3 class="step-row__title">Compile inline transforms</h3>
+          </div>
+          <div class="step-row__detail">
+            <p class="step-row__body">Redactions, PII hashing, and windowed rollups compile to WebAssembly filters running directly inside each partition worker.</p>
+            <code class="step-row__spec tabular">wasm_filter_budget: 0.4ms p99</code>
+          </div>
+        </li>
+
+        <li class="step-row reveal">
+          <div class="step-row__head">
+            <span class="step-row__num tabular">03</span>
+            <h3 class="step-row__title">Fan out to verified sinks</h3>
+          </div>
+          <div class="step-row__detail">
+            <p class="step-row__body">Stream Parquet batches to object storage while forwarding hot operational alerts to downstream webhooks with exact-once checkpoints.</p>
+            <code class="step-row__spec tabular">checkpoint_interval: 250ms | zero_loss</code>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="pricing" class="section" aria-labelledby="pricing-heading">
+    <div class="container">
+      <div class="pricing-top">
+        <div class="section-header">
+          <h2 id="pricing-heading" class="section-title">Predictable capacity pricing</h2>
+          <p class="section-sub">Pay per provisioned throughput shard with zero egress surcharges between regional replicas.</p>
+        </div>
+
+        <div class="billing-tabs" role="tablist" aria-label="Billing interval">
+          <button id="tab-monthly" class="billing-tab" type="button" role="tab" aria-selected="true" data-billing="monthly">Monthly</button>
+          <button id="tab-annual" class="billing-tab" type="button" role="tab" aria-selected="false" data-billing="annual">Annual (Save 20%)</button>
+        </div>
+      </div>
+
+      <div class="pricing-grid">
+        <article class="price-card reveal">
+          <div>
+            <div class="price-card__head">
+              <h3 class="price-card__name">Starter</h3>
+            </div>
+            <div class="price-card__amount">
+              <span class="price-card__num tabular" data-price-monthly="$0" data-price-annual="$0">$0</span>
+              <span class="price-card__unit">/ month</span>
+            </div>
+            <p class="price-card__desc">For prototypes, staging pipelines, and single-region verification.</p>
+          </div>
+          <ul class="price-card__list">
+            <li class="price-card__item"><span class="material-symbols-outlined price-card__check" aria-hidden="true">check</span><span class="tabular">50 GB monthly ingest</span></li>
+            <li class="price-card__item"><span class="material-symbols-outlined price-card__check" aria-hidden="true">check</span><span class="tabular">7-day replay retention</span></li>
+            <li class="price-card__item"><span class="material-symbols-outlined price-card__check" aria-hidden="true">check</span><span>2 destination sinks</span></li>
+          </ul>
+          <a class="btn btn--ghost price-card__cta" href="#cta">Select Starter</a>
+        </article>
+
+        <article class="price-card price-card--featured reveal">
+          <div>
+            <div class="price-card__head">
+              <h3 class="price-card__name">Growth</h3>
+              <span class="price-card__badge">Recommended</span>
+            </div>
+            <div class="price-card__amount">
+              <span class="price-card__num tabular" data-price-monthly="$290" data-price-annual="$232">$290</span>
+              <span class="price-card__unit">/ month</span>
+            </div>
+            <p class="price-card__desc">For production engineering teams running multi-region streams.</p>
+          </div>
+          <ul class="price-card__list">
+            <li class="price-card__item"><span class="material-symbols-outlined price-card__check" aria-hidden="true">check</span><span class="tabular">5 TB monthly ingest</span></li>
+            <li class="price-card__item"><span class="material-symbols-outlined price-card__check" aria-hidden="true">check</span><span class="tabular">30-day replay retention</span></li>
+            <li class="price-card__item"><span class="material-symbols-outlined price-card__check" aria-hidden="true">check</span><span>Unlimited sinks &amp; Wasm filters</span></li>
+          </ul>
+          <a class="btn btn--primary price-card__cta" href="#cta">Start free</a>
+        </article>
+
+        <article class="price-card reveal">
+          <div>
+            <div class="price-card__head">
+              <h3 class="price-card__name">Enterprise</h3>
+            </div>
+            <div class="price-card__amount">
+              <span class="price-card__num tabular" data-price-monthly="$1,400" data-price-annual="$1,120">$1,400</span>
+              <span class="price-card__unit">/ month</span>
+            </div>
+            <p class="price-card__desc">Dedicated single-tenant shards with custom SLA guarantees.</p>
+          </div>
+          <ul class="price-card__list">
+            <li class="price-card__item"><span class="material-symbols-outlined price-card__check" aria-hidden="true">check</span><span class="tabular">50 TB+ committed ingest</span></li>
+            <li class="price-card__item"><span class="material-symbols-outlined price-card__check" aria-hidden="true">check</span><span class="tabular">365-day immutable archive</span></li>
+            <li class="price-card__item"><span class="material-symbols-outlined price-card__check" aria-hidden="true">check</span><span>PrivateLink &amp; BYOC clusters</span></li>
+          </ul>
+          <a class="btn btn--ghost price-card__cta" href="#cta">Contact sales</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="section section--break" aria-labelledby="faq-heading">
+    <div class="container">
+      <div class="section-header">
+        <h2 id="faq-heading" class="section-title">Common technical questions</h2>
+        <p class="section-sub">Operational details on guarantees, failover behavior, and private deployments.</p>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item" name="faq" open>
+          <summary class="faq-item__summary">
+            <span>How does Caldera guarantee zero message loss during region failover?</span>
+            <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-item__body">Every acknowledged batch is fsynced across three availability zones using Raft consensus before returning HTTP 202 to the producer.</p>
+        </details>
+
+        <details class="faq-item" name="faq">
+          <summary class="faq-item__summary">
+            <span>Can we keep raw customer events inside our own VPC?</span>
+            <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-item__body">Yes. Enterprise clusters deploy data-plane nodes inside your AWS or GCP account via Terraform while our control plane manages upgrades only.</p>
+        </details>
+
+        <details class="faq-item" name="faq">
+          <summary class="faq-item__summary">
+            <span>Which wire protocols and sink formats are supported?</span>
+            <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-item__body">Ingest accepts OTLP, Kafka protocol, HTTP JSON, and gRPC Protobuf. Sinks output Iceberg, Parquet, ClickHouse, Postgres, and signed webhooks.</p>
+        </details>
+
+        <details class="faq-item" name="faq">
+          <summary class="faq-item__summary">
+            <span>What happens if traffic surges past our provisioned tier?</span>
+            <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-item__body">Burst absorption scales automatically up to 4x baseline throughput for 60 minutes without throttling, giving teams time to resize shards.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="cta" class="section cta-band" aria-labelledby="cta-heading">
+    <div class="container">
+      <div class="cta-band__inner">
+        <h2 id="cta-heading" class="section-title">Ship your first stream in five minutes</h2>
+        <p class="section-sub">Provision a regional shard with 50 GB free monthly ingest and full replay access. No credit card required.</p>
+        <div class="cta-band__actions">
+          <a class="btn btn--primary" href="#top">Start deploying</a>
+          <a class="btn btn--ghost" href="#pricing">Compare plans</a>
         </div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
+</main>
 
-<section class="section section--peach" id="pricing">
-  <div class="container">
-    <div class="section-header">
-      <div class="section-header__tag">Pricing</div>
-      <h2 class="section-header__heading">Simple pricing that scales with you</h2>
-    </div>
-    <div class="pricing-grid">
-      <div class="pricing-card">
-        <h3 class="pricing-card__name">Starter</h3>
-        <div class="pricing-card__price">$0<span>/mo</span></div>
-        <ul class="pricing-card__features">
-          <li>3 services</li>
-          <li>100 GB bandwidth</li>
-          <li>Community support</li>
-        </ul>
-        <button class="btn btn--ghost" style="border-color:var(--color-signal-red);color:var(--color-obsidian-ember);">Get started</button>
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__top">
+      <div class="site-footer__brand">
+        <a class="brand" href="#top" aria-label="Caldera home">
+          <svg class="brand__mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2" y="8" width="4" height="12" rx="1" fill="currentColor" opacity="0.45"/>
+            <rect x="10" y="3" width="4" height="18" rx="1" fill="currentColor"/>
+            <rect x="18" y="6" width="4" height="15" rx="1" fill="currentColor" opacity="0.72"/>
+          </svg>
+          <span>Caldera</span>
+        </a>
+        <p class="site-footer__tagline">Deterministic stream routing and replay infrastructure for high-volume engineering teams.</p>
       </div>
-      <div class="pricing-card pricing-card--featured">
-        <h3 class="pricing-card__name">Pro</h3>
-        <div class="pricing-card__price">$49<span>/mo</span></div>
-        <ul class="pricing-card__features">
-          <li>Unlimited services</li>
-          <li>1 TB bandwidth</li>
-          <li>Priority support</li>
-          <li>Custom domains</li>
-        </ul>
-        <button class="btn btn--filled">Start trial</button>
+
+      <nav class="site-footer__links" aria-label="Footer navigation">
+        <a class="site-footer__link" href="#features">Features</a>
+        <a class="site-footer__link" href="#workflow">Architecture</a>
+        <a class="site-footer__link" href="#pricing">Pricing</a>
+        <a class="site-footer__link" href="#faq">FAQ</a>
+      </nav>
+    </div>
+
+    <div class="site-footer__bottom">
+      <p class="site-footer__copy">&copy; 2026 Caldera Systems Inc. All rights reserved.</p>
+      <div class="social-links">
+        <a class="social-btn" href="#top" aria-label="Caldera on X">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+          </svg>
+        </a>
+        <a class="social-btn" href="#top" aria-label="Caldera on LinkedIn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93zM6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37z"/>
+          </svg>
+        </a>
       </div>
-      <div class="pricing-card">
-        <h3 class="pricing-card__name">Enterprise</h3>
-        <div class="pricing-card__price">Custom</div>
-        <ul class="pricing-card__features">
-          <li>Everything in Pro</li>
-          <li>SSO and SAML</li>
-          <li>Dedicated support</li>
-          <li>SLA guarantee</li>
-        </ul>
-        <button class="btn btn--ghost" style="border-color:var(--color-signal-red);color:var(--color-obsidian-ember);">Contact sales</button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section section--dark" id="faq">
-  <div class="container">
-    <div class="section-header">
-      <div class="section-header__tag">FAQ</div>
-      <h2 class="section-header__heading">Questions and answers</h2>
-    </div>
-    <div class="faq">
-      <details class="faq__item">
-        <summary>Can I migrate from another platform?</summary>
-        <p>Yes. Vanta supports importing from most major platforms. Our migration guide walks you through it step by step, and our team can assist with larger migrations.</p>
-      </details>
-      <details class="faq__item">
-        <summary>What frameworks are supported?</summary>
-        <p>Vanta auto-detects Node.js, Python, Go, Rust, and Ruby applications. Static sites and Docker containers are also fully supported.</p>
-      </details>
-      <details class="faq__item">
-        <summary>Is there a free tier?</summary>
-        <p>The Starter plan is free forever with 3 services and 100 GB of bandwidth. No credit card required to get started.</p>
-      </details>
-    </div>
-  </div>
-</section>
-
-<section class="section section--dark final-cta">
-  <div class="container">
-    <h2 class="final-cta__headline">Ready to ship faster?</h2>
-    <p class="final-cta__sub">Join thousands of teams that trust Vanta to power their infrastructure.</p>
-    <div class="final-cta__btns">
-      <button class="btn btn--filled">Start building</button>
-      <button class="btn btn--ghost">Talk to sales</button>
-    </div>
-  </div>
-</section>
-
-<footer class="footer">
-  <div class="container footer__inner">
-    <span class="footer__copy">&copy; 2026 Vanta. All rights reserved.</span>
-    <div class="footer__social">
-      <a href="#" class="footer__social-btn" aria-label="X"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
-      <a href="#" class="footer__social-btn" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
     </div>
   </div>
 </footer>
 
 <script>
-(function() {
+(function(){
   var root = document.documentElement;
-  var stored = localStorage.getItem('theme');
-  var theme = (stored === 'dark' || stored === 'light') ? stored : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  root.setAttribute('data-theme', theme);
+  root.classList.add("js-ready");
 
-  var toggle = document.getElementById('theme-toggle');
-  var icon = toggle.querySelector('.material-symbols-rounded');
-  function updateToggle(t) {
-    toggle.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false');
-    toggle.setAttribute('aria-label', t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
-    icon.textContent = t === 'dark' ? 'light_mode' : 'dark_mode';
+  var themeBtn = document.getElementById("theme-toggle");
+  function syncThemeUI(theme){
+    if(!themeBtn){return;}
+    var isDark = theme === "dark";
+    themeBtn.setAttribute("aria-pressed", isDark ? "true" : "false");
+    themeBtn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+    var icon = themeBtn.querySelector(".material-symbols-outlined");
+    if(icon){
+      icon.textContent = isDark ? "light_mode" : "dark_mode";
+    }
   }
-  updateToggle(theme);
+  syncThemeUI(root.dataset.theme === "dark" ? "dark" : "light");
 
-  toggle.addEventListener('click', function() {
-    var current = root.getAttribute('data-theme');
-    var next = current === 'dark' ? 'light' : 'dark';
-    root.setAttribute('data-theme', next);
-    localStorage.setItem('theme', next);
-    updateToggle(next);
-  });
+  if(themeBtn){
+    themeBtn.addEventListener("click", function(){
+      var next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try{
+        localStorage.setItem("theme", next);
+      }catch(e){}
+      syncThemeUI(next);
+    });
+  }
 
-  var navToggle = document.getElementById('nav-toggle');
-  var navLinks = document.getElementById('nav-links');
-  navToggle.addEventListener('click', function() {
-    var open = navLinks.classList.toggle('open');
-    navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-  });
-  navLinks.querySelectorAll('a').forEach(function(a) {
-    a.addEventListener('click', function() {
-      navLinks.classList.remove('open');
-      navToggle.setAttribute('aria-expanded', 'false');
+  var menuBtn = document.getElementById("menu-toggle");
+  var mobileNav = document.getElementById("mobile-nav");
+  function setMenuOpen(open){
+    if(!menuBtn || !mobileNav){return;}
+    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    var icon = menuBtn.querySelector(".material-symbols-outlined");
+    if(icon){
+      icon.textContent = open ? "close" : "menu";
+    }
+    mobileNav.hidden = !open;
+  }
+
+  if(menuBtn && mobileNav){
+    menuBtn.addEventListener("click", function(){
+      var expanded = menuBtn.getAttribute("aria-expanded") === "true";
+      setMenuOpen(!expanded);
+    });
+
+    mobileNav.addEventListener("click", function(e){
+      if(e.target.closest("a")){
+        setMenuOpen(false);
+      }
+    });
+
+    document.addEventListener("keydown", function(e){
+      if(e.key === "Escape" && menuBtn.getAttribute("aria-expanded") === "true"){
+        setMenuOpen(false);
+        menuBtn.focus();
+      }
+    });
+
+    document.addEventListener("click", function(e){
+      if(menuBtn.getAttribute("aria-expanded") === "true" && !mobileNav.contains(e.target) && !menuBtn.contains(e.target)){
+        setMenuOpen(false);
+      }
+    });
+  }
+
+  var billingTabs = document.querySelectorAll(".billing-tab");
+  var priceNums = document.querySelectorAll("[data-price-monthly]");
+  billingTabs.forEach(function(tab){
+    tab.addEventListener("click", function(){
+      var mode = tab.getAttribute("data-billing");
+      billingTabs.forEach(function(btn){
+        btn.setAttribute("aria-selected", btn === tab ? "true" : "false");
+      });
+      priceNums.forEach(function(el){
+        el.textContent = mode === "annual" ? el.getAttribute("data-price-annual") : el.getAttribute("data-price-monthly");
+      });
     });
   });
-  document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
-      navLinks.classList.remove('open');
-      navToggle.setAttribute('aria-expanded', 'false');
-    }
-  });
+
+  var reveals = document.querySelectorAll(".reveal");
+  if("IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry, idx){
+        if(entry.isIntersecting){
+          entry.target.style.transitionDelay = Math.min(idx * 45, 180) + "ms";
+          entry.target.classList.add("is-visible");
+          io.unobserve(entry.target);
+        }
+      });
+    }, {threshold: 0.12});
+    reveals.forEach(function(el){
+      io.observe(el);
+    });
+  }else{
+    reveals.forEach(function(el){
+      el.classList.add("is-visible");
+    });
+  }
 })();
 </script>
 </body>

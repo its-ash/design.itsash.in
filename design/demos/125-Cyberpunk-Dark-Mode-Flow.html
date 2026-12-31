@@ -1,415 +1,2032 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Flow — Real-Time Data Pipelines</title>
-<meta name="description" content="Flow routes, monitors and optimizes live data streams in real time.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flow | Real-Time Data Pipeline &amp; Stream Analytics</title>
+<script>
+(function () {
+  var stored = null;
+  try { stored = localStorage.getItem("theme"); } catch (e) {}
+  var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  var theme = (stored === "dark" || stored === "light") ? stored : (prefersDark ? "dark" : "light");
+  document.documentElement.dataset.theme = theme;
+  if (theme === "dark") { document.documentElement.classList.add("dark"); }
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap" rel="stylesheet">
 <style>
-:root{--primary:#00c4fa;--secondary:#bd00ff;--bg-primary:#080a12;--bg-secondary:#1a1d26;--text-primary:#ffffff;--text-secondary:#9aa8c7;--text-success:#00ff9d;--text-error:#ff2e63;--border-default:rgba(0,196,250,.28);--border-success:#00ff9d;--border-error:#ff2e63;--glow-primary:0 0 8px #00c4fa;--glow-primary-strong:0 0 8px #00c4fa,0 0 28px rgba(0,196,250,.35);--glow-secondary:0 0 8px #bd00ff;--glow-success:0 0 8px #00ff9d;--glow-error:0 0 8px #ff2e63;--radius-sm:8px;--radius-md:14px;--radius-lg:24px;--shadow-sm:0 2px 10px rgba(0,0,0,.45);--shadow-md:0 10px 30px rgba(0,0,0,.55);--spacing-gap:1.5rem;--transition-fast:150ms;--transition-normal:300ms;--ease-standard:cubic-bezier(.4,0,.2,1);--z-dropdown:1000;--z-modal:1100;--z-toast:1200;--font-base:'Sora',sans-serif;--font-mono:'JetBrains Mono',monospace;--grad-brand:linear-gradient(90deg,var(--primary),var(--secondary));--ring-avatar:linear-gradient(var(--bg-secondary),var(--bg-secondary)) padding-box,var(--grad-brand) border-box;--sheen:inset 0 1px 0 rgba(255,255,255,.03);--ring-focus:0 0 0 3px rgba(0,196,250,.35);--drop:drop-shadow(0 0 16px rgba(0,196,250,.4));--halo:rgba(0,196,250,.08);--trace:rgba(0,196,250,.05);--trace-node:rgba(0,196,250,.07);--bg-header:rgba(8,10,18,.72);--ink-on-neon:#071019}
-html.light{--bg-primary:#eef3fa;--bg-secondary:#ffffff;--text-primary:#0b1220;--text-secondary:#4a5878;--text-success:#00875a;--border-success:#00875a;--bg-header:rgba(238,243,250,.8);--border-default:rgba(0,120,165,.3);--trace:rgba(0,130,185,.08);--trace-node:rgba(0,130,185,.1);--shadow-sm:0 2px 10px rgba(20,40,80,.12);--shadow-md:0 10px 30px rgba(20,40,80,.18);--glow-primary:0 0 8px rgba(0,196,250,.45);--glow-primary-strong:0 0 8px rgba(0,196,250,.55),0 0 24px rgba(0,196,250,.3)}
-*{box-sizing:border-box;margin:0}
-html{scroll-padding-top:84px}
-@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-body{background-color:var(--bg-primary);color:var(--text-primary);font-family:var(--font-base);font-size:clamp(16px,1.1vw,17px);line-height:1.6;overflow-x:hidden;background-image:repeating-linear-gradient(0deg,var(--trace) 0 1px,transparent 1px 48px),repeating-linear-gradient(90deg,var(--trace) 0 1px,transparent 1px 48px),radial-gradient(circle,var(--trace-node) 1px,transparent 1.5px);background-size:auto,auto,48px 48px}
-::selection{background:var(--primary);color:var(--ink-on-neon)}
-::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:var(--bg-primary)}::-webkit-scrollbar-thumb{background:var(--bg-secondary);border-radius:6px;border:2px solid var(--bg-primary)}::-webkit-scrollbar-thumb:hover{background:var(--primary)}
-:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-.material-symbols-rounded{font-variation-settings:'FILL' 1,'wght' 500,'opsz' 24;user-select:none}
-.skip{position:absolute;left:-999px;top:0;background:var(--primary);color:var(--ink-on-neon);padding:.7rem 1.2rem;z-index:var(--z-toast);font-weight:600;text-decoration:none;border-radius:0 0 var(--radius-sm) 0}
-.skip:focus{left:0}
-.wrap{max-width:72rem;margin-inline:auto;padding-inline:clamp(1rem,4vw,2.5rem)}
-.sec{padding-block:clamp(3.2rem,7vw,6rem)}
-/* header */
-.hdr{position:sticky;top:0;z-index:var(--z-dropdown);background:var(--bg-header);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border-default)}
-.hdr__in{display:flex;align-items:center;gap:1.25rem;min-height:64px}
-.logo{display:flex;align-items:center;gap:.5rem;font-weight:800;letter-spacing:.12em;color:var(--text-primary);text-decoration:none;font-size:1.05rem}
-.logo .material-symbols-rounded{color:var(--primary);text-shadow:0 0 8px var(--primary)}
-.nav{display:none}
-@media(min-width:840px){.nav{display:flex;align-items:center;gap:1.5rem;margin-left:auto;margin-right:1.5rem}}
-.nav a{color:var(--text-secondary);text-decoration:none;font-size:.88rem;font-weight:600;transition:color var(--transition-fast) var(--ease-standard),text-shadow var(--transition-fast)}
-.nav a:hover,.nav a:focus-visible{color:var(--primary);text-shadow:0 0 8px var(--primary)}
-.hdr__actions{display:flex;align-items:center;gap:.6rem;margin-left:auto}
-@media(min-width:840px){.hdr__actions{margin-left:0}}
-.icon-btn{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border-radius:var(--radius-sm);border:1px solid var(--border-default);background:transparent;color:var(--text-secondary);cursor:pointer;transition:color var(--transition-fast),border-color var(--transition-fast),box-shadow var(--transition-fast)}
-.icon-btn:hover{color:var(--primary);border-color:var(--primary);box-shadow:var(--glow-primary)}
-/* buttons */
-.btn{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.7rem 1.4rem;border-radius:var(--radius-sm);font:600 .95rem var(--font-base);text-decoration:none;cursor:pointer;transition:box-shadow var(--transition-fast) var(--ease-standard),transform var(--transition-fast),filter var(--transition-fast),border-color var(--transition-fast)}
-.btn--sm{padding:.5rem 1.1rem;font-size:.85rem}
-.btn--primary{background-color:var(--bg-primary);color:#ffffff;border:1px solid var(--primary);box-shadow:var(--glow-primary)}
-.btn--primary{background:var(--primary);color:var(--ink-on-neon)}
-.btn--primary:hover{box-shadow:var(--glow-primary-strong);filter:brightness(1.1)}
-.btn--ghost{background:transparent;color:var(--primary);border:1px solid var(--border-default)}
-.btn--ghost:hover{border-color:var(--primary);box-shadow:var(--glow-primary)}
-.btn:active{transform:scale(.97)}
-/* hero */
-.hero{min-height:90vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;padding-block:4rem}
-.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(620px 320px at 50% 32%,var(--halo),transparent 70%);pointer-events:none}
-.hero__in{display:flex;flex-direction:column;align-items:center;gap:calc(var(--spacing-gap)*.9);position:relative}
-.kicker{font-family:var(--font-mono);font-size:.78rem;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--text-success)}
-h1{font-size:clamp(2.2rem,6.2vw,4rem);line-height:1.1;font-weight:800;max-width:20ch}
-.grad{background:var(--grad-brand);-webkit-background-clip:text;background-clip:text;color:transparent;filter:var(--drop)}
-.sub{color:var(--text-secondary);max-width:56ch;font-size:clamp(1rem,1.3vw,1.12rem)}
-.hero .sub{margin-inline:auto}
-.cta-row{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem;margin-top:.4rem}
-.neon-line{width:min(340px,60%);height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--primary),var(--secondary),transparent);background-size:200% 100%;box-shadow:var(--glow-primary);animation:flow 3.5s linear infinite}
-@keyframes flow{to{background-position:-200% 0}}
-.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(1.5rem,5vw,3.5rem);margin-top:.5rem}
-.stat{font-family:var(--font-mono);font-weight:600;font-size:1.25rem;color:var(--primary)}
-.stat span{display:block;font-family:var(--font-base);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-secondary)}
-/* section heads */
-.sec-head{display:flex;flex-direction:column;align-items:center;gap:.6rem;text-align:center;margin-bottom:calc(var(--spacing-gap)*1.4)}
-h2{font-size:clamp(1.6rem,3.4vw,2.3rem);line-height:1.15;font-weight:700;max-width:24ch}
-h3{font-size:1.08rem;font-weight:700}
-/* grids & cards */
-.grid3{display:flex;flex-wrap:wrap;align-items:stretch;gap:var(--spacing-gap)}
-.grid3>*{flex:1 1 280px}
-.card{display:flex;flex-direction:column;gap:.9rem;background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-md);padding:1.6rem;box-shadow:var(--sheen),var(--shadow-sm);transition:transform var(--transition-normal) var(--ease-standard),border-color var(--transition-normal),box-shadow var(--transition-normal)}
-.card:hover{transform:translateY(-2px);border-color:var(--primary);box-shadow:var(--sheen),var(--glow-primary)}
-.card:focus-within{border-color:var(--primary)}
-.card p{color:var(--text-secondary);font-size:.93rem}
-.chip{display:flex;align-items:center;justify-content:center;width:46px;height:46px;flex:none;border-radius:12px;border:1px solid var(--primary);box-shadow:var(--glow-primary);color:var(--primary)}
-.chip--green{border-color:var(--border-success);box-shadow:var(--glow-success);color:var(--text-success)}
-.chip--purple{border-color:var(--secondary);box-shadow:var(--glow-secondary);color:var(--secondary)}
-.link{display:inline-flex;align-items:center;gap:.25rem;margin-top:auto;color:var(--primary);font-weight:600;font-size:.88rem;text-decoration:none}
-.link:hover{text-decoration:underline;text-shadow:0 0 8px var(--primary)}
-/* steps */
-.steps{position:relative;display:flex;flex-wrap:wrap;align-items:stretch;gap:var(--spacing-gap)}
-.step{flex:1 1 260px;display:flex;flex-direction:column;gap:.75rem;position:relative;z-index:1;background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-md);padding:1.6rem;box-shadow:var(--sheen),var(--shadow-sm)}
-.step p{color:var(--text-secondary);font-size:.93rem}
-.step__num{display:flex;align-items:center;gap:.5rem;font-family:var(--font-mono);font-weight:600;font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:var(--secondary)}
-.step__num .material-symbols-rounded{color:var(--primary);font-size:20px}
-@media(min-width:900px){
-.steps::before{content:"";position:absolute;top:44px;left:8%;right:8%;height:2px;background:linear-gradient(90deg,var(--primary),var(--secondary),var(--primary));box-shadow:var(--glow-primary);opacity:.55}
-.steps::after{content:"";position:absolute;top:40px;width:10px;height:10px;border-radius:50%;background:var(--text-success);box-shadow:var(--glow-success);animation:trace 5s linear infinite}
-@keyframes trace{from{left:8%}to{left:92%}}}
-/* testimonials */
-.stars{display:flex;gap:2px;color:var(--text-success)}
-.who{display:flex;align-items:center;gap:.8rem}
-.avatar{width:48px;height:48px;flex:none;border-radius:50%;border:2px solid transparent;background:var(--ring-avatar);display:flex;align-items:center;justify-content:center;font:600 .8rem var(--font-mono);color:var(--primary)}
-.name{font-weight:600;font-size:.92rem;margin:0}
-.role{color:var(--text-secondary);font-size:.8rem;margin:0}
-/* pricing */
-.pricing-card{gap:.7rem}
-.price{font-family:var(--font-mono);font-weight:600;font-size:2.1rem;line-height:1.1}
-.price span{font-family:var(--font-base);font-size:.82rem;font-weight:400;color:var(--text-secondary)}
-.note{font-size:.85rem;color:var(--text-secondary);margin:-.3rem 0 .4rem}
-.feat{list-style:none;padding:0;display:flex;flex-direction:column;gap:.55rem;font-size:.9rem;margin-bottom:1rem}
-.feat li{display:flex;align-items:flex-start;gap:.5rem;color:var(--text-secondary)}
-.feat .material-symbols-rounded{color:var(--text-success);font-size:18px;flex:none}
-.pricing-card--featured{position:relative;background-color:var(--bg-primary);color:#ffffff;border:1px solid var(--primary);box-shadow:var(--glow-primary-strong),var(--shadow-md)}
-.badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-family:var(--font-mono);font-size:.68rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;background:var(--primary);color:var(--ink-on-neon);padding:.28rem .7rem;border-radius:999px;box-shadow:var(--glow-primary)}
-/* faq */
-.faq{max-width:46rem;margin-inline:auto;display:flex;flex-direction:column;gap:.9rem}
-details{background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-md);box-shadow:var(--sheen),var(--shadow-sm);transition:border-color var(--transition-normal),box-shadow var(--transition-normal)}
-details[open]{border-color:var(--primary);box-shadow:var(--glow-primary)}
-summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;cursor:pointer;padding:1.05rem 1.3rem;font-weight:600;font-size:.98rem;list-style:none;min-height:44px}
-summary::-webkit-details-marker{display:none}
-summary .material-symbols-rounded{color:var(--primary);transition:transform var(--transition-normal) var(--ease-standard)}
-details[open] summary .material-symbols-rounded{transform:rotate(180deg)}
-details>p{padding:0 1.3rem 1.2rem;color:var(--text-secondary);font-size:.93rem}
-/* cta band */
-.cta-panel{background-color:var(--bg-primary);color:#ffffff;border:1px solid var(--primary);box-shadow:0 0 8px var(--primary);border-radius:var(--radius-lg);padding:clamp(2rem,6vw,3.6rem);display:flex;flex-direction:column;align-items:center;gap:var(--spacing-gap);text-align:center}
-.cta-form{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem;width:min(34rem,100%)}
-.field{flex:1 1 230px;display:flex;flex-direction:column;gap:.4rem;text-align:left}
-.field label{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-secondary)}
-.field input{min-height:44px;width:100%;background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-sm);color:var(--text-primary);padding:.6rem .9rem;font:inherit;transition:border-color var(--transition-fast),box-shadow var(--transition-fast)}
-.field input:focus{outline:none;border-color:var(--primary);box-shadow:var(--ring-focus)}
-.field__error{display:none;align-items:center;gap:.3rem;color:var(--text-error);font-size:.78rem}
-.field--error input{border-color:var(--border-error);box-shadow:var(--glow-error)}
-.field--error .field__error{display:flex}
-/* toast */
-.toast{position:fixed;top:1rem;right:1rem;z-index:var(--z-toast);display:none;align-items:center;gap:.6rem;max-width:22rem;background:var(--bg-secondary);border:1px solid var(--border-success);border-radius:var(--radius-md);box-shadow:var(--glow-success),var(--shadow-md);padding:.7rem .8rem;font-size:.88rem}
-.toast.is-on{display:flex}
-.toast>.material-symbols-rounded{color:var(--text-success)}
-.toast span.msg{flex:1}
-/* footer */
-footer{border-top:1px solid var(--border-default);padding:3rem 0 1.4rem;margin-top:2rem}
-.f-grid{display:flex;flex-wrap:wrap;align-items:flex-start;gap:2rem}
-.f-brand{flex:1 1 250px;display:flex;flex-direction:column;gap:.8rem}
-.f-blurb{color:var(--text-secondary);font-size:.88rem;max-width:34ch}
-.f-col{flex:1 1 140px;display:flex;flex-direction:column;gap:.6rem}
-.f-col h3{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--text-secondary)}
-.f-col a,.f-bottom a{color:var(--text-secondary);text-decoration:none;font-size:.88rem;transition:color var(--transition-fast)}
-.f-col a:hover,.f-bottom a:hover{color:var(--primary);text-shadow:0 0 8px var(--primary);text-decoration:underline}
-.socials{display:flex;gap:.7rem}
-.socials a{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--border-default);border-radius:var(--radius-sm);color:var(--text-secondary);transition:color var(--transition-fast),border-color var(--transition-fast),box-shadow var(--transition-fast)}
-.socials a:hover{color:var(--primary);border-color:var(--primary);box-shadow:var(--glow-primary)}
-.f-bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.8rem;border-top:1px solid var(--border-default);margin-top:2rem;padding-top:1.2rem;font-size:.78rem;color:var(--text-secondary)}
-/* reveal */
-.js .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s var(--ease-standard),transform .6s var(--ease-standard)}
-.js .reveal.is-visible{opacity:1;transform:none}
-.js .grid3 .reveal:nth-child(2){transition-delay:.12s}
-.js .grid3 .reveal:nth-child(3){transition-delay:.24s}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}.js .reveal{opacity:1;transform:none}}
+@layer tokens, base, layout, components, utilities;
+
+@layer tokens {
+  :root {
+    color-scheme: light;
+    --primary: #0066a6;
+    --on-primary: #f5faff;
+    --secondary: #6d1cb8;
+    --bg-primary: #f2f5fb;
+    --bg-secondary: #fafcff;
+    --bg-muted: #e6ecf7;
+    --bg-header: rgba(242, 245, 251, 0.86);
+    --bg-backdrop: rgba(11, 16, 32, 0.62);
+    --text-primary: #0b1020;
+    --text-secondary: #414e6e;
+    --text-success: #046c4e;
+    --text-error: #c81e4a;
+    --border-default: rgba(0, 102, 166, 0.22);
+    --border-strong: #0066a6;
+    --border-success: #046c4e;
+    --border-error: #c81e4a;
+    --surface-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    --grid-line: rgba(0, 102, 166, 0.06);
+    --grid-dot: rgba(0, 102, 166, 0.14);
+    --badge-bg: rgba(0, 102, 166, 0.1);
+    --badge-text: #00558c;
+    --focus-ring: 0 0 0 3px rgba(0, 102, 166, 0.3);
+    --glow-primary: 0 0 8px rgba(0, 102, 166, 0.22);
+    --glow-primary-strong: 0 0 12px rgba(0, 102, 166, 0.28), 0 6px 24px rgba(0, 102, 166, 0.14);
+    --glow-secondary: 0 0 8px rgba(109, 28, 184, 0.2);
+    --glow-success: 0 0 8px rgba(4, 108, 78, 0.22);
+    --glow-error: 0 0 8px rgba(200, 30, 74, 0.22);
+    --shadow-sm: 0 2px 10px rgba(11, 16, 32, 0.06);
+    --shadow-md: 0 12px 32px rgba(11, 16, 32, 0.1);
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 24px;
+    --spacing-gap: 1.5rem;
+    --transition-fast: 150ms;
+    --transition-normal: 240ms;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --z-header: 900;
+    --z-dropdown: 1000;
+    --z-modal: 1100;
+    --z-toast: 1200;
+    --font-base: 'Sora', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --primary: #00c4fa;
+    --on-primary: #080a12;
+    --secondary: #bd00ff;
+    --bg-primary: #080a12;
+    --bg-secondary: #1a1d26;
+    --bg-muted: #11141d;
+    --bg-header: rgba(8, 10, 18, 0.78);
+    --bg-backdrop: rgba(8, 10, 18, 0.82);
+    --text-primary: #f5f8ff;
+    --text-secondary: #9aa8c7;
+    --text-success: #00ff9d;
+    --text-error: #ff5c85;
+    --border-default: rgba(0, 196, 250, 0.28);
+    --border-strong: #00c4fa;
+    --border-success: #00ff9d;
+    --border-error: #ff2e63;
+    --surface-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    --grid-line: rgba(0, 196, 250, 0.05);
+    --grid-dot: rgba(0, 196, 250, 0.14);
+    --badge-bg: rgba(0, 196, 250, 0.12);
+    --badge-text: #00c4fa;
+    --focus-ring: 0 0 0 3px rgba(0, 196, 250, 0.35);
+    --glow-primary: 0 0 8px #00c4fa;
+    --glow-primary-strong: 0 0 8px #00c4fa, 0 0 28px rgba(0, 196, 250, 0.35);
+    --glow-secondary: 0 0 8px #bd00ff;
+    --glow-success: 0 0 8px #00ff9d;
+    --glow-error: 0 0 8px #ff2e63;
+    --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.45);
+    --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.55);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --primary: #00c4fa;
+      --on-primary: #080a12;
+      --secondary: #bd00ff;
+      --bg-primary: #080a12;
+      --bg-secondary: #1a1d26;
+      --bg-muted: #11141d;
+      --bg-header: rgba(8, 10, 18, 0.78);
+      --bg-backdrop: rgba(8, 10, 18, 0.82);
+      --text-primary: #f5f8ff;
+      --text-secondary: #9aa8c7;
+      --text-success: #00ff9d;
+      --text-error: #ff5c85;
+      --border-default: rgba(0, 196, 250, 0.28);
+      --border-strong: #00c4fa;
+      --border-success: #00ff9d;
+      --border-error: #ff2e63;
+      --surface-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      --grid-line: rgba(0, 196, 250, 0.05);
+      --grid-dot: rgba(0, 196, 250, 0.14);
+      --badge-bg: rgba(0, 196, 250, 0.12);
+      --badge-text: #00c4fa;
+      --focus-ring: 0 0 0 3px rgba(0, 196, 250, 0.35);
+      --glow-primary: 0 0 8px #00c4fa;
+      --glow-primary-strong: 0 0 8px #00c4fa, 0 0 28px rgba(0, 196, 250, 0.35);
+      --glow-secondary: 0 0 8px #bd00ff;
+      --glow-success: 0 0 8px #00ff9d;
+      --glow-error: 0 0 8px #ff2e63;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.45);
+      --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.55);
+    }
+  }
+}
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    max-width: 100%;
+    scrollbar-color: var(--primary) var(--bg-primary);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    max-width: 100%;
+    font-family: var(--font-base);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text-primary);
+    background-color: var(--bg-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--primary);
+    color: var(--on-primary);
+  }
+
+  img, svg, pre, code {
+    max-width: 100%;
+  }
+
+  h1, h2, h3, p, ul, ol {
+    margin: 0;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button, input {
+    font-family: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    box-shadow: var(--glow-primary);
+  }
+
+  [id] {
+    scroll-margin-top: 84px;
+  }
+
+  .material-symbols-rounded {
+    font-family: 'Material Symbols Rounded';
+    font-weight: 400;
+    font-style: normal;
+    font-size: 20px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    word-wrap: normal;
+    user-select: none;
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+
+  .icon--filled {
+    font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+  }
+}
+
+@layer layout {
+  .container {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  .section {
+    padding-block: clamp(4rem, 7vw, 6.25rem);
+  }
+
+  .section--tinted {
+    background-color: var(--bg-muted);
+    border-top: 1px solid var(--border-default);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .section-head {
+    max-width: 40rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .section-title {
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+
+  .section-sub {
+    font-size: 1.0625rem;
+    color: var(--text-secondary);
+    max-width: 58ch;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--spacing-gap);
+  }
+
+  @media (min-width: 768px) {
+    .container {
+      padding-inline: 2rem;
+    }
+  }
+}
+
+@layer components {
+  .skip-link {
+    position: fixed;
+    top: -100px;
+    left: 1rem;
+    z-index: var(--z-toast);
+    padding: 0.625rem 1rem;
+    background-color: var(--primary);
+    color: var(--on-primary);
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .skip-link:focus {
+    top: 1rem;
+  }
+
+  /* Header */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    width: 100%;
+    min-height: 68px;
+    border-radius: 0;
+    background-color: var(--bg-header);
+    border-bottom: 1px solid var(--border-default);
+    backdrop-filter: blur(12px);
+  }
+
+  .header-inner {
+    min-height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 1.125rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    min-height: 44px;
+    flex-shrink: 0;
+  }
+
+  .brand__mark {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--glow-primary);
+    background-color: var(--bg-secondary);
+    color: var(--primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .nav-links {
+    display: none;
+    align-items: center;
+    gap: 0.375rem;
+    list-style: none;
+    padding: 0;
+  }
+
+  .nav-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 0.75rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .icon-btn:active {
+    transform: scale(0.97);
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+
+  .header-cta {
+    display: none;
+  }
+
+  .mobile-nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: var(--z-dropdown);
+    background-color: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-md);
+    padding: 1rem 1.25rem 1.5rem;
+  }
+
+  .mobile-nav__list {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    margin-bottom: 1rem;
+  }
+
+  .mobile-nav__list a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    color: var(--text-primary);
+    background-color: var(--bg-muted);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.625rem 1.25rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    border: 1px solid transparent;
+    position: relative;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn--primary {
+    background-color: var(--primary);
+    color: var(--on-primary);
+    border-color: var(--border-strong);
+    box-shadow: var(--glow-primary);
+  }
+
+  .btn--primary::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    box-shadow: var(--glow-primary-strong);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .btn--ghost {
+    background-color: var(--bg-secondary);
+    color: var(--primary);
+    border-color: var(--border-default);
+  }
+
+  .btn--full {
+    width: 100%;
+  }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    padding-block: clamp(2.5rem, 5vw, 4.25rem);
+    background-image:
+      radial-gradient(circle at 24px 24px, var(--grid-dot) 1.5px, transparent 1.5px),
+      repeating-linear-gradient(0deg, var(--grid-line) 0 1px, transparent 1px 48px),
+      repeating-linear-gradient(90deg, var(--grid-line) 0 1px, transparent 1px 48px);
+    background-size: 48px 48px;
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 3rem);
+    align-items: center;
+  }
+
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+
+  .hero-title {
+    font-size: clamp(2.25rem, 4.2vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+    text-wrap: balance;
+    max-width: 14ch;
+  }
+
+  .hero-sub {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    max-width: 48ch;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.875rem;
+    padding-top: 0.25rem;
+  }
+
+  /* Hero Visual: Pipeline Telemetry Panel (single card, flat internal rows) */
+  .pipeline-panel {
+    min-width: 0;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    box-shadow: var(--surface-highlight), var(--glow-primary), var(--shadow-md);
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .pipeline-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .pipeline-head__label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .badge-tonal {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--badge-bg);
+    border: 1px solid var(--border-default);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--badge-text);
+  }
+
+  .pipeline-nodes {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-muted);
+    overflow: hidden;
+  }
+
+  .node-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+  }
+
+  .node-row + .node-row {
+    border-top: 1px solid var(--border-default);
+  }
+
+  .node-row__icon {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    color: var(--primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .node-row__icon--purple {
+    color: var(--secondary);
+    border-color: var(--secondary);
+    box-shadow: var(--glow-secondary);
+  }
+
+  .node-row__icon--green {
+    color: var(--text-success);
+    border-color: var(--border-success);
+    box-shadow: var(--glow-success);
+  }
+
+  .node-row__info {
+    min-width: 0;
+  }
+
+  .node-row__title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .node-row__meta {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+  }
+
+  .node-row__rate {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-success);
+    white-space: nowrap;
+  }
+
+  .circuit-bus {
+    position: relative;
+    height: 4px;
+    border-radius: 4px;
+    background-color: var(--bg-muted);
+    overflow: hidden;
+  }
+
+  .circuit-bus__pulse {
+    position: absolute;
+    inset-block: 0;
+    width: 36%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, transparent, var(--primary), var(--secondary), transparent);
+    animation: bus-travel 2.8s linear infinite;
+  }
+
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding-top: 0.25rem;
+  }
+
+  .kpi-item {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .kpi-item__val {
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+
+  .kpi-item__lbl {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+  }
+
+  /* Cards */
+  .card {
+    min-width: 0;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    box-shadow: var(--surface-highlight), var(--shadow-sm);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    position: relative;
+    transition: transform var(--transition-normal) var(--ease-out), opacity var(--transition-normal) var(--ease-out);
+  }
+
+  .card::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--glow-primary);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .chip-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--bg-muted);
+    border: 1px solid var(--border-strong);
+    color: var(--primary);
+    box-shadow: var(--glow-primary);
+  }
+
+  .chip-icon--green {
+    border-color: var(--border-success);
+    color: var(--text-success);
+    box-shadow: var(--glow-success);
+  }
+
+  .chip-icon--purple {
+    border-color: var(--secondary);
+    color: var(--secondary);
+    box-shadow: var(--glow-secondary);
+  }
+
+  .card__title {
+    font-size: 1.1875rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text-primary);
+  }
+
+  .card__text {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+    flex-grow: 1;
+  }
+
+  .card__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--primary);
+    min-height: 36px;
+    align-self: flex-start;
+  }
+
+  /* How It Works Steps */
+  .steps-track {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-gap);
+  }
+
+  .step {
+    min-width: 0;
+    position: relative;
+    padding: 1.5rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    box-shadow: var(--surface-highlight), var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+
+  .step__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .step__num {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--badge-bg);
+    color: var(--badge-text);
+    border: 1px solid var(--border-default);
+  }
+
+  .step__icon {
+    color: var(--primary);
+  }
+
+  /* Testimonials */
+  .stars {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--primary);
+  }
+
+  .quote-text {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--text-primary);
+    flex-grow: 1;
+  }
+
+  .author {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-default);
+  }
+
+  .avatar-ring {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--bg-muted);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--glow-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--primary);
+    flex-shrink: 0;
+  }
+
+  .author__name {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .author__role {
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+  }
+
+  /* Pricing */
+  .pricing-grid {
+    align-items: stretch;
+  }
+
+  .pricing-card--featured {
+    border-color: var(--border-strong);
+    box-shadow: var(--surface-highlight), var(--glow-primary-strong), var(--shadow-md);
+  }
+
+  .pricing__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .pricing__price {
+    font-family: var(--font-mono);
+    font-size: clamp(2rem, 3vw, 2.5rem);
+    font-weight: 600;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+
+  .pricing__period {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--text-secondary);
+  }
+
+  .pricing__list {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    flex-grow: 1;
+    padding-block: 0.5rem;
+  }
+
+  .pricing__list li {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+  }
+
+  .pricing__list .material-symbols-rounded {
+    color: var(--text-success);
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  /* FAQ (native details/summary) */
+  .faq-list {
+    max-width: 50rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .faq-item {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    box-shadow: var(--surface-highlight), var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .faq-summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 1.125rem 1.25rem;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .faq-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-chevron {
+    color: var(--primary);
+    flex-shrink: 0;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .faq-item[open] .faq-chevron {
+    transform: rotate(180deg);
+  }
+
+  .faq-body {
+    padding: 0 1.25rem 1.25rem;
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* CTA Band */
+  .card--cta {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--surface-highlight), var(--glow-primary-strong), var(--shadow-md);
+    padding: clamp(1.75rem, 4vw, 3rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    align-items: center;
+  }
+
+  .cta-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-width: 0;
+  }
+
+  .input-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .inline-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    align-items: stretch;
+  }
+
+  .text-input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.625rem 0.875rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .text-input::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.8;
+  }
+
+  .text-input:focus {
+    outline: none;
+    border-color: var(--border-strong);
+    box-shadow: var(--focus-ring);
+  }
+
+  .text-input[aria-invalid="true"] {
+    border-color: var(--border-error);
+    box-shadow: var(--glow-error);
+  }
+
+  .text-input.is-valid {
+    border-color: var(--border-success);
+    box-shadow: var(--glow-success);
+  }
+
+  .field-feedback {
+    min-height: 1.25rem;
+    font-size: 0.8125rem;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--text-secondary);
+  }
+
+  .field-feedback--error {
+    color: var(--text-error);
+  }
+
+  .field-feedback--success {
+    color: var(--text-success);
+  }
+
+  /* Footer */
+  .site-footer {
+    border-top: 1px solid var(--border-default);
+    padding-block: 3.5rem 2rem;
+    background-color: var(--bg-primary);
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .footer-col__title {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    margin-bottom: 0.875rem;
+  }
+
+  .footer-links {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .footer-links a {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+  }
+
+  .social-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .footer-bottom {
+    padding-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  /* Modal */
+  .modal {
+    margin: auto;
+    width: min(100% - 2rem, 28rem);
+    padding: 1.5rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    box-shadow: var(--surface-highlight), var(--glow-primary-strong), var(--shadow-md);
+  }
+
+  .modal::backdrop {
+    background-color: var(--bg-backdrop);
+    backdrop-filter: blur(6px);
+  }
+
+  .modal__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .modal__title {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .modal__form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 84px;
+    right: 1rem;
+    z-index: var(--z-toast);
+    max-width: min(24rem, calc(100% - 2rem));
+    padding: 0.875rem 1rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-success);
+    box-shadow: var(--glow-success), var(--shadow-md);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--text-primary);
+  }
+
+  .toast__icon {
+    color: var(--text-success);
+    flex-shrink: 0;
+  }
+
+  .toast__msg {
+    font-size: 0.875rem;
+    flex-grow: 1;
+  }
+
+  /* Hover states gated for fine pointers */
+  @media (hover: hover) and (pointer: fine) {
+    .nav-links a:hover,
+    .footer-links a:hover {
+      color: var(--primary);
+    }
+
+    .btn--primary:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn--primary:hover::after {
+      opacity: 1;
+    }
+
+    .btn--ghost:hover,
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--glow-primary);
+      transform: translateY(-1px);
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+    }
+
+    .card:hover::after {
+      opacity: 1;
+    }
+
+    .card__link:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+
+  /* Desktop breakpoints AFTER base rules */
+  @media (min-width: 768px) {
+    .nav-links {
+      display: flex;
+    }
+
+    .header-cta {
+      display: inline-flex;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    .mobile-nav {
+      display: none !important;
+    }
+
+    .hero-grid {
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    }
+
+    .steps-track {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .steps-track::before {
+      content: "";
+      position: absolute;
+      top: 2.25rem;
+      left: 16%;
+      right: 16%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary), var(--text-success));
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .card--cta {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    }
+
+    .inline-row {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+
+    .inline-row .btn {
+      min-height: 48px;
+      flex-shrink: 0;
+    }
+
+    .footer-grid {
+      grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 767px) {
+    .grid-3 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+@layer utilities {
+  [hidden] {
+    display: none !important;
+  }
+
+  .reveal-ready [data-reveal] {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+  }
+
+  .reveal-ready [data-reveal].is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @keyframes bus-travel {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(320%); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+
+    .reveal-ready [data-reveal] {
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .site-header {
+      backdrop-filter: none;
+      background-color: var(--bg-secondary);
+    }
+
+    .modal::backdrop {
+      backdrop-filter: none;
+    }
+  }
+}
 </style>
+<style id="pd-icon-fix">.material-symbols-rounded{font-family:'Material Symbols Rounded'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="hdr">
-  <div class="wrap hdr__in">
-    <a class="logo" href="#top" aria-label="Flow home"><span class="material-symbols-rounded" aria-hidden="true">hub</span>FLOW</a>
-    <nav class="nav" aria-label="Primary">
-      <a href="#features">Features</a>
-      <a href="#how">How It Works</a>
-      <a href="#pricing">Pricing</a>
-      <a href="#faq">FAQ</a>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="#top" aria-label="Flow home">
+      <span class="brand__mark" aria-hidden="true">
+        <span class="material-symbols-rounded">hub</span>
+      </span>
+      <span>Flow</span>
+    </a>
+
+    <nav aria-label="Primary navigation">
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#workflow">How It Works</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
     </nav>
-    <div class="hdr__actions">
-      <button class="icon-btn" id="themeToggle" type="button" aria-pressed="true" aria-label="Toggle dark mode"><span class="material-symbols-rounded" aria-hidden="true" id="themeIcon">dark_mode</span></button>
-      <a class="btn btn--primary btn--sm" href="#cta">Get Started</a>
+
+    <div class="header-actions">
+      <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+        <span id="theme-icon" class="material-symbols-rounded" aria-hidden="true">dark_mode</span>
+      </button>
+      <button class="btn btn--primary header-cta" type="button" data-open-modal="true">Get Started</button>
+      <button id="menu-toggle" class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open navigation menu">
+        <span id="menu-icon" class="material-symbols-rounded" aria-hidden="true">menu</span>
+      </button>
     </div>
+  </div>
+
+  <div id="mobile-nav" class="mobile-nav" hidden>
+    <ul class="mobile-nav__list">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#workflow">How It Works</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <button class="btn btn--primary btn--full" type="button" data-open-modal="true">Get Started</button>
   </div>
 </header>
+
 <main id="main">
-<section class="hero" id="top">
-  <div class="wrap hero__in reveal">
-    <p class="kicker">// Real-time data flow</p>
-    <h1>Route, monitor &amp; optimize <span class="grad">live data streams</span>.</h1>
-    <p class="sub">Flow is the control plane for real-time pipelines: ingest from 200+ sources, transform events in flight, and watch every byte move — no batch windows, no blind spots.</p>
-    <div class="cta-row">
-      <a class="btn btn--primary" href="#pricing">Start streaming<span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
-      <a class="btn btn--ghost" href="#features">See the system</a>
-    </div>
-    <div class="neon-line" aria-hidden="true"></div>
-    <dl class="stats">
-      <div class="stat">99.99%<span>Uptime SLA</span></div>
-      <div class="stat">sub-8ms<span>p99 latency</span></div>
-      <div class="stat">12,000+<span>Data teams</span></div>
-    </dl>
-  </div>
-</section>
-<section id="features" class="sec">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <p class="kicker">// Capabilities</p>
-      <h2>Everything your pipelines need, in one plane</h2>
-      <p class="sub">Ingestion, routing and monitoring — three systems that usually fight each other, finally speaking one protocol.</p>
-    </div>
-    <div class="grid3">
-      <article class="card reveal">
-        <span class="chip" aria-hidden="true"><span class="material-symbols-rounded">bolt</span></span>
-        <h3>Instant Ingestion</h3>
-        <p>Connect Postgres, Kafka, S3, webhooks and 200+ more sources in minutes. Schema drift is detected and handled automatically.</p>
-        <a class="link" href="#how">Learn more<span class="material-symbols-rounded" aria-hidden="true">chevron_right</span></a>
-      </article>
-      <article class="card reveal">
-        <span class="chip chip--green" aria-hidden="true"><span class="material-symbols-rounded">shield</span></span>
-        <h3>Stream-Safe Security</h3>
-        <p>Field-level masking, end-to-end encryption and immutable audit trails on every event — compliance without the config tax.</p>
-        <a class="link" href="#how">Learn more<span class="material-symbols-rounded" aria-hidden="true">chevron_right</span></a>
-      </article>
-      <article class="card reveal">
-        <span class="chip chip--purple" aria-hidden="true"><span class="material-symbols-rounded">insights</span></span>
-        <h3>Live Insights</h3>
-        <p>Throughput, lag and cost per stream rendered in under a second. Alert on anomalies before your users ever feel them.</p>
-        <a class="link" href="#how">Learn more<span class="material-symbols-rounded" aria-hidden="true">chevron_right</span></a>
-      </article>
-    </div>
-  </div>
-</section>
-<section id="how" class="sec">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <p class="kicker">// Protocol</p>
-      <h2>From source to signal in three moves</h2>
-      <p class="sub">A single glowing circuit from raw events to decisions your team can act on.</p>
-    </div>
-    <div class="steps">
-      <article class="step reveal">
-        <p class="step__num">01 · Connect<span class="material-symbols-rounded" aria-hidden="true">account_tree</span></p>
-        <h3>Connect your sources</h3>
-        <p>Point Flow at any database, queue or event stream. Autodiscovered schemas and managed backfill keep history intact.</p>
-      </article>
-      <article class="step reveal">
-        <p class="step__num">02 · Route<span class="material-symbols-rounded" aria-hidden="true">tune</span></p>
-        <h3>Route &amp; transform</h3>
-        <p>Branch, filter, enrich and reshape events in flight — with a visual DAG or raw SQL, whichever your team prefers.</p>
-      </article>
-      <article class="step reveal">
-        <p class="step__num">03 · Observe<span class="material-symbols-rounded" aria-hidden="true">monitoring</span></p>
-        <h3>Monitor &amp; optimize</h3>
-        <p>Live dashboards, anomaly alerts and auto-scaling keep every stream inside its latency budget, around the clock.</p>
-      </article>
-    </div>
-  </div>
-</section>
-<section id="testimonials" class="sec">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <p class="kicker">// Signal from the field</p>
-      <h2>Teams that stopped babysitting pipelines</h2>
-    </div>
-    <div class="grid3">
-      <article class="card reveal">
-        <p class="stars" aria-label="Rated 5 out of 5"><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span></p>
-        <p>“Flow cut our pipeline latency from 40ms to 6ms in a weekend. We stopped babysitting infrastructure and started shipping analytics.”</p>
-        <div class="who"><span class="avatar" aria-hidden="true">MC</span><div><p class="name">Mara Chen</p><p class="role">Head of Data, Helio Labs</p></div></div>
-      </article>
-      <article class="card reveal">
-        <p class="stars" aria-label="Rated 5 out of 5"><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span></p>
-        <p>“The first platform where the monitoring is as sharp as the routing. Our on-call pages dropped 70% in the first month alone.”</p>
-        <div class="who"><span class="avatar" aria-hidden="true">DP</span><div><p class="name">Devon Park</p><p class="role">Staff Engineer, Vector Grid</p></div></div>
-      </article>
-    </div>
-  </div>
-</section>
-<section id="pricing" class="sec">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <p class="kicker">// Access tiers</p>
-      <h2>Pricing that scales with your streams</h2>
-      <p class="sub">Start free, upgrade when your data does. No event ever waits in line.</p>
-    </div>
-    <div class="grid3">
-      <article class="card pricing-card reveal">
-        <h3>Initiate</h3>
-        <p class="price">$0<span> / forever</span></p>
-        <p class="note">For side projects and first pipelines.</p>
-        <ul class="feat">
-          <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>2 active pipelines</li>
-          <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>1M events / month</li>
-          <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>7-day stream retention</li>
-          <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>Community support</li>
-        </ul>
-        <a class="btn btn--ghost" href="#cta">Start free</a>
-      </article>
-      <article class="card pricing-card pricing-card--featured reveal">
-        <span class="badge">Most popular</span>
-        <h3>Flow Pro</h3>
-        <p class="price">$29<span> / mo per pipeline</span></p>
-        <p class="note">For teams running production streams.</p>
-        <ul class="feat">
-          <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>Unlimited pipelines</li>
-          <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>50M events / month</li>
-          <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>30-day retention</li>
-          <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>Advanced transforms &amp; joins</li>
-          <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>Priority support</li>
-        </ul>
-        <a class="btn btn--primary" href="#cta">Go Pro</a>
-      </article>
-      <article class="card pricing-card reveal">
-        <h3>Enterprise</h3>
-        <p class="price">Custom</p>
-        <p class="note">Volume-based annual contracts.</p>
-        <ul class="feat">
-          <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>Dedicated capacity &amp; regions</li>
-          <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>SSO / SAML &amp; audit logs</li>
-          <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>99.99% uptime SLA</li>
-          <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>24/7 support</li>
-        </ul>
-        <a class="btn btn--ghost" href="#cta">Talk to us</a>
-      </article>
-    </div>
-  </div>
-</section>
-<section id="faq" class="sec">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <p class="kicker">// Diagnostics</p>
-      <h2>Frequently asked questions</h2>
-    </div>
-    <div class="faq reveal">
-      <details>
-        <summary>What exactly does Flow do?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-        <p>Flow is a real-time data-pipeline platform: it ingests events from your sources, routes and transforms them in flight, and monitors throughput, lag and cost across every stream — at sub-8ms p99 latency.</p>
-      </details>
-      <details>
-        <summary>How is my data secured?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-        <p>Every event is encrypted in transit (TLS 1.3) and at rest (AES-256). Pipelines support field-level masking, role-based access and immutable audit logs, and Flow is aligned with SOC 2 Type II controls.</p>
-      </details>
-      <details>
-        <summary>What are the free-tier limits?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-        <p>Initiate includes 2 active pipelines, 1M events per month and 7-day retention — free forever, no credit card required. Upgrade to Flow Pro anytime to lift the limits without re-building a thing.</p>
-      </details>
-    </div>
-  </div>
-</section>
-<section id="cta" class="sec">
-  <div class="wrap">
-    <div class="cta-panel reveal">
-      <p class="kicker">// Initialize</p>
-      <h2>Ready to make your data flow?</h2>
-      <p class="sub">Join 12,000+ teams routing live streams on Flow. Request access and your first pipeline can be running today.</p>
-      <form class="cta-form" id="ctaForm" novalidate>
-        <div class="field" id="emailField" aria-live="polite">
-          <label for="email">Work email</label>
-          <input id="email" name="email" type="email" placeholder="you@company.com" autocomplete="email" required aria-describedby="emailErr">
-          <p class="field__error" id="emailErr"><span class="material-symbols-rounded" aria-hidden="true">error</span>Enter a valid email address.</p>
-        </div>
-        <button class="btn btn--primary" type="submit">Request access<span class="material-symbols-rounded" aria-hidden="true">send</span></button>
-      </form>
-    </div>
-  </div>
-</section>
-</main>
-<footer>
-  <div class="wrap">
-    <div class="f-grid">
-      <div class="f-brand">
-        <a class="logo" href="#top" aria-label="Flow home"><span class="material-symbols-rounded" aria-hidden="true">hub</span>FLOW</a>
-        <p class="f-blurb">The control plane for real-time data pipelines. Route, monitor and optimize live streams from one sleek surface.</p>
-        <div class="socials">
-          <a href="#" aria-label="Email us"><span class="material-symbols-rounded" aria-hidden="true">mail</span></a>
-          <a href="#" aria-label="Community forum"><span class="material-symbols-rounded" aria-hidden="true">forum</span></a>
-          <a href="#" aria-label="Source code"><span class="material-symbols-rounded" aria-hidden="true">code</span></a>
-          <a href="#" aria-label="Global status page"><span class="material-symbols-rounded" aria-hidden="true">public</span></a>
+  <section id="top" class="hero" aria-labelledby="hero-heading">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">REAL-TIME DATA FLOW</span>
+        <h1 id="hero-heading" class="hero-title">Route live streams with zero drift.</h1>
+        <p class="hero-sub">Flow helps engineering teams route, monitor, and optimize live data streams across regions with deterministic sub-8ms latency.</p>
+        <div class="hero-actions">
+          <button class="btn btn--primary" type="button" data-open-modal="true">Get Started</button>
+          <a class="btn btn--ghost" href="#features">Explore Features</a>
         </div>
       </div>
-      <nav class="f-col" aria-label="Product">
-        <h3>Product</h3>
-        <a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#how">Integrations</a><a href="#faq">FAQ</a>
-      </nav>
-      <nav class="f-col" aria-label="Company">
-        <h3>Company</h3>
-        <a href="#">About</a><a href="#">Careers</a><a href="#">Blog</a><a href="#">Contact</a>
-      </nav>
-      <nav class="f-col" aria-label="Resources">
-        <h3>Resources</h3>
-        <a href="#">Documentation</a><a href="#">API reference</a><a href="#">Status</a><a href="#">Community</a>
-      </nav>
-      <nav class="f-col" aria-label="Legal">
-        <h3>Legal</h3>
-        <a href="#">Privacy</a><a href="#">Terms</a><a href="#">Security</a><a href="#">Cookie notice</a>
-      </nav>
+
+      <aside class="pipeline-panel" aria-label="Live stream topology telemetry">
+        <div class="pipeline-head">
+          <span class="pipeline-head__label">US-EAST-1 STREAM TOPOLOGY</span>
+          <span class="badge-tonal">HEALTHY</span>
+        </div>
+
+        <div class="pipeline-nodes">
+          <div class="node-row">
+            <span class="node-row__icon" aria-hidden="true">
+              <span class="material-symbols-rounded">bolt</span>
+            </span>
+            <div class="node-row__info">
+              <div class="node-row__title">Kafka Ingest Edge</div>
+              <div class="node-row__meta">18 partitions active</div>
+            </div>
+            <span class="node-row__rate">420k evt/s</span>
+          </div>
+
+          <div class="node-row">
+            <span class="node-row__icon node-row__icon--purple" aria-hidden="true">
+              <span class="material-symbols-rounded">hub</span>
+            </span>
+            <div class="node-row__info">
+              <div class="node-row__title">Schema Transform Router</div>
+              <div class="node-row__meta">Zero-copy protobuf</div>
+            </div>
+            <span class="node-row__rate">2.1 ms</span>
+          </div>
+
+          <div class="node-row">
+            <span class="node-row__icon node-row__icon--green" aria-hidden="true">
+              <span class="material-symbols-rounded">insights</span>
+            </span>
+            <div class="node-row__info">
+              <div class="node-row__title">ClickHouse Sink Monitor</div>
+              <div class="node-row__meta">Replicated 3x quorum</div>
+            </div>
+            <span class="node-row__rate">0 dropped</span>
+          </div>
+        </div>
+
+        <div class="circuit-bus" aria-hidden="true">
+          <span class="circuit-bus__pulse"></span>
+        </div>
+
+        <div class="kpi-strip">
+          <div class="kpi-item">
+            <span class="kpi-item__val">99.99%</span>
+            <span class="kpi-item__lbl">Uptime SLA</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-item__val">6.4 ms</span>
+            <span class="kpi-item__lbl">P99 latency</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-item__val">12,400+</span>
+            <span class="kpi-item__lbl">Active teams</span>
+          </div>
+        </div>
+      </aside>
     </div>
-    <div class="f-bottom">
-      <p>© 2026 Flow Systems, Inc. All rights reserved.</p>
-      <p><a href="#">Privacy</a> · <a href="#">Terms</a></p>
+  </section>
+
+  <section id="features" class="section" aria-labelledby="features-heading">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">CORE ARCHITECTURE</span>
+        <h2 id="features-heading" class="section-title">Built for predictable stream velocity</h2>
+        <p class="section-sub">Every pipeline layer is instrumented for deterministic throughput, cryptographic isolation, and live anomaly alerts.</p>
+      </div>
+
+      <div class="grid-3">
+        <article class="card" data-reveal>
+          <span class="chip-icon" aria-hidden="true">
+            <span class="material-symbols-rounded">bolt</span>
+          </span>
+          <h3 class="card__title">Adaptive Stream Routing</h3>
+          <p class="card__text">Split, filter, and fan out high-throughput topics dynamically without restarting downstream consumers.</p>
+          <a class="card__link" href="#workflow">Inspect routing engine</a>
+        </article>
+
+        <article class="card" data-reveal>
+          <span class="chip-icon chip-icon--green" aria-hidden="true">
+            <span class="material-symbols-rounded">shield</span>
+          </span>
+          <h3 class="card__title">End-to-End Encryption</h3>
+          <p class="card__text">Enforce mTLS transport, field-level PII masking, and immutable audit logs across every broker hop.</p>
+          <a class="card__link" href="#faq">Review security model</a>
+        </article>
+
+        <article class="card" data-reveal>
+          <span class="chip-icon chip-icon--purple" aria-hidden="true">
+            <span class="material-symbols-rounded">insights</span>
+          </span>
+          <h3 class="card__title">Live Backpressure Telemetry</h3>
+          <p class="card__text">Pinpoint partition lag, schema drift, and consumer bottlenecks in milliseconds before queues overflow.</p>
+          <a class="card__link" href="#pricing">Compare telemetry tiers</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="workflow" class="section section--tinted" aria-labelledby="workflow-heading">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="workflow-heading" class="section-title">From raw event ingest to live observability in minutes</h2>
+        <p class="section-sub">Deploy managed connectors with declarative YAML or Terraform and observe live packet health immediately.</p>
+      </div>
+
+      <div class="steps-track">
+        <article class="step" data-reveal>
+          <div class="step__top">
+            <span class="step__num">01</span>
+            <span class="material-symbols-rounded step__icon" aria-hidden="true">hub</span>
+          </div>
+          <h3 class="card__title">Connect Data Sources</h3>
+          <p class="card__text">Attach Kafka, Redpanda, Postgres CDC, or webhook streams with zero-downtime credential rotation.</p>
+        </article>
+
+        <article class="step" data-reveal>
+          <div class="step__top">
+            <span class="step__num">02</span>
+            <span class="material-symbols-rounded step__icon" aria-hidden="true">bolt</span>
+          </div>
+          <h3 class="card__title">Route &amp; Transform</h3>
+          <p class="card__text">Apply deterministic SQL or WASM transforms inline to normalize schemas and drop noisy payloads.</p>
+        </article>
+
+        <article class="step" data-reveal>
+          <div class="step__top">
+            <span class="step__num">03</span>
+            <span class="material-symbols-rounded step__icon" aria-hidden="true">insights</span>
+          </div>
+          <h3 class="card__title">Monitor &amp; Optimize</h3>
+          <p class="card__text">Track consumer lag, throughput spikes, and cost per gigabyte from one unified telemetry console.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="testimonials" class="section" aria-labelledby="testimonials-heading">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="testimonials-heading" class="section-title">Trusted by high-volume platform teams</h2>
+        <p class="section-sub">Production engineering leaders rely on Flow to keep mission-critical event pipelines predictable under peak load.</p>
+      </div>
+
+      <div class="grid-3">
+        <article class="card" data-reveal>
+          <div class="stars" aria-label="5 out of 5 stars">
+            <span class="material-symbols-rounded icon--filled" aria-hidden="true">star</span>
+            <span class="material-symbols-rounded icon--filled" aria-hidden="true">star</span>
+            <span class="material-symbols-rounded icon--filled" aria-hidden="true">star</span>
+            <span class="material-symbols-rounded icon--filled" aria-hidden="true">star</span>
+            <span class="material-symbols-rounded icon--filled" aria-hidden="true">star</span>
+          </div>
+          <p class="quote-text">&ldquo;Flow cut our regional telemetry lag from 420ms to 7ms while halving cluster compute overhead.&rdquo;</p>
+          <div class="author">
+            <span class="avatar-ring" aria-hidden="true">MK</span>
+            <div>
+              <div class="author__name">Maya Krishnan</div>
+              <div class="author__role">Principal Architect, Kestrel Cloud</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-reveal>
+          <div class="stars" aria-label="5 out of 5 stars">
+            <span class="material-symbols-rounded icon--filled" aria-hidden="true">star</span>
+            <span class="material-symbols-rounded icon--filled" aria-hidden="true">star</span>
+            <span class="material-symbols-rounded icon--filled" aria-hidden="true">star</span>
+            <span class="material-symbols-rounded icon--filled" aria-hidden="true">star</span>
+            <span class="material-symbols-rounded icon--filled" aria-hidden="true">star</span>
+          </div>
+          <p class="quote-text">&ldquo;Schema drift alerts caught a malformed billing producer before a single downstream report failed.&rdquo;</p>
+          <div class="author">
+            <span class="avatar-ring" aria-hidden="true">DL</span>
+            <div>
+              <div class="author__name">David Lindholm</div>
+              <div class="author__role">VP Platform, Northstar Freight</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card" data-reveal>
+          <div class="stars" aria-label="5 out of 5 stars">
+            <span class="material-symbols-rounded icon--filled" aria-hidden="true">star</span>
+            <span class="material-symbols-rounded icon--filled" aria-hidden="true">star</span>
+            <span class="material-symbols-rounded icon--filled" aria-hidden="true">star</span>
+            <span class="material-symbols-rounded icon--filled" aria-hidden="true">star</span>
+            <span class="material-symbols-rounded icon--filled" aria-hidden="true">star</span>
+          </div>
+          <p class="quote-text">&ldquo;Deploying 40 CDC connectors took one afternoon. Our on-call team finally sleeps through traffic spikes.&rdquo;</p>
+          <div class="author">
+            <span class="avatar-ring" aria-hidden="true">PN</span>
+            <div>
+              <div class="author__name">Priya Nair</div>
+              <div class="author__role">Staff Infrastructure Lead, Veridian Pay</div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" class="section section--tinted" aria-labelledby="pricing-heading">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">TRANSPARENT CAPACITY</span>
+        <h2 id="pricing-heading" class="section-title">Scale from prototype streams to global clusters</h2>
+        <p class="section-sub">Predictable monthly pricing with zero per-seat surcharges and full telemetry retention included.</p>
+      </div>
+
+      <div class="grid-3 pricing-grid">
+        <article class="card" data-reveal>
+          <div class="pricing__head">
+            <h3 class="card__title">Initiate</h3>
+            <span class="badge-tonal">Sandbox</span>
+          </div>
+          <div class="pricing__price">$0 <span class="pricing__period">/ mo</span></div>
+          <p class="card__text">Ideal for local testing, side projects, and validating live stream schemas.</p>
+          <ul class="pricing__list">
+            <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>Up to 50 GB monthly ingest</li>
+            <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>3 managed source connectors</li>
+            <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>24-hour trace retention</li>
+          </ul>
+          <button class="btn btn--ghost btn--full" type="button" data-open-modal="true" data-plan="Initiate">Start Free</button>
+        </article>
+
+        <article class="card pricing-card--featured" data-reveal>
+          <div class="pricing__head">
+            <h3 class="card__title">Flow Pro</h3>
+            <span class="badge-tonal">Most Popular</span>
+          </div>
+          <div class="pricing__price">$29 <span class="pricing__period">/ mo</span></div>
+          <p class="card__text">Full production routing, real-time schema guards, and automated lag alerts.</p>
+          <ul class="pricing__list">
+            <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>2 TB monthly ingest included</li>
+            <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>Unlimited WASM transforms</li>
+            <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>30-day metrics and audit logs</li>
+            <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>PagerDuty and Slack routing</li>
+          </ul>
+          <button class="btn btn--primary btn--full" type="button" data-open-modal="true" data-plan="Flow Pro">Choose Flow Pro</button>
+        </article>
+
+        <article class="card" data-reveal>
+          <div class="pricing__head">
+            <h3 class="card__title">Enterprise</h3>
+            <span class="badge-tonal">Dedicated</span>
+          </div>
+          <div class="pricing__price">Custom</div>
+          <p class="card__text">BYOC deployment, multi-region active failover, and dedicated architecture review.</p>
+          <ul class="pricing__list">
+            <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>Unlimited multi-region throughput</li>
+            <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>SOC 2 Type II and HIPAA BAA</li>
+            <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>99.99% contractual uptime SLA</li>
+          </ul>
+          <button class="btn btn--ghost btn--full" type="button" data-open-modal="true" data-plan="Enterprise">Request Access</button>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="section" aria-labelledby="faq-heading">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="faq-heading" class="section-title">Frequently asked questions</h2>
+        <p class="section-sub">Technical details on encryption, connector compatibility, latency guarantees, and billing.</p>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>How does Flow route streams without adding broker lag?</span>
+            <span class="material-symbols-rounded faq-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-body">Flow runs compiled Rust edge workers co-located in your cloud region. Zero-copy buffer parsing keeps median routing overhead under 2ms and P99 below 8ms.</div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Which encryption and compliance controls are included?</span>
+            <span class="material-symbols-rounded faq-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-body">All traffic uses TLS 1.3 with mutual certificate pinning, envelope KMS keys at rest, and deterministic field-level redaction before payloads hit analytics sinks.</div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Which sources and sinks work out of the box?</span>
+            <span class="material-symbols-rounded faq-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-body">Native connectors cover Apache Kafka, Redpanda, AWS Kinesis, PostgreSQL CDC, ClickHouse, Snowflake, BigQuery, and custom gRPC or HTTP webhooks.</div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>What happens if I exceed the Initiate free-tier volume?</span>
+            <span class="material-symbols-rounded faq-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-body">We send threshold alerts at 80% and 100% capacity with a 48-hour grace buffer so live streams never drop silently while you upgrade.</div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Can I cancel or export my pipeline definitions anytime?</span>
+            <span class="material-symbols-rounded faq-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-body">Yes. Every pipeline topology exports cleanly to standard Terraform and YAML files, and paid plans cancel immediately with zero lock-in fees.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="cta" class="section" aria-labelledby="cta-heading">
+    <div class="container">
+      <div class="card--cta">
+        <div>
+          <h2 id="cta-heading" class="section-title">Start routing live telemetry today</h2>
+          <p class="section-sub">Receive sandbox credentials, CLI setup instructions, and a live sample stream in your inbox.</p>
+        </div>
+
+        <form id="cta-form" class="cta-form" novalidate>
+          <div class="input-group">
+            <label class="input-label" for="cta-email">Work email address</label>
+            <div class="inline-row">
+              <input id="cta-email" class="text-input" type="email" name="email" autocomplete="email" placeholder="alex@company.io" aria-describedby="cta-feedback">
+              <button class="btn btn--primary" type="submit">Request Key</button>
+            </div>
+            <div id="cta-feedback" class="field-feedback" aria-live="polite">No credit card required for Initiate tier.</div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="#top" aria-label="Flow home">
+          <span class="brand__mark" aria-hidden="true">
+            <span class="material-symbols-rounded">hub</span>
+          </span>
+          <span>Flow</span>
+        </a>
+        <p class="section-sub">Real-time data pipeline routing, schema verification, and deterministic stream telemetry.</p>
+        <div class="social-row">
+          <a class="icon-btn" href="mailto:hello@flowstreams.dev" aria-label="Email Flow support">
+            <span class="material-symbols-rounded" aria-hidden="true">mail</span>
+          </a>
+          <a class="icon-btn" href="#faq" aria-label="Community forum">
+            <span class="material-symbols-rounded" aria-hidden="true">forum</span>
+          </a>
+          <a class="icon-btn" href="#workflow" aria-label="Developer documentation">
+            <span class="material-symbols-rounded" aria-hidden="true">code</span>
+          </a>
+          <a class="icon-btn" href="#top" aria-label="Global status network">
+            <span class="material-symbols-rounded" aria-hidden="true">public</span>
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="footer-col__title">Product</h3>
+        <ul class="footer-links">
+          <li><a href="#features">Stream Routing</a></li>
+          <li><a href="#workflow">Transform Engine</a></li>
+          <li><a href="#pricing">Capacity Plans</a></li>
+          <li><a href="#cta">API Sandbox</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-col__title">Resources</h3>
+        <ul class="footer-links">
+          <li><a href="#faq">Architecture FAQ</a></li>
+          <li><a href="#features">Security Specs</a></li>
+          <li><a href="#testimonials">Case Studies</a></li>
+          <li><a href="#workflow">Connector Catalog</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-col__title">Company</h3>
+        <ul class="footer-links">
+          <li><a href="#top">Overview</a></li>
+          <li><a href="#testimonials">Customers</a></li>
+          <li><a href="#cta">Contact Sales</a></li>
+          <li><a href="#faq">Privacy &amp; Terms</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; 2026 Flow Systems Inc. All rights reserved.</span>
+      <span>SOC 2 Type II Certified</span>
     </div>
   </div>
 </footer>
-<div class="toast" id="toast" role="status" aria-live="polite">
-  <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
-  <span class="msg"></span>
-  <button class="icon-btn" type="button" id="toastClose" aria-label="Dismiss notification"><span class="material-symbols-rounded" aria-hidden="true">close</span></button>
+
+<dialog id="signup-modal" class="modal" aria-labelledby="modal-title" closedby="any">
+  <div class="modal__head">
+    <h2 id="modal-title" class="modal__title">Join the Flow</h2>
+    <button id="modal-close" class="icon-btn" type="button" aria-label="Close modal">
+      <span class="material-symbols-rounded" aria-hidden="true">close</span>
+    </button>
+  </div>
+
+  <form id="modal-form" class="modal__form" novalidate>
+    <div class="input-group">
+      <label class="input-label" for="modal-name">Full name</label>
+      <input id="modal-name" class="text-input" type="text" name="name" autocomplete="name" placeholder="Maya Krishnan" aria-describedby="modal-name-err">
+      <div id="modal-name-err" class="field-feedback" aria-live="polite"></div>
+    </div>
+
+    <div class="input-group">
+      <label class="input-label" for="modal-email">Work email</label>
+      <input id="modal-email" class="text-input" type="email" name="email" autocomplete="email" placeholder="maya@kestrel.cloud" aria-describedby="modal-email-err">
+      <div id="modal-email-err" class="field-feedback" aria-live="polite"></div>
+    </div>
+
+    <button id="modal-submit" class="btn btn--primary btn--full" type="submit">Provision Workspace</button>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden>
+  <span class="material-symbols-rounded icon--filled toast__icon" aria-hidden="true">check_circle</span>
+  <span id="toast-msg" class="toast__msg">Workspace invite dispatched.</span>
+  <button id="toast-close" class="icon-btn" type="button" aria-label="Dismiss notification">
+    <span class="material-symbols-rounded" aria-hidden="true">close</span>
+  </button>
 </div>
+
 <script>
-document.documentElement.classList.add('js');
-(function(){
-  var d=document.documentElement,b=document.getElementById('themeToggle'),ic=document.getElementById('themeIcon'),k='flow-theme',t;
-  try{t=localStorage.getItem(k)||'dark'}catch(e){t='dark'}
-  function set(v){d.classList.toggle('dark',v==='dark');d.classList.toggle('light',v!=='dark');b.setAttribute('aria-pressed',v==='dark');ic.textContent=v==='dark'?'dark_mode':'light_mode'}
-  set(t);
-  b.addEventListener('click',function(){t=d.classList.contains('dark')?'light':'dark';set(t);try{localStorage.setItem(k,t)}catch(e){}});
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('is-visible');io.unobserve(e.target)}})},{threshold:.12});
-  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
-  var f=document.getElementById('ctaForm'),inp=document.getElementById('email'),fg=document.getElementById('emailField'),toast=document.getElementById('toast'),msg=toast.querySelector('.msg'),tic=toast.querySelector('span.material-symbols-rounded'),tm;
-  f.addEventListener('submit',function(e){
-    e.preventDefault();
-    var ok=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(inp.value.trim());
-    fg.classList.toggle('field--error',!ok);
-    inp.setAttribute('aria-invalid',ok?'false':'true');
-    if(ok){show('check_circle','You are in the Flow. Check '+inp.value.trim()+' for access details.');inp.value=''}else{inp.focus()}
-  });
-  inp.addEventListener('input',function(){fg.classList.remove('field--error')});
-  function show(icon,text){tic.textContent=icon;msg.textContent=text;toast.classList.add('is-on');clearTimeout(tm);tm=setTimeout(hide,5000)}
-  function hide(){toast.classList.remove('is-on')}
-  document.getElementById('toastClose').addEventListener('click',hide);
+(function () {
+  var root = document.documentElement;
+  var themeToggle = document.getElementById("theme-toggle");
+  var themeIcon = document.getElementById("theme-icon");
+
+  function syncThemeUI(theme) {
+    var isDark = theme === "dark";
+    root.dataset.theme = theme;
+    root.classList.toggle("dark", isDark);
+    if (themeToggle) {
+      themeToggle.setAttribute("aria-pressed", String(isDark));
+      themeToggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+    }
+    if (themeIcon) {
+      themeIcon.textContent = isDark ? "light_mode" : "dark_mode";
+    }
+  }
+
+  syncThemeUI(root.dataset.theme === "dark" ? "dark" : "light");
+
+  if (themeToggle) {
+    themeToggle.addEventListener("click", function () {
+      var next = root.dataset.theme === "dark" ? "light" : "dark";
+      try { localStorage.setItem("theme", next); } catch (e) {}
+      syncThemeUI(next);
+    });
+  }
+
+  var menuToggle = document.getElementById("menu-toggle");
+  var menuIcon = document.getElementById("menu-icon");
+  var mobileNav = document.getElementById("mobile-nav");
+
+  function setMenu(open) {
+    if (!menuToggle || !mobileNav) return;
+    mobileNav.hidden = !open;
+    menuToggle.setAttribute("aria-expanded", String(open));
+    menuToggle.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+    if (menuIcon) menuIcon.textContent = open ? "close" : "menu";
+  }
+
+  if (menuToggle && mobileNav) {
+    menuToggle.addEventListener("click", function () {
+      setMenu(mobileNav.hidden);
+    });
+
+    mobileNav.addEventListener("click", function (ev) {
+      if (ev.target && ev.target.tagName === "A") setMenu(false);
+    });
+
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && !mobileNav.hidden) {
+        setMenu(false);
+        menuToggle.focus();
+      }
+    });
+
+    document.addEventListener("click", function (ev) {
+      if (!mobileNav.hidden && !mobileNav.contains(ev.target) && !menuToggle.contains(ev.target)) {
+        setMenu(false);
+      }
+    });
+  }
+
+  var toast = document.getElementById("toast");
+  var toastMsg = document.getElementById("toast-msg");
+  var toastClose = document.getElementById("toast-close");
+  var toastTimer = null;
+
+  function showToast(message) {
+    if (!toast || !toastMsg) return;
+    toastMsg.textContent = message;
+    toast.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toast.hidden = true;
+    }, 4500);
+  }
+
+  if (toastClose && toast) {
+    toastClose.addEventListener("click", function () {
+      toast.hidden = true;
+      if (toastTimer) clearTimeout(toastTimer);
+    });
+  }
+
+  var modal = document.getElementById("signup-modal");
+  var modalClose = document.getElementById("modal-close");
+  var modalForm = document.getElementById("modal-form");
+  var modalName = document.getElementById("modal-name");
+  var modalEmail = document.getElementById("modal-email");
+  var modalNameErr = document.getElementById("modal-name-err");
+  var modalEmailErr = document.getElementById("modal-email-err");
+  var modalTitle = document.getElementById("modal-title");
+  var lastOpener = null;
+
+  function setFieldState(input, feedbackEl, ok, msg) {
+    if (!input || !feedbackEl) return;
+    input.setAttribute("aria-invalid", ok ? "false" : "true");
+    input.classList.toggle("is-valid", ok);
+    feedbackEl.className = "field-feedback " + (ok ? "field-feedback--success" : "field-feedback--error");
+    feedbackEl.textContent = msg;
+  }
+
+  function isValidEmail(val) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
+  }
+
+  var openers = document.querySelectorAll("[data-open-modal]");
+  for (var i = 0; i < openers.length; i++) {
+    openers[i].addEventListener("click", function (ev) {
+      lastOpener = ev.currentTarget;
+      setMenu(false);
+      var plan = lastOpener.getAttribute("data-plan");
+      if (modalTitle) {
+        modalTitle.textContent = plan ? "Start with " + plan : "Join the Flow";
+      }
+      if (modal && typeof modal.showModal === "function") {
+        modal.showModal();
+        if (modalName) modalName.focus();
+      }
+    });
+  }
+
+  if (modalClose && modal) {
+    modalClose.addEventListener("click", function () {
+      modal.close();
+    });
+    modal.addEventListener("close", function () {
+      if (lastOpener && typeof lastOpener.focus === "function") lastOpener.focus();
+    });
+    modal.addEventListener("click", function (ev) {
+      if (ev.target === modal) modal.close();
+    });
+  }
+
+  if (modalForm) {
+    modalForm.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var nameOk = modalName && modalName.value.trim().length >= 2;
+      var emailOk = modalEmail && isValidEmail(modalEmail.value);
+      setFieldState(modalName, modalNameErr, nameOk, nameOk ? "Looks good." : "Enter at least 2 characters.");
+      setFieldState(modalEmail, modalEmailErr, emailOk, emailOk ? "Valid work email." : "Enter a valid email address.");
+      if (nameOk && emailOk) {
+        modal.close();
+        modalForm.reset();
+        modalName.classList.remove("is-valid");
+        modalEmail.classList.remove("is-valid");
+        modalNameErr.textContent = "";
+        modalEmailErr.textContent = "";
+        showToast("Workspace ready. Check your inbox for CLI keys.");
+      }
+    });
+  }
+
+  var ctaForm = document.getElementById("cta-form");
+  var ctaEmail = document.getElementById("cta-email");
+  var ctaFeedback = document.getElementById("cta-feedback");
+
+  if (ctaForm && ctaEmail && ctaFeedback) {
+    ctaForm.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var ok = isValidEmail(ctaEmail.value);
+      setFieldState(
+        ctaEmail,
+        ctaFeedback,
+        ok,
+        ok ? "Sandbox credentials queued for delivery." : "Enter a valid work email address."
+      );
+      if (ok) {
+        ctaForm.reset();
+        ctaEmail.classList.remove("is-valid");
+        showToast("Sandbox invite dispatched to your inbox.");
+      }
+    });
+  }
+
+  if ("IntersectionObserver" in window && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+    var reveals = document.querySelectorAll("[data-reveal]");
+    root.classList.add("reveal-ready");
+    var io = new IntersectionObserver(function (entries) {
+      for (var j = 0; j < entries.length; j++) {
+        if (entries[j].isIntersecting) {
+          entries[j].target.classList.add("is-visible");
+          io.unobserve(entries[j].target);
+        }
+      }
+    }, { threshold: 0.12 });
+    for (var k = 0; k < reveals.length; k++) {
+      reveals[k].style.transitionDelay = ((k % 3) * 60) + "ms";
+      io.observe(reveals[k]);
+    }
+  }
 })();
 </script>
 </body>

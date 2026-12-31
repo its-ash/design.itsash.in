@@ -1,159 +1,37 @@
-# Coding AI Prompt — Adnaut-Themed Landing Page
+# THEME: Adnaut
+> Extends `common.md`. Theme rules override `common.md` on conflict.
 
-## 1. Project Overview
-Build a complete, responsive landing page for a fictional brand (invent a fictional product name, company name, and copy — do NOT use "Adnaut" or any of its trademarks, logos, or product names). The visual style must follow the Adnaut design system described below: a nocturnal, mission-control aesthetic with near-black carbon canvas, sodium-yellow (#ffe900) as the single saturated UI accent, ultra-light display typography, rounded glassy cards, and isometric 3D vignettes as atmospheric decoration.
+## IDENTITY
+- vibe: Nocturnal mission-control aesthetic lit by a single warm-yellow lamp; near-black warm Carbon canvas, Sodium Yellow single saturated UI accent, ultra-light display typography, bordered Graphite panels, low visual density with dark isometric 3D CSS/icon vignettes.
+- brand: Invent fictional brand name, product, and English copy; never use "Adnaut", its logo, trademarks, or product names.
 
-Deliverables: separate `index.html`, `style.css`, and `script.js` files. No inline `<script>` blocks beyond a single deferred entry-point reference. No inline CSS (`style="..."`) anywhere in HTML. Use one consistent class-naming convention (BEM) across the entire deliverable.
+## TOKENS
+- dark: `--bg-primary:#1f1d01` (Carbon canvas, never pure black); `--bg-secondary:#282828` (Graphite cards, nav, outlined borders); `--text-primary:#d7d7d7` (Frost body/UI); `--text-secondary:#f2f2f2` (Cloud headlines/display); `--primary:#ffe900` (Sodium Yellow primary CTA fills, active nav, accent cards, wordmark; max ~20% viewport); `--secondary:#00ff1a` (Lime Pulse editorial emphasis, max 1-2 keywords/page); `--color-slate:#707070` (1px hairline borders, dividers); `--color-ash:#8d8d8d` (muted helper text, metadata); `--color-charcoal:#333333` (deep illustration accents); `--color-pure-white:#fefefe` (near-white; `#ffffff` only on yellow fills). Inverted card variants may use `#f2f2f2` or `#1f1d01` interior fill.
+- light: Define light canvas paired with dark text and Sodium Yellow accent; maintain contrast pairings across seamless CSS variable switching.
+- shape: base `8px`; spacing scale `8,16,24,32,40,48,64,80,96px`; max-width `1280px`; section gap `64px`; card padding `24-32px`; element gap `24px`; radii: tags `4px`, nav `8px`, cards `16px`, buttons `16px`, large panels `24px` (no 0px sharp corners on interactive controls). Elevation: zero drop shadows; `1px solid #707070` on `#282828` over `#1f1d01`; accent cards elevated by `#ffe900` fill alone.
+- motion: `transition: var(--transition-normal)` respecting `prefers-reduced-motion`.
 
-## 2. Strict Architectural Rules
+## TYPOGRAPHY & ICONS
+- fonts: `--font-display`: `Archivo` (`100,300,400`, lh `1.00` large / `1.50`); `--font-base`: `Geist` (`300,400,500,600`, lh `1.00,1.10,1.50`); `--font-mono`: `Geist Mono` (`400,600`, lh `1.00,1.50`). Never mix Archivo and Geist at the same size; display headlines ultra-light `100-300`, never `600+`.
+- scale: `--text-caption` `14px/1.5`; `--text-body-sm` `16px/1.5`; `--text-subheading` `20px/1.5`; `--text-heading-sm` `24px/1.1`; `--text-heading` `32px/1.1`; `--text-heading-lg` `56px/1.0`; `--text-display` `64px/1.0` (Archivo `16,18,24,32,56,64px`; Geist `14,16,20px`; Geist Mono `14,16,24,56px`).
+- icons: Google Material Symbols/Icons only; no raw inline SVGs or local icon files. 3D isometric vignettes built with CSS gradients/shapes + Google Icons only (no embedded raster images).
 
-### 2.1 CSS-First, Zero Inline CSS
-- All styling lives in `style.css`. No `style="..."` attributes in HTML.
-- Target all design properties, layout rules, and states via class/ID selectors only.
-- HTML must stay clean, semantic, and agnostic of visual styling.
+## COMPONENT OVERRIDES
+- btn: Primary CTA: `#ffe900` fill, black/`#ffffff` contrast text (spec notes black text on primary CTA and `#ffffff` on yellow fills), `16px` radius, pad `20px 24px`, Geist `500-600` `16px`; often paired with flush-right separate square yellow arrow button (compound control). Outlined Nav/Action Button: transparent bg, `1px solid #ffe900`, `#ffe900` text, `8px` radius, pad `12px 16px`; fills yellow on active/hover.
+- card: Large Content Card: `#282828` bg, `1px solid #707070`, `16px` radius, `32px` pad, wide (`60-70%` viewport), tall w/ generous whitespace (optional `#f2f2f2`/`#1f1d01` inverted interior). Accent Card: `#ffe900` bg, dark text, `16px` radius, `24-32px` pad, max 1-2/viewport.
+- other: Sticky Bottom Nav: `#282828` bg, `1px #707070` top border, floats at viewport bottom, centered items (`HOME` active yellow, `SERVICES`, `TECHNOLOGY`, `ABOUT US`, `LIFE AT [BRAND]`, `CONTACT US`, `RESOURCES` w/ dropdown carets), `8px` radius. Keyword Emphasis: Archivo `300` in `#00ff1a` (max 1-2/page). Contact Info Block: yellow phone icon + white `Contact Us` + `#d7d7d7` `16px` email inside Large Content Card. Color Dot Indicator: decorative row of `6-8px` squares in distinct accent colors. Section Headline w/ Caret: Archivo `100-300` `48-64px`, optional small yellow caret/arrow, no underline.
 
-### 2.2 CSS Variables & Theme Tokens
-Store all visual tokens in `:root` (and theme classes) using CSS variables. Required tokens:
-- Colors: `--primary`, `--secondary`, `--bg-primary`, `--bg-secondary`, `--text-primary`, `--text-secondary`, `--text-success`, `--text-error`, `--border-default`, `--border-error`, `--border-success`.
-- Adnaut palette mapping (dark theme): `--bg-primary: #1f1d01` (carbon canvas); `--bg-secondary: #282828` (graphite cards); `--text-primary: #d7d7d7` (frost body); `--text-secondary: #f2f2f2` (cloud headlines); `--primary: #ffe900` (sodium yellow); `--secondary: #00ff1a` (lime pulse, used sparingly); plus `--color-slate: #707070`, `--color-ash: #8d8d8d`, `--color-charcoal: #333333`, `--color-pure-white: #fefefe` (use `#fefefe` instead of `#ffffff` where near-white is needed; pure white `#ffffff` only on yellow fills).
-- Contrast pairing: light backgrounds pair with dark text, dark backgrounds pair with light text — enforce for every theme.
-- Border radius & shadows: `--radius-sm`, `--radius-md`, `--radius-lg`, `--shadow-sm`, `--shadow-md`.
-- Spacing & transitions: `--spacing-gap`, `--transition-fast`, `--transition-normal`, `--ease-standard`.
-- Elevation/stacking: `--z-dropdown`, `--z-modal`, `--z-toast`.
+## SECTIONS
+- header: Sticky bottom floating nav bar (`#282828`, `1px #707070` top border, active yellow item, dropdown carets, theme toggle).
+- hero: Archivo `300` `56-64px` `#f2f2f2` headline (lh `1.00`, `40-50%` width left, optional 1-2 `#00ff1a` words); `#d7d7d7` `16-18px` `400` subtext (`40-50%` width right/below); yellow outlined `'WATCH US IN ACTION'` tag button (`8px` radius, `12px 16px` pad) + compound CTA + dark CSS/icon 3D isometric vignette.
+- features: 3 cards (`#282828` w/ `1px #707070` border or max 1 `#ffe900` Accent Card, `16px` radius).
+- how_it_works: 3 steps on `#1f1d01` canvas with Archivo `100-300` headings + caret/dot markers.
+- testimonials: Quotes inside `#282828` bordered cards, `#d7d7d7`/`#8d8d8d` attribution.
+- pricing: 3 tiers in flex row; highlighted tier via `#ffe900` border or Accent Card; compound CTA.
+- faq: Accordion with `1px #707070` dividers and Material chevron.
+- cta: Archivo `100-300` `48-64px` headline w/ yellow caret + Contact Info Block / compound `#ffe900` CTA.
+- footer: Secondary links, decorative Color Dot Indicator, `#8d8d8d` copyright/metadata.
 
-### 2.3 Mandatory Dark Mode
-- Dark mode must always be defined via `@media (prefers-color-scheme: dark)` and/or a `.dark` class selector.
-- Background and text CSS variables switch seamlessly without HTML restructuring.
-- Persist user theme choice via `localStorage`, falling back to `prefers-color-scheme` on first visit; provide a visible toggle with correct `aria-pressed`/`aria-label`.
-
-### 2.4 Flexbox & Mobile-First
-- Build all layouts with Flexbox (`display: flex`).
-- Every flex container must default to `align-items: center` unless explicitly justified.
-- All layouts mobile-responsive; convert rows to columns on small viewports; no horizontal scrolling.
-
-### 2.5 Tailwind CSS Integration
-- Use Tailwind CSS (or clean custom CSS driven by Tailwind `@layer`/`@apply`). All utility classes map back to CSS variables or reusable class names (`.btn`, `.card`, `.input-group`).
-
-### 2.6 Typography & Icons (Google Fonts Mandatory)
-- Text: Google Fonts — Archivo (weights 100, 300, 400) for display/headings; Geist (300, 400, 500, 600) for UI/body; Geist Mono (400, 600) for monospace moments. Bind to `--font-base`/`--font-display`/`--font-mono`. Include `<link>` or `@import`.
-- Icons: Google Material Symbols/Icons only. No raw inline SVGs or local icon files.
-
-## 3. Design Tokens (Adnaut System)
-
-### Colors
-- Sodium Yellow `#ffe900` — primary CTA fills, active nav, accent cards, logo wordmark.
-- Lime Pulse `#00ff1a` — editorial accent, max 1-2 keyword words per page.
-- Carbon `#1f1d01` — page canvas (never pure black).
-- Graphite `#282828` — elevated cards, outlined button borders.
-- Slate `#707070` — secondary borders, dividers.
-- Frost `#d7d7d7` — primary body/UI text.
-- Cloud `#f2f2f2` — headline/display text.
-- Pure White `#ffffff` — text on yellow fills only.
-- Ash `#8d8d8d` — muted helper text, metadata.
-- Charcoal `#333333` — deep accents in illustrations.
-
-### Typography
-- Archivo: weights 100, 300, 400; sizes 16, 18, 24, 32, 56, 64px; line-height 1.00 (large) / 1.50.
-- Geist: weights 300, 400, 500, 600; sizes 14, 16, 20px; line-height 1.00, 1.10, 1.50.
-- Geist Mono: weights 400, 600; sizes 14, 16, 24, 56px; line-height 1.00, 1.50.
-- Type scale tokens: `--text-caption` (14px/1.5), `--text-body-sm` (16px/1.5), `--text-subheading` (20px/1.5), `--text-heading-sm` (24px/1.1), `--text-heading` (32px/1.1), `--text-heading-lg` (56px/1.0), `--text-display` (64px/1.0).
-
-### Spacing & Shapes
-- Base unit 8px. Spacing scale: 8, 16, 24, 32, 40, 48, 64, 80, 96px.
-- Border radius: nav 8px, tags 4px, cards 16px, buttons 16px, large-panels 24px.
-- Page max-width 1280px. Section gap 64px. Card padding 24-32px. Element gap 24px.
-
-### Elevation
-- No drop shadows. Cards separated by 1px `#707070` hairline borders and `#282828` fill against `#1f1d01` canvas.
-- Accent cards elevated by yellow fill alone.
-
-## 4. Component Specifications
-
-### 4.1 Button
-- Default: flex, `align-items: center`, `justify-content: center`, gap 0.5rem; min touch target 44x44px.
-- Hover: brightness/shadow shift, `cursor: pointer`.
-- Focus: distinct focus ring via CSS variables.
-- Active/Pressed: `transform: scale(0.97)`.
-- Loading: disables interaction, prevents double-clicks, CSS spinner or animated Google Icon without dimension distortion.
-- Disabled: `opacity: 0.5`, greyscale, `cursor: not-allowed`.
-- Success/Error: temporary feedback via `--text-success`/`--text-error`.
-- Primary CTA: Sodium Yellow fill, black text, 16px radius, padding 20px 24px, Geist weight 500-600 at 16px. Often paired with a separate square yellow arrow button flush right (compound control).
-- Outlined Nav Button: transparent bg, 1px Sodium Yellow border, yellow text, 8px radius, padding 12px 16px; becomes filled yellow on active/hover.
-
-### 4.2 Card
-- Default: flex layout, subtle borders, elevation via `--bg-secondary` and CSS variables.
-- Hover: elevation/shadow shift or `transform: translateY(-2px)`.
-- Focus-within: highlight border when child link/button focused.
-- Loading (Skeleton): shimmer animation in CSS, no layout jumps.
-- Empty State: Google Icon + guidance text.
-- Large Content Card: Graphite `#282828` bg, 1px `#707070` border, 16px radius, 32px padding, wide (60-70% viewport), tall, generous whitespace. Variants may use lighter interior fill (`#f2f2f2` or `#1f1d01`) for inverted contrast.
-- Accent Card: Sodium Yellow `#ffe900` bg, dark text, 16px radius, 24-32px padding. Max 1-2 per viewport.
-
-### 4.3 Form & Input
-- States: Empty, Focused (outline ring), Filled, Valid (success border/icon), Invalid (error border, red text, error icon), Disabled, Read-only.
-- Structure: flex container wrapping label, input, dedicated error feedback container.
-
-### 4.4 Modal / Popup
-- States: Opening, Open, Loading, Success/Error, Closing (CSS transitions).
-- UX: centered flex container (`align-items: center`), backdrop overlay, Google Icon close button, keyboard focus trapping, close via Esc or overlay click.
-
-### 4.5 Sticky Bottom Navigation
-- Dark surface `#282828`, thin top border `#707070`, horizontally centered items, 8px radius on items. Contains nav items (HOME active = yellow, SERVICES, TECHNOLOGY, ABOUT US, LIFE AT ADNAUT, CONTACT US, RESOURCES) with dropdown carets. Subtle backdrop. Floats at viewport bottom.
-
-### 4.6 Hero Headline Block
-- Archivo weight 300, 56-64px, Cloud `#f2f2f2`, line-height 1.00, left portion (40-50% width).
-- Subtext in Frost `#d7d7d7`, 16-18px, weight 400, to the right or below, constrained 40-50% width.
-- Small yellow outlined 'WATCH US IN ACTION' tag button (1px `#ffe900` border, 8px radius, 12px 16px padding) between headline and visual.
-
-### 4.7 Keyword Emphasis Text
-- Same Archivo weight 300 as surrounding headline, colored `#00ff1a`. Max 1-2 per page. Ration strictly.
-
-### 4.8 Contact Info Block
-- Yellow phone icon + 'Contact Us' text in white, email in Frost `#d7d7d7` at 16px, inside bordered panel styled like Large Content Card.
-
-### 4.9 Color Dot Indicator
-- 6-8px squares in a row, each a different accent color, decorative.
-
-### 4.10 Section Headline with Caret
-- Archivo weight 100-300, 48-64px, sometimes followed by small yellow caret/arrow icon. Centered or left-aligned. No underline/decoration.
-
-## 5. Page Sections Required
-Build these sections in order:
-1. Hero (headline block + supporting text + CTA + 3D vignette area)
-2. Features (3 cards)
-3. How It Works (3 steps)
-4. Testimonials
-5. Pricing (3 tiers)
-6. FAQ
-7. Final CTA
-8. Footer with secondary links
-
-## 6. Core UX & Micro-Interaction Rules
-- Responsive by default; fluid sizing; no horizontal overflow.
-- Smooth CSS transitions on all state changes (`transition: var(--transition-normal)`), respecting `prefers-reduced-motion`.
-- Accessibility: sufficient contrast in both light/dark; never rely solely on color for state; semantic HTML5; correct ARIA roles/labels; logical DOM/focus order; full keyboard operability; `aria-live` regions for dynamic feedback.
-- Mandatory visual feedback on every click/hover/submission.
-- Destructive actions visually distinct in both themes.
-- No pure black backgrounds; use `#1f1d01`.
-- No sharp corners (0px) on interactive elements.
-- No drop shadows for card elevation.
-- Yellow rationed: never more than ~20% of any viewport.
-- Lime Pulse green: max 1-2 words per page.
-- Display headlines ultra-light (100-300), never bold 600+.
-- Archivo for display, Geist for UI — never mix at same size.
-
-## 7. 3D Vignettes
-Use placeholder atmospheric elements (CSS/SVG-free, Google Icons only) representing dark 3D isometric renders — do not embed actual images unless using CSS gradients/shapes. Keep visual density low: large dark canvas areas punctuated by one vignette and 1-2 yellow accents per viewport.
-
-## 8. Output Format
-- File structure: `index.html`, `style.css`, `script.js`.
-- Naming: BEM throughout.
-- No lorem-ipsum-only where real copy is implied; invent fictional but realistic copy/labels for the fictional brand.
-- All user-facing copy in English.
-
-## 9. Dark Mode Persistence & Toggle
-Implement theme toggle with `localStorage` persistence and `prefers-color-scheme` fallback; correct `aria-pressed`/`aria-label`.
-
-## 10. Final Notes
-- Invent a fictional brand name, product, and copy. Never use "Adnaut" or its trademarks.
-- Ensure the page feels like a control room: restrained, precise, lit by a single warm-yellow lamp.
+## DO / DONT
+- do: Use `#1f1d01` canvas; ration `#ffe900` to `<=20%` viewport and `#00ff1a` to 1-2 words/page; keep display headlines Archivo `100-300`; use `1px #707070` borders; keep low density (1 vignette + 1-2 yellow accents/viewport).
+- dont: Never use `#000000` canvas; never use `0px` corners on interactive controls; never use drop shadows on cards; never set display headlines at `600+`; never mix Archivo and Geist at the same size; never embed raster 3D images or inline SVGs.

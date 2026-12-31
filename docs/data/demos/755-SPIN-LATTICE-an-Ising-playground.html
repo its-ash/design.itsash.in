@@ -1,756 +1,2038 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SPIN LATTICE - an Ising playground</title>
-<meta name="description" content="An interactive Ising-model playground: flip spins, tune temperature, and watch magnetic order emerge from thermal noise.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
-<script>
-(function(){var t=localStorage.getItem("theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;})();
-</script>
-<style>
-/* ============ TOKENS ============ */
-:root{
-  --primary:#E0491F; --primary-strong:#C23A14; --on-primary:#EDE7D9;
-  --secondary:#6f6754;
-  --bg-primary:#EDE7D9; --bg-secondary:#E3DCC9; --surface-raise:#F2ECDD;
-  --text-primary:#16130D; --text-secondary:#6f6754;
-  --text-success:#2E7D4F; --text-error:#B3261E;
-  --border-default:#c9c0a9; --border-success:#2E7D4F; --border-error:#B3261E;
-  --spin-down:#c9c0a9;
-  --radius-sm:6px; --radius-md:12px; --radius-lg:20px;
-  --shadow-sm:0 1px 3px rgba(22,19,13,.10),0 1px 2px rgba(22,19,13,.06);
-  --shadow-md:0 8px 24px rgba(22,19,13,.14),0 2px 6px rgba(22,19,13,.08);
-  --spacing-gap:1.5rem;
-  --transition-fast:150ms; --transition-normal:300ms;
-  --ease-standard:cubic-bezier(0.4,0,0.2,1);
-  --z-header:10; --z-dropdown:100; --z-modal:1000; --z-toast:1100;
-  --font-display:'Space Grotesk',sans-serif; --font-base:'Inter',sans-serif; --font-mono:'Space Mono',monospace;
-  --hero-glow:rgba(224,73,31,.28);
-  --band-grad:linear-gradient(135deg,#E0491F 0%,#8a3a1c 45%,#16130D 100%);
-  color-scheme:light;
-}
-:root[data-theme="dark"]{
-  --primary:#F2552C; --primary-strong:#E0491F; --on-primary:#16130D;
-  --secondary:#c9c0a9;
-  --bg-primary:#16130D; --bg-secondary:#241E15; --surface-raise:#2C2519;
-  --text-primary:#EDE7D9; --text-secondary:#c9c0a9;
-  --text-success:#5FBF8A; --text-error:#E0776F;
-  --border-default:#3E372A; --border-success:#5FBF8A; --border-error:#E0776F;
-  --spin-down:#6f6754;
-  --shadow-sm:0 1px 3px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.3);
-  --shadow-md:0 8px 24px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.35);
-  --hero-glow:rgba(242,85,44,.22);
-  --band-grad:linear-gradient(135deg,#F2552C 0%,#7a3016 45%,#0d0b07 100%);
-  color-scheme:dark;
-}
-/* ============ BASE ============ */
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-[hidden]{display:none!important}
-html{scroll-behavior:smooth}
-body{font-family:var(--font-base);background:var(--bg-primary);color:var(--text-primary);line-height:1.6;font-size:1rem;overflow-x:hidden;transition:background var(--transition-normal) var(--ease-standard),color var(--transition-normal) var(--ease-standard)}
-img,svg{max-width:100%;display:block}
-h1,h2,h3{font-family:var(--font-display);font-weight:700;line-height:1.1;letter-spacing:-0.02em}
-a{color:inherit;text-decoration:none}
-button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
-:focus-visible{outline:none;box-shadow:0 0 0 3px var(--bg-primary),0 0 0 6px var(--primary);border-radius:var(--radius-sm)}
-.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;font-size:1.25rem;line-height:1}
-.container{max-width:1200px;margin:0 auto;padding:0 1.25rem}
-.section{padding:clamp(4rem,8vw,7rem) 0;scroll-margin-top:5rem}
-.section__head{max-width:44rem;margin-bottom:3rem}
-.section__title{font-size:clamp(1.75rem,3.5vw,2.5rem);margin-bottom:.75rem}
-.section__sub{color:var(--text-secondary);max-width:60ch}
-.eyebrow{font-family:var(--font-mono);font-size:.75rem;letter-spacing:.22em;text-transform:uppercase;color:var(--primary);margin-bottom:1rem}
-/* ============ BUTTONS ============ */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;min-width:44px;padding:.7rem 1.5rem;border-radius:var(--radius-md);font-family:var(--font-display);font-weight:500;font-size:1rem;border:1px solid transparent;transition:transform var(--transition-fast) var(--ease-standard),box-shadow var(--transition-fast) var(--ease-standard),background var(--transition-fast) var(--ease-standard),filter var(--transition-fast) var(--ease-standard);position:relative;white-space:nowrap}
-.btn:active{transform:scale(.97)}
-.btn--primary{background:var(--primary);color:var(--on-primary)}
-.btn--ghost{background:transparent;border-color:var(--border-default);color:var(--text-primary)}
-.btn--light{background:#fefefe;color:#16130D}
-.btn--sm{padding:.5rem 1rem;min-height:40px;font-size:.9rem}
-.btn[disabled],.btn--disabled{opacity:.5;filter:grayscale(.6);cursor:not-allowed;pointer-events:none}
-.btn.is-loading{pointer-events:none;color:transparent!important}
-.btn.is-loading .material-symbols-outlined,.btn.is-loading .btn__label{visibility:hidden}
-.btn.is-loading::after{content:"";position:absolute;width:1.25rem;height:1.25rem;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;color:var(--on-primary);animation:spin .7s linear infinite}
-.btn--ghost.is-loading::after{color:var(--text-primary)}
-.btn--light.is-loading::after{color:#16130D}
-@keyframes spin{to{transform:rotate(360deg)}}
-@media (hover:hover) and (pointer:fine){
-  .btn--primary:hover{filter:brightness(1.08);box-shadow:var(--shadow-md)}
-  .btn--ghost:hover{border-color:var(--primary);color:var(--primary)}
-  .btn--light:hover{filter:brightness(.95);box-shadow:var(--shadow-md)}
-}
-/* ============ HEADER ============ */
-.header{position:sticky;top:0;z-index:var(--z-header);background:color-mix(in srgb,var(--bg-primary) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border-default)}
-.header__inner{display:flex;align-items:center;justify-content:space-between;height:64px;gap:1rem}
-.wordmark{display:flex;align-items:center;gap:.5rem;font-family:var(--font-display);font-weight:700;font-size:1.05rem;letter-spacing:.02em}
-.wordmark .material-symbols-outlined{color:var(--primary)}
-.nav{display:flex;align-items:center;gap:1.75rem}
-.nav__link{font-size:.925rem;font-weight:500;color:var(--text-secondary);transition:color var(--transition-fast) var(--ease-standard);padding:.5rem 0}
-@media (hover:hover) and (pointer:fine){.nav__link:hover{color:var(--primary)}}
-.header__actions{display:flex;align-items:center;gap:.5rem}
-.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:var(--radius-md);border:1px solid var(--border-default);color:var(--text-primary);transition:transform var(--transition-fast) var(--ease-standard),border-color var(--transition-fast) var(--ease-standard),color var(--transition-fast) var(--ease-standard)}
-.icon-btn:active{transform:scale(.97)}
-@media (hover:hover) and (pointer:fine){.icon-btn:hover{border-color:var(--primary);color:var(--primary)}}
-#theme-toggle .icon-sun{display:none}
-:root[data-theme="dark"] #theme-toggle .icon-sun{display:block}
-:root[data-theme="dark"] #theme-toggle .icon-moon{display:none}
-.menu-btn{display:none}
-/* ============ HERO ============ */
-.hero{position:relative;overflow:hidden;background:
-  radial-gradient(60rem 32rem at 78% 18%,var(--hero-glow),transparent 65%),
-  radial-gradient(40rem 26rem at 8% 90%,var(--hero-glow),transparent 60%),
-  linear-gradient(180deg,var(--bg-primary),var(--bg-secondary))}
-.hero__inner{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,5vw,4rem);align-items:center;padding-top:clamp(3rem,6vw,5.5rem);padding-bottom:clamp(3rem,6vw,5.5rem);min-height:calc(100dvh - 64px)}
-.hero__title{font-size:clamp(2.25rem,5vw,3.75rem);margin-bottom:1.25rem;background:linear-gradient(100deg,var(--primary) 20%,var(--secondary) 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero__sub{color:var(--text-secondary);max-width:52ch;margin-bottom:2rem;font-size:1.0625rem}
-.hero__ctas{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
-.lattice-wrap{display:flex;flex-direction:column;align-items:center;gap:1rem}
-.lattice{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;width:100%;max-width:30rem;padding:.75rem;background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-lg);box-shadow:var(--shadow-md)}
-.spin{aspect-ratio:1/1;border-radius:var(--radius-sm);transition:transform var(--transition-normal) var(--ease-standard),background var(--transition-normal) var(--ease-standard);cursor:pointer}
-.spin--up{background:linear-gradient(135deg,var(--primary),var(--primary-strong))}
-.spin--down{background:var(--spin-down)}
-.spin--flip{transform:rotateX(180deg)}
-@media (hover:hover) and (pointer:fine){.spin:hover{filter:brightness(1.12)}}
-.lattice__bar{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;justify-content:center}
-.magnet{font-family:var(--font-mono);font-size:1rem;color:var(--text-primary);background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-md);padding:.5rem 1rem;min-width:9.5rem;text-align:center}
-/* ============ CARDS ============ */
-.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--spacing-gap)}
-.card{display:flex;flex-direction:column;align-items:flex-start;gap:.75rem;background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);padding:1.75rem;transition:transform var(--transition-normal) var(--ease-standard),box-shadow var(--transition-normal) var(--ease-standard),border-color var(--transition-normal) var(--ease-standard);position:relative}
-.card:focus-within{border-color:var(--primary)}
-@media (hover:hover) and (pointer:fine){
-  .card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:transparent;background:linear-gradient(var(--bg-secondary),var(--bg-secondary)) padding-box,linear-gradient(135deg,var(--primary),var(--secondary)) border-box}
-}
-.card__icon{display:inline-flex;align-items:center;justify-content:center;width:2.75rem;height:2.75rem;border-radius:var(--radius-md);background:var(--bg-primary);border:1px solid var(--border-default);color:var(--primary)}
-.card__icon .material-symbols-outlined{font-size:1.5rem}
-.card__title{font-size:1.2rem}
-.card__text{color:var(--text-secondary);font-size:.95rem}
-/* ============ STEPS ============ */
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--spacing-gap)}
-.step{display:flex;flex-direction:column;align-items:flex-start;gap:.75rem;position:relative;padding:1.75rem;background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm)}
-.step__num{font-family:var(--font-mono);font-weight:700;font-size:1.5rem;color:var(--primary)}
-.step__title{font-size:1.2rem}
-.step__text{color:var(--text-secondary);font-size:.95rem}
-@media (min-width:768px){
-  .step:not(:last-child)::after{content:"";position:absolute;top:2.6rem;right:calc(-1 * var(--spacing-gap));width:var(--spacing-gap);border-top:2px dotted var(--border-default)}
-}
-/* ============ TESTIMONIALS ============ */
-.quote-card{display:flex;flex-direction:column;align-items:flex-start;gap:1rem}
-.quote-card .material-symbols-outlined{color:var(--primary);font-size:1.75rem}
-.quote-card__text{font-size:1rem;line-height:1.6}
-.quote-card__who{display:flex;align-items:center;gap:.75rem;margin-top:auto}
-.monogram{display:inline-flex;align-items:center;justify-content:center;width:2.5rem;height:2.5rem;border-radius:50%;background:var(--primary);color:var(--on-primary);font-family:var(--font-display);font-weight:700;font-size:.85rem;flex-shrink:0}
-.quote-card__name{font-weight:500;font-size:.9rem}
-.quote-card__role{color:var(--text-secondary);font-size:.8rem}
-/* ============ PRICING ============ */
-.pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--spacing-gap);align-items:stretch}
-.price-card{display:flex;flex-direction:column;align-items:stretch;gap:1rem;text-align:left}
-.price-card--featured{background:linear-gradient(var(--bg-secondary),var(--bg-secondary)) padding-box,linear-gradient(135deg,var(--primary),var(--secondary)) border-box;border:1px solid transparent;box-shadow:var(--shadow-md);transform:translateY(-.5rem)}
-.price-card__badge{position:absolute;top:-.8rem;left:50%;transform:translateX(-50%);font-family:var(--font-mono);font-size:.65rem;letter-spacing:.15em;background:var(--primary);color:var(--on-primary);padding:.3rem .8rem;border-radius:999px;white-space:nowrap}
-.price-card__tier{font-family:var(--font-display);font-weight:500;font-size:1.05rem;color:var(--text-secondary)}
-.price-card__price{font-family:var(--font-display);font-weight:700;font-size:2.25rem;letter-spacing:-0.02em}
-.price-card__price small{font-size:.9rem;font-weight:500;color:var(--text-secondary)}
-.price-card__list{list-style:none;display:flex;flex-direction:column;align-items:flex-start;gap:.6rem;flex:1;font-size:.925rem}
-.price-card__list li{display:flex;align-items:center;gap:.5rem}
-.price-card__list .material-symbols-outlined{color:var(--text-success);font-size:1.1rem}
-/* ============ FAQ ============ */
-.faq{max-width:46rem;margin:0 auto;display:flex;flex-direction:column;gap:.75rem}
-.faq__item{background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-md);overflow:hidden}
-.faq__trigger{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;text-align:left;padding:1.1rem 1.25rem;font-family:var(--font-display);font-weight:500;font-size:1rem;min-height:44px;transition:color var(--transition-fast) var(--ease-standard)}
-.faq__trigger .material-symbols-outlined{transition:transform var(--transition-normal) var(--ease-standard);color:var(--text-secondary);flex-shrink:0}
-.faq__trigger[aria-expanded="true"] .material-symbols-outlined{transform:rotate(180deg);color:var(--primary)}
-@media (hover:hover) and (pointer:fine){.faq__trigger:hover{color:var(--primary)}}
-.faq__panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--transition-normal) var(--ease-standard)}
-.faq__panel-inner{overflow:hidden}
-.faq__panel p{padding:0 1.25rem 1.1rem;color:var(--text-secondary);font-size:.95rem}
-.faq__item.is-open .faq__panel{grid-template-rows:1fr}
-/* ============ CTA BAND ============ */
-.band{background:var(--band-grad);color:#EDE7D9;text-align:center}
-.band__title{font-size:clamp(1.75rem,4vw,2.75rem);margin-bottom:1rem;color:#EDE7D9}
-.band__sub{max-width:52ch;margin:0 auto 2rem;color:#EDE7D9;opacity:.9}
-.band__form{display:flex;align-items:flex-start;gap:.75rem;max-width:30rem;margin:2rem auto 0;flex-wrap:wrap;justify-content:center}
-.band .input-group{flex:1;min-width:14rem}
-.band .input-group input{background:rgba(22,19,13,.35);border-color:rgba(237,231,217,.45);color:#EDE7D9}
-.band .input-group input::placeholder{color:rgba(237,231,217,.6)}
-.band .input-group label{color:#EDE7D9}
-.band .input-group__helper{color:rgba(237,231,217,.75)}
-/* ============ FORMS ============ */
-.input-group{display:flex;flex-direction:column;align-items:stretch;gap:.35rem;text-align:left}
-.input-group label{font-size:.85rem;font-weight:500}
-.input-group__field{position:relative;display:flex;align-items:center}
-.input-group input{width:100%;min-height:44px;padding:.65rem 2.5rem .65rem .9rem;border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--bg-primary);color:var(--text-primary);font:inherit;transition:border-color var(--transition-fast) var(--ease-standard),box-shadow var(--transition-fast) var(--ease-standard)}
-.input-group input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 25%,transparent)}
-.input-group input:disabled{opacity:.5;cursor:not-allowed}
-.input-group input[readonly]{background:var(--bg-secondary)}
-.input-group__icon{position:absolute;right:.75rem;font-size:1.15rem;display:none;pointer-events:none}
-.input-group--valid input{border-color:var(--border-success)}
-.input-group--valid .icon-check{display:block;color:var(--text-success)}
-.input-group--invalid input{border-color:var(--border-error)}
-.input-group--invalid .icon-error{display:block;color:var(--text-error)}
-.input-group__helper{font-size:.78rem;color:var(--text-secondary)}
-.input-group__error{font-size:.78rem;color:var(--text-error);display:none}
-.input-group--invalid .input-group__error{display:block}
-.input-group--invalid .input-group__helper{display:none}
-/* ============ MODAL ============ */
-.modal{position:fixed;inset:0;z-index:var(--z-modal);display:flex;align-items:center;justify-content:center;padding:1.25rem;visibility:hidden;opacity:0;transition:opacity var(--transition-normal) var(--ease-standard),visibility var(--transition-normal)}
-.modal.is-open{visibility:visible;opacity:1}
-.modal__backdrop{position:absolute;inset:0;background:rgba(22,19,13,.6)}
-.modal__box{position:relative;background:var(--bg-primary);border:1px solid var(--border-default);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);max-width:28rem;width:100%;padding:2rem;transform:scale(.95);opacity:0;transition:transform var(--transition-normal) var(--ease-standard),opacity var(--transition-normal) var(--ease-standard)}
-.modal.is-open .modal__box{transform:scale(1);opacity:1}
-.modal__close{position:absolute;top:.75rem;right:.75rem}
-.modal__title{font-size:1.4rem;margin-bottom:.5rem;padding-right:2.5rem}
-.modal__sub{color:var(--text-secondary);font-size:.925rem;margin-bottom:1.5rem}
-.modal__form{display:flex;flex-direction:column;align-items:stretch;gap:1rem}
-.modal__success{display:flex;flex-direction:column;align-items:center;gap:.75rem;text-align:center;padding:1rem 0}
-.modal__success .material-symbols-outlined{font-size:3rem;color:var(--text-success)}
-/* ============ TOAST ============ */
-.toast-zone{position:fixed;bottom:1.25rem;right:1.25rem;z-index:var(--z-toast);display:flex;flex-direction:column;align-items:flex-end;gap:.5rem}
-.toast{display:flex;align-items:center;gap:.6rem;background:var(--text-primary);color:var(--bg-primary);padding:.8rem 1.1rem;border-radius:var(--radius-md);box-shadow:var(--shadow-md);font-size:.9rem;transform:translateY(.5rem);opacity:0;transition:transform var(--transition-normal) var(--ease-standard),opacity var(--transition-normal) var(--ease-standard)}
-.toast.is-visible{transform:translateY(0);opacity:1}
-.toast .material-symbols-outlined{color:var(--text-success)}
-/* ============ FOOTER ============ */
-.footer{background:var(--bg-secondary);border-top:1px solid var(--border-default);padding:3.5rem 0 2rem}
-.footer__grid{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:2rem;margin-bottom:2.5rem}
-.footer__brand p{color:var(--text-secondary);font-size:.875rem;max-width:26ch;margin-top:.75rem}
-.footer__col h4{font-family:var(--font-display);font-size:.85rem;font-weight:500;margin-bottom:.9rem;letter-spacing:.02em}
-.footer__col ul{list-style:none;display:flex;flex-direction:column;align-items:flex-start;gap:.55rem}
-.footer__col a{color:var(--text-secondary);font-size:.875rem;transition:color var(--transition-fast) var(--ease-standard)}
-@media (hover:hover) and (pointer:fine){.footer__col a:hover{color:var(--primary)}}
-.footer__bottom{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding-top:1.5rem;border-top:1px solid var(--border-default);color:var(--text-secondary);font-size:.8rem}
-.footer__social{display:flex;align-items:center;gap:.5rem}
-/* ============ REVEAL ============ */
-.reveal{opacity:0;transform:translateY(14px);transition:opacity .5s var(--ease-standard),transform .5s var(--ease-standard)}
-.reveal.is-in{opacity:1;transform:none}
-/* ============ RESPONSIVE ============ */
-@media (max-width:900px){
-  .hero__inner{grid-template-columns:1fr;min-height:0;padding-top:3rem}
-  .lattice{max-width:26rem;margin:0 auto}
-  .footer__grid{grid-template-columns:1fr 1fr}
-}
-@media (max-width:767px){
-  .nav{position:fixed;top:64px;left:0;right:0;z-index:var(--z-dropdown);flex-direction:column;align-items:stretch;gap:0;background:var(--bg-primary);border-bottom:1px solid var(--border-default);padding:.5rem 1.25rem 1rem;transform:translateY(-.5rem);opacity:0;visibility:hidden;transition:opacity var(--transition-fast) var(--ease-standard),transform var(--transition-fast) var(--ease-standard),visibility var(--transition-fast)}
-  .nav.is-open{transform:none;opacity:1;visibility:visible}
-  .nav__link{padding:.8rem 0;border-bottom:1px solid var(--border-default)}
-  .menu-btn{display:inline-flex}
-  .steps{grid-template-columns:1fr}
-  .lattice{grid-template-columns:repeat(6,1fr);gap:2px}
-  .price-card--featured{transform:none}
-  .band__form{flex-direction:column;align-items:stretch}
-}
-@media (max-width:560px){.footer__grid{grid-template-columns:1fr}}
-/* ============ REDUCED MOTION / TRANSPARENCY ============ */
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:120ms!important}
-  .spin--flip{transform:none}
-  .reveal{transform:none}
-}
-@media (prefers-reduced-transparency:reduce){
-  .header{background:var(--bg-primary);backdrop-filter:none}
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SPIN LATTICE | An Ising Playground</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme');
+        var theme = saved === 'dark' || saved === 'light'
+          ? saved
+          : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..700,0..1,-50..200">
+  <style>
+    @layer tokens, base, layout, components, utilities;
+
+    @layer tokens {
+      :root {
+        color-scheme: light;
+        --primary: #E0491F;
+        --primary-fill: #B83712;
+        --primary-fill-hover: #9E2E0E;
+        --on-primary: #EDE7D9;
+        --secondary: #6F6754;
+        --bg-primary: #EDE7D9;
+        --bg-secondary: #E3DCC9;
+        --bg-elevated: #F5F1E8;
+        --bg-light-btn: #FEFEFE;
+        --on-light-btn: #16130D;
+        --text-primary: #16130D;
+        --text-secondary: #5C5544;
+        --text-accent: #B33510;
+        --text-success: #256B42;
+        --text-error: #B3261E;
+        --border-default: #C9C0A9;
+        --border-strong: #9E937B;
+        --border-success: #2E7D4F;
+        --border-error: #B3261E;
+        --spin-up-start: #E0491F;
+        --spin-up-end: #F07348;
+        --spin-down: #C9C0A9;
+        --hero-glow: rgba(224, 73, 31, 0.2);
+        --hero-grad-start: #D94118;
+        --hero-grad-end: #5C5544;
+        --cta-grad-start: #C23B15;
+        --cta-grad-mid: #632814;
+        --cta-grad-end: #16130D;
+        --cta-text: #EDE7D9;
+        --cta-text-muted: #DDD3BE;
+        --badge-bg: rgba(224, 73, 31, 0.14);
+        --header-bg: rgba(237, 231, 217, 0.92);
+        --modal-backdrop: rgba(22, 19, 13, 0.62);
+        --focus-ring: #B83712;
+        --shadow-sm: 0 2px 8px rgba(22, 19, 13, 0.08);
+        --shadow-md: 0 12px 28px rgba(22, 19, 13, 0.14);
+        --radius-sm: 6px;
+        --radius-md: 12px;
+        --radius-lg: 20px;
+        --spacing-gap: 1.5rem;
+        --transition-fast: 150ms;
+        --transition-normal: 250ms;
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+        --z-header: 10;
+        --z-dropdown: 100;
+        --z-modal: 1000;
+        --z-toast: 1100;
+        --font-display: 'Space Grotesk', system-ui, sans-serif;
+        --font-base: 'Inter', system-ui, sans-serif;
+        --font-mono: 'Space Mono', ui-monospace, monospace;
+      }
+
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --primary: #F2552C;
+        --primary-fill: #F2552C;
+        --primary-fill-hover: #FF6D45;
+        --on-primary: #16130D;
+        --secondary: #C9C0A9;
+        --bg-primary: #16130D;
+        --bg-secondary: #241E15;
+        --bg-elevated: #2D261B;
+        --bg-light-btn: #EDE7D9;
+        --on-light-btn: #16130D;
+        --text-primary: #EDE7D9;
+        --text-secondary: #C9C0A9;
+        --text-accent: #F46B45;
+        --text-success: #5BC485;
+        --text-error: #F2746B;
+        --border-default: #3E372A;
+        --border-strong: #6F6754;
+        --border-success: #5BC485;
+        --border-error: #F2746B;
+        --spin-up-start: #F2552C;
+        --spin-up-end: #FF7B54;
+        --spin-down: #6F6754;
+        --hero-glow: rgba(242, 85, 44, 0.22);
+        --hero-grad-start: #F2552C;
+        --hero-grad-end: #EDE7D9;
+        --cta-grad-start: #B83712;
+        --cta-grad-mid: #4B2214;
+        --cta-grad-end: #16130D;
+        --cta-text: #EDE7D9;
+        --cta-text-muted: #C9C0A9;
+        --badge-bg: rgba(242, 85, 44, 0.18);
+        --header-bg: rgba(22, 19, 13, 0.92);
+        --modal-backdrop: rgba(10, 8, 5, 0.76);
+        --focus-ring: #F2552C;
+        --shadow-sm: 0 2px 10px rgba(8, 6, 3, 0.36);
+        --shadow-md: 0 14px 32px rgba(8, 6, 3, 0.52);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          color-scheme: dark;
+          --primary: #F2552C;
+          --primary-fill: #F2552C;
+          --primary-fill-hover: #FF6D45;
+          --on-primary: #16130D;
+          --secondary: #C9C0A9;
+          --bg-primary: #16130D;
+          --bg-secondary: #241E15;
+          --bg-elevated: #2D261B;
+          --bg-light-btn: #EDE7D9;
+          --on-light-btn: #16130D;
+          --text-primary: #EDE7D9;
+          --text-secondary: #C9C0A9;
+          --text-accent: #F46B45;
+          --text-success: #5BC485;
+          --text-error: #F2746B;
+          --border-default: #3E372A;
+          --border-strong: #6F6754;
+          --border-success: #5BC485;
+          --border-error: #F2746B;
+          --spin-up-start: #F2552C;
+          --spin-up-end: #FF7B54;
+          --spin-down: #6F6754;
+          --hero-glow: rgba(242, 85, 44, 0.22);
+          --hero-grad-start: #F2552C;
+          --hero-grad-end: #EDE7D9;
+          --cta-grad-start: #B83712;
+          --cta-grad-mid: #4B2214;
+          --cta-grad-end: #16130D;
+          --cta-text: #EDE7D9;
+          --cta-text-muted: #C9C0A9;
+          --badge-bg: rgba(242, 85, 44, 0.18);
+          --header-bg: rgba(22, 19, 13, 0.92);
+          --modal-backdrop: rgba(10, 8, 5, 0.76);
+          --focus-ring: #F2552C;
+          --shadow-sm: 0 2px 10px rgba(8, 6, 3, 0.36);
+          --shadow-md: 0 14px 32px rgba(8, 6, 3, 0.52);
+        }
+      }
+    }
+
+    @layer base {
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        overflow-x: hidden;
+        max-width: 100%;
+      }
+
+      body {
+        margin: 0;
+        overflow-x: hidden;
+        max-width: 100%;
+        min-height: 100dvh;
+        font-family: var(--font-base);
+        font-size: 1rem;
+        line-height: 1.6;
+        color: var(--text-primary);
+        background-color: var(--bg-primary);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      img, svg, pre, code {
+        max-width: 100%;
+      }
+
+      h1, h2, h3, h4 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-weight: 700;
+        color: var(--text-primary);
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+        text-wrap: balance;
+      }
+
+      p {
+        margin: 0;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      section[id] {
+        scroll-margin-top: 5rem;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--focus-ring);
+        outline-offset: 2px;
+      }
+
+      .material-symbols-outlined {
+        font-family: 'Material Symbols Outlined';
+        font-weight: normal;
+        font-style: normal;
+        font-size: 1.25rem;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        user-select: none;
+        flex-shrink: 0;
+      }
+    }
+
+    @layer layout {
+      .container {
+        width: 100%;
+        max-width: 1200px;
+        margin-inline: auto;
+        padding-inline: 1.25rem;
+      }
+
+      .section {
+        padding-block: clamp(3.5rem, 7vw, 5.5rem);
+      }
+
+      .section-head {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin-bottom: clamp(2rem, 4vw, 3rem);
+        max-width: 42rem;
+      }
+
+      .section-head--center {
+        margin-inline: auto;
+        text-align: center;
+        align-items: center;
+      }
+
+      .section-title {
+        font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+      }
+
+      .section-sub {
+        color: var(--text-secondary);
+        font-size: 1.0625rem;
+        max-width: 56ch;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--spacing-gap);
+      }
+
+      .grid-3 > * {
+        min-width: 0;
+      }
+
+      @media (min-width: 768px) {
+        .container {
+          padding-inline: 2rem;
+        }
+
+        .grid-3 {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+    }
+
+    @layer components {
+      .skip-link {
+        position: absolute;
+        left: 1rem;
+        top: -4rem;
+        z-index: var(--z-toast);
+        padding: 0.75rem 1rem;
+        background-color: var(--primary-fill);
+        color: var(--on-primary);
+        border-radius: var(--radius-sm);
+        font-weight: 600;
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .skip-link:focus {
+        top: 1rem;
+      }
+
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: var(--z-header);
+        width: 100%;
+        height: 68px;
+        border-radius: 0;
+        background-color: var(--header-bg);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .header-inner {
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 1.0625rem;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+        min-height: 44px;
+      }
+
+      .brand .material-symbols-outlined {
+        color: var(--text-accent);
+        font-size: 1.375rem;
+      }
+
+      .nav-links {
+        display: none;
+        align-items: center;
+        gap: 0.5rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .nav-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding-inline: 0.75rem;
+        border-radius: var(--radius-sm);
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        transition: color var(--transition-fast) var(--ease-out), background-color var(--transition-fast) var(--ease-out);
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .header-cta {
+        display: none;
+      }
+
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-default);
+        background-color: var(--bg-secondary);
+        color: var(--text-primary);
+        cursor: pointer;
+        transition: transform var(--transition-fast) var(--ease-out), border-color var(--transition-fast) var(--ease-out), background-color var(--transition-fast) var(--ease-out);
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .mobile-menu {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: var(--z-dropdown);
+        background-color: var(--bg-primary);
+        border-bottom: 1px solid var(--border-default);
+        box-shadow: var(--shadow-md);
+        padding: 1rem 1.25rem 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+
+      .mobile-menu .nav-link {
+        width: 100%;
+        color: var(--text-primary);
+      }
+
+      .mobile-menu .btn {
+        margin-top: 0.5rem;
+        width: 100%;
+      }
+
+      @media (min-width: 768px) {
+        .nav-links {
+          display: flex;
+        }
+
+        .header-cta {
+          display: inline-flex;
+        }
+
+        .menu-toggle {
+          display: none;
+        }
+
+        .mobile-menu {
+          display: none !important;
+        }
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0.625rem 1.25rem;
+        border-radius: var(--radius-md);
+        border: 1px solid transparent;
+        font-family: var(--font-base);
+        font-size: 0.9375rem;
+        font-weight: 600;
+        line-height: 1.2;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: transform var(--transition-fast) var(--ease-out), background-color var(--transition-fast) var(--ease-out), border-color var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+      }
+
+      .btn:active:not(:disabled) {
+        transform: scale(0.97);
+      }
+
+      .btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      .btn--primary {
+        background-color: var(--primary-fill);
+        color: var(--on-primary);
+        border-color: var(--primary-fill);
+      }
+
+      .btn--ghost {
+        background-color: transparent;
+        color: var(--text-primary);
+        border-color: var(--border-strong);
+      }
+
+      .btn--light {
+        background-color: var(--bg-light-btn);
+        color: var(--on-light-btn);
+        border-color: var(--bg-light-btn);
+      }
+
+      .btn--loading {
+        pointer-events: none;
+        opacity: 0.8;
+      }
+
+      .eyebrow {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--text-accent);
+      }
+
+      .hero {
+        position: relative;
+        padding-block: clamp(2rem, 5vh, 3.5rem);
+        background-image: radial-gradient(circle at 75% 32%, var(--hero-glow), transparent 62%);
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: clamp(1.75rem, 4vw, 3rem);
+        align-items: center;
+      }
+
+      .hero-copy {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.125rem;
+        min-width: 0;
+      }
+
+      .hero-title {
+        font-size: clamp(2.25rem, 4.4vw, 3.625rem);
+        line-height: 1.06;
+        letter-spacing: -0.035em;
+        background-image: linear-gradient(135deg, var(--hero-grad-start), var(--hero-grad-end));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .hero-sub {
+        font-size: clamp(1rem, 1.4vw, 1.125rem);
+        color: var(--text-secondary);
+        max-width: 48ch;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 0.25rem;
+      }
+
+      .workbench {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-lg);
+        padding: 1.25rem;
+        box-shadow: var(--shadow-md);
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        min-width: 0;
+      }
+
+      .workbench-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+      }
+
+      .mono-readout {
+        font-family: var(--font-mono);
+        font-size: 0.875rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-primary);
+      }
+
+      .mono-label {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .spin-grid {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 4px;
+        padding: 8px;
+        background-color: var(--bg-primary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+        perspective: 600px;
+      }
+
+      .spin-tile {
+        width: 100%;
+        aspect-ratio: 1;
+        border-radius: 4px;
+        cursor: pointer;
+        border: 0;
+        padding: 0;
+        transition: transform var(--transition-normal) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+      }
+
+      .spin--up {
+        background-image: linear-gradient(135deg, var(--spin-up-start), var(--spin-up-end));
+        transform: rotateX(0deg);
+      }
+
+      .spin--down {
+        background-color: var(--spin-down);
+        transform: rotateX(180deg);
+      }
+
+      .workbench-controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .slider-group {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex: 1 1 12rem;
+        min-width: 0;
+      }
+
+      .slider-group label {
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        white-space: nowrap;
+      }
+
+      .slider-group input[type="range"] {
+        width: 100%;
+        accent-color: var(--primary-fill);
+        min-height: 24px;
+        cursor: pointer;
+      }
+
+      @media (min-width: 768px) {
+        .spin-grid {
+          grid-template-columns: repeat(12, minmax(0, 1fr));
+        }
+      }
+
+      @media (min-width: 960px) {
+        .hero-grid {
+          grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+        }
+      }
+
+      .card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+        padding: 1.5rem;
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        transition: transform var(--transition-fast) var(--ease-out), box-shadow var(--transition-fast) var(--ease-out), border-color var(--transition-fast) var(--ease-out);
+      }
+
+      .card:focus-within {
+        border-color: var(--primary);
+      }
+
+      .card-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: var(--radius-md);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--badge-bg);
+        color: var(--text-accent);
+      }
+
+      .card-title {
+        font-size: 1.25rem;
+        line-height: 1.25;
+      }
+
+      .card-body {
+        color: var(--text-secondary);
+        font-size: 0.9375rem;
+      }
+
+      .steps-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--spacing-gap);
+      }
+
+      .step-item {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        padding-top: 0.5rem;
+        min-width: 0;
+      }
+
+      .step-num {
+        font-family: var(--font-mono);
+        font-size: 1.5rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-accent);
+        line-height: 1;
+      }
+
+      .step-title {
+        font-size: 1.25rem;
+      }
+
+      .step-desc {
+        color: var(--text-secondary);
+        font-size: 0.9375rem;
+      }
+
+      @media (min-width: 768px) {
+        .steps-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .step-item:not(:last-child)::after {
+          content: "";
+          position: absolute;
+          top: 1.15rem;
+          left: 3.25rem;
+          right: 0.5rem;
+          border-top: 2px dotted var(--border-strong);
+          pointer-events: none;
+        }
+      }
+
+      .quote-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.25rem;
+        padding: 1.5rem;
+        background-color: var(--bg-elevated);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .quote-icon {
+        color: var(--text-accent);
+        font-size: 1.5rem;
+      }
+
+      .quote-text {
+        font-size: 1rem;
+        color: var(--text-primary);
+        line-height: 1.55;
+      }
+
+      .quote-author {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .avatar-monogram {
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-md);
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        flex-shrink: 0;
+      }
+
+      .author-name {
+        font-weight: 600;
+        font-size: 0.9375rem;
+        color: var(--text-primary);
+      }
+
+      .author-role {
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+      }
+
+      .pricing-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--spacing-gap);
+        align-items: stretch;
+      }
+
+      .pricing-grid > * {
+        min-width: 0;
+      }
+
+      @media (min-width: 768px) {
+        .pricing-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      .pricing-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.5rem;
+        padding: 1.75rem 1.5rem;
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .pricing-card--featured,
+      :root[data-theme="dark"] .pricing-card--featured {
+        background: linear-gradient(var(--bg-elevated), var(--bg-elevated)) padding-box,
+                    linear-gradient(135deg, var(--primary), var(--secondary)) border-box;
+        border: 2px solid transparent;
+        box-shadow: var(--shadow-md);
+      }
+
+      .pricing-head {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .pricing-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+
+      .tier-name {
+        font-size: 1.25rem;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.25rem 0.625rem;
+        border-radius: var(--radius-sm);
+        background-color: var(--badge-bg);
+        color: var(--text-accent);
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+
+      .tier-price {
+        font-family: var(--font-display);
+        font-size: 2.25rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.1;
+        color: var(--text-primary);
+      }
+
+      .tier-cadence {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+      }
+
+      .tier-desc {
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+      }
+
+      .tier-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+      }
+
+      .tier-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        font-size: 0.9375rem;
+        color: var(--text-primary);
+      }
+
+      .tier-list .material-symbols-outlined {
+        color: var(--text-success);
+        font-size: 1.125rem;
+        margin-top: 0.125rem;
+      }
+
+      .faq-list {
+        max-width: 48rem;
+        margin-inline: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .faq-item {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+      }
+
+      .faq-summary {
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.125rem 1.25rem;
+        min-height: 44px;
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: 1.0625rem;
+        cursor: pointer;
+        color: var(--text-primary);
+      }
+
+      .faq-summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .faq-summary .material-symbols-outlined {
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .faq-item[open] .faq-summary .material-symbols-outlined {
+        transform: rotate(180deg);
+      }
+
+      .faq-panel {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows var(--transition-normal) var(--ease-out);
+      }
+
+      .faq-item[open] .faq-panel {
+        grid-template-rows: 1fr;
+      }
+
+      .faq-answer {
+        overflow: hidden;
+      }
+
+      .faq-answer p {
+        padding: 0 1.25rem 1.25rem;
+        color: var(--text-secondary);
+        font-size: 0.9375rem;
+      }
+
+      .cta-band {
+        background-image: linear-gradient(135deg, var(--cta-grad-start), var(--cta-grad-mid) 52%, var(--cta-grad-end));
+        color: var(--cta-text);
+        padding-block: clamp(3.5rem, 7vw, 5.5rem);
+      }
+
+      .cta-inner {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+        align-items: center;
+      }
+
+      @media (min-width: 768px) {
+        .cta-inner {
+          grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+        }
+      }
+
+      .cta-copy {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+
+      .cta-title {
+        font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+        color: var(--cta-text);
+      }
+
+      .cta-sub {
+        color: var(--cta-text-muted);
+        max-width: 46ch;
+      }
+
+      .newsletter-form {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        padding: 1.25rem;
+        border-radius: var(--radius-lg);
+        background-color: var(--bg-primary);
+        border: 1px solid var(--border-default);
+        color: var(--text-primary);
+      }
+
+      .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+      }
+
+      .input-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .input-row {
+        display: flex;
+        gap: 0.5rem;
+        align-items: flex-start;
+      }
+
+      .text-input {
+        width: 100%;
+        min-height: 44px;
+        padding: 0.625rem 0.875rem;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-strong);
+        background-color: var(--bg-elevated);
+        color: var(--text-primary);
+        font-family: var(--font-base);
+        font-size: 1rem;
+        line-height: 1.25;
+      }
+
+      .text-input::placeholder {
+        color: var(--text-secondary);
+      }
+
+      .text-input.is-invalid {
+        border-color: var(--border-error);
+      }
+
+      .text-input.is-valid {
+        border-color: var(--border-success);
+      }
+
+      .form-feedback {
+        min-height: 1.375rem;
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      .form-feedback--success {
+        color: var(--text-success);
+      }
+
+      .form-feedback--error {
+        color: var(--text-error);
+      }
+
+      .site-footer {
+        background-color: var(--bg-secondary);
+        border-top: 1px solid var(--border-default);
+        padding-block: 3.5rem 2.25rem;
+      }
+
+      .footer-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2rem;
+        margin-bottom: 2.5rem;
+      }
+
+      @media (min-width: 768px) {
+        .footer-grid {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+      }
+
+      .footer-col h3 {
+        font-size: 0.9375rem;
+        margin-bottom: 0.875rem;
+      }
+
+      .footer-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .footer-list a {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        display: inline-block;
+        padding-block: 0.125rem;
+      }
+
+      .footer-bottom {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border-default);
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      .social-links {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      dialog.modal {
+        margin: auto;
+        width: min(100% - 2rem, 30rem);
+        padding: 1.5rem;
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-lg);
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+        box-shadow: var(--shadow-md);
+      }
+
+      dialog.modal::backdrop {
+        background-color: var(--modal-backdrop);
+      }
+
+      .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1rem;
+      }
+
+      .modal-form {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .toast {
+        position: fixed;
+        right: 1.25rem;
+        bottom: 1.25rem;
+        z-index: var(--z-toast);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius-md);
+        background-color: var(--bg-elevated);
+        border: 1px solid var(--border-success);
+        color: var(--text-primary);
+        box-shadow: var(--shadow-md);
+        font-size: 0.9375rem;
+        font-weight: 500;
+      }
+
+      .toast .material-symbols-outlined {
+        color: var(--text-success);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .nav-link:hover {
+          color: var(--text-primary);
+          background-color: var(--bg-secondary);
+        }
+
+        .icon-btn:hover {
+          border-color: var(--border-strong);
+        }
+
+        .btn--primary:hover:not(:disabled) {
+          background-color: var(--primary-fill-hover);
+          border-color: var(--primary-fill-hover);
+        }
+
+        .btn--ghost:hover:not(:disabled) {
+          background-color: var(--bg-secondary);
+          border-color: var(--text-primary);
+        }
+
+        .btn--light:hover:not(:disabled) {
+          opacity: 0.92;
+        }
+
+        .card:hover {
+          transform: translateY(-2px);
+          box-shadow: var(--shadow-md);
+          border-color: var(--primary);
+        }
+
+        .footer-list a:hover,
+        .social-links a:hover {
+          color: var(--text-primary);
+        }
+      }
+
+      .reveal-item {
+        opacity: 1;
+        transform: none;
+        transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+      }
+
+      .reveal-item.is-pending {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        .spin-tile,
+        .faq-panel,
+        .reveal-item {
+          transition: opacity var(--transition-fast) linear;
+          transform: none;
+        }
+
+        .reveal-item.is-pending {
+          transform: none;
+        }
+      }
+
+      @media (prefers-reduced-transparency: reduce) {
+        .site-header {
+          backdrop-filter: none;
+          background-color: var(--bg-primary);
+        }
+      }
+    }
+
+    @layer utilities {
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+    }
+  </style>
+<style id="pd-icon-fix">.material-symbols-outlined{font-family:'Material Symbols Outlined'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-<header class="header">
-  <div class="container header__inner">
-    <a href="#top" class="wordmark"><span class="material-symbols-outlined" aria-hidden="true">grid_on</span>SPIN LATTICE</a>
-    <nav class="nav" id="site-nav" aria-label="Primary">
-      <a class="nav__link" href="#features">Features</a>
-      <a class="nav__link" href="#how">How It Works</a>
-      <a class="nav__link" href="#testimonials">Testimonials</a>
-      <a class="nav__link" href="#pricing">Pricing</a>
-      <a class="nav__link" href="#faq">FAQ</a>
-    </nav>
-    <div class="header__actions">
-      <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode">
-        <span class="material-symbols-outlined icon-moon" aria-hidden="true">dark_mode</span>
-        <span class="material-symbols-outlined icon-sun" aria-hidden="true">light_mode</span>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#hero">
+        <span class="material-symbols-outlined" aria-hidden="true">grid_on</span>
+        <span>SPIN LATTICE</span>
+      </a>
+
+      <nav aria-label="Primary">
+        <ul class="nav-links">
+          <li><a class="nav-link" href="#features">Features</a></li>
+          <li><a class="nav-link" href="#how-it-works">How It Works</a></li>
+          <li><a class="nav-link" href="#pricing">Pricing</a></li>
+          <li><a class="nav-link" href="#faq">FAQ</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+          <span id="theme-icon" class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+        </button>
+        <a class="btn btn--primary header-cta" href="#lattice-workbench">Run the lattice</a>
+        <button id="menu-toggle" class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
+          <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="mobile-menu" hidden>
+      <a class="nav-link" href="#features">Features</a>
+      <a class="nav-link" href="#how-it-works">How It Works</a>
+      <a class="nav-link" href="#pricing">Pricing</a>
+      <a class="nav-link" href="#faq">FAQ</a>
+      <a class="btn btn--primary" href="#lattice-workbench">Run the lattice</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="hero" class="hero" aria-labelledby="hero-heading">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">AN ISING PLAYGROUND</span>
+          <h1 id="hero-heading" class="hero-title">Watch order emerge from pure noise.</h1>
+          <p class="hero-sub">Flip magnetic spins by hand, dial thermal energy across the critical point, and inspect domains live.</p>
+          <div class="hero-actions">
+            <a class="btn btn--primary" href="#lattice-workbench">Run the lattice</a>
+            <a class="btn btn--ghost" href="#how-it-works">Read the science</a>
+          </div>
+        </div>
+
+        <div id="lattice-workbench" class="workbench">
+          <div class="workbench-bar">
+            <span class="mono-label">2D LATTICE 12X8</span>
+            <span id="mag-readout" class="mono-readout" aria-live="polite">M = +0.18</span>
+          </div>
+
+          <p class="sr-only">Interactive 2D Ising spin lattice where each cell holds an up or down magnetic spin and couples to its four nearest neighbors.</p>
+          <div id="spin-grid" class="spin-grid" aria-hidden="true"></div>
+
+          <div class="workbench-controls">
+            <div class="slider-group">
+              <label for="temp-slider">T = <span id="temp-value" class="mono-readout">2.27</span></label>
+              <input id="temp-slider" type="range" min="0.50" max="4.50" step="0.05" value="2.27">
+            </div>
+            <button id="shuffle-btn" class="btn btn--ghost" type="button">Shuffle spins</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section" aria-labelledby="features-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="features-heading" class="section-title">Built for hands-on statistical mechanics</h2>
+          <p class="section-sub">Poke individual dipoles, watch local alignment ripple outward, and track macroscopic observables in real time.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card reveal-item">
+            <div class="card-icon">
+              <span class="material-symbols-outlined" aria-hidden="true">touch_app</span>
+            </div>
+            <h3 class="card-title">Flip spins by hand</h3>
+            <p class="card-body">Click any cell to invert its magnetic moment and nudge its four neighbors under ferromagnetic coupling. Domains grow and coalesce right under your cursor.</p>
+          </article>
+
+          <article class="card reveal-item">
+            <div class="card-icon">
+              <span class="material-symbols-outlined" aria-hidden="true">monitoring</span>
+            </div>
+            <h3 class="card-title">Live magnetization readout</h3>
+            <p class="card-body">Track net lattice alignment from disordered paramagnetic noise down to frozen symmetry breaking. Every flip updates the normalized order parameter immediately.</p>
+          </article>
+
+          <article class="card reveal-item">
+            <div class="card-icon">
+              <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+            </div>
+            <h3 class="card-title">Temperature &amp; field controls</h3>
+            <p class="card-body">Sweep thermal energy across the Onsager critical point at T = 2.27 without restarting your lattice. Observe critical slowing down as clusters span the grid.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="section" aria-labelledby="how-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="how-heading" class="section-title">Three steps to spontaneous order</h2>
+          <p class="section-sub">Simple nearest-neighbor rules give rise to sharp phase transitions across the entire grid.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-item reveal-item">
+            <span class="step-num">01</span>
+            <h3 class="step-title">Heat it up</h3>
+            <p class="step-desc">Raise thermal energy past the critical threshold so entropy scrambles spins into an even mix of +1 and -1 states.</p>
+          </article>
+
+          <article class="step-item reveal-item">
+            <span class="step-num">02</span>
+            <h3 class="step-title">Nudge the spins</h3>
+            <p class="step-desc">Flip individual cells by hand to seed local pockets of alignment while orthogonal neighbors evaluate the energy delta.</p>
+          </article>
+
+          <article class="step-item reveal-item">
+            <span class="step-num">03</span>
+            <h3 class="step-title">Cool it down</h3>
+            <p class="step-desc">Lower the temperature below T = 2.27 and watch a single magnetic phase lock across the lattice.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="testimonials" class="section" aria-labelledby="testimonials-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="testimonials-heading" class="section-title">Used in labs, classrooms, and studios</h2>
+          <p class="section-sub">Researchers, educators, and creative coders rely on Spin Lattice to make emergence tangible.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="quote-card reveal-item">
+            <span class="material-symbols-outlined quote-icon" aria-hidden="true">format_quote</span>
+            <p class="quote-text">&ldquo;Nothing explains correlation length faster than dragging temperature past 2.27 while students watch islands merge on screen.&rdquo;</p>
+            <div class="quote-author">
+              <span class="avatar-monogram" aria-hidden="true">KN</span>
+              <div>
+                <p class="author-name">Dr. Kavita Nair</p>
+                <p class="author-role">Condensed Matter Physicist, Tata Institute</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="quote-card reveal-item">
+            <span class="material-symbols-outlined quote-icon" aria-hidden="true">format_quote</span>
+            <p class="quote-text">&ldquo;My seniors stopped memorizing partition functions once they could poke a domain wall and see the magnetization meter react.&rdquo;</p>
+            <div class="quote-author">
+              <span class="avatar-monogram" aria-hidden="true">HL</span>
+              <div>
+                <p class="author-name">Henrik Lindqvist</p>
+                <p class="author-role">AP Physics Instructor, Northshore Academy</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="quote-card reveal-item">
+            <span class="material-symbols-outlined quote-icon" aria-hidden="true">format_quote</span>
+            <p class="quote-text">&ldquo;Clean physics, crisp grid kinetics, and instant CSV exports. It is our fastest sandbox for generative cellular textures.&rdquo;</p>
+            <div class="quote-author">
+              <span class="avatar-monogram" aria-hidden="true">MO</span>
+              <div>
+                <p class="author-name">Maya Okafor</p>
+                <p class="author-role">Creative Coder, Studio Lattice</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section" aria-labelledby="pricing-heading">
+      <div class="container">
+        <div class="section-head section-head--center">
+          <h2 id="pricing-heading" class="section-title">Simple plans for every workbench</h2>
+          <p class="section-sub">Start exploring phase transitions free in the browser, or unlock large-lattice exports for your team.</p>
+        </div>
+
+        <div class="pricing-grid">
+          <article class="pricing-card reveal-item">
+            <div class="pricing-head">
+              <div class="pricing-top">
+                <h3 class="tier-name">Student</h3>
+              </div>
+              <p class="tier-price">$0 <span class="tier-cadence">forever</span></p>
+              <p class="tier-desc">Full interactive 2D Ising playground for coursework and curiosity.</p>
+            </div>
+            <ul class="tier-list">
+              <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span>Interactive 12x8 browser lattice</span></li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span>Live magnetization readout</span></li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span>Metropolis &amp; Glauber dynamics</span></li>
+            </ul>
+            <a class="btn btn--ghost" href="#lattice-workbench">Start free</a>
+          </article>
+
+          <article class="pricing-card pricing-card--featured reveal-item">
+            <div class="pricing-head">
+              <div class="pricing-top">
+                <h3 class="tier-name">Researcher</h3>
+                <span class="badge">MOST POPULAR</span>
+              </div>
+              <p class="tier-price">$9 <span class="tier-cadence">per month</span></p>
+              <p class="tier-desc">High-resolution grids, Wolff cluster updates, and reproducible seeds.</p>
+            </div>
+            <ul class="tier-list">
+              <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span>Up to 256x256 GPU lattices</span></li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span>CSV &amp; JSON spin state exports</span></li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span>Susceptibility &amp; heat curves</span></li>
+            </ul>
+            <a class="btn btn--primary" href="#cta">Go Researcher</a>
+          </article>
+
+          <article class="pricing-card reveal-item">
+            <div class="pricing-head">
+              <div class="pricing-top">
+                <h3 class="tier-name">Institution</h3>
+              </div>
+              <p class="tier-price">Custom <span class="tier-cadence">annual seat pack</span></p>
+              <p class="tier-desc">Shared classroom assignments and department SSO for universities.</p>
+            </div>
+            <ul class="tier-list">
+              <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span>Unlimited student seats</span></li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span>LMS assignment links</span></li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span>Dedicated faculty onboarding</span></li>
+            </ul>
+            <button id="open-contact-btn" class="btn btn--ghost" type="button">Talk to us</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section" aria-labelledby="faq-heading">
+      <div class="container">
+        <div class="section-head section-head--center">
+          <h2 id="faq-heading" class="section-title">Frequently asked questions</h2>
+          <p class="section-sub">Quick answers on the physics engine, browser support, and classroom licensing.</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary class="faq-summary">
+              <span>What is the Ising model?</span>
+              <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-panel">
+              <div class="faq-answer">
+                <p>The Ising model places discrete +1 and -1 magnetic dipoles on a grid where each spin prefers to align with its neighbors. Balancing that coupling against thermal noise reveals sharp phase transitions.</p>
+              </div>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-summary">
+              <span>Do I need a physics background?</span>
+              <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-panel">
+              <div class="faq-answer">
+                <p>No prior statistical mechanics is required. Clicking tiles and dragging the temperature slider builds intuition for order, noise, and critical points in under a minute.</p>
+              </div>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-summary">
+              <span>Can I export my lattices?</span>
+              <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-panel">
+              <div class="faq-answer">
+                <p>Researcher and Institution workspaces export raw spin matrices as CSV or JSON alongside magnetization time series and random seed metadata.</p>
+              </div>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-summary">
+              <span>Does it work on mobile?</span>
+              <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-panel">
+              <div class="faq-answer">
+                <p>Yes. On smaller screens the playground adapts to a 6-column touch grid with large tap targets and responsive controls.</p>
+              </div>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-summary">
+              <span>Is the Student tier really free?</span>
+              <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-panel">
+              <div class="faq-answer">
+                <p>Yes. The core browser simulator requires no credit card and stays free for students, teachers, and independent learners.</p>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="cta" class="cta-band" aria-labelledby="cta-heading">
+      <div class="container cta-inner">
+        <div class="cta-copy">
+          <h2 id="cta-heading" class="cta-title">See the phase transition yourself</h2>
+          <p class="cta-sub">Jump back into the live lattice or join our monthly physics dispatch for new Monte Carlo modules.</p>
+          <a class="btn btn--light" href="#lattice-workbench">Start flipping</a>
+        </div>
+
+        <form id="newsletter-form" class="newsletter-form" novalidate>
+          <div class="input-group">
+            <label class="input-label" for="newsletter-email">Email for lab notes</label>
+            <div class="input-row">
+              <input id="newsletter-email" class="text-input" type="email" name="email" autocomplete="email" placeholder="you@university.edu" required>
+              <button id="newsletter-submit" class="btn btn--primary" type="submit">Join list</button>
+            </div>
+            <div id="newsletter-feedback" class="form-feedback" aria-live="polite"></div>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h3>Product</h3>
+          <ul class="footer-list">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="#lattice-workbench">Playground</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Science</h3>
+          <ul class="footer-list">
+            <li><a href="#how-it-works">The Ising model</a></li>
+            <li><a href="#faq">Tutorials</a></li>
+            <li><a href="#testimonials">References</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Company</h3>
+          <ul class="footer-list">
+            <li><a href="#hero">About</a></li>
+            <li><a href="#cta">Contact</a></li>
+            <li><a href="#pricing">Institution plans</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Legal</h3>
+          <ul class="footer-list">
+            <li><a href="#hero">Privacy</a></li>
+            <li><a href="#hero">Terms</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 SPIN LATTICE</p>
+        <div class="social-links">
+          <a href="#hero">GitHub</a>
+          <a href="#hero">X</a>
+          <a href="#hero">Discord</a>
+          <a href="#hero">Back to top</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="contact-modal" class="modal" aria-labelledby="modal-title">
+    <div class="modal-header">
+      <h2 id="modal-title">Institution licensing</h2>
+      <button id="modal-close" class="icon-btn" type="button" aria-label="Close modal">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
       </button>
-      <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
-        <span class="material-symbols-outlined" aria-hidden="true">menu</span>
-      </button>
     </div>
+    <form id="contact-form" class="modal-form" novalidate>
+      <div class="input-group">
+        <label class="input-label" for="org-name">Department or school</label>
+        <input id="org-name" class="text-input" type="text" name="organization" placeholder="Department of Physics" required>
+      </div>
+      <div class="input-group">
+        <label class="input-label" for="org-email">Academic email</label>
+        <input id="org-email" class="text-input" type="email" name="email" placeholder="faculty@institute.edu" required>
+      </div>
+      <div id="modal-feedback" class="form-feedback" aria-live="polite"></div>
+      <button id="modal-submit" class="btn btn--primary" type="submit">Send request</button>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+    <span id="toast-message">Request sent. We will follow up shortly.</span>
   </div>
-</header>
 
-<main id="top">
-  <!-- HERO -->
-  <section class="hero">
-    <div class="container hero__inner">
-      <div>
-        <p class="eyebrow">An Ising Playground</p>
-        <h1 class="hero__title">Watch order emerge from pure noise.</h1>
-        <p class="hero__sub">A lattice of spins, a dial for temperature, and nothing else. Flip cells, cool the system, and see magnetism appear on your screen.</p>
-        <div class="hero__ctas">
-          <a class="btn btn--primary" href="#pricing"><span class="btn__label">Run the lattice</span></a>
-          <a class="btn btn--ghost" href="#how"><span class="btn__label">Read the science</span></a>
-        </div>
-      </div>
-      <div class="lattice-wrap">
-        <p class="visually-hidden" id="lattice-desc">A decorative grid of spin tiles. Orange tiles point up, tan tiles point down. Use the shuffle button to randomize them.</p>
-        <div class="lattice" id="lattice" aria-hidden="true"></div>
-        <div class="lattice__bar">
-          <p class="magnet" aria-live="polite" id="magnet">M = +0.00</p>
-          <button class="btn btn--ghost btn--sm" id="shuffle-btn" type="button" aria-describedby="lattice-desc"><span class="material-symbols-outlined" aria-hidden="true">shuffle</span><span class="btn__label">Shuffle spins</span></button>
-        </div>
-      </div>
-    </div>
-  </section>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var toggleBtn = document.getElementById('theme-toggle');
+      var themeIcon = document.getElementById('theme-icon');
 
-  <!-- FEATURES -->
-  <section class="section" id="features">
-    <div class="container">
-      <div class="section__head">
-        <h2 class="section__title">A physics lab that fits in a tab</h2>
-        <p class="section__sub">Every control maps to a real parameter of the Ising model. Nothing is decoration.</p>
-      </div>
-      <div class="grid-3">
-        <article class="card reveal">
-          <span class="card__icon"><span class="material-symbols-outlined" aria-hidden="true">touch_app</span></span>
-          <h3 class="card__title">Flip spins by hand</h3>
-          <p class="card__text">Click any cell to reverse it and watch its four neighbors respond. Coupling is not a metaphor here; it is the whole point.</p>
-        </article>
-        <article class="card reveal">
-          <span class="card__icon"><span class="material-symbols-outlined" aria-hidden="true">monitoring</span></span>
-          <h3 class="card__title">Live magnetization readout</h3>
-          <p class="card__text">The net magnetization updates on every flip, so you can see order build or dissolve in real time. Export the series as CSV when a run gets interesting.</p>
-        </article>
-        <article class="card reveal">
-          <span class="card__icon"><span class="material-symbols-outlined" aria-hidden="true">tune</span></span>
-          <h3 class="card__title">Temperature and field controls</h3>
-          <p class="card__text">Sweep past the critical temperature or apply an external field with two sliders. Hysteresis loops are one patient afternoon away.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- HOW IT WORKS -->
-  <section class="section" id="how" style="background:var(--bg-secondary)">
-    <div class="container">
-      <div class="section__head">
-        <h2 class="section__title">Three moves to a phase transition</h2>
-        <p class="section__sub">The same protocol condensed-matter students run, minus the Fortran.</p>
-      </div>
-      <div class="steps">
-        <article class="step reveal">
-          <span class="step__num">01</span>
-          <h3 class="step__title">Heat it up</h3>
-          <p class="step__text">Raise the temperature past the critical point and the lattice dissolves into flickering disorder. Thermal noise wins every local argument.</p>
-        </article>
-        <article class="step reveal">
-          <span class="step__num">02</span>
-          <h3 class="step__title">Nudge the spins</h3>
-          <p class="step__text">Flip a few cells by hand and watch the perturbation spread or die out, depending on how hot the system is.</p>
-        </article>
-        <article class="step reveal">
-          <span class="step__num">03</span>
-          <h3 class="step__title">Cool it down</h3>
-          <p class="step__text">Lower the temperature slowly and domains nucleate, grow, and lock in. The readout settles near plus or minus one.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- TESTIMONIALS -->
-  <section class="section" id="testimonials">
-    <div class="container">
-      <div class="section__head">
-        <h2 class="section__title">People who keep it open in a tab</h2>
-      </div>
-      <div class="grid-3">
-        <figure class="card quote-card reveal">
-          <span class="material-symbols-outlined" aria-hidden="true">format_quote</span>
-          <blockquote class="quote-card__text">I prototype coupling schemes here before touching the cluster. It is fast enough to think with, which is rarer than it sounds.</blockquote>
-          <figcaption class="quote-card__who">
-            <span class="monogram" aria-hidden="true">MK</span>
-            <span><span class="quote-card__name">Dr. Mira Kessler</span><br><span class="quote-card__role">Condensed-matter physicist, TU Delft</span></span>
-          </figcaption>
-        </figure>
-        <figure class="card quote-card reveal">
-          <span class="material-symbols-outlined" aria-hidden="true">format_quote</span>
-          <blockquote class="quote-card__text">My students finally believe the critical temperature is a real thing because they can overshoot it and watch the lattice fall apart.</blockquote>
-          <figcaption class="quote-card__who">
-            <span class="monogram" aria-hidden="true">TO</span>
-            <span><span class="quote-card__name">Tomas Okafor</span><br><span class="quote-card__role">Physics teacher, Bristol Grammar School</span></span>
-          </figcaption>
-        </figure>
-        <figure class="card quote-card reveal">
-          <span class="material-symbols-outlined" aria-hidden="true">format_quote</span>
-          <blockquote class="quote-card__text">I pipe the magnetization stream into a shader and let phase transitions drive the visuals. It is my favorite signal source right now.</blockquote>
-          <figcaption class="quote-card__who">
-            <span class="monogram" aria-hidden="true">AR</span>
-            <span><span class="quote-card__name">Ana Ribeiro</span><br><span class="quote-card__role">Creative coder, Studio Maré</span></span>
-          </figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <!-- PRICING -->
-  <section class="section" id="pricing" style="background:var(--bg-secondary)">
-    <div class="container">
-      <div class="section__head">
-        <h2 class="section__title">Pick a lattice size</h2>
-        <p class="section__sub">Free for learning, priced for research, negotiable for departments.</p>
-      </div>
-      <div class="pricing-grid">
-        <article class="card price-card reveal">
-          <h3 class="price-card__tier">Student</h3>
-          <p class="price-card__price">Free</p>
-          <ul class="price-card__list">
-            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>64 by 64 lattice</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Temperature and field sliders</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Community tutorials</li>
-          </ul>
-          <a class="btn btn--ghost" href="#top"><span class="btn__label">Start free</span></a>
-        </article>
-        <article class="card price-card price-card--featured reveal">
-          <span class="price-card__badge">MOST POPULAR</span>
-          <h3 class="price-card__tier">Researcher</h3>
-          <p class="price-card__price">$9<small>/mo</small></p>
-          <ul class="price-card__list">
-            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>512 by 512 lattice, GPU solver</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>CSV and image export</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Saved experiments and sharing links</li>
-          </ul>
-          <a class="btn btn--primary" href="#top"><span class="btn__label">Start free</span></a>
-        </article>
-        <article class="card price-card reveal">
-          <h3 class="price-card__tier">Institution</h3>
-          <p class="price-card__price">Let's talk</p>
-          <ul class="price-card__list">
-            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Classroom and lab seats</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Custom couplings and lattices</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Priority support and training</li>
-          </ul>
-          <button class="btn btn--ghost" id="modal-open" type="button"><span class="btn__label">Talk to us</span></button>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section class="section" id="faq">
-    <div class="container">
-      <div class="section__head">
-        <h2 class="section__title">Questions, answered</h2>
-      </div>
-      <div class="faq">
-        <div class="faq__item">
-          <button class="faq__trigger" type="button" aria-expanded="false" aria-controls="faq-p1" id="faq-t1">What is the Ising model?<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></button>
-          <div class="faq__panel" id="faq-p1" role="region" aria-labelledby="faq-t1"><div class="faq__panel-inner"><p>A lattice of spins that each point up or down and prefer to agree with their neighbors. It is the simplest model that shows a genuine phase transition, which is why physicists have studied it for a century.</p></div></div>
-        </div>
-        <div class="faq__item">
-          <button class="faq__trigger" type="button" aria-expanded="false" aria-controls="faq-p2" id="faq-t2">Do I need a physics background?<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></button>
-          <div class="faq__panel" id="faq-p2" role="region" aria-labelledby="faq-t2"><div class="faq__panel-inner"><p>No. The playground is built so intuition comes first: flip spins, move one slider, watch what happens. Short guided notes explain the vocabulary as you go.</p></div></div>
-        </div>
-        <div class="faq__item">
-          <button class="faq__trigger" type="button" aria-expanded="false" aria-controls="faq-p3" id="faq-t3">Can I export my lattices?<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></button>
-          <div class="faq__panel" id="faq-p3" role="region" aria-labelledby="faq-t3"><div class="faq__panel-inner"><p>Yes. Researcher plans export spin configurations as CSV, snapshots as PNG, and magnetization time series for plotting in your tool of choice.</p></div></div>
-        </div>
-        <div class="faq__item">
-          <button class="faq__trigger" type="button" aria-expanded="false" aria-controls="faq-p4" id="faq-t4">Does it work on mobile?<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></button>
-          <div class="faq__panel" id="faq-p4" role="region" aria-labelledby="faq-t4"><div class="faq__panel-inner"><p>It does. The lattice collapses to a touch-friendly grid, sliders become full-width, and the solver adapts its update rate to keep everything smooth.</p></div></div>
-        </div>
-        <div class="faq__item">
-          <button class="faq__trigger" type="button" aria-expanded="false" aria-controls="faq-p5" id="faq-t5">Is the Student tier really free?<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></button>
-          <div class="faq__panel" id="faq-p5" role="region" aria-labelledby="faq-t5"><div class="faq__panel-inner"><p>Really free, no card required. We built this so anyone curious about statistical mechanics can play first and read the textbook later.</p></div></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FINAL CTA -->
-  <section class="section band">
-    <div class="container">
-      <h2 class="band__title">The critical point is waiting</h2>
-      <p class="band__sub">Open a lattice, push the temperature around, and see a hundred-year-old idea behave like it was invented for your screen.</p>
-      <a class="btn btn--light" href="#pricing"><span class="btn__label">Start flipping</span></a>
-      <form class="band__form" id="news-form" novalidate>
-        <div class="input-group" id="news-group">
-          <label for="news-email">Get one physics note a month</label>
-          <div class="input-group__field">
-            <input type="email" id="news-email" name="email" placeholder="you@university.edu" autocomplete="email" aria-describedby="news-helper news-error">
-            <span class="material-symbols-outlined input-group__icon icon-check" aria-hidden="true">check</span>
-            <span class="material-symbols-outlined input-group__icon icon-error" aria-hidden="true">error</span>
-          </div>
-          <p class="input-group__helper" id="news-helper">No spam. Unsubscribe anytime.</p>
-          <p class="input-group__error" id="news-error" aria-live="polite">Please enter a valid email address.</p>
-        </div>
-        <button class="btn btn--light" id="news-btn" type="submit"><span class="btn__label">Subscribe</span></button>
-      </form>
-    </div>
-  </section>
-</main>
-
-<!-- FOOTER -->
-<footer class="footer">
-  <div class="container">
-    <div class="footer__grid">
-      <div class="footer__brand">
-        <a href="#top" class="wordmark"><span class="material-symbols-outlined" aria-hidden="true">grid_on</span>SPIN LATTICE</a>
-        <p>An interactive Ising-model playground for students, researchers, and the pleasantly curious.</p>
-      </div>
-      <div class="footer__col">
-        <h4>Product</h4>
-        <ul><li><a href="#features">Features</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#top">Changelog</a></li></ul>
-      </div>
-      <div class="footer__col">
-        <h4>Science</h4>
-        <ul><li><a href="#how">The Ising model</a></li><li><a href="#how">Tutorials</a></li><li><a href="#how">References</a></li></ul>
-      </div>
-      <div class="footer__col">
-        <h4>Company</h4>
-        <ul><li><a href="#top">About</a></li><li><a href="#top">Contact</a></li><li><a href="#top">Careers</a></li></ul>
-      </div>
-      <div class="footer__col">
-        <h4>Legal</h4>
-        <ul><li><a href="#top">Privacy</a></li><li><a href="#top">Terms</a></li></ul>
-      </div>
-    </div>
-    <div class="footer__bottom">
-      <span>© 2026 SPIN LATTICE. Built at finite temperature.</span>
-      <div class="footer__social">
-        <a class="icon-btn" href="#top" aria-label="Community forum"><span class="material-symbols-outlined" aria-hidden="true">forum</span></a>
-        <a class="icon-btn" href="#top" aria-label="Code repository"><span class="material-symbols-outlined" aria-hidden="true">code</span></a>
-        <a class="icon-btn" href="#top" aria-label="Back to top"><span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span></a>
-      </div>
-    </div>
-  </div>
-</footer>
-
-<!-- MODAL -->
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
-  <div class="modal__backdrop" data-close></div>
-  <div class="modal__box">
-    <button class="icon-btn modal__close" type="button" data-close aria-label="Close dialog"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
-    <div id="modal-form-view">
-      <h2 class="modal__title" id="modal-title">Talk to us</h2>
-      <p class="modal__sub">Tell us about your department or lab and we will reply within two working days.</p>
-      <form class="modal__form" id="modal-form" novalidate>
-        <div class="input-group" id="modal-name-group">
-          <label for="modal-name">Your name</label>
-          <div class="input-group__field">
-            <input type="text" id="modal-name" autocomplete="name" aria-describedby="modal-name-error">
-            <span class="material-symbols-outlined input-group__icon icon-check" aria-hidden="true">check</span>
-            <span class="material-symbols-outlined input-group__icon icon-error" aria-hidden="true">error</span>
-          </div>
-          <p class="input-group__error" id="modal-name-error" aria-live="polite">Please enter your name.</p>
-        </div>
-        <div class="input-group" id="modal-email-group">
-          <label for="modal-email">Work email</label>
-          <div class="input-group__field">
-            <input type="email" id="modal-email" autocomplete="email" aria-describedby="modal-email-error">
-            <span class="material-symbols-outlined input-group__icon icon-check" aria-hidden="true">check</span>
-            <span class="material-symbols-outlined input-group__icon icon-error" aria-hidden="true">error</span>
-          </div>
-          <p class="input-group__error" id="modal-email-error" aria-live="polite">Please enter a valid email address.</p>
-        </div>
-        <button class="btn btn--primary" id="modal-submit" type="submit"><span class="btn__label">Send request</span></button>
-      </form>
-    </div>
-    <div class="modal__success" id="modal-success-view" hidden>
-      <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
-      <h2 class="modal__title">Request received</h2>
-      <p class="modal__sub">Thanks for reaching out. We will be in touch shortly.</p>
-      <button class="btn btn--ghost" type="button" data-close><span class="btn__label">Close</span></button>
-    </div>
-  </div>
-</div>
-
-<div class="toast-zone" id="toast-zone" aria-live="polite"></div>
-
-<script>
-(function(){
-"use strict";
-var reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/* ---------- Theme toggle ---------- */
-var root=document.documentElement,toggle=document.getElementById("theme-toggle");
-function syncToggle(){
-  var dark=root.dataset.theme==="dark";
-  toggle.setAttribute("aria-pressed",String(dark));
-  toggle.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode");
-}
-toggle.addEventListener("click",function(){
-  root.dataset.theme=root.dataset.theme==="dark"?"light":"dark";
-  localStorage.setItem("theme",root.dataset.theme);
-  syncToggle();
-});
-syncToggle();
-
-/* ---------- Mobile nav ---------- */
-var menuBtn=document.getElementById("menu-btn"),nav=document.getElementById("site-nav");
-function closeMenu(){nav.classList.remove("is-open");menuBtn.setAttribute("aria-expanded","false");menuBtn.setAttribute("aria-label","Open menu");}
-menuBtn.addEventListener("click",function(){
-  var open=nav.classList.toggle("is-open");
-  menuBtn.setAttribute("aria-expanded",String(open));
-  menuBtn.setAttribute("aria-label",open?"Close menu":"Open menu");
-});
-nav.addEventListener("click",function(e){if(e.target.closest(".nav__link"))closeMenu();});
-document.addEventListener("keydown",function(e){if(e.key==="Escape")closeMenu();});
-
-/* ---------- Spin lattice ---------- */
-var lattice=document.getElementById("lattice"),magnet=document.getElementById("magnet");
-var COLS=12,ROWS=8,N=COLS*ROWS,spins=[],tiles=[];
-function renderMag(){
-  var sum=0,i;for(i=0;i<N;i++)sum+=spins[i];
-  var m=sum/N;
-  magnet.textContent="M = "+(m>=0?"+":"")+m.toFixed(2);
-}
-function paint(i){tiles[i].classList.toggle("spin--up",spins[i]===1);tiles[i].classList.toggle("spin--down",spins[i]===-1);}
-function flip(i,animate){
-  spins[i]*=-1;
-  if(animate&&!reduceMotion){tiles[i].classList.add("spin--flip");setTimeout(function(){paint(i);tiles[i].classList.remove("spin--flip");},150);}
-  else paint(i);
-}
-function flipWithNeighbors(i){
-  flip(i,true);
-  var r=Math.floor(i/COLS),c=i%COLS;
-  if(c>0)flip(i-1,true);if(c<COLS-1)flip(i+1,true);
-  if(r>0)flip(i-COLS,true);if(r<ROWS-1)flip(i+COLS,true);
-  renderMag();
-}
-var i;
-for(i=0;i<N;i++){
-  spins[i]=Math.random()<0.5?1:-1;
-  var d=document.createElement("div");
-  d.className="spin";
-  d.dataset.idx=i;
-  lattice.appendChild(d);tiles.push(d);paint(i);
-}
-renderMag();
-lattice.addEventListener("click",function(e){
-  var t=e.target.closest(".spin");
-  if(t)flipWithNeighbors(Number(t.dataset.idx));
-});
-document.getElementById("shuffle-btn").addEventListener("click",function(){
-  for(var k=0;k<N;k++){spins[k]=Math.random()<0.5?1:-1;paint(k);}
-  renderMag();
-});
-if(!reduceMotion){
-  setInterval(function(){
-    var k=Math.floor(Math.random()*N);
-    flip(k,true);renderMag();
-  },900);
-}
-
-/* ---------- Reveal on scroll ---------- */
-var revealEls=document.querySelectorAll(".reveal");
-if("IntersectionObserver" in window&&!reduceMotion){
-  var io=new IntersectionObserver(function(entries){
-    entries.forEach(function(en){
-      if(en.isIntersecting){
-        var el=en.target;
-        var idx=Array.prototype.indexOf.call(el.parentNode.children,el);
-        el.style.transitionDelay=(idx%3)*70+"ms";
-        el.classList.add("is-in");io.unobserve(el);
+      function applyTheme(theme) {
+        var isDark = theme === 'dark';
+        root.dataset.theme = theme;
+        if (toggleBtn) {
+          toggleBtn.setAttribute('aria-pressed', String(isDark));
+          toggleBtn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        }
+        if (themeIcon) {
+          themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        }
       }
-    });
-  },{threshold:.15});
-  revealEls.forEach(function(el){io.observe(el);});
-}else{revealEls.forEach(function(el){el.classList.add("is-in");});}
 
-/* ---------- FAQ accordion ---------- */
-document.querySelectorAll(".faq__trigger").forEach(function(btn){
-  btn.addEventListener("click",function(){
-    var item=btn.closest(".faq__item"),open=item.classList.toggle("is-open");
-    btn.setAttribute("aria-expanded",String(open));
-  });
-});
+      applyTheme(root.dataset.theme === 'dark' ? 'dark' : 'light');
 
-/* ---------- Toasts ---------- */
-var toastZone=document.getElementById("toast-zone");
-function toast(msg){
-  var t=document.createElement("div");
-  t.className="toast";t.setAttribute("role","status");
-  t.innerHTML='<span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span></span>';
-  t.lastElementChild.textContent=msg;
-  toastZone.appendChild(t);
-  requestAnimationFrame(function(){t.classList.add("is-visible");});
-  setTimeout(function(){t.classList.remove("is-visible");setTimeout(function(){t.remove();},350);},4000);
-}
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+          var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          applyTheme(next);
+          try {
+            localStorage.setItem('theme', next);
+          } catch (e) {}
+        });
+      }
 
-/* ---------- Newsletter form ---------- */
-var emailRe=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-var newsForm=document.getElementById("news-form"),newsGroup=document.getElementById("news-group"),
-    newsEmail=document.getElementById("news-email"),newsBtn=document.getElementById("news-btn");
-newsForm.addEventListener("submit",function(e){
-  e.preventDefault();
-  if(!emailRe.test(newsEmail.value.trim())){
-    newsGroup.classList.add("input-group--invalid");newsGroup.classList.remove("input-group--valid");
-    newsEmail.focus();return;
-  }
-  newsGroup.classList.remove("input-group--invalid");
-  newsBtn.classList.add("is-loading");newsBtn.setAttribute("aria-busy","true");
-  setTimeout(function(){
-    newsBtn.classList.remove("is-loading");newsBtn.removeAttribute("aria-busy");
-    newsGroup.classList.add("input-group--valid");
-    toast("Subscribed. First note arrives next month.");
-    newsForm.reset();
-    setTimeout(function(){newsGroup.classList.remove("input-group--valid");},3000);
-  },900);
-});
+      var menuBtn = document.getElementById('menu-toggle');
+      var mobileMenu = document.getElementById('mobile-menu');
 
-/* ---------- Modal ---------- */
-var modal=document.getElementById("modal"),modalOpen=document.getElementById("modal-open"),
-    modalForm=document.getElementById("modal-form"),modalSubmit=document.getElementById("modal-submit"),
-    formView=document.getElementById("modal-form-view"),successView=document.getElementById("modal-success-view"),
-    lastFocus=null;
-function openModal(){
-  lastFocus=document.activeElement;
-  modal.hidden=false;
-  requestAnimationFrame(function(){modal.classList.add("is-open");});
-  document.body.style.overflow="hidden";
-  document.getElementById("modal-name").focus();
-  document.addEventListener("keydown",trapKeys);
-}
-function closeModal(){
-  modal.classList.remove("is-open");
-  document.removeEventListener("keydown",trapKeys);
-  document.body.style.overflow="";
-  setTimeout(function(){
-    modal.hidden=true;
-    formView.hidden=false;successView.hidden=true;
-    modalForm.reset();
-    document.querySelectorAll("#modal-form .input-group").forEach(function(g){g.classList.remove("input-group--valid","input-group--invalid");});
-    if(lastFocus)lastFocus.focus();
-  },300);
-}
-function trapKeys(e){
-  if(e.key==="Escape"){closeModal();return;}
-  if(e.key!=="Tab")return;
-  var f=modal.querySelectorAll("button,input,a[href]");
-  var list=Array.prototype.filter.call(f,function(el){return el.offsetParent!==null;});
-  if(!list.length)return;
-  var first=list[0],last=list[list.length-1];
-  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
-  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
-}
-modalOpen.addEventListener("click",openModal);
-modal.addEventListener("click",function(e){if(e.target.closest("[data-close]"))closeModal();});
-modalForm.addEventListener("submit",function(e){
-  e.preventDefault();
-  var name=document.getElementById("modal-name"),email=document.getElementById("modal-email"),
-      nameG=document.getElementById("modal-name-group"),emailG=document.getElementById("modal-email-group"),ok=true;
-  if(!name.value.trim()){nameG.classList.add("input-group--invalid");ok=false;}else{nameG.classList.remove("input-group--invalid");nameG.classList.add("input-group--valid");}
-  if(!emailRe.test(email.value.trim())){emailG.classList.add("input-group--invalid");ok=false;}else{emailG.classList.remove("input-group--invalid");emailG.classList.add("input-group--valid");}
-  if(!ok)return;
-  modalSubmit.classList.add("is-loading");modalSubmit.setAttribute("aria-busy","true");
-  setTimeout(function(){
-    modalSubmit.classList.remove("is-loading");modalSubmit.removeAttribute("aria-busy");
-    formView.hidden=true;successView.hidden=false;
-    successView.querySelector("[data-close]").focus();
-    toast("Request sent. We will reply soon.");
-  },1000);
-});
-})();
-</script>
+      function setMenuOpen(open) {
+        if (!menuBtn || !mobileMenu) return;
+        menuBtn.setAttribute('aria-expanded', String(open));
+        menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+        mobileMenu.hidden = !open;
+      }
+
+      if (menuBtn && mobileMenu) {
+        menuBtn.addEventListener('click', function () {
+          var open = menuBtn.getAttribute('aria-expanded') === 'true';
+          setMenuOpen(!open);
+        });
+
+        mobileMenu.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () {
+            setMenuOpen(false);
+          });
+        });
+
+        document.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape' && !mobileMenu.hidden) {
+            setMenuOpen(false);
+            menuBtn.focus();
+          }
+        });
+
+        document.addEventListener('click', function (event) {
+          if (!mobileMenu.hidden && !mobileMenu.contains(event.target) && !menuBtn.contains(event.target)) {
+            setMenuOpen(false);
+          }
+        });
+      }
+
+      var COLS = 12;
+      var ROWS = 8;
+      var TOTAL = COLS * ROWS;
+      var spins = new Int8Array(TOTAL);
+      var tiles = [];
+      var gridEl = document.getElementById('spin-grid');
+      var magEl = document.getElementById('mag-readout');
+      var tempSlider = document.getElementById('temp-slider');
+      var tempValue = document.getElementById('temp-value');
+      var shuffleBtn = document.getElementById('shuffle-btn');
+      var temperature = 2.27;
+
+      function updateReadout() {
+        var sum = 0;
+        for (var i = 0; i < TOTAL; i++) {
+          sum += spins[i];
+        }
+        var m = sum / TOTAL;
+        var sign = m >= 0 ? '+' : '';
+        if (magEl) {
+          magEl.textContent = 'M = ' + sign + m.toFixed(2);
+        }
+      }
+
+      function renderTile(idx) {
+        var tile = tiles[idx];
+        if (!tile) return;
+        if (spins[idx] === 1) {
+          tile.classList.add('spin--up');
+          tile.classList.remove('spin--down');
+        } else {
+          tile.classList.add('spin--down');
+          tile.classList.remove('spin--up');
+        }
+      }
+
+      function flipNeighborhood(idx) {
+        var row = Math.floor(idx / COLS);
+        var col = idx % COLS;
+        var targets = [
+          idx,
+          ((row - 1 + ROWS) % ROWS) * COLS + col,
+          ((row + 1) % ROWS) * COLS + col,
+          row * COLS + ((col - 1 + COLS) % COLS),
+          row * COLS + ((col + 1) % COLS)
+        ];
+        spins[idx] = -spins[idx];
+        renderTile(idx);
+        for (var k = 1; k < targets.length; k++) {
+          var nIdx = targets[k];
+          if (Math.random() < 0.72) {
+            spins[nIdx] = spins[idx];
+            renderTile(nIdx);
+          }
+        }
+        updateReadout();
+      }
+
+      function shuffleLattice() {
+        for (var i = 0; i < TOTAL; i++) {
+          spins[i] = Math.random() < 0.58 ? 1 : -1;
+          renderTile(i);
+        }
+        updateReadout();
+      }
+
+      function metropolisStep() {
+        var idx = Math.floor(Math.random() * TOTAL);
+        var row = Math.floor(idx / COLS);
+        var col = idx % COLS;
+        var sumNeighbors =
+          spins[((row - 1 + ROWS) % ROWS) * COLS + col] +
+          spins[((row + 1) % ROWS) * COLS + col] +
+          spins[row * COLS + ((col - 1 + COLS) % COLS)] +
+          spins[row * COLS + ((col + 1) % COLS)];
+        var deltaE = 2 * spins[idx] * sumNeighbors;
+        if (deltaE <= 0 || Math.random() < Math.exp(-deltaE / temperature)) {
+          spins[idx] = -spins[idx];
+          renderTile(idx);
+        }
+      }
+
+      if (gridEl) {
+        var frag = document.createDocumentFragment();
+        for (var i = 0; i < TOTAL; i++) {
+          var cell = document.createElement('div');
+          cell.className = 'spin-tile';
+          cell.dataset.index = String(i);
+          frag.appendChild(cell);
+          tiles.push(cell);
+        }
+        gridEl.appendChild(frag);
+        shuffleLattice();
+
+        gridEl.addEventListener('click', function (event) {
+          var target = event.target.closest('.spin-tile');
+          if (!target) return;
+          flipNeighborhood(Number(target.dataset.index));
+        });
+
+        var motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        var loopTimer = null;
+
+        function startLoop() {
+          if (loopTimer || motionQuery.matches) return;
+          loopTimer = window.setInterval(function () {
+            for (var s = 0; s < 4; s++) {
+              metropolisStep();
+            }
+            updateReadout();
+          }, 320);
+        }
+
+        function stopLoop() {
+          if (loopTimer) {
+            window.clearInterval(loopTimer);
+            loopTimer = null;
+          }
+        }
+
+        startLoop();
+        if (motionQuery.addEventListener) {
+          motionQuery.addEventListener('change', function (e) {
+            if (e.matches) stopLoop();
+            else startLoop();
+          });
+        }
+      }
+
+      if (tempSlider && tempValue) {
+        tempSlider.addEventListener('input', function () {
+          temperature = parseFloat(tempSlider.value);
+          tempValue.textContent = temperature.toFixed(2);
+        });
+      }
+
+      if (shuffleBtn) {
+        shuffleBtn.addEventListener('click', shuffleLattice);
+      }
+
+      function setFeedback(el, type, iconName, text) {
+        if (!el) return;
+        el.className = 'form-feedback' + (type ? ' form-feedback--' + type : '');
+        el.textContent = '';
+        if (iconName) {
+          var icon = document.createElement('span');
+          icon.className = 'material-symbols-outlined';
+          icon.setAttribute('aria-hidden', 'true');
+          icon.textContent = iconName;
+          el.appendChild(icon);
+        }
+        var span = document.createElement('span');
+        span.textContent = text;
+        el.appendChild(span);
+      }
+
+      var newsletterForm = document.getElementById('newsletter-form');
+      var newsletterInput = document.getElementById('newsletter-email');
+      var newsletterBtn = document.getElementById('newsletter-submit');
+      var newsletterFeedback = document.getElementById('newsletter-feedback');
+
+      if (newsletterForm && newsletterInput && newsletterBtn) {
+        newsletterForm.addEventListener('submit', function (event) {
+          event.preventDefault();
+          var value = newsletterInput.value.trim();
+          var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+          newsletterInput.classList.remove('is-valid', 'is-invalid');
+          if (!valid) {
+            newsletterInput.classList.add('is-invalid');
+            setFeedback(newsletterFeedback, 'error', 'error', 'Enter a valid email address.');
+            newsletterInput.focus();
+            return;
+          }
+          newsletterInput.classList.add('is-valid');
+          newsletterBtn.classList.add('btn--loading');
+          newsletterBtn.disabled = true;
+          newsletterBtn.textContent = 'Sending...';
+          window.setTimeout(function () {
+            newsletterBtn.classList.remove('btn--loading');
+            newsletterBtn.disabled = false;
+            newsletterBtn.textContent = 'Subscribed';
+            setFeedback(newsletterFeedback, 'success', 'check', 'Subscribed. Watch your inbox for our next dispatch.');
+            newsletterForm.reset();
+            newsletterInput.classList.remove('is-valid');
+          }, 420);
+        });
+      }
+
+      var modal = document.getElementById('contact-modal');
+      var openModalBtn = document.getElementById('open-contact-btn');
+      var closeModalBtn = document.getElementById('modal-close');
+      var contactForm = document.getElementById('contact-form');
+      var modalSubmitBtn = document.getElementById('modal-submit');
+      var modalFeedback = document.getElementById('modal-feedback');
+      var orgNameInput = document.getElementById('org-name');
+      var orgEmailInput = document.getElementById('org-email');
+      var toastEl = document.getElementById('toast');
+      var toastTimer = null;
+
+      function showToast() {
+        if (!toastEl) return;
+        toastEl.hidden = false;
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function () {
+          toastEl.hidden = true;
+        }, 3500);
+      }
+
+      if (modal && openModalBtn && closeModalBtn) {
+        openModalBtn.addEventListener('click', function () {
+          if (typeof modal.showModal === 'function') {
+            modal.showModal();
+          }
+        });
+
+        closeModalBtn.addEventListener('click', function () {
+          modal.close();
+          openModalBtn.focus();
+        });
+
+        modal.addEventListener('click', function (event) {
+          if (event.target === modal) {
+            modal.close();
+            openModalBtn.focus();
+          }
+        });
+      }
+
+      if (contactForm && modalSubmitBtn && orgNameInput && orgEmailInput) {
+        contactForm.addEventListener('submit', function (event) {
+          event.preventDefault();
+          var orgOk = orgNameInput.value.trim().length >= 2;
+          var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(orgEmailInput.value.trim());
+          orgNameInput.classList.toggle('is-invalid', !orgOk);
+          orgEmailInput.classList.toggle('is-invalid', !emailOk);
+          if (!orgOk || !emailOk) {
+            setFeedback(modalFeedback, 'error', 'error', 'Enter your department name and valid academic email.');
+            return;
+          }
+          modalSubmitBtn.classList.add('btn--loading');
+          modalSubmitBtn.disabled = true;
+          modalSubmitBtn.textContent = 'Sending...';
+          window.setTimeout(function () {
+            modalSubmitBtn.classList.remove('btn--loading');
+            modalSubmitBtn.disabled = false;
+            modalSubmitBtn.textContent = 'Send request';
+            setFeedback(modalFeedback, 'success', 'check', 'Request received for ' + orgNameInput.value.trim() + '.');
+            contactForm.reset();
+            window.setTimeout(function () {
+              modal.close();
+              showToast();
+            }, 600);
+          }, 450);
+        });
+      }
+
+      var revealItems = document.querySelectorAll('.reveal-item');
+      if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        revealItems.forEach(function (el) {
+          var rect = el.getBoundingClientRect();
+          if (rect.top > window.innerHeight * 0.95) {
+            el.classList.add('is-pending');
+          }
+        });
+
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry, idx) {
+            if (entry.isIntersecting) {
+              window.setTimeout(function () {
+                entry.target.classList.remove('is-pending');
+              }, idx * 50);
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+
+        revealItems.forEach(function (el) {
+          if (el.classList.contains('is-pending')) {
+            observer.observe(el);
+          }
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

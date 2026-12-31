@@ -1,436 +1,2281 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Low Tide — Read the water like a local</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&display=block" rel="stylesheet">
-<style>
-:root{--primary:#20323a;--on-primary:#d8e8e4;--secondary:#9ab8b4;--on-secondary:#16303a;--bg-primary:#d8e8e4;--bg-secondary:#cfe8e0;--text-primary:#20323a;--text-secondary:#4f6d67;--text-success:#23684f;--text-error:#a63d33;--border-default:rgba(32,50,58,.15);--border-success:rgba(35,104,79,.55);--border-error:rgba(166,61,51,.55);--glass-bg:rgba(254,254,254,.42);--glass-border:rgba(255,255,255,.55);--blur-sm:8px;--blur-md:16px;--blur-lg:24px;--accent-sea:#7a9a94;--accent-sage:#a8c4be;--font-display:"Fraunces",Georgia,serif;--font-base:"Inter",system-ui,sans-serif;--radius-sm:10px;--radius-md:18px;--radius-lg:28px;--shadow-sm:0 2px 10px rgba(32,50,58,.08);--shadow-md:0 14px 36px rgba(32,50,58,.16);--spacing-gap:1.5rem;--spacing-section:clamp(4rem,9vw,6.5rem);--transition-fast:150ms;--transition-normal:300ms;--ease-standard:cubic-bezier(.4,0,.2,1);--z-dropdown:40;--z-modal:60;--z-toast:80;color-scheme:light}
-.dark{--primary:#d8e8e4;--on-primary:#14282e;--secondary:#9ab8b4;--on-secondary:#0e1c21;--bg-primary:#0e1c21;--bg-secondary:#14282e;--text-primary:#d8e8e4;--text-secondary:#a8c4be;--text-success:#7fd4b0;--text-error:#ff9a8c;--border-default:rgba(216,232,228,.16);--glass-bg:rgba(20,40,46,.5);--glass-border:rgba(154,184,180,.28);--shadow-sm:0 2px 10px rgba(0,0,0,.35);--shadow-md:0 14px 36px rgba(0,0,0,.5);--orb:rgba(122,154,148,.22);color-scheme:dark}
-@layer reset,base,comp,util;
-@layer reset{*,::before,::after{box-sizing:border-box;margin:0;padding:0}ul{list-style:none}}
-@layer base{html{scroll-behavior:smooth}body{font:400 1rem/1.6 var(--font-base);color:var(--text-primary);background:var(--bg-primary)}h1,h2,h3{font-family:var(--font-display);font-weight:600;line-height:1.12}h2{font-size:clamp(1.9rem,4.2vw,2.8rem)}:focus-visible{outline:2px solid var(--primary);outline-offset:3px}.wrap{max-width:72rem;margin-inline:auto;padding-inline:clamp(1rem,4vw,2.5rem)}.sec{padding-block:var(--spacing-section)}.material-symbols-rounded{font-size:1.25rem;line-height:1}}
-@layer comp{
-.backdrop{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(180deg,var(--bg-primary),var(--bg-secondary) 55%,var(--secondary))}
-.dark .backdrop{background:linear-gradient(180deg,#0e1c21,#14282e 55%,#1c3b43)}
-.orb{position:absolute;width:42vmax;height:42vmax;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--orb,rgba(255,255,255,.5)),transparent 68%);filter:blur(48px);opacity:.55;animation:drift 26s ease-in-out infinite alternate}
-.orb--1{top:-12%;left:-8%}.orb--2{top:30%;right:-14%;animation-duration:34s;animation-delay:-8s}.orb--3{bottom:-16%;left:24%;width:34vmax;height:34vmax;animation-duration:40s;animation-delay:-16s}.orb--4{top:8%;left:38%;width:22vmax;height:22vmax;animation-duration:22s;animation-delay:-4s}
-@keyframes drift{from{transform:translate3d(0,0,0) scale(1);opacity:.35}to{transform:translate3d(6vw,-4vh,0) scale(1.15);opacity:.7}}
-.header{position:sticky;top:0;z-index:var(--z-dropdown);display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.65rem clamp(1rem,4vw,2.5rem);background:var(--glass-bg);border-bottom:1px solid var(--glass-border);backdrop-filter:blur(var(--blur-md)) saturate(1.4);-webkit-backdrop-filter:blur(var(--blur-md)) saturate(1.4)}
-.brand{display:flex;align-items:center;gap:.45rem;font:600 1.25rem var(--font-display);letter-spacing:.06em;text-decoration:none;color:var(--text-primary)}
-.brand .material-symbols-rounded{color:var(--accent-sea);font-size:1.55rem}
-.nav__links{display:flex;align-items:center;gap:clamp(.9rem,2.4vw,1.9rem)}
-.header__actions{display:flex;align-items:center;gap:.6rem}
-.link-u{position:relative;padding-block:.35rem;font-weight:500;font-size:.95rem;text-decoration:none;color:var(--text-primary)}
-.link-u::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--accent-sea),var(--accent-sage));transform:scaleX(0);transform-origin:left;transition:transform var(--transition-normal) var(--ease-standard)}
-.link-u:hover::after,.link-u:focus-visible::after{transform:scaleX(1)}
-@media(max-width:800px){.nav__links{display:none}}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;min-width:44px;padding:.7rem 1.5rem;border:1px solid transparent;border-radius:999px;background:var(--secondary);color:var(--on-secondary);font:600 1rem var(--font-base);cursor:pointer;text-decoration:none;transition:box-shadow var(--transition-normal) var(--ease-standard),filter var(--transition-normal),transform var(--transition-fast)}
-.btn:hover{filter:brightness(1.07);box-shadow:var(--shadow-md)}
-.btn:active{transform:scale(.97)}
-.btn--sm{padding:.5rem 1.1rem}
-.btn--primary{background:var(--primary);color:var(--on-primary)}
-.btn--glass{background:var(--glass-bg);border-color:var(--glass-border);color:var(--text-primary);backdrop-filter:blur(var(--blur-sm));-webkit-backdrop-filter:blur(var(--blur-sm))}
-.btn:disabled,.btn[aria-disabled="true"]{opacity:.5;filter:grayscale(1);cursor:not-allowed;box-shadow:none}
-.btn.is-loading{pointer-events:none}
-.btn.is-loading .material-symbols-rounded{display:none}
-.btn.is-loading::before{content:"";flex:none;width:1.25rem;height:1.25rem;border-radius:50%;border:2px solid currentColor;border-top-color:transparent;animation:spin .8s linear infinite}
-.btn.is-success{background:var(--text-success);color:var(--bg-primary)}
-.btn.is-error,.btn--danger{background:var(--text-error);color:var(--bg-primary)}
-@keyframes spin{to{transform:rotate(1turn)}}
-.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--glass-border);background:var(--glass-bg);color:var(--text-primary);cursor:pointer;transition:box-shadow var(--transition-normal),transform var(--transition-fast)}
-.icon-btn:hover{box-shadow:var(--shadow-sm);transform:translateY(-1px)}
-.icon-btn:active{transform:scale(.95)}
-.eyebrow{display:inline-flex;align-items:center;gap:.5rem;padding:.35rem .95rem;border-radius:999px;border:1px solid var(--glass-border);background:var(--glass-bg);backdrop-filter:blur(var(--blur-sm));-webkit-backdrop-filter:blur(var(--blur-sm));font-size:.78rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text-secondary)}
-.eyebrow__dot{width:.55rem;height:.55rem;border-radius:50%;background:var(--text-success);animation:pulse 2.2s ease-out infinite}
-@keyframes pulse{from{box-shadow:0 0 0 0 rgba(122,154,148,.55)}to{box-shadow:0 0 0 12px rgba(122,154,148,0)}}
-.sec-head{display:flex;flex-direction:column;align-items:center;gap:1rem;text-align:center;margin-bottom:clamp(2.2rem,5vw,3.4rem)}
-.lead{max-width:52ch;color:var(--text-secondary)}
-.tide-line{width:min(18rem,50%);height:2px;margin:0 auto;border-radius:2px;background:linear-gradient(90deg,transparent,var(--accent-sea),var(--accent-sage),transparent)}
-.card{display:flex;flex-direction:column;align-items:flex-start;gap:1rem;padding:1.7rem;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);backdrop-filter:blur(var(--blur-md)) saturate(1.3);-webkit-backdrop-filter:blur(var(--blur-md)) saturate(1.3);transition:transform var(--transition-normal) var(--ease-standard),box-shadow var(--transition-normal)}
-.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
-.card:focus-within{border-color:var(--accent-sea)}
-.row{display:flex;flex-wrap:wrap;align-items:stretch;gap:var(--spacing-gap)}/* stretch keeps card heights equal */
-.row>.card{flex:1 1 17rem}
-.hero{position:relative;min-height:88vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.3rem;padding:3rem clamp(1rem,4vw,2.5rem);text-align:center}
-.hero>*{position:relative;z-index:1}
-.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(280px circle at var(--mx,50%) var(--my,32%),rgba(255,255,255,.3),transparent 72%)}
-.hero h1{font-size:clamp(2.7rem,7.5vw,4.7rem);text-shadow:0 3px 26px rgba(154,184,180,.65)}
-.hero__sub{max-width:46ch;color:var(--text-secondary);font-size:clamp(1rem,2vw,1.15rem)}
-.hero__cta{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem}
-.tide{width:min(36rem,100%);margin-top:1.2rem;text-align:left}
-.tide>*{width:100%}
-.tide__row{display:flex;align-items:center;justify-content:space-between;gap:1rem}
-.tide__label{font-weight:600}
-.tide__sk{display:flex;flex-direction:column;gap:.8rem}
-.skeleton{display:block;border-radius:999px;background:linear-gradient(100deg,var(--border-default) 40%,rgba(255,255,255,.6) 50%,var(--border-default) 60%);background-size:200% 100%;animation:shimmer 1.4s linear infinite}
-.skeleton--text{height:1.5rem;width:58%}
-.skeleton--bar{height:12px}
-@keyframes shimmer{to{background-position:-200% 0}}
-.tide__read{display:flex;flex-wrap:wrap;align-items:baseline;gap:.55rem;margin-bottom:.7rem}
-.tide__read strong{font:600 2.1rem/1 var(--font-display)}
-.tide__read span{color:var(--text-secondary);font-size:.95rem}
-.tide__track{height:12px;border-radius:999px;background:var(--border-default);overflow:hidden}
-.tide__fill{display:block;height:100%;width:100%;border-radius:inherit;background:linear-gradient(90deg,var(--accent-sea),var(--accent-sage));transform:scaleX(var(--p,0));transform-origin:left;transition:transform 1s var(--ease-standard)}
-.tide__empty{display:flex;flex-direction:column;align-items:center;gap:.55rem;text-align:center}
-.tide__empty .material-symbols-rounded{font-size:2rem;color:var(--accent-sea)}
-.chip{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:38% 62% 55% 45%/50% 44% 56% 50%;background:linear-gradient(135deg,var(--accent-sea),var(--accent-sage));color:var(--on-secondary)}
-.chip .material-symbols-rounded{font-size:1.6rem}
-.card--feature p,.card--step p{color:var(--text-secondary)}
-.link-arrow{display:inline-flex;align-items:center;gap:.3rem;font-weight:600;text-decoration:none;color:var(--text-primary);margin-top:auto}
-.link-arrow .material-symbols-rounded{font-size:1.05rem;transition:transform var(--transition-normal) var(--ease-standard)}
-.link-arrow:hover .material-symbols-rounded{transform:translateX(4px)}
-.steps{position:relative;display:flex;flex-wrap:wrap;align-items:stretch;gap:var(--spacing-gap)}
-.steps::before{content:"";position:absolute;top:3.3rem;left:10%;right:10%;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--accent-sea) 20%,var(--accent-sage) 50%,var(--accent-sea) 80%,transparent);animation:flow 4.5s ease-in-out infinite}
-@keyframes flow{0%,100%{transform:scaleX(.9);opacity:.45}50%{transform:scaleX(1);opacity:1}}
-.card--step{flex:1 1 15rem}
-.step__badge{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:var(--primary);color:var(--on-primary);font:600 1rem var(--font-base);box-shadow:var(--shadow-sm)}
-.card--step h3{display:flex;align-items:center;gap:.5rem}
-@media(max-width:800px){.steps{flex-direction:column;padding-left:3rem;gap:1.3rem}.steps::before{top:2.5rem;bottom:2.5rem;left:1.1rem;right:auto;width:2px;height:auto;background:linear-gradient(180deg,var(--accent-sea),var(--accent-sage))}}
-.quote__stars{display:flex;align-items:center;gap:.15rem}
-.quote__stars .material-symbols-rounded{font-size:1.15rem;color:var(--accent-sea)}
-.card--quote blockquote{font-size:1.02rem}
-.card--quote blockquote::before{content:"\201C";display:block;height:1.3rem;font:600 2.6rem/1 var(--font-display);color:var(--accent-sage)}
-.quote__author{display:flex;align-items:center;gap:.8rem;margin-top:auto}
-.avatar{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border-radius:50%;background:linear-gradient(135deg,var(--accent-sea),var(--accent-sage));color:var(--on-secondary);font-weight:600}
-.quote__name{display:block;font-weight:600;line-height:1.3}
-.quote__role{color:var(--text-secondary);font-size:.85rem}
-.card--price{flex:1 1 16rem;position:relative}
-.card--featured{flex:1.4 1 19rem;padding:2.1rem;border:2px solid transparent;background:linear-gradient(var(--glass-bg),var(--glass-bg)) padding-box,linear-gradient(140deg,var(--accent-sea),var(--accent-sage)) border-box;box-shadow:var(--shadow-md)}
-@media(min-width:881px){.card--featured{transform:scale(1.03)}.card--featured:hover{transform:scale(1.03) translateY(-2px)}}
-.price__badge{position:absolute;top:-.95rem;left:50%;transform:translateX(-50%);padding:.32rem .95rem;border-radius:999px;background:var(--primary);color:var(--on-primary);font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
-.price__amount{font:600 2.5rem/1 var(--font-display)}
-.price__amount span{font:400 1rem var(--font-base);color:var(--text-secondary)}
-.price__blurb{color:var(--text-secondary);font-size:.95rem}
-.price__list{display:flex;flex-direction:column;gap:.55rem;width:100%}
-.price__list li{display:flex;align-items:center;gap:.55rem;color:var(--text-secondary);font-size:.95rem}
-.price__list .material-symbols-rounded{font-size:1.15rem;color:var(--accent-sea)}
-.card--price .btn{margin-top:auto;width:100%}
-.pricing__note{text-align:center;margin-top:1.6rem;color:var(--text-secondary);font-size:.9rem}
-.faq__list{display:flex;flex-direction:column;align-items:stretch;gap:.9rem;max-width:46rem;margin-inline:auto}/* stretch: full-width rows */
-.faq__item{border:1px solid var(--glass-border);border-radius:var(--radius-md);background:var(--glass-bg);backdrop-filter:blur(var(--blur-sm));-webkit-backdrop-filter:blur(var(--blur-sm))}
-.faq__item summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.05rem 1.3rem;cursor:pointer;list-style:none;font-weight:600;border-radius:var(--radius-md);transition:background var(--transition-normal)}
-.faq__item summary::-webkit-details-marker{display:none}
-.faq__item summary:hover{background:var(--border-default)}
-.faq__item summary .material-symbols-rounded{flex:none;color:var(--accent-sea);transition:transform var(--transition-normal) var(--ease-standard)}
-.faq__item[open] summary .material-symbols-rounded{transform:rotate(180deg)}
-.faq__item p{padding:0 1.3rem 1.2rem;color:var(--text-secondary);animation:fade var(--transition-normal) var(--ease-standard)}
-@keyframes fade{from{opacity:0}}
-.cta{position:relative;padding-block:calc(var(--spacing-section)*.9)}
-.cta::before{content:"";position:absolute;left:0;right:0;top:20%;bottom:0;background:linear-gradient(180deg,rgba(154,184,180,.35),var(--accent-sage));border-radius:50% 50% 0 0/9rem 9rem 0 0}
-.dark .cta::before{background:linear-gradient(180deg,rgba(122,154,148,.2),rgba(122,154,148,.45))}
-.cta .wrap{position:relative}
-.cta__panel{align-items:center;text-align:center;max-width:44rem;margin-inline:auto;padding:clamp(2rem,6vw,3.4rem);box-shadow:var(--shadow-md)}
-.cta__panel h2{margin-bottom:.6rem}
-.cta__panel>p{color:var(--text-secondary);max-width:48ch;margin-bottom:1.6rem}
-.input-group{display:flex;flex-direction:column;align-items:center;gap:.6rem;width:100%}
-.input-group__label{font-weight:600;font-size:.95rem}
-.input-group__row{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem;width:100%}
-.input-group__fieldwrap{position:relative;flex:1 1 15rem;display:flex}
-.input-group__field{flex:1;min-width:0;min-height:44px;padding:.7rem 2.6rem .7rem 1.1rem;border:1px solid var(--border-default);border-radius:999px;background:#fefefe;color:var(--text-primary);font:inherit;transition:border-color var(--transition-normal),box-shadow var(--transition-normal)}
-.dark .input-group__field{background:var(--bg-secondary)}
-.input-group__field::placeholder{color:var(--text-secondary)}
-.input-group__field:focus{outline:none;border-color:var(--accent-sea);box-shadow:0 0 0 3px rgba(122,154,148,.3)}
-.input-group__field:disabled{opacity:.5;cursor:not-allowed}
-.input-group__field[readonly]{background:var(--border-default)}
-.input-group__icon{position:absolute;top:50%;right:.9rem;transform:translateY(-50%);color:var(--text-success);opacity:0;transition:opacity var(--transition-normal)}
-.input-group--valid .input-group__field{border-color:var(--border-success)}
-.input-group--valid .input-group__icon{opacity:1}
-.input-group--invalid .input-group__field{border-color:var(--border-error)}
-.input-group__error,.input-group__msg{font-size:.9rem}
-.input-group__error{color:var(--text-error);font-weight:500}
-.input-group__error:not(:empty)::before{content:"error";font-family:'Material Symbols Rounded';font-size:1.1rem;vertical-align:-.25em;margin-right:.3rem}
-.input-group__error:empty,.input-group__msg:empty{display:none}
-.input-group__msg{color:var(--text-success);font-weight:600}
-.footer{padding:var(--spacing-section) clamp(1rem,4vw,2.5rem) 1.5rem;background:var(--bg-secondary);border-top:1px solid var(--border-default)}
-.footer__grid{display:flex;flex-wrap:wrap;align-items:flex-start;gap:2.4rem 3rem;max-width:72rem;margin-inline:auto}/* top-aligned columns */
-.footer__brand{flex:1.5 1 16rem;display:flex;flex-direction:column;align-items:flex-start;gap:.9rem}/* top-aligned stacks */
-.footer__tag{color:var(--text-secondary);max-width:30ch}
-.footer__social{display:flex;align-items:center;gap:.6rem}
-.footer__col{flex:1 1 9rem;display:flex;flex-direction:column;align-items:flex-start;gap:.7rem}/* top-aligned stacks */
-.footer__head{font:600 1rem var(--font-base)}
-.footer__col ul{display:flex;flex-direction:column;align-items:flex-start;gap:.35rem}/* left-aligned link lists */
-.footer__col .link-u{color:var(--text-secondary)}
-.footer__col .link-u:hover{color:var(--text-primary)}
-.footer__bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.8rem;max-width:72rem;margin:2.8rem auto 0;padding-top:1.3rem;border-top:1px solid var(--border-default);color:var(--text-secondary);font-size:.9rem}
-.footer__top{display:inline-flex;align-items:center;gap:.35rem;font-weight:600;text-decoration:none;color:var(--text-primary)}
-}
-@layer util{
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.skip{position:fixed;top:.7rem;left:.7rem;z-index:var(--z-toast);padding:.7rem 1.2rem;border-radius:999px;background:var(--primary);color:var(--on-primary);font-weight:600;text-decoration:none;transform:translateY(-300%);transition:transform var(--transition-fast)}
-.skip:focus{transform:none}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.orb,.eyebrow__dot,.skeleton,.steps::before{animation:none}.hero::after{display:none}.card,.btn,.icon-btn,.tide__fill,.link-arrow .material-symbols-rounded,.faq__item summary .material-symbols-rounded,.link-u::after{transition:none}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LOW TIDE: Coastal Tide &amp; Pool Forecasts</title>
+  <meta name="description" content="Hyperlocal tide charts, layered swell forecasts, and tide pool exposure windows for coastal explorers.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0">
+  <script>
+    (() => {
+      try {
+        const stored = localStorage.getItem("theme");
+        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const theme = stored === "dark" || stored === "light" ? stored : (prefersDark ? "dark" : "light");
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    @layer tokens, base, layout, components, utilities;
+
+    @layer tokens {
+      :root {
+        color-scheme: light;
+        --font-display: "Fraunces", Georgia, serif;
+        --font-base: "Inter", system-ui, -apple-system, sans-serif;
+
+        --primary: #20323a;
+        --on-primary: #d8e8e4;
+        --secondary: #9ab8b4;
+        --on-secondary: #16303a;
+
+        --bg-primary: #d8e8e4;
+        --bg-secondary: #cfe8e0;
+        --bg-gradient-end: #9ab8b4;
+
+        --text-primary: #20323a;
+        --text-secondary: #395550;
+        --text-success: #1d5c45;
+        --text-error: #9e352b;
+
+        --danger-bg: #a63d33;
+        --on-danger: #fefefe;
+
+        --border-default: rgba(32, 50, 58, 0.16);
+        --border-strong: rgba(32, 50, 58, 0.3);
+        --border-success: rgba(29, 92, 69, 0.55);
+        --border-error: rgba(158, 53, 43, 0.55);
+
+        --glass-bg: rgba(254, 254, 254, 0.58);
+        --glass-bg-strong: rgba(254, 254, 254, 0.78);
+        --glass-border: rgba(254, 254, 254, 0.72);
+
+        --surface-tonal: rgba(32, 50, 58, 0.06);
+        --surface-tonal-hover: rgba(32, 50, 58, 0.11);
+        --surface-active: rgba(254, 254, 254, 0.9);
+        --success-tint: rgba(29, 92, 69, 0.12);
+        --error-tint: rgba(158, 53, 43, 0.12);
+        --chip-tint: rgba(154, 184, 180, 0.38);
+
+        --accent-sea: #7a9a94;
+        --accent-sage: #a8c4be;
+
+        --orb-1: rgba(154, 184, 180, 0.68);
+        --orb-2: rgba(207, 232, 224, 0.88);
+        --orb-3: rgba(122, 154, 148, 0.45);
+        --orb-4: rgba(168, 196, 190, 0.62);
+        --ripple-color: rgba(254, 254, 254, 0.45);
+        --text-glow: rgba(254, 254, 254, 0.55);
+        --focus-ring: #20323a;
+
+        --radius-sm: 10px;
+        --radius-md: 18px;
+        --radius-lg: 28px;
+        --radius-pill: 9999px;
+
+        --blur-sm: 8px;
+        --blur-md: 16px;
+        --blur-lg: 24px;
+
+        --shadow-sm: 0 2px 10px rgba(32, 50, 58, 0.08);
+        --shadow-md: 0 14px 36px rgba(32, 50, 58, 0.16);
+        --shadow-lg: 0 22px 48px rgba(32, 50, 58, 0.18);
+
+        --spacing-gap: 1.5rem;
+        --spacing-section: clamp(3.5rem, 7vw, 5.5rem);
+
+        --transition-fast: 150ms;
+        --transition-normal: 260ms;
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+        --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+
+        --z-header: 50;
+        --z-dropdown: 40;
+        --z-modal: 60;
+        --z-toast: 80;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          color-scheme: dark;
+          --primary: #d8e8e4;
+          --on-primary: #14282e;
+          --secondary: #9ab8b4;
+          --on-secondary: #0e1c21;
+
+          --bg-primary: #0e1c21;
+          --bg-secondary: #14282e;
+          --bg-gradient-end: #1a353d;
+
+          --text-primary: #d8e8e4;
+          --text-secondary: #a8c4be;
+          --text-success: #7fd4b0;
+          --text-error: #ff9a8c;
+
+          --danger-bg: #e06d62;
+          --on-danger: #0e1c21;
+
+          --border-default: rgba(216, 232, 228, 0.16);
+          --border-strong: rgba(216, 232, 228, 0.3);
+          --border-success: rgba(127, 212, 176, 0.55);
+          --border-error: rgba(255, 154, 140, 0.55);
+
+          --glass-bg: rgba(20, 40, 46, 0.62);
+          --glass-bg-strong: rgba(20, 40, 46, 0.82);
+          --glass-border: rgba(154, 184, 180, 0.28);
+
+          --surface-tonal: rgba(216, 232, 228, 0.08);
+          --surface-tonal-hover: rgba(216, 232, 228, 0.14);
+          --surface-active: rgba(28, 56, 64, 0.94);
+          --success-tint: rgba(127, 212, 176, 0.14);
+          --error-tint: rgba(255, 154, 140, 0.14);
+          --chip-tint: rgba(154, 184, 180, 0.16);
+
+          --orb-1: rgba(34, 74, 82, 0.68);
+          --orb-2: rgba(20, 52, 58, 0.85);
+          --orb-3: rgba(54, 102, 104, 0.45);
+          --orb-4: rgba(28, 66, 72, 0.6);
+          --ripple-color: rgba(154, 184, 180, 0.18);
+          --text-glow: rgba(154, 184, 180, 0.16);
+          --focus-ring: #d8e8e4;
+
+          --shadow-sm: 0 2px 12px rgba(4, 10, 14, 0.36);
+          --shadow-md: 0 14px 36px rgba(4, 10, 14, 0.48);
+          --shadow-lg: 0 22px 48px rgba(4, 10, 14, 0.56);
+        }
+      }
+
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --primary: #d8e8e4;
+        --on-primary: #14282e;
+        --secondary: #9ab8b4;
+        --on-secondary: #0e1c21;
+
+        --bg-primary: #0e1c21;
+        --bg-secondary: #14282e;
+        --bg-gradient-end: #1a353d;
+
+        --text-primary: #d8e8e4;
+        --text-secondary: #a8c4be;
+        --text-success: #7fd4b0;
+        --text-error: #ff9a8c;
+
+        --danger-bg: #e06d62;
+        --on-danger: #0e1c21;
+
+        --border-default: rgba(216, 232, 228, 0.16);
+        --border-strong: rgba(216, 232, 228, 0.3);
+        --border-success: rgba(127, 212, 176, 0.55);
+        --border-error: rgba(255, 154, 140, 0.55);
+
+        --glass-bg: rgba(20, 40, 46, 0.62);
+        --glass-bg-strong: rgba(20, 40, 46, 0.82);
+        --glass-border: rgba(154, 184, 180, 0.28);
+
+        --surface-tonal: rgba(216, 232, 228, 0.08);
+        --surface-tonal-hover: rgba(216, 232, 228, 0.14);
+        --surface-active: rgba(28, 56, 64, 0.94);
+        --success-tint: rgba(127, 212, 176, 0.14);
+        --error-tint: rgba(255, 154, 140, 0.14);
+        --chip-tint: rgba(154, 184, 180, 0.16);
+
+        --orb-1: rgba(34, 74, 82, 0.68);
+        --orb-2: rgba(20, 52, 58, 0.85);
+        --orb-3: rgba(54, 102, 104, 0.45);
+        --orb-4: rgba(28, 66, 72, 0.6);
+        --ripple-color: rgba(154, 184, 180, 0.18);
+        --text-glow: rgba(154, 184, 180, 0.16);
+        --focus-ring: #d8e8e4;
+
+        --shadow-sm: 0 2px 12px rgba(4, 10, 14, 0.36);
+        --shadow-md: 0 14px 36px rgba(4, 10, 14, 0.48);
+        --shadow-lg: 0 22px 48px rgba(4, 10, 14, 0.56);
+      }
+    }
+
+    @layer base {
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        overflow-x: hidden;
+        max-width: 100%;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        overflow-x: hidden;
+        max-width: 100%;
+        font-family: var(--font-base);
+        font-size: 1rem;
+        line-height: 1.6;
+        color: var(--text-primary);
+        background-color: var(--bg-primary);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      h1, h2, h3, p, ul, ol, figure, blockquote {
+        margin: 0;
+      }
+
+      ul, ol {
+        padding: 0;
+        list-style: none;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button, input {
+        font: inherit;
+        color: inherit;
+      }
+
+      img, svg, pre, code {
+        max-width: 100%;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--focus-ring);
+        outline-offset: 3px;
+      }
+
+      section[id] {
+        scroll-margin-top: 84px;
+      }
+
+      .material-symbols-rounded {
+        font-variation-settings: "FILL" 0, "wght" 500, "GRAD" 0, "opsz" 24;
+        font-size: 20px;
+        line-height: 1;
+        user-select: none;
+        flex-shrink: 0;
+      }
+
+      .tabular {
+        font-variant-numeric: tabular-nums;
+      }
+    }
+
+    @layer layout {
+      .container {
+        width: 100%;
+        max-width: 72rem;
+        margin-inline: auto;
+        padding-inline: 1.25rem;
+      }
+
+      @media (min-width: 768px) {
+        .container {
+          padding-inline: 2rem;
+        }
+      }
+
+      .section {
+        padding-block: var(--spacing-section);
+        position: relative;
+      }
+
+      .section__header {
+        max-width: 38rem;
+        margin-inline: auto;
+        text-align: center;
+        margin-bottom: clamp(2rem, 4vw, 3rem);
+      }
+
+      .section__header--left {
+        margin-inline: 0;
+        text-align: left;
+      }
+
+      .section__title {
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: clamp(1.875rem, 3.6vw, 2.75rem);
+        line-height: 1.12;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+        margin-bottom: 0.75rem;
+      }
+
+      .section__subtitle {
+        font-size: clamp(1rem, 1.4vw, 1.125rem);
+        color: var(--text-secondary);
+        max-width: 56ch;
+        margin-inline: auto;
+        text-wrap: pretty;
+      }
+
+      .section__header--left .section__subtitle {
+        margin-inline: 0;
+      }
+
+      .tide-divider {
+        width: min(100%, 72rem);
+        height: 1px;
+        margin-inline: auto;
+        background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
+      }
+
+      .ambient {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        overflow: hidden;
+        pointer-events: none;
+        background: linear-gradient(155deg, var(--bg-primary) 0%, var(--bg-secondary) 48%, var(--bg-gradient-end) 100%);
+      }
+
+      .ambient__orb {
+        position: absolute;
+        border-radius: var(--radius-pill);
+        filter: blur(56px);
+        will-change: transform;
+        animation: orb-drift 26s var(--ease-standard) infinite alternate;
+      }
+
+      .ambient__orb--one {
+        width: 32rem;
+        height: 32rem;
+        top: -8rem;
+        left: -6rem;
+        background: radial-gradient(circle, var(--orb-1) 0%, transparent 72%);
+      }
+
+      .ambient__orb--two {
+        width: 36rem;
+        height: 36rem;
+        top: 18%;
+        right: -10rem;
+        background: radial-gradient(circle, var(--orb-2) 0%, transparent 72%);
+        animation-delay: -8s;
+      }
+
+      .ambient__orb--three {
+        width: 28rem;
+        height: 28rem;
+        bottom: 10%;
+        left: 12%;
+        background: radial-gradient(circle, var(--orb-3) 0%, transparent 72%);
+        animation-delay: -15s;
+      }
+
+      .ambient__orb--four {
+        width: 26rem;
+        height: 26rem;
+        bottom: -6rem;
+        right: 16%;
+        background: radial-gradient(circle, var(--orb-4) 0%, transparent 72%);
+        animation-delay: -20s;
+      }
+
+      @keyframes orb-drift {
+        0% {
+          transform: translate3d(0, 0, 0) scale(1);
+        }
+        100% {
+          transform: translate3d(28px, -22px, 0) scale(1.06);
+        }
+      }
+    }
+
+    @layer components {
+      .skip-link {
+        position: fixed;
+        top: -100px;
+        left: 1rem;
+        z-index: var(--z-toast);
+        padding: 0.75rem 1.25rem;
+        border-radius: var(--radius-pill);
+        background-color: var(--primary);
+        color: var(--on-primary);
+        font-weight: 600;
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .skip-link:focus {
+        top: 1rem;
+      }
+
+      /* Header */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: var(--z-header);
+        width: 100%;
+        border-radius: 0;
+        background-color: var(--glass-bg);
+        -webkit-backdrop-filter: blur(var(--blur-md));
+        backdrop-filter: blur(var(--blur-md));
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .site-header__inner {
+        height: 68px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 44px;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 1.25rem;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .brand__icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: var(--radius-pill);
+        background-color: var(--primary);
+        color: var(--on-primary);
+      }
+
+      .nav-desktop {
+        display: none;
+        align-items: center;
+        gap: 1.75rem;
+        min-width: 0;
+      }
+
+      .nav__link {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: var(--text-primary);
+        white-space: nowrap;
+      }
+
+      .nav__link::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 8px;
+        height: 2px;
+        border-radius: var(--radius-pill);
+        background: linear-gradient(90deg, var(--primary), var(--secondary));
+        opacity: 0;
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .nav__link:hover::after {
+          opacity: 1;
+          transform: scaleX(1);
+        }
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-shrink: 0;
+      }
+
+      .header-cta {
+        display: none;
+      }
+
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0;
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-pill);
+        background-color: var(--surface-tonal);
+        color: var(--text-primary);
+        cursor: pointer;
+        transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+      }
+
+      .icon-btn:active {
+        transform: scale(0.97);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .icon-btn:hover {
+          background-color: var(--surface-tonal-hover);
+        }
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .mobile-nav {
+        position: fixed;
+        top: 68px;
+        left: 0;
+        right: 0;
+        z-index: var(--z-dropdown);
+        padding: 1.25rem;
+        background-color: var(--glass-bg-strong);
+        -webkit-backdrop-filter: blur(var(--blur-lg));
+        backdrop-filter: blur(var(--blur-lg));
+        border-bottom: 1px solid var(--border-default);
+        box-shadow: var(--shadow-md);
+      }
+
+      .mobile-nav__list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+
+      .mobile-nav__link {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding-inline: 0.75rem;
+        border-radius: var(--radius-sm);
+        font-weight: 500;
+      }
+
+      .mobile-nav__cta {
+        margin-top: 0.75rem;
+        width: 100%;
+      }
+
+      @media (min-width: 768px) {
+        .nav-desktop {
+          display: flex;
+        }
+        .header-cta {
+          display: inline-flex;
+        }
+        .menu-toggle {
+          display: none;
+        }
+        .mobile-nav {
+          display: none !important;
+        }
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0.625rem 1.25rem;
+        border-radius: var(--radius-pill);
+        border: 1px solid transparent;
+        font-weight: 600;
+        font-size: 0.9375rem;
+        line-height: 1.2;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+      }
+
+      .btn--sm {
+        min-height: 44px;
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+      }
+
+      .btn--primary {
+        background-color: var(--primary);
+        color: var(--on-primary);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .btn--glass {
+        background-color: var(--glass-bg);
+        color: var(--text-primary);
+        border-color: var(--glass-border);
+        -webkit-backdrop-filter: blur(var(--blur-sm));
+        backdrop-filter: blur(var(--blur-sm));
+      }
+
+      .btn--danger {
+        background-color: var(--danger-bg);
+        color: var(--on-danger);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .btn:hover:not([disabled]) {
+          transform: translateY(-1px);
+          opacity: 0.94;
+        }
+      }
+
+      .btn:active:not([disabled]) {
+        transform: scale(0.97);
+      }
+
+      .btn[disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      /* Glass Card */
+      .card {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        padding: 1.5rem;
+        border-radius: var(--radius-lg);
+        background-color: var(--glass-bg);
+        -webkit-backdrop-filter: blur(var(--blur-md));
+        backdrop-filter: blur(var(--blur-md));
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow-sm);
+        transition: transform var(--transition-normal) var(--ease-out), opacity var(--transition-normal) var(--ease-out);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .card--interactive:hover {
+          transform: translateY(-2px);
+        }
+      }
+
+      .card:focus-within {
+        border-color: var(--border-strong);
+      }
+
+      .eyebrow-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.375rem 0.875rem;
+        border-radius: var(--radius-pill);
+        background-color: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        box-shadow: var(--shadow-sm);
+      }
+
+      /* Hero */
+      .hero {
+        position: relative;
+        padding-block: clamp(1.75rem, 3.8vh, 3rem) clamp(2.5rem, 5vh, 4rem);
+        min-height: min(calc(100dvh - 68px), 46rem);
+        display: flex;
+        align-items: center;
+      }
+
+      .hero__ripple {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 35%), var(--ripple-color), transparent 70%);
+        opacity: 0.85;
+      }
+
+      .hero__inner {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 1.125rem;
+      }
+
+      .hero__title {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: clamp(2.25rem, 5vw, 3.75rem);
+        line-height: 1.06;
+        letter-spacing: -0.03em;
+        max-width: 15ch;
+        text-wrap: balance;
+        text-shadow: 0 2px 18px var(--text-glow);
+      }
+
+      .hero__subtitle {
+        font-size: clamp(1rem, 1.4vw, 1.125rem);
+        color: var(--text-secondary);
+        max-width: 48ch;
+        text-wrap: pretty;
+      }
+
+      .hero__actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.75rem;
+        margin-top: 0.25rem;
+      }
+
+      /* Live Tide Meter */
+      .meter {
+        width: 100%;
+        max-width: 44rem;
+        margin-top: 0.75rem;
+        text-align: left;
+        gap: 1rem;
+      }
+
+      .meter__top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .seg-tabs {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+        padding: 4px;
+        border-radius: var(--radius-pill);
+        background-color: var(--surface-tonal);
+        border: 1px solid var(--border-default);
+        max-width: 100%;
+      }
+
+      .seg-tab {
+        min-height: 36px;
+        padding: 0.375rem 0.875rem;
+        border: 0;
+        border-radius: var(--radius-pill);
+        background: transparent;
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+      }
+
+      .seg-tab[aria-selected="true"] {
+        background-color: var(--surface-active);
+        color: var(--text-primary);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .seg-tab:active {
+        transform: scale(0.97);
+      }
+
+      .meter__controls {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.3125rem 0.75rem;
+        border-radius: var(--radius-pill);
+        background-color: var(--chip-tint);
+        border: 1px solid var(--border-default);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .meter__body {
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+        transition: opacity var(--transition-fast) var(--ease-out);
+      }
+
+      .meter__body--loading {
+        opacity: 0.45;
+      }
+
+      .meter__row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+
+      .meter__station {
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        font-weight: 600;
+      }
+
+      .meter__percent {
+        font-size: 1.125rem;
+        font-weight: 700;
+      }
+
+      .progress-track {
+        width: 100%;
+        height: 14px;
+        border-radius: var(--radius-pill);
+        background-color: var(--surface-tonal);
+        border: 1px solid var(--border-default);
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        width: 100%;
+        height: 100%;
+        border-radius: var(--radius-pill);
+        background: linear-gradient(90deg, var(--accent-sea), var(--primary));
+        transform-origin: left center;
+        transform: scaleX(0.24);
+        transition: transform var(--transition-normal) var(--ease-out);
+      }
+
+      .meter__stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.75rem;
+      }
+
+      .meter__stat {
+        min-width: 0;
+        padding: 0.625rem 0.75rem;
+        border-radius: var(--radius-sm);
+        background-color: var(--surface-tonal);
+        border: 1px solid var(--border-default);
+      }
+
+      .meter__stat-label {
+        display: block;
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+      }
+
+      .meter__stat-value {
+        display: block;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .meter__error {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.875rem 1rem;
+        border-radius: var(--radius-md);
+        background-color: var(--error-tint);
+        border: 1px solid var(--border-error);
+        color: var(--text-error);
+        font-size: 0.9375rem;
+        font-weight: 500;
+      }
+
+      /* Features */
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--spacing-gap);
+      }
+
+      .icon-chip {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        border-radius: var(--radius-md);
+        background: linear-gradient(135deg, var(--chip-tint), var(--surface-tonal));
+        border: 1px solid var(--border-default);
+        color: var(--text-primary);
+        margin-bottom: 1rem;
+      }
+
+      .feature-card__title {
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+      }
+
+      .feature-card__copy {
+        color: var(--text-secondary);
+        font-size: 0.9375rem;
+        margin-bottom: 1rem;
+      }
+
+      .text-link {
+        margin-top: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        min-height: 44px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .text-link:hover {
+          transform: translateX(2px);
+        }
+      }
+
+      /* How It Works */
+      .steps-track {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 2rem;
+      }
+
+      .steps-track__line {
+        position: absolute;
+        top: 28px;
+        left: 14%;
+        right: 14%;
+        height: 2px;
+        border-radius: var(--radius-pill);
+        background: linear-gradient(90deg, var(--secondary), var(--primary), var(--secondary));
+        opacity: 0.55;
+        pointer-events: none;
+      }
+
+      .step-item {
+        position: relative;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+
+      .step-item__head {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .step-item__badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 56px;
+        height: 56px;
+        border-radius: var(--radius-pill);
+        background-color: var(--glass-bg-strong);
+        -webkit-backdrop-filter: blur(var(--blur-sm));
+        backdrop-filter: blur(var(--blur-sm));
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow-sm);
+        color: var(--text-primary);
+      }
+
+      .step-item__num {
+        font-size: 0.8125rem;
+        font-weight: 700;
+        color: var(--text-secondary);
+        padding: 0.25rem 0.625rem;
+        border-radius: var(--radius-pill);
+        background-color: var(--surface-tonal);
+        border: 1px solid var(--border-default);
+      }
+
+      .step-item__title {
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        font-weight: 600;
+      }
+
+      .step-item__copy {
+        color: var(--text-secondary);
+        font-size: 0.9375rem;
+      }
+
+      /* Testimonials */
+      .quotes-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--spacing-gap);
+      }
+
+      .quote-card__stars {
+        display: flex;
+        align-items: center;
+        gap: 0.125rem;
+        margin-bottom: 0.75rem;
+        color: var(--text-primary);
+      }
+
+      .quote-card__stars .material-symbols-rounded {
+        font-variation-settings: "FILL" 1, "wght" 500, "GRAD" 0, "opsz" 20;
+        font-size: 18px;
+      }
+
+      .quote-card__rating-text {
+        margin-left: 0.375rem;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+      }
+
+      .quote-card__text {
+        position: relative;
+        font-size: 0.9375rem;
+        line-height: 1.55;
+        color: var(--text-primary);
+        margin-bottom: 1.25rem;
+      }
+
+      .quote-card__text::before {
+        content: "\201C";
+        font-family: var(--font-display);
+        font-size: 2rem;
+        line-height: 0.6;
+        color: var(--text-secondary);
+        vertical-align: -0.25rem;
+        margin-right: 0.25rem;
+      }
+
+      .quote-card__author {
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .avatar-monogram {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        border-radius: var(--radius-pill);
+        background: linear-gradient(135deg, var(--primary), var(--accent-sea));
+        color: var(--on-primary);
+        font-weight: 700;
+        font-size: 0.875rem;
+        flex-shrink: 0;
+      }
+
+      .quote-card__name {
+        display: block;
+        font-weight: 600;
+        font-size: 0.9375rem;
+      }
+
+      .quote-card__role {
+        display: block;
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+      }
+
+      /* Pricing */
+      .pricing-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--spacing-gap);
+        align-items: center;
+      }
+
+      .pricing-card {
+        position: relative;
+        gap: 1rem;
+      }
+
+      .pricing-card--featured {
+        background-color: var(--glass-bg-strong);
+        box-shadow: var(--shadow-md);
+        padding: 2rem 1.5rem;
+        transform: scale(1.03);
+      }
+
+      .pricing-card--featured::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        padding: 2px;
+        border-radius: inherit;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        -webkit-mask: linear-gradient(var(--primary) 0 0) content-box, linear-gradient(var(--primary) 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        pointer-events: none;
+      }
+
+      .pricing-card__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+
+      .pricing-card__name {
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        font-weight: 600;
+      }
+
+      .popular-badge {
+        padding: 0.25rem 0.625rem;
+        border-radius: var(--radius-pill);
+        background-color: var(--primary);
+        color: var(--on-primary);
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+
+      .pricing-card__price-row {
+        display: flex;
+        align-items: baseline;
+        gap: 0.25rem;
+      }
+
+      .pricing-card__price {
+        font-family: var(--font-display);
+        font-size: 2.25rem;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+
+      .pricing-card__period {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      .pricing-card__blurb {
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+      }
+
+      .pricing-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        margin-block: 0.25rem 0.5rem;
+      }
+
+      .pricing-list__item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9375rem;
+      }
+
+      .pricing-card__cta {
+        width: 100%;
+        margin-top: auto;
+      }
+
+      .pricing-footnote {
+        text-align: center;
+        margin-top: 1.75rem;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      /* FAQ */
+      .faq-list {
+        max-width: 48rem;
+        margin-inline: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+      }
+
+      .faq-item {
+        padding: 0;
+        overflow: hidden;
+      }
+
+      .faq-item__summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 56px;
+        padding: 1rem 1.5rem;
+        cursor: pointer;
+        list-style: none;
+        font-weight: 600;
+        font-size: 1rem;
+      }
+
+      .faq-item__summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .faq-item__chevron {
+        transition: transform var(--transition-normal) var(--ease-out);
+      }
+
+      .faq-item[open] .faq-item__chevron {
+        transform: rotate(180deg);
+      }
+
+      .faq-item__answer {
+        padding: 0 1.5rem 1.25rem;
+        color: var(--text-secondary);
+        font-size: 0.9375rem;
+        border-top: 1px solid var(--border-default);
+        padding-top: 0.875rem;
+      }
+
+      /* Final CTA Band */
+      .cta-band {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .cta-band__wave {
+        position: relative;
+        padding: clamp(2.5rem, 5vw, 4rem) clamp(1.25rem, 4vw, 3rem);
+        border-radius: 42px 24px 48px 28px;
+        background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--secondary) 100%);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow-md);
+      }
+
+      .cta-band__panel {
+        max-width: 40rem;
+        margin-inline: auto;
+        text-align: center;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .signup-form {
+        width: 100%;
+        max-width: 30rem;
+        text-align: left;
+      }
+
+      .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .input-group__label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .input-group__row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: stretch;
+        gap: 0.625rem;
+      }
+
+      .input-group__field {
+        flex: 1 1 14rem;
+        min-width: 0;
+        min-height: 44px;
+        padding: 0.625rem 1rem;
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--border-strong);
+        background-color: var(--glass-bg-strong);
+        color: var(--text-primary);
+        font-size: 1rem;
+      }
+
+      .input-group__field[aria-invalid="true"] {
+        border-color: var(--border-error);
+      }
+
+      .input-group__field[data-state="valid"] {
+        border-color: var(--border-success);
+      }
+
+      .input-group__feedback {
+        min-height: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+      }
+
+      .input-group__feedback--success {
+        color: var(--text-success);
+      }
+
+      .input-group__feedback--error {
+        color: var(--text-error);
+      }
+
+      /* Footer */
+      .site-footer {
+        padding-block: 3.5rem 2rem;
+        border-top: 1px solid var(--border-default);
+        background-color: var(--glass-bg);
+        -webkit-backdrop-filter: blur(var(--blur-sm));
+        backdrop-filter: blur(var(--blur-sm));
+      }
+
+      .footer-grid {
+        display: grid;
+        grid-template-columns: 1.5fr repeat(3, minmax(0, 1fr));
+        gap: 2rem;
+        margin-bottom: 2.5rem;
+      }
+
+      .footer-brand__tagline {
+        margin-top: 0.75rem;
+        color: var(--text-secondary);
+        font-size: 0.9375rem;
+        max-width: 30ch;
+      }
+
+      .social-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 1rem;
+      }
+
+      .footer-col__title {
+        font-family: var(--font-display);
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+      }
+
+      .footer-col__list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+
+      .footer-col__link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        position: relative;
+        width: fit-content;
+      }
+
+      .footer-col__link::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 4px;
+        height: 1px;
+        background: linear-gradient(90deg, var(--primary), var(--secondary));
+        opacity: 0;
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .footer-col__link:hover::after {
+          opacity: 1;
+          transform: scaleX(1);
+        }
+      }
+
+      .footer-bottom {
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border-default);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      /* Reveal utility (added by JS only) */
+      .js-reveal {
+        opacity: 0;
+        transform: translateY(12px);
+        transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+      }
+
+      .js-reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Mobile collapse rules AFTER base rules */
+      @media (max-width: 767px) {
+        .hero__ripple {
+          display: none;
+        }
+        .meter__stats {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .features-grid,
+        .steps-track,
+        .quotes-grid,
+        .pricing-grid,
+        .footer-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .steps-track__line {
+          top: 28px;
+          bottom: 28px;
+          left: 27px;
+          right: auto;
+          width: 2px;
+          height: auto;
+          background: linear-gradient(180deg, var(--secondary), var(--primary), var(--secondary));
+        }
+        .step-item {
+          padding-left: 0;
+        }
+        .pricing-card--featured {
+          transform: none;
+        }
+        .cta-band__wave {
+          border-radius: var(--radius-lg);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .ambient__orb {
+          animation: none;
+        }
+        .hero__ripple {
+          display: none;
+        }
+        .js-reveal {
+          transform: none;
+          transition: opacity 200ms ease;
+        }
+        .btn,
+        .card,
+        .icon-btn,
+        .seg-tab,
+        .faq-item__chevron,
+        .progress-fill {
+          transition: opacity 200ms ease;
+        }
+      }
+
+      @media (prefers-reduced-transparency: reduce) {
+        .site-header,
+        .mobile-nav,
+        .btn--glass,
+        .card,
+        .step-item__badge,
+        .site-footer {
+          -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+          background-color: var(--bg-secondary);
+        }
+      }
+    }
+
+    @layer utilities {
+      [hidden] {
+        display: none !important;
+      }
+    }
+  </style>
+<style id="pd-icon-fix">.material-symbols-rounded{font-family:'Material Symbols Rounded'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body id="top">
-<a class="skip" href="#main">Skip to content</a>
-<p class="sr" aria-live="polite" id="live"></p>
-<div class="backdrop" aria-hidden="true"><span class="orb orb--1"></span><span class="orb orb--2"></span><span class="orb orb--3"></span><span class="orb orb--4"></span></div>
-<header class="header">
- <a class="brand" href="#top"><span class="material-symbols-rounded" aria-hidden="true">waves</span>LOW TIDE</a>
- <nav class="nav__links" aria-label="Primary">
-  <a class="link-u" href="#features">Features</a>
-  <a class="link-u" href="#how">How it works</a>
-  <a class="link-u" href="#testimonials">Testimonials</a>
-  <a class="link-u" href="#pricing">Pricing</a>
-  <a class="link-u" href="#faq">FAQ</a>
- </nav>
- <div class="header__actions">
-  <button class="icon-btn" id="themeBtn" type="button" aria-pressed="false" aria-label="Switch to dark mode"><span class="material-symbols-rounded" id="themeIcon" aria-hidden="true">dark_mode</span></button>
-  <a class="btn btn--primary btn--sm" href="#cta"><span class="btn__label">Get started</span></a>
- </div>
-</header>
-<main id="main">
-<section class="hero" id="hero" aria-labelledby="heroTitle">
- <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span>Live tide data</p>
- <h1 id="heroTitle">Read the water like a local.</h1>
- <p class="hero__sub">Hyperlocal tide charts, glass-clear forecasts and pool-side alerts for the shore you actually stand on — refreshed every six minutes.</p>
- <div class="hero__cta">
-  <a class="btn btn--primary" href="#cta"><span class="material-symbols-rounded" aria-hidden="true">notifications</span><span class="btn__label">Get tide alerts</span></a>
-  <a class="btn btn--glass" href="#features"><span class="material-symbols-rounded" aria-hidden="true">explore</span><span class="btn__label">Explore features</span></a>
- </div>
- <div class="card tide" id="tideCard">
-  <div class="tide__row">
-   <p class="tide__label">Live tide level — Sombrio Point</p>
-   <button class="icon-btn" id="tideRefresh" type="button" aria-label="Refresh tide reading"><span class="material-symbols-rounded" aria-hidden="true">refresh</span></button>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient__orb ambient__orb--one"></div>
+    <div class="ambient__orb ambient__orb--two"></div>
+    <div class="ambient__orb ambient__orb--three"></div>
+    <div class="ambient__orb ambient__orb--four"></div>
   </div>
-  <div class="tide__sk" id="tideSk" aria-hidden="true"><span class="skeleton skeleton--text"></span><span class="skeleton skeleton--bar"></span></div>
-  <div id="tideData" hidden>
-   <p class="tide__read"><strong id="tidePct">—</strong><span>of the pool is uncovered — water dropping about 3 cm/h</span></p>
-   <div class="tide__track" id="tideBar" role="progressbar" aria-label="Current tide level at Sombrio Point" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62"><span class="tide__fill" id="tideFill"></span></div>
-  </div>
-  <div class="tide__empty" id="tideEmpty" hidden>
-   <span class="material-symbols-rounded" aria-hidden="true">cloud_off</span>
-   <p>Tide station is offline right now. The signal usually returns within the hour.</p>
-   <button class="btn btn--glass btn--sm" id="tideRetry" type="button"><span class="btn__label">Retry connection</span></button>
-  </div>
- </div>
-</section>
-<div class="tide-line" aria-hidden="true"></div>
-<section class="sec" id="features" aria-labelledby="featuresTitle">
- <div class="wrap">
-  <header class="sec-head">
-   <p class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">grain</span>Features</p>
-   <h2 id="featuresTitle">Everything the shoreline tells you</h2>
-   <p class="lead">Three quiet instruments that turn a good guess into a confident plan for the coast.</p>
-  </header>
-  <div class="row">
-   <article class="card card--feature">
-    <span class="chip" aria-hidden="true"><span class="material-symbols-rounded">ssid_chart</span></span>
-    <h3>Hyperlocal tide charts</h3>
-    <p>Readings for the exact bench, cove or pool you wander — not the harbour two bays over. Updated every six minutes.</p>
-    <a class="link-arrow" href="#faq">Learn more<span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
-   </article>
-   <article class="card card--feature">
-    <span class="chip" aria-hidden="true"><span class="material-symbols-rounded">layers</span></span>
-    <h3>Forecasts in layers</h3>
-    <p>Swell, wind and lunar pull stacked as translucent layers, so you can see which one is really shaping the water today.</p>
-    <a class="link-arrow" href="#faq">Learn more<span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
-   </article>
-   <article class="card card--feature">
-    <span class="chip" aria-hidden="true"><span class="material-symbols-rounded">eco</span></span>
-    <h3>Pool-side alerts</h3>
-    <p>A gentle nudge the moment low tide starts exposing the anemone gardens — or when a king tide threatens your boots.</p>
-    <a class="link-arrow" href="#faq">Learn more<span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
-   </article>
-  </div>
- </div>
-</section>
-<div class="tide-line" aria-hidden="true"></div>
-<section class="sec" id="how" aria-labelledby="howTitle">
- <div class="wrap">
-  <header class="sec-head">
-   <p class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">route</span>How it works</p>
-   <h2 id="howTitle">From doorstep to tide pool in three steps</h2>
-   <p class="lead">Set it once — Low Tide keeps watch on the water so you can keep your eyes on the anemones.</p>
-  </header>
-  <div class="steps">
-   <article class="card card--step">
-    <span class="step__badge" aria-hidden="true">01</span>
-    <h3><span class="material-symbols-rounded" aria-hidden="true">pin_drop</span>Set your shore</h3>
-    <p>Drop a pin on your beach, jetty or secret pool. Low Tide calibrates to that exact stretch of water.</p>
-   </article>
-   <article class="card card--step">
-    <span class="step__badge" aria-hidden="true">02</span>
-    <h3><span class="material-symbols-rounded" aria-hidden="true">waves</span>Watch the water</h3>
-    <p>The live meter tracks the drop in real time, so you know how much pool is left before the sea returns.</p>
-   </article>
-   <article class="card card--step">
-    <span class="step__badge" aria-hidden="true">03</span>
-    <h3><span class="material-symbols-rounded" aria-hidden="true">notifications</span>Get pool-side alerts</h3>
-    <p>We ping you the morning the tide pulls back far enough for your spot — never earlier, never late.</p>
-   </article>
-  </div>
- </div>
-</section>
-<div class="tide-line" aria-hidden="true"></div>
-<section class="sec" id="testimonials" aria-labelledby="testimonialsTitle">
- <div class="wrap">
-  <header class="sec-head">
-   <p class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">forum</span>Testimonials</p>
-   <h2 id="testimonialsTitle">Word from the waterline</h2>
-   <p class="lead">Biologists, surfers and photographers who plan their days around the same tide you do.</p>
-  </header>
-  <div class="row">
-   <figure class="card card--quote">
-    <p class="quote__stars" aria-label="Rated 5 out of 5"><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span></p>
-    <blockquote>I plan field sampling around the live meter now. It matches my own gauge readings at Sombrio within two centimetres.</blockquote>
-    <figcaption class="quote__author"><span class="avatar" aria-hidden="true">M</span><span><span class="quote__name">Dr. Maya Okafor</span><span class="quote__role">Marine biologist</span></span></figcaption>
-   </figure>
-   <figure class="card card--quote">
-    <p class="quote__stars" aria-label="Rated 5 out of 5"><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span></p>
-    <blockquote>The layered forecast tells me if the swell or the wind is running the show. I've stopped driving an hour for flat water.</blockquote>
-    <figcaption class="quote__author"><span class="avatar" aria-hidden="true">J</span><span><span class="quote__name">Jonah Reyes</span><span class="quote__role">Big-wave surfer</span></span></figcaption>
-   </figure>
-   <figure class="card card--quote">
-    <p class="quote__stars" aria-label="Rated 5 out of 5"><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span></p>
-    <blockquote>Golden hour plus a minus-two tide in one alert. My anemone and starfish portfolio basically comes from this app.</blockquote>
-    <figcaption class="quote__author"><span class="avatar" aria-hidden="true">V</span><span><span class="quote__name">Marisol Vega</span><span class="quote__role">Coastal photographer</span></span></figcaption>
-   </figure>
-  </div>
- </div>
-</section>
-<div class="tide-line" aria-hidden="true"></div>
-<section class="sec" id="pricing" aria-labelledby="pricingTitle">
- <div class="wrap">
-  <header class="sec-head">
-   <p class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">payments</span>Pricing</p>
-   <h2 id="pricingTitle">Pick your tide</h2>
-   <p class="lead">From free evening strolls to station-grade history for crews and researchers.</p>
-  </header>
-  <div class="row">
-   <article class="card card--price">
-    <h3>Shoreline</h3>
-    <p class="price__amount">$0<span> / month</span></p>
-    <p class="price__blurb">For evening strolls and the occasional peek at the pools.</p>
-    <ul class="price__list">
-     <li><span class="material-symbols-rounded" aria-hidden="true">check</span>One saved shoreline</li>
-     <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Daily tide table</li>
-     <li><span class="material-symbols-rounded" aria-hidden="true">check</span>3-day outlook</li>
-    </ul>
-    <button class="btn btn--glass js-load" type="button"><span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span><span class="btn__label">Start free</span></button>
-   </article>
-   <article class="card card--price card--featured">
-    <p class="price__badge">Most popular</p>
-    <h3>Tide Pool</h3>
-    <p class="price__amount">$6<span> / month</span></p>
-    <p class="price__blurb">For regulars who live by the tide clock.</p>
-    <ul class="price__list">
-     <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Unlimited shorelines</li>
-     <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Live meter &amp; drop alerts</li>
-     <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Offline pool maps</li>
-     <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Community readings</li>
-    </ul>
-    <button class="btn btn--primary js-load" type="button"><span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span><span class="btn__label">Choose Tide Pool</span></button>
-   </article>
-   <article class="card card--price">
-    <h3>Open Ocean</h3>
-    <p class="price__amount">$14<span> / month</span></p>
-    <p class="price__blurb">For crews, guides and researchers working the whole coast.</p>
-    <ul class="price__list">
-     <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Everything in Tide Pool</li>
-     <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Swell &amp; barometric layers</li>
-     <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Share with 5 people</li>
-     <li><span class="material-symbols-rounded" aria-hidden="true">check</span>10 years of station history</li>
-    </ul>
-    <button class="btn btn--glass js-load" type="button"><span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span><span class="btn__label">Go open ocean</span></button>
-   </article>
-  </div>
-  <p class="pricing__note">Prices in USD. Switch or cancel any time — no rip currents attached.</p>
- </div>
-</section>
-<div class="tide-line" aria-hidden="true"></div>
-<section class="sec" id="faq" aria-labelledby="faqTitle">
- <div class="wrap">
-  <header class="sec-head">
-   <p class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">help</span>FAQ</p>
-   <h2 id="faqTitle">Questions from the shoreline</h2>
-   <p class="lead">The things people ask us while the water pulls back.</p>
-  </header>
-  <div class="faq__list">
-   <details class="faq__item"><summary>Where does Low Tide get its data?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary><p>We blend official government tide stations with community-verified readings, then correct for your exact pin using local bathymetry. Every number shows its source and age.</p></details>
-   <details class="faq__item"><summary>Which shorelines are covered?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary><p>Every major coast in North America, plus a growing set of community-mapped pools in the UK, Australia and Chile. If your pool isn't listed yet, you can add it yourself.</p></details>
-   <details class="faq__item"><summary>Does it work without signal?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary><p>Yes. Your last sync caches the day's tide curve, and paid plans include offline pool maps that load without a single bar of service.</p></details>
-   <details class="faq__item"><summary>Can I cancel any time?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary><p>Any time, from your account in two taps. You keep access until the end of the billing period — no questions asked.</p></details>
-   <details class="faq__item"><summary>Do you show metres or feet?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary><p>Both. Switch units in settings and we'll remember your choice across alerts, widgets and printed tide tables.</p></details>
-  </div>
- </div>
-</section>
-<div class="tide-line" aria-hidden="true"></div>
-<section class="cta" id="cta" aria-labelledby="ctaTitle">
- <div class="wrap">
-  <div class="card cta__panel">
-   <h2 id="ctaTitle">Meet me at low tide.</h2>
-   <p>Get a gentle heads-up the morning the water pulls back on your shore. Free for one beach, forever.</p>
-   <form class="input-group" id="ctaForm" novalidate>
-    <label class="input-group__label" for="email">Email address</label>
-    <div class="input-group__row">
-     <span class="input-group__fieldwrap"><input class="input-group__field" id="email" name="email" type="email" placeholder="you@shoreline.com" autocomplete="email" aria-describedby="emailErr"><span class="material-symbols-rounded input-group__icon" aria-hidden="true">check_circle</span></span>
-     <button class="btn btn--primary" id="ctaBtn" type="submit"><span class="material-symbols-rounded" id="ctaIco" aria-hidden="true">send</span><span class="btn__label" id="ctaLab">Send me alerts</span></button>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="#top">
+        <span class="brand__icon" aria-hidden="true">
+          <span class="material-symbols-rounded">waves</span>
+        </span>
+        <span>LOW TIDE</span>
+      </a>
+
+      <nav class="nav-desktop" aria-label="Primary navigation">
+        <a class="nav__link" href="#features">Features</a>
+        <a class="nav__link" href="#how-it-works">How It Works</a>
+        <a class="nav__link" href="#pricing">Pricing</a>
+        <a class="nav__link" href="#faq">FAQ</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+          <span id="theme-icon" class="material-symbols-rounded" aria-hidden="true">dark_mode</span>
+        </button>
+        <a class="btn btn--primary btn--sm header-cta" href="#waitlist">Get Alerts</a>
+        <button id="menu-toggle" class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open navigation menu">
+          <span id="menu-icon" class="material-symbols-rounded" aria-hidden="true">menu</span>
+        </button>
+      </div>
     </div>
-    <p class="input-group__error" id="emailErr" aria-live="polite"></p>
-    <p class="input-group__msg" id="formMsg" aria-live="polite"></p>
-   </form>
-  </div>
- </div>
-</section>
-</main>
-<footer class="footer">
- <div class="footer__grid">
-  <div class="footer__brand">
-   <a class="brand" href="#top"><span class="material-symbols-rounded" aria-hidden="true">waves</span>LOW TIDE</a>
-   <p class="footer__tag">Weather for the strip of sea you actually visit.</p>
-   <div class="footer__social">
-    <a class="icon-btn" href="#cta" aria-label="Email the Low Tide crew"><span class="material-symbols-rounded" aria-hidden="true">mail</span></a>
-    <a class="icon-btn" href="#top" aria-label="Explore the community map"><span class="material-symbols-rounded" aria-hidden="true">public</span></a>
-    <a class="icon-btn" href="#top" aria-label="Follow our field notes feed"><span class="material-symbols-rounded" aria-hidden="true">rss_feed</span></a>
-   </div>
-  </div>
-  <nav class="footer__col" aria-label="Product">
-   <h3 class="footer__head">Product</h3>
-   <ul><li><a class="link-u" href="#features">Features</a></li><li><a class="link-u" href="#how">How it works</a></li><li><a class="link-u" href="#pricing">Pricing</a></li><li><a class="link-u" href="#faq">FAQ</a></li></ul>
-  </nav>
-  <nav class="footer__col" aria-label="Company">
-   <h3 class="footer__head">Company</h3>
-   <ul><li><a class="link-u" href="#top">About</a></li><li><a class="link-u" href="#top">Journal</a></li><li><a class="link-u" href="#top">Careers</a></li><li><a class="link-u" href="#cta">Contact</a></li></ul>
-  </nav>
-  <nav class="footer__col" aria-label="Legal">
-   <h3 class="footer__head">Legal</h3>
-   <ul><li><a class="link-u" href="#top">Privacy</a></li><li><a class="link-u" href="#top">Terms</a></li><li><a class="link-u" href="#top">Accessibility</a></li></ul>
-  </nav>
- </div>
- <div class="footer__bar">
-  <p>© <span id="year">2026</span> Low Tide Co. Made for shorelines everywhere.</p>
-  <a class="footer__top" href="#top">Back to top<span class="material-symbols-rounded" aria-hidden="true">arrow_upward</span></a>
- </div>
-</footer>
-<script>
-(function(){var $=function(s,c){return (c||document).querySelector(s)};
-var root=document.documentElement,liveEl=$('#live'),say=function(m){liveEl.textContent=m};
-function theme(d,a){root.classList.toggle('dark',d);var b=$('#themeBtn');b.setAttribute('aria-pressed',String(d));b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');$('#themeIcon').textContent=d?'light_mode':'dark_mode';try{localStorage.setItem('lowtide',d?'dark':'light')}catch(e){}if(a)say(d?'Midnight Tide theme enabled':'Day Tide theme enabled')}
-var saved=null;try{saved=localStorage.getItem('lowtide')}catch(e){}
-theme(saved?saved==='dark':matchMedia('(prefers-color-scheme:dark)').matches,false);
-$('#themeBtn').addEventListener('click',function(){theme(!root.classList.contains('dark'),true)});
-var hero=$('#hero');
-hero.addEventListener('pointermove',function(e){var r=hero.getBoundingClientRect();hero.style.setProperty('--mx',(e.clientX-r.left)+'px');hero.style.setProperty('--my',(e.clientY-r.top)+'px')});
-var sk=$('#tideSk'),td=$('#tideData'),te=$('#tideEmpty'),bar=$('#tideBar'),fill=$('#tideFill'),pct=$('#tidePct'),n=0;
-function show(el,on){el.hidden=!on}
-function loadTide(){show(sk,1);show(td,0);show(te,0);setTimeout(function(){n++;if(n%3===0){show(sk,0);show(te,1);say('Tide station offline. Retry to reconnect.')}else{var p=35+Math.round(Math.random()*45);show(sk,0);show(td,1);pct.textContent=p+'%';bar.setAttribute('aria-valuenow',p);fill.style.setProperty('--p',p/100);say('Tide level '+p+' percent. The pool is uncovering.')}},900)}
-$('#tideRefresh').addEventListener('click',loadTide);
-$('#tideRetry').addEventListener('click',loadTide);
-loadTide();
-document.querySelectorAll('.js-load').forEach(function(b){var i=b.querySelector('.material-symbols-rounded'),l=b.querySelector('.btn__label'),oi=i.textContent,ol=l.textContent;
-b.addEventListener('click',function(){if(b.classList.contains('is-loading')||b.classList.contains('is-success'))return;b.classList.add('is-loading');setTimeout(function(){b.classList.remove('is-loading');b.classList.add('is-success');i.textContent='check_circle';l.textContent='Saved';say('Plan saved: '+ol+'. Finish setup from your email.');setTimeout(function(){b.classList.remove('is-success');i.textContent=oi;l.textContent=ol},2600)},1000)})});
-var form=$('#ctaForm'),mail=$('#email'),err=$('#emailErr'),msg=$('#formMsg'),btn=$('#ctaBtn');
-function good(v){return /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v)}
-function validate(){var ok=good(mail.value),typed=!!mail.value;form.classList.toggle('input-group--valid',ok&&typed);form.classList.toggle('input-group--invalid',!ok&&typed);mail.setAttribute('aria-invalid',String(!ok&&typed));err.textContent=ok?'':'That address doesn\u2019t look right \u2014 check it so alerts can reach you.';return ok}
-mail.addEventListener('input',validate);
-form.addEventListener('submit',function(e){e.preventDefault();if(!validate()){mail.focus();return}btn.classList.add('is-loading');setTimeout(function(){btn.classList.remove('is-loading');btn.classList.add('is-success');$('#ctaIco').textContent='check_circle';$('#ctaLab').textContent='You\u2019re in';msg.textContent='Welcome to Low Tide \u2014 your first alert arrives the next time the water pulls back.';say('Subscription confirmed. Welcome to Low Tide.');form.reset();form.classList.remove('input-group--valid');setTimeout(function(){btn.classList.remove('is-success');$('#ctaIco').textContent='send';$('#ctaLab').textContent='Send me alerts'},4000)},1200)});
-var y=new Date().getFullYear();if(y>2026)$('#year').textContent=y;})();
-</script>
+
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+      <ul class="mobile-nav__list">
+        <li><a class="mobile-nav__link" href="#features">Features</a></li>
+        <li><a class="mobile-nav__link" href="#how-it-works">How It Works</a></li>
+        <li><a class="mobile-nav__link" href="#pricing">Pricing</a></li>
+        <li><a class="mobile-nav__link" href="#faq">FAQ</a></li>
+      </ul>
+      <a class="btn btn--primary mobile-nav__cta" href="#waitlist">Get Alerts</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__ripple" aria-hidden="true"></div>
+      <div class="container hero__inner">
+        <span class="eyebrow-chip">
+          <span class="material-symbols-rounded" aria-hidden="true">water_drop</span>
+          <span>Live tide data</span>
+        </span>
+
+        <h1 id="hero-title" class="hero__title">Read the water like a local.</h1>
+
+        <p class="hero__subtitle">Hyperlocal tide curves, swell clarity, and quiet alerts timed to rocky pool exposures along your coast.</p>
+
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="#waitlist">Check Your Cove</a>
+          <a class="btn btn--glass" href="#how-it-works">Explore Forecast</a>
+        </div>
+
+        <article class="card meter" aria-label="Live tide meter preview">
+          <div class="meter__top">
+            <div class="seg-tabs" role="tablist" aria-label="Coastal stations">
+              <button class="seg-tab" type="button" role="tab" aria-selected="true" data-station="bolinas">Bolinas</button>
+              <button class="seg-tab" type="button" role="tab" aria-selected="false" data-station="cannon">Cannon Beach</button>
+              <button class="seg-tab" type="button" role="tab" aria-selected="false" data-station="bar">Bar Harbor</button>
+            </div>
+            <div class="meter__controls">
+              <span id="meter-status" class="status-pill">Falling to Low</span>
+              <button id="meter-refresh" class="icon-btn" type="button" aria-label="Refresh tide reading">
+                <span class="material-symbols-rounded" aria-hidden="true">refresh</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="meter-body" class="meter__body">
+            <div class="meter__row">
+              <span id="meter-station" class="meter__station">Bolinas Lagoon, CA</span>
+              <span id="meter-percent" class="meter__percent tabular">24% tide height</span>
+            </div>
+
+            <div id="meter-bar" class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="24" aria-label="Current tide height percentage">
+              <div id="meter-fill" class="progress-fill"></div>
+            </div>
+
+            <div class="meter__stats">
+              <div class="meter__stat">
+                <span class="meter__stat-label">Current Level</span>
+                <span id="meter-level" class="meter__stat-value tabular">+0.8 ft MLLW</span>
+              </div>
+              <div class="meter__stat">
+                <span class="meter__stat-label">Next Low Window</span>
+                <span id="meter-window" class="meter__stat-value tabular">2:42 PM</span>
+              </div>
+              <div class="meter__stat">
+                <span class="meter__stat-label">Pool Note</span>
+                <span id="meter-note" class="meter__stat-value">Reef shelf opens soon</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="meter-error" class="meter__error" hidden>
+            <span>Station buoy link paused. Restore local reading.</span>
+            <button id="meter-retry" class="btn btn--danger btn--sm" type="button">Reconnect</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <div class="tide-divider" aria-hidden="true"></div>
+
+    <section id="features" class="section" aria-labelledby="features-title">
+      <div class="container">
+        <div class="section__header">
+          <h2 id="features-title" class="section__title">Built for rocky shelves and quiet coves</h2>
+          <p class="section__subtitle">Every forecast blends nearshore buoy readings with local reef bathymetry so you arrive as the pools open.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="card card--interactive js-reveal">
+            <div class="icon-chip" aria-hidden="true">
+              <span class="material-symbols-rounded">explore</span>
+            </div>
+            <h3 class="feature-card__title">Hyperlocal Cove Charts</h3>
+            <p class="feature-card__copy">Offshore harbor tables miss narrow headlands. See timing adjusted for sandbars, kelp beds, and sheltered inlets.</p>
+            <a class="text-link" href="#how-it-works">
+              <span>See cove mapping</span>
+              <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+            </a>
+          </article>
+
+          <article class="card card--interactive js-reveal">
+            <div class="icon-chip" aria-hidden="true">
+              <span class="material-symbols-rounded">layers</span>
+            </div>
+            <h3 class="feature-card__title">Layered Glass Forecasts</h3>
+            <p class="feature-card__copy">Read tide height, long-period swell, wind chop, and water clarity together without hopping between five noisy charts.</p>
+            <a class="text-link" href="#pricing">
+              <span>Compare layers</span>
+              <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+            </a>
+          </article>
+
+          <article class="card card--interactive js-reveal">
+            <div class="icon-chip" aria-hidden="true">
+              <span class="material-symbols-rounded">notifications_active</span>
+            </div>
+            <h3 class="feature-card__title">Tide Pool Alerts</h3>
+            <p class="feature-card__copy">Set a negative-tide threshold for your favorite reef and receive calm morning reminders only when conditions align.</p>
+            <a class="text-link" href="#waitlist">
+              <span>Set an alert</span>
+              <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="tide-divider" aria-hidden="true"></div>
+
+    <section id="how-it-works" class="section" aria-labelledby="how-title">
+      <div class="container">
+        <div class="section__header section__header--left">
+          <h2 id="how-title" class="section__title">From morning coffee to dry reef rock</h2>
+          <p class="section__subtitle">Three calm steps replace tide-table guesswork before you pack your boots.</p>
+        </div>
+
+        <ol class="steps-track">
+          <li class="steps-track__line" aria-hidden="true"></li>
+
+          <li class="step-item js-reveal">
+            <div class="step-item__head">
+              <span class="step-item__badge" aria-hidden="true">
+                <span class="material-symbols-rounded">location_on</span>
+              </span>
+              <span class="step-item__num tabular">Step 1</span>
+            </div>
+            <h3 class="step-item__title">Pick your shoreline</h3>
+            <p class="step-item__copy">Pin up to five coves, estuaries, or surf breaks with custom elevation notes for the ledges you explore.</p>
+          </li>
+
+          <li class="step-item js-reveal">
+            <div class="step-item__head">
+              <span class="step-item__badge" aria-hidden="true">
+                <span class="material-symbols-rounded">visibility</span>
+              </span>
+              <span class="step-item__num tabular">Step 2</span>
+            </div>
+            <h3 class="step-item__title">Watch the pool window</h3>
+            <p class="step-item__copy">Follow the falling curve alongside swell period and morning light to pick the safest slack-water hour.</p>
+          </li>
+
+          <li class="step-item js-reveal">
+            <div class="step-item__head">
+              <span class="step-item__badge" aria-hidden="true">
+                <span class="material-symbols-rounded">schedule</span>
+              </span>
+              <span class="step-item__num tabular">Step 3</span>
+            </div>
+            <h3 class="step-item__title">Get pool-side alerts</h3>
+            <p class="step-item__copy">Receive one gentle chime forty-five minutes before low water and another when the incoming tide turns.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <div class="tide-divider" aria-hidden="true"></div>
+
+    <section id="testimonials" class="section" aria-labelledby="quotes-title">
+      <div class="container">
+        <div class="section__header">
+          <h2 id="quotes-title" class="section__title">Trusted along rocky coasts</h2>
+          <p class="section__subtitle">Field researchers, dawn surfers, and shore photographers plan every outing around slack water.</p>
+        </div>
+
+        <div class="quotes-grid">
+          <article class="card js-reveal">
+            <div class="quote-card__stars" aria-label="Rated 5 out of 5">
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="quote-card__rating-text">Rated 5 out of 5</span>
+            </div>
+            <blockquote class="quote-card__text">The reef-shelf offset matches our field transects within five minutes, even on spring minus tides.</blockquote>
+            <div class="quote-card__author">
+              <span class="avatar-monogram" aria-hidden="true">MH</span>
+              <div>
+                <span class="quote-card__name">Maya Halvorsen</span>
+                <span class="quote-card__role">Marine Biologist, Sitka</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card js-reveal">
+            <div class="quote-card__stars" aria-label="Rated 5 out of 5">
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="quote-card__rating-text">Rated 5 out of 5</span>
+            </div>
+            <blockquote class="quote-card__text">Seeing tide drop next to swell period saves me a forty-minute drive when the point is closing out.</blockquote>
+            <div class="quote-card__author">
+              <span class="avatar-monogram" aria-hidden="true">DK</span>
+              <div>
+                <span class="quote-card__name">Devon Kurosawa</span>
+                <span class="quote-card__role">Dawn Surfer, Tofino</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card js-reveal">
+            <div class="quote-card__stars" aria-label="Rated 5 out of 5">
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="quote-card__rating-text">Rated 5 out of 5</span>
+            </div>
+            <blockquote class="quote-card__text">I pair golden hour with negative tides in seconds, and offline charts keep working past the headland.</blockquote>
+            <div class="quote-card__author">
+              <span class="avatar-monogram" aria-hidden="true">SR</span>
+              <div>
+                <span class="quote-card__name">Sienna Reyes</span>
+                <span class="quote-card__role">Coastal Photographer, Big Sur</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="tide-divider" aria-hidden="true"></div>
+
+    <section id="pricing" class="section" aria-labelledby="pricing-title">
+      <div class="container">
+        <div class="section__header">
+          <span class="eyebrow-chip">Simple plans</span>
+          <h2 id="pricing-title" class="section__title">Follow one cove or a whole coastline</h2>
+          <p class="section__subtitle">Start free with daily tide curves, or unlock multi-cove pool windows and offline charts.</p>
+        </div>
+
+        <div class="pricing-grid">
+          <article class="card pricing-card js-reveal">
+            <div class="pricing-card__head">
+              <h3 class="pricing-card__name">Shoreline</h3>
+            </div>
+            <div class="pricing-card__price-row">
+              <span class="pricing-card__price tabular">$0</span>
+              <span class="pricing-card__period">/ month</span>
+            </div>
+            <p class="pricing-card__blurb">Essential daily tide heights for weekend shore walks.</p>
+            <ul class="pricing-list">
+              <li class="pricing-list__item">
+                <span class="material-symbols-rounded" aria-hidden="true">check</span>
+                <span>1 pinned coastal station</span>
+              </li>
+              <li class="pricing-list__item">
+                <span class="material-symbols-rounded" aria-hidden="true">check</span>
+                <span>3-day tide and daylight curve</span>
+              </li>
+              <li class="pricing-list__item">
+                <span class="material-symbols-rounded" aria-hidden="true">check</span>
+                <span>Sunrise and sunset overlays</span>
+              </li>
+            </ul>
+            <a class="btn btn--glass pricing-card__cta" href="#waitlist">Start Free</a>
+          </article>
+
+          <article class="card pricing-card pricing-card--featured js-reveal">
+            <div class="pricing-card__head">
+              <h3 class="pricing-card__name">Tide Pool</h3>
+              <span class="popular-badge">Most Popular</span>
+            </div>
+            <div class="pricing-card__price-row">
+              <span class="pricing-card__price tabular">$8</span>
+              <span class="pricing-card__period">/ month</span>
+            </div>
+            <p class="pricing-card__blurb">Built for tide poolers, swimmers, and coastal photographers.</p>
+            <ul class="pricing-list">
+              <li class="pricing-list__item">
+                <span class="material-symbols-rounded" aria-hidden="true">check</span>
+                <span>12 saved coves with reef offsets</span>
+              </li>
+              <li class="pricing-list__item">
+                <span class="material-symbols-rounded" aria-hidden="true">check</span>
+                <span>14-day minus-tide window alerts</span>
+              </li>
+              <li class="pricing-list__item">
+                <span class="material-symbols-rounded" aria-hidden="true">check</span>
+                <span>Offline buoy cache for remote trails</span>
+              </li>
+            </ul>
+            <a class="btn btn--primary pricing-card__cta" href="#waitlist">Join Tide Pool</a>
+          </article>
+
+          <article class="card pricing-card js-reveal">
+            <div class="pricing-card__head">
+              <h3 class="pricing-card__name">Open Ocean</h3>
+            </div>
+            <div class="pricing-card__price-row">
+              <span class="pricing-card__price tabular">$19</span>
+              <span class="pricing-card__period">/ month</span>
+            </div>
+            <p class="pricing-card__blurb">Shared coastal stations for guides, divers, and marine teams.</p>
+            <ul class="pricing-list">
+              <li class="pricing-list__item">
+                <span class="material-symbols-rounded" aria-hidden="true">check</span>
+                <span>Unlimited stations and team shares</span>
+              </li>
+              <li class="pricing-list__item">
+                <span class="material-symbols-rounded" aria-hidden="true">check</span>
+                <span>Raw CSV harmonic exports</span>
+              </li>
+              <li class="pricing-list__item">
+                <span class="material-symbols-rounded" aria-hidden="true">check</span>
+                <span>Custom swell and wind thresholds</span>
+              </li>
+            </ul>
+            <a class="btn btn--glass pricing-card__cta" href="#waitlist">Choose Open Ocean</a>
+          </article>
+        </div>
+
+        <p class="pricing-footnote">All plans include foot and meter unit switching and instant cancellation.</p>
+      </div>
+    </section>
+
+    <div class="tide-divider" aria-hidden="true"></div>
+
+    <section id="faq" class="section" aria-labelledby="faq-title">
+      <div class="container">
+        <div class="section__header">
+          <h2 id="faq-title" class="section__title">Questions from the shoreline</h2>
+          <p class="section__subtitle">Clear answers on tide stations, offline reach, and how alerts stay quiet.</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="card faq-item" open>
+            <summary class="faq-item__summary">
+              <span>Where do Low Tide readings come from?</span>
+              <span class="material-symbols-rounded faq-item__chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="faq-item__answer">Predictions combine NOAA and regional harmonic tide gauges with nearshore wave-buoy telemetry and local reef bathymetry offsets.</p>
+          </details>
+
+          <details class="card faq-item">
+            <summary class="faq-item__summary">
+              <span>Which coastlines are covered today?</span>
+              <span class="material-symbols-rounded faq-item__chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="faq-item__answer">Over 1,400 stations span the North American Pacific and Atlantic coasts, British Columbia, Alaska, and tidal estuaries in Maine.</p>
+          </details>
+
+          <details class="card faq-item">
+            <summary class="faq-item__summary">
+              <span>Do tide charts work without cell service?</span>
+              <span class="material-symbols-rounded faq-item__chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="faq-item__answer">Yes. Your pinned stations store fourteen days of harmonic curves on-device so curves stay readable down in rocky coves.</p>
+          </details>
+
+          <details class="card faq-item">
+            <summary class="faq-item__summary">
+              <span>Can I switch between feet and meters?</span>
+              <span class="material-symbols-rounded faq-item__chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="faq-item__answer">Every station supports feet (MLLW) and meters (CD) with a single toggle in settings, along with 12-hour or 24-hour time formats.</p>
+          </details>
+
+          <details class="card faq-item">
+            <summary class="faq-item__summary">
+              <span>How easy is it to cancel a paid plan?</span>
+              <span class="material-symbols-rounded faq-item__chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="faq-item__answer">You can pause or cancel in two clicks inside account settings with no emails, wait periods, or retention hoops.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="waitlist" class="section cta-band" aria-labelledby="cta-title">
+      <div class="container">
+        <div class="cta-band__wave">
+          <div class="card cta-band__panel">
+            <h2 id="cta-title" class="section__title">Meet me at low tide.</h2>
+            <p class="section__subtitle">Get weekly negative-tide windows and calm cove briefings sent straight to your inbox.</p>
+
+            <form id="signup-form" class="signup-form" novalidate>
+              <div class="input-group">
+                <label class="input-group__label" for="tide-email">Email address</label>
+                <div class="input-group__row">
+                  <input id="tide-email" class="input-group__field" type="email" name="email" autocomplete="email" placeholder="coast@example.org" required>
+                  <button id="signup-submit" class="btn btn--primary" type="submit">Send Tide Alerts</button>
+                </div>
+                <div id="signup-feedback" class="input-group__feedback" aria-live="polite"></div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="#top">
+            <span class="brand__icon" aria-hidden="true">
+              <span class="material-symbols-rounded">waves</span>
+            </span>
+            <span>LOW TIDE</span>
+          </a>
+          <p class="footer-brand__tagline">Calm, local tide pool windows and coastal swell forecasts.</p>
+          <div class="social-row">
+            <a class="icon-btn" href="#waitlist" aria-label="Low Tide Field Journal">
+              <span class="material-symbols-rounded" aria-hidden="true">public</span>
+            </a>
+            <a class="icon-btn" href="#waitlist" aria-label="Low Tide Coastal Photos">
+              <span class="material-symbols-rounded" aria-hidden="true">photo_camera</span>
+            </a>
+            <a class="icon-btn" href="#waitlist" aria-label="Contact Low Tide">
+              <span class="material-symbols-rounded" aria-hidden="true">mail</span>
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="footer-col__title">Product</h3>
+          <ul class="footer-col__list">
+            <li><a class="footer-col__link" href="#features">Features</a></li>
+            <li><a class="footer-col__link" href="#how-it-works">How It Works</a></li>
+            <li><a class="footer-col__link" href="#pricing">Pricing</a></li>
+            <li><a class="footer-col__link" href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-col__title">Company</h3>
+          <ul class="footer-col__list">
+            <li><a class="footer-col__link" href="#testimonials">Coastal Notes</a></li>
+            <li><a class="footer-col__link" href="#waitlist">Station Coverage</a></li>
+            <li><a class="footer-col__link" href="#waitlist">Buoy Methodology</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-col__title">Legal</h3>
+          <ul class="footer-col__list">
+            <li><a class="footer-col__link" href="#waitlist">Privacy Policy</a></li>
+            <li><a class="footer-col__link" href="#waitlist">Terms of Use</a></li>
+            <li><a class="footer-col__link" href="#waitlist">Safety Notice</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; <span id="copyright-year">2026</span> Low Tide Weather. All rights reserved.</p>
+        <a class="text-link" href="#top">
+          <span>Back to top</span>
+          <span class="material-symbols-rounded" aria-hidden="true">north</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const themeToggle = document.getElementById("theme-toggle");
+      const themeIcon = document.getElementById("theme-icon");
+
+      const applyTheme = (theme) => {
+        const isDark = theme === "dark";
+        root.dataset.theme = theme;
+        root.style.colorScheme = theme;
+        if (themeToggle) {
+          themeToggle.setAttribute("aria-pressed", String(isDark));
+          themeToggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+        }
+        if (themeIcon) {
+          themeIcon.textContent = isDark ? "light_mode" : "dark_mode";
+        }
+      };
+
+      applyTheme(root.dataset.theme === "dark" ? "dark" : "light");
+
+      if (themeToggle) {
+        themeToggle.addEventListener("click", () => {
+          const next = root.dataset.theme === "dark" ? "light" : "dark";
+          applyTheme(next);
+          try {
+            localStorage.setItem("theme", next);
+          } catch (_) {}
+        });
+      }
+
+      // Mobile navigation drawer
+      const menuToggle = document.getElementById("menu-toggle");
+      const menuIcon = document.getElementById("menu-icon");
+      const mobileNav = document.getElementById("mobile-nav");
+
+      const setMenuOpen = (open) => {
+        if (!menuToggle || !mobileNav) return;
+        menuToggle.setAttribute("aria-expanded", String(open));
+        menuToggle.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+        mobileNav.hidden = !open;
+        if (menuIcon) {
+          menuIcon.textContent = open ? "close" : "menu";
+        }
+      };
+
+      if (menuToggle && mobileNav) {
+        menuToggle.addEventListener("click", () => {
+          const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+          setMenuOpen(!isOpen);
+        });
+
+        mobileNav.addEventListener("click", (event) => {
+          if (event.target.closest("a")) {
+            setMenuOpen(false);
+          }
+        });
+
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
+            setMenuOpen(false);
+            menuToggle.focus();
+          }
+        });
+
+        document.addEventListener("click", (event) => {
+          if (
+            menuToggle.getAttribute("aria-expanded") === "true" &&
+            !mobileNav.contains(event.target) &&
+            !menuToggle.contains(event.target)
+          ) {
+            setMenuOpen(false);
+          }
+        });
+      }
+
+      // Hero pointer ripple
+      const hero = document.querySelector(".hero");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+      if (hero && finePointer && !reducedMotion) {
+        hero.addEventListener("pointermove", (event) => {
+          const rect = hero.getBoundingClientRect();
+          const x = ((event.clientX - rect.left) / rect.width) * 100;
+          const y = ((event.clientY - rect.top) / rect.height) * 100;
+          hero.style.setProperty("--mx", `${x.toFixed(1)}%`);
+          hero.style.setProperty("--my", `${y.toFixed(1)}%`);
+        });
+      }
+
+      // Live Tide Meter simulation (populated, loading, error/empty recovery)
+      const stations = {
+        bolinas: {
+          name: "Bolinas Lagoon, CA",
+          status: "Falling to Low",
+          percent: 24,
+          level: "+0.8 ft MLLW",
+          window: "2:42 PM",
+          note: "Reef shelf opens soon"
+        },
+        cannon: {
+          name: "Haystack Point, OR",
+          status: "Slack Low Tide",
+          percent: 12,
+          level: "-0.4 ft MLLW",
+          window: "1:18 PM",
+          note: "Anemone pools exposed"
+        },
+        bar: {
+          name: "Acadia Cove, ME",
+          status: "Rising Flood",
+          percent: 68,
+          level: "+7.2 ft MLLW",
+          window: "7:54 PM",
+          note: "Next pool window at dusk"
+        }
+      };
+
+      let activeStation = "bolinas";
+      const tabs = document.querySelectorAll(".seg-tab");
+      const meterBody = document.getElementById("meter-body");
+      const meterError = document.getElementById("meter-error");
+      const meterStatus = document.getElementById("meter-status");
+      const meterStation = document.getElementById("meter-station");
+      const meterPercent = document.getElementById("meter-percent");
+      const meterBar = document.getElementById("meter-bar");
+      const meterFill = document.getElementById("meter-fill");
+      const meterLevel = document.getElementById("meter-level");
+      const meterWindow = document.getElementById("meter-window");
+      const meterNote = document.getElementById("meter-note");
+      const meterRefresh = document.getElementById("meter-refresh");
+      const meterRetry = document.getElementById("meter-retry");
+
+      const renderStation = (key) => {
+        const data = stations[key];
+        if (!data || !meterBody || !meterError) {
+          if (meterBody) meterBody.hidden = true;
+          if (meterError) meterError.hidden = false;
+          return;
+        }
+        meterError.hidden = true;
+        meterBody.hidden = false;
+        activeStation = key;
+        if (meterStation) meterStation.textContent = data.name;
+        if (meterStatus) meterStatus.textContent = data.status;
+        if (meterPercent) meterPercent.textContent = `${data.percent}% tide height`;
+        if (meterBar) meterBar.setAttribute("aria-valuenow", String(data.percent));
+        if (meterFill) meterFill.style.transform = `scaleX(${(data.percent / 100).toFixed(2)})`;
+        if (meterLevel) meterLevel.textContent = data.level;
+        if (meterWindow) meterWindow.textContent = data.window;
+        if (meterNote) meterNote.textContent = data.note;
+      };
+
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          tabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
+          renderStation(tab.dataset.station);
+        });
+      });
+
+      const refreshReading = () => {
+        if (!meterBody) return;
+        meterBody.classList.add("meter__body--loading");
+        meterBody.setAttribute("aria-busy", "true");
+        window.setTimeout(() => {
+          meterBody.classList.remove("meter__body--loading");
+          meterBody.removeAttribute("aria-busy");
+          renderStation(activeStation);
+        }, reducedMotion ? 40 : 180);
+      };
+
+      if (meterRefresh) {
+        meterRefresh.addEventListener("click", refreshReading);
+      }
+
+      if (meterRetry) {
+        meterRetry.addEventListener("click", () => renderStation(activeStation));
+      }
+
+      // Email capture validation
+      const signupForm = document.getElementById("signup-form");
+      const emailInput = document.getElementById("tide-email");
+      const feedback = document.getElementById("signup-feedback");
+
+      const setFeedback = (type, message) => {
+        if (!feedback || !emailInput) return;
+        feedback.className = `input-group__feedback input-group__feedback--${type}`;
+        feedback.innerHTML = "";
+        const icon = document.createElement("span");
+        icon.className = "material-symbols-rounded";
+        icon.setAttribute("aria-hidden", "true");
+        icon.textContent = type === "success" ? "check_circle" : "error";
+        const text = document.createElement("span");
+        text.textContent = message;
+        feedback.append(icon, text);
+
+        if (type === "error") {
+          emailInput.setAttribute("aria-invalid", "true");
+          emailInput.removeAttribute("data-state");
+        } else {
+          emailInput.removeAttribute("aria-invalid");
+          emailInput.dataset.state = "valid";
+        }
+      };
+
+      if (signupForm && emailInput) {
+        signupForm.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const val = emailInput.value.trim();
+          const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+          if (!valid) {
+            setFeedback("error", "Enter a valid email address for tide alerts.");
+            emailInput.focus();
+            return;
+          }
+          setFeedback("success", `Alert briefing queued for ${val}.`);
+          signupForm.reset();
+        });
+      }
+
+      // Scroll reveal with IntersectionObserver
+      const revealEls = document.querySelectorAll(".js-reveal");
+      if ("IntersectionObserver" in window && !reducedMotion) {
+        const observer = new IntersectionObserver(
+          (entries, obs) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                obs.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.14 }
+        );
+        revealEls.forEach((el, idx) => {
+          el.style.transitionDelay = `${(idx % 3) * 55}ms`;
+          observer.observe(el);
+        });
+      } else {
+        revealEls.forEach((el) => el.classList.add("is-visible"));
+      }
+
+      const yearEl = document.getElementById("copyright-year");
+      if (yearEl) {
+        yearEl.textContent = String(new Date().getFullYear());
+      }
+    })();
+  </script>
 </body>
 </html>

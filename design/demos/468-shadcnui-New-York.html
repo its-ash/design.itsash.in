@@ -1,539 +1,1753 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Relay - Deploy previews that keep pace with your team</title>
-<script>
-(function(){var t=localStorage.getItem("theme");if(t!=="dark"&&t!=="light"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;})();
-</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nimbus | Branch Preview and Edge Deployment Platform</title>
+<meta name="description" content="Push a commit and get an isolated preview URL with global edge routing, live runtime logs, and instant rollbacks.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+<script>
+(function(){var t=localStorage.getItem("theme");var d=(t==="dark"||t==="light")?t:(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=d;document.documentElement.classList.toggle("dark",d==="dark");})();
+</script>
 <style>
-:root{
-  --color-bg:#ffffff;--color-surface:#ffffff;--color-surface-strong:#f4f4f5;
-  --color-border:#e4e4e7;--color-text:#09090b;--color-text-muted:#71717a;
-  --color-primary:#18181b;--color-accent:#2563eb;--color-ring:#a1a1aa;
-  --color-primary-fg:#fafafa;--color-primary-hover:#3f3f46;--color-surface-active:#e4e4e7;
-  --color-accent-text:#1d4ed8;--color-danger:#dc2626;--color-danger-fg:#ffffff;
-  --radius-sm:0.375rem;--radius-md:0.5rem;--radius-lg:0.75rem;--radius-pill:999px;
-  --shadow-sm:0 1px 2px 0 rgb(9 9 11 / 0.05);
-  --shadow-md:0 4px 6px -1px rgb(9 9 11 / 0.07),0 2px 4px -2px rgb(9 9 11 / 0.07);
-  --shadow-lg:0 10px 15px -3px rgb(9 9 11 / 0.08),0 4px 6px -4px rgb(9 9 11 / 0.08);
-  --ring-offset:0 0 0 2px var(--color-bg);
-  --ring:0 0 0 2px var(--color-ring);
-  --font-sans:"Geist","Inter",system-ui,sans-serif;
-  --font-mono:"Geist Mono",ui-monospace,monospace;
-  --font-base:var(--font-sans);
-  --primary:var(--color-primary);--secondary:var(--color-surface-strong);
-  --bg-primary:var(--color-bg);--bg-secondary:var(--color-surface-strong);
-  --text-primary:var(--color-text);--text-secondary:var(--color-text-muted);
-  --text-success:#15803d;--text-error:#dc2626;
-  --border-default:var(--color-border);--border-success:#15803d;--border-error:#dc2626;
-  --spacing-gap:1rem;--transition-fast:150ms;--transition-normal:200ms;
-  --z-dropdown:1000;--z-modal:1100;--z-toast:1200;
-  --ease-standard:cubic-bezier(0.16,1,0.3,1);
-  --space-6:1.5rem;
+@layer tokens, base, layout, components, utilities;
+
+@layer tokens {
+  :root {
+    color-scheme: light;
+    --color-bg: #ffffff;
+    --color-surface: #ffffff;
+    --color-surface-strong: #f4f4f5;
+    --color-surface-hover: #f4f4f5;
+    --color-surface-active: #e4e4e7;
+    --color-border: #e4e4e7;
+    --color-border-strong: #d4d4d8;
+    --color-text: #09090b;
+    --color-text-muted: #52525b;
+    --color-primary: #18181b;
+    --color-primary-fg: #fafafa;
+    --color-primary-hover: #27272a;
+    --color-accent: #2563eb;
+    --color-accent-text: #1d4ed8;
+    --color-accent-tint: rgba(37, 99, 235, 0.10);
+    --color-ring: #a1a1aa;
+    --color-ring-offset: #ffffff;
+    --color-danger: #dc2626;
+    --color-danger-fg: #ffffff;
+    --color-header-bg: rgba(255, 255, 255, 0.88);
+    --text-success: #15803d;
+    --text-error: #dc2626;
+    --border-success: #15803d;
+    --border-error: #dc2626;
+    --bg-success-tint: rgba(21, 128, 61, 0.10);
+    --bg-error-tint: rgba(220, 38, 38, 0.10);
+
+    --primary: var(--color-primary);
+    --secondary: var(--color-surface-strong);
+    --bg-primary: var(--color-bg);
+    --bg-secondary: var(--color-surface-strong);
+    --text-primary: var(--color-text);
+    --text-secondary: var(--color-text-muted);
+    --border-default: var(--color-border);
+    --on-primary: var(--color-primary-fg);
+
+    --font-sans: "Geist", "Inter", system-ui, -apple-system, sans-serif;
+    --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-base: var(--font-sans);
+
+    --radius-xs: 0.25rem;
+    --radius-sm: 0.375rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.75rem;
+    --radius-pill: 999px;
+
+    --shadow-sm: 0 1px 2px 0 rgba(9, 9, 11, 0.05);
+    --shadow-md: 0 6px 16px -4px rgba(9, 9, 11, 0.08), 0 2px 6px -2px rgba(9, 9, 11, 0.04);
+    --ring-offset: 0 0 0 2px var(--color-ring-offset);
+    --ring: 0 0 0 4px var(--color-ring);
+
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-12: 3rem;
+    --space-16: 4rem;
+    --spacing-gap: 1rem;
+
+    --transition-fast: 150ms;
+    --transition-normal: 220ms;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+
+    --z-header: 900;
+    --z-dropdown: 1000;
+    --z-modal: 1100;
+    --z-toast: 1200;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-bg: #09090b;
+    --color-surface: #121215;
+    --color-surface-strong: #27272a;
+    --color-surface-hover: #27272a;
+    --color-surface-active: #3f3f46;
+    --color-border: #27272a;
+    --color-border-strong: #3f3f46;
+    --color-text: #fafafa;
+    --color-text-muted: #a1a1aa;
+    --color-primary: #fafafa;
+    --color-primary-fg: #18181b;
+    --color-primary-hover: #e4e4e7;
+    --color-accent: #60a5fa;
+    --color-accent-text: #60a5fa;
+    --color-accent-tint: rgba(96, 165, 250, 0.14);
+    --color-ring: #a1a1aa;
+    --color-ring-offset: #09090b;
+    --color-danger: #ef4444;
+    --color-danger-fg: #09090b;
+    --color-header-bg: rgba(9, 9, 11, 0.88);
+    --text-success: #4ade80;
+    --text-error: #f87171;
+    --border-success: #4ade80;
+    --border-error: #f87171;
+    --bg-success-tint: rgba(74, 222, 128, 0.14);
+    --bg-error-tint: rgba(248, 113, 113, 0.14);
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.40);
+    --shadow-md: 0 8px 20px -4px rgba(0, 0, 0, 0.55), 0 2px 6px -2px rgba(0, 0, 0, 0.35);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --color-bg: #09090b;
+      --color-surface: #121215;
+      --color-surface-strong: #27272a;
+      --color-surface-hover: #27272a;
+      --color-surface-active: #3f3f46;
+      --color-border: #27272a;
+      --color-border-strong: #3f3f46;
+      --color-text: #fafafa;
+      --color-text-muted: #a1a1aa;
+      --color-primary: #fafafa;
+      --color-primary-fg: #18181b;
+      --color-primary-hover: #e4e4e7;
+      --color-accent: #60a5fa;
+      --color-accent-text: #60a5fa;
+      --color-accent-tint: rgba(96, 165, 250, 0.14);
+      --color-ring: #a1a1aa;
+      --color-ring-offset: #09090b;
+      --color-danger: #ef4444;
+      --color-danger-fg: #09090b;
+      --color-header-bg: rgba(9, 9, 11, 0.88);
+      --text-success: #4ade80;
+      --text-error: #f87171;
+      --border-success: #4ade80;
+      --border-error: #f87171;
+      --bg-success-tint: rgba(74, 222, 128, 0.14);
+      --bg-error-tint: rgba(248, 113, 113, 0.14);
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.40);
+      --shadow-md: 0 8px 20px -4px rgba(0, 0, 0, 0.55), 0 2px 6px -2px rgba(0, 0, 0, 0.35);
+    }
+  }
 }
-:root[data-theme="dark"]{
-  --color-bg:#09090b;--color-surface:#09090b;--color-surface-strong:#27272a;
-  --color-border:#27272a;--color-text:#fafafa;--color-text-muted:#a1a1aa;
-  --color-primary:#fafafa;--color-primary-fg:#18181b;--color-primary-hover:#e4e4e7;
-  --color-accent:#60a5fa;--color-ring:#a1a1aa;--color-surface-active:#3f3f46;
-  --color-accent-text:#60a5fa;--color-danger:#ef4444;--color-danger-fg:#09090b;
-  --text-success:#4ade80;--text-error:#f87171;--border-success:#4ade80;--border-error:#f87171;
-  --shadow-sm:0 1px 2px 0 rgb(0 0 0 / 0.4);
-  --shadow-md:0 4px 6px -1px rgb(0 0 0 / 0.5),0 2px 4px -2px rgb(0 0 0 / 0.5);
-  --shadow-lg:0 10px 15px -3px rgb(0 0 0 / 0.5),0 4px 6px -4px rgb(0 0 0 / 0.5);
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    overflow-x: hidden;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+  }
+
+  body {
+    font-family: var(--font-base);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text-primary);
+    background-color: var(--bg-primary);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4, p, ul, ol, figure, blockquote {
+    margin: 0;
+  }
+
+  ul, ol {
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button, input {
+    font: inherit;
+    color: inherit;
+  }
+
+  svg, img, pre, code {
+    max-width: 100%;
+  }
+
+  section[id] {
+    scroll-margin-top: 5rem;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+
+  .material-symbols-outlined {
+    font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 20;
+    font-size: 20px;
+    line-height: 1;
+    user-select: none;
+    flex-shrink: 0;
+  }
 }
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-[hidden]{display:none!important}
-html{scroll-behavior:smooth}
-body{font-family:var(--font-base);background:var(--bg-primary);color:var(--text-primary);line-height:1.6;font-size:1rem;-webkit-font-smoothing:antialiased;transition:background var(--transition-normal) var(--ease-standard),color var(--transition-normal) var(--ease-standard)}
-img{max-width:100%}
-a{color:inherit;text-decoration:none}
-.container{max-width:1152px;margin-inline:auto;padding-inline:1.25rem}
-@media(min-width:768px){.container{padding-inline:2rem}}
-.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;font-size:1.25rem;line-height:1;user-select:none}
-.skip-link{position:absolute;left:-9999px;top:0;background:var(--color-primary);color:var(--color-primary-fg);padding:0.75rem 1.25rem;border-radius:var(--radius-md);z-index:var(--z-toast)}
-.skip-link:focus{left:1rem;top:1rem}
-/* ---------- Buttons ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;font-family:var(--font-base);font-weight:500;font-size:0.9375rem;min-height:44px;padding:0.625rem 1.25rem;border-radius:var(--radius-md);border:1px solid var(--border-default);background:var(--color-surface);color:var(--text-primary);box-shadow:var(--shadow-sm);cursor:pointer;transition:background var(--transition-fast) var(--ease-standard),box-shadow var(--transition-fast) var(--ease-standard),transform var(--transition-fast) var(--ease-standard),opacity var(--transition-fast) var(--ease-standard)}
-.btn:focus-visible{outline:none;box-shadow:var(--ring-offset),var(--ring)}
-.btn:active{transform:scale(0.97)}
-.btn--primary{background:var(--color-primary);color:var(--color-primary-fg);border-color:var(--color-primary)}
-.btn--secondary{background:var(--color-surface);color:var(--text-primary)}
-.btn--ghost{background:transparent;box-shadow:none;border-color:transparent}
-.btn--danger{background:var(--color-danger);color:var(--color-danger-fg);border-color:var(--color-danger)}
-.btn--success{border-color:var(--border-success);color:var(--text-success);background:var(--color-surface)}
-.btn--error{border-color:var(--border-error);color:var(--text-error);background:var(--color-surface)}
-.btn:disabled,.btn.is-disabled{opacity:0.5;filter:grayscale(0.6);cursor:not-allowed;transform:none;box-shadow:var(--shadow-sm)}
-.btn.is-loading{pointer-events:none;opacity:0.85}
-.btn__spinner{width:1rem;height:1rem;border-radius:50%;border:2px solid currentColor;border-top-color:transparent;animation:spin 700ms linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-@media(hover:hover) and (pointer:fine){
-  .btn--primary:hover:not(:disabled):not(.is-loading){background:var(--color-primary-hover);box-shadow:var(--shadow-md)}
-  .btn--secondary:hover:not(:disabled),.btn--ghost:hover:not(:disabled){background:var(--bg-secondary);box-shadow:var(--shadow-md)}
-  .btn--danger:hover:not(:disabled){filter:brightness(1.08);box-shadow:var(--shadow-md)}
+
+@layer layout {
+  .container {
+    width: 100%;
+    max-width: 1152px;
+    margin-inline: auto;
+    padding-inline: var(--space-5);
+  }
+
+  @media (min-width: 768px) {
+    .container {
+      padding-inline: var(--space-8);
+    }
+  }
+
+  .section {
+    padding-block: clamp(3.5rem, 6vw, 5.5rem);
+  }
+
+  .section--tinted {
+    background-color: var(--bg-secondary);
+    border-top: 1px solid var(--border-default);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .section__header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    margin-bottom: var(--space-8);
+    max-width: 42rem;
+  }
+
+  .section__title {
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .section__subtitle {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    max-width: 60ch;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  @media (min-width: 768px) {
+    .grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .grid-3 > *, .hero__grid > *, .steps__list > *, .footer__grid > * {
+    min-width: 0;
+  }
 }
-/* ---------- Nav ---------- */
-.nav{position:sticky;top:0;z-index:var(--z-dropdown);background:color-mix(in srgb,var(--color-bg) 85%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border-default)}
-.nav__inner{display:flex;align-items:center;justify-content:space-between;height:64px;gap:1rem}
-.nav__brand{display:flex;align-items:center;gap:0.5rem;font-weight:600;font-size:1.0625rem;letter-spacing:-0.01em}
-.nav__brand .material-symbols-outlined{color:var(--color-accent-text)}
-.nav__links{display:none;align-items:center;gap:0.25rem}
-.nav__link{padding:0.5rem 0.75rem;border-radius:var(--radius-md);font-size:0.9375rem;color:var(--text-secondary);transition:background var(--transition-fast),color var(--transition-fast)}
-.nav__link:focus-visible{outline:none;box-shadow:var(--ring-offset),var(--ring)}
-@media(hover:hover) and (pointer:fine){.nav__link:hover{background:var(--bg-secondary);color:var(--text-primary)}}
-.nav__actions{display:flex;align-items:center;gap:0.5rem}
-.nav__toggle{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:var(--radius-md);border:1px solid var(--border-default);background:var(--color-surface);color:var(--text-primary);cursor:pointer;transition:background var(--transition-fast)}
-.nav__toggle:focus-visible{outline:none;box-shadow:var(--ring-offset),var(--ring)}
-@media(hover:hover) and (pointer:fine){.nav__toggle:hover{background:var(--bg-secondary)}}
-.nav__menu-btn{display:inline-flex}
-.nav__panel{display:none;flex-direction:column;align-items:stretch;gap:0.25rem;padding:0.75rem 1.25rem 1rem;border-bottom:1px solid var(--border-default);background:var(--color-bg)}
-.nav__panel.is-open{display:flex;animation:panelIn var(--transition-normal) var(--ease-standard)}
-@keyframes panelIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
-.nav__panel .nav__link{padding:0.75rem}
-@media(min-width:768px){
-  .nav__links{display:flex}
-  .nav__menu-btn{display:none}
-  .nav__panel{display:none!important}
+
+@layer components {
+  .skip-link {
+    position: absolute;
+    left: var(--space-4);
+    top: -100px;
+    z-index: var(--z-toast);
+    padding: var(--space-2) var(--space-4);
+    background-color: var(--primary);
+    color: var(--on-primary);
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .skip-link:focus {
+    top: var(--space-3);
+  }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    width: 100%;
+    border-radius: 0;
+    border-bottom: 1px solid var(--border-default);
+    background-color: var(--color-header-bg);
+    backdrop-filter: blur(12px);
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    height: 64px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: 600;
+    font-size: 1rem;
+    letter-spacing: -0.02em;
+    min-height: 44px;
+    flex-shrink: 0;
+  }
+
+  .brand__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    background-color: var(--primary);
+    color: var(--on-primary);
+  }
+
+  .nav {
+    display: none;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  @media (min-width: 768px) {
+    .nav {
+      display: flex;
+    }
+  }
+
+  .nav__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nav__link:hover {
+      color: var(--text-primary);
+      background-color: var(--color-surface-hover);
+    }
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-shrink: 0;
+  }
+
+  .header-actions__cta {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .header-actions__cta {
+      display: inline-flex;
+    }
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+    color: var(--text-primary);
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .icon-btn:hover {
+      background-color: var(--color-surface-hover);
+    }
+  }
+
+  .icon-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--ring-offset), var(--ring);
+  }
+
+  .icon-btn:active {
+    transform: scale(0.97);
+    background-color: var(--color-surface-active);
+  }
+
+  .nav__toggle {
+    display: inline-flex;
+  }
+
+  @media (min-width: 768px) {
+    .nav__toggle {
+      display: none;
+    }
+  }
+
+  .mobile-nav {
+    position: fixed;
+    top: 64px;
+    left: 0;
+    right: 0;
+    z-index: var(--z-dropdown);
+    background-color: var(--color-surface);
+    border-bottom: 1px solid var(--border-default);
+    box-shadow: var(--shadow-md);
+    padding: var(--space-4) var(--space-5) var(--space-6);
+  }
+
+  .mobile-nav__list {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1);
+    margin-bottom: var(--space-4);
+  }
+
+  .mobile-nav__link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-md);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .mobile-nav__link:active {
+    background-color: var(--color-surface-active);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    min-width: 44px;
+    padding-inline: var(--space-4);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-default);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .btn:focus-visible {
+    outline: none;
+    box-shadow: var(--ring-offset), var(--ring);
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn[disabled] {
+    opacity: 0.5;
+    filter: grayscale(1);
+    cursor: not-allowed;
+  }
+
+  .btn--primary {
+    background-color: var(--color-primary);
+    color: var(--color-primary-fg);
+    border-color: var(--color-primary);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn--primary:hover {
+      background-color: var(--color-primary-hover);
+      box-shadow: var(--shadow-md);
+    }
+  }
+
+  .btn--secondary {
+    background-color: var(--color-surface);
+    color: var(--text-primary);
+    border-color: var(--border-default);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn--secondary:hover {
+      background-color: var(--color-surface-hover);
+      box-shadow: var(--shadow-md);
+    }
+  }
+
+  .btn--secondary:active {
+    background-color: var(--color-surface-active);
+  }
+
+  .btn--ghost {
+    background-color: transparent;
+    color: var(--text-primary);
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn--ghost:hover {
+      background-color: var(--color-surface-hover);
+    }
+  }
+
+  .btn--danger {
+    background-color: var(--color-danger);
+    color: var(--color-danger-fg);
+    border-color: var(--color-danger);
+  }
+
+  .btn--full {
+    width: 100%;
+  }
+
+  .btn--loading {
+    pointer-events: none;
+    opacity: 0.85;
+  }
+
+  .btn--success {
+    background-color: var(--border-success);
+    color: var(--color-primary-fg);
+    border-color: var(--border-success);
+  }
+
+  .btn--error {
+    background-color: var(--border-error);
+    color: var(--color-danger-fg);
+    border-color: var(--border-error);
+  }
+
+  .spinner {
+    width: 16px;
+    height: 16px;
+    border-radius: var(--radius-pill);
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    animation: spin 650ms linear infinite;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .badge--accent {
+    background-color: var(--color-accent-tint);
+    border-color: var(--color-accent);
+    color: var(--color-accent-text);
+  }
+
+  .badge--success {
+    background-color: var(--bg-success-tint);
+    border-color: var(--border-success);
+    color: var(--text-success);
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--space-6);
+    background-color: var(--color-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--transition-normal) var(--ease-out), opacity var(--transition-normal) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card--interactive:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--color-border-strong);
+    }
+  }
+
+  .card:focus-within {
+    border-color: var(--color-ring);
+  }
+
+  .hero {
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+    padding-bottom: clamp(3rem, 5vw, 4.5rem);
+  }
+
+  .hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: center;
+  }
+
+  @media (min-width: 960px) {
+    .hero__grid {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: var(--space-12);
+    }
+  }
+
+  /* Left-aligned stack for editorial hero copy */
+  .hero__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-5);
+  }
+
+  .hero__title {
+    font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+    max-width: 15ch;
+  }
+
+  .hero__subtitle {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    max-width: 46ch;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .trust-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-6);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border-default);
+    width: 100%;
+  }
+
+  .trust-strip__label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .trust-strip__logos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-5);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    letter-spacing: -0.02em;
+  }
+
+  .mockup {
+    width: 100%;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .mockup__chrome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+  }
+
+  .mockup__dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .mockup__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-border-strong);
+  }
+
+  .mockup__url {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mockup__body {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-4);
+    width: 100%;
+    padding: var(--space-5);
+  }
+
+  .mockup__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .mockup__branch {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  .mockup__search {
+    width: 100%;
+  }
+
+  .mockup__routes {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .mockup__route {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    border-top: 1px solid var(--border-default);
+  }
+
+  .mockup__route:first-child {
+    border-top: none;
+  }
+
+  .mockup__metric {
+    font-variant-numeric: tabular-nums;
+    color: var(--text-success);
+    font-weight: 500;
+  }
+
+  .skeleton-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .skeleton {
+    height: 40px;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-secondary);
+    background-image: linear-gradient(90deg, transparent 0%, var(--color-surface-active) 50%, transparent 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.2s ease-in-out infinite;
+  }
+
+  .feature__tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    margin-bottom: var(--space-4);
+    color: var(--text-primary);
+  }
+
+  .feature__title {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: var(--space-2);
+  }
+
+  .feature__desc {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-4);
+  }
+
+  .feature__spec {
+    margin-top: auto;
+    padding-top: var(--space-3);
+    width: 100%;
+    border-top: 1px solid var(--border-default);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Connected horizontal steps on desktop */
+  .steps__list {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  @media (min-width: 768px) {
+    .steps__list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-8);
+    }
+
+    .steps__list::before {
+      content: "";
+      position: absolute;
+      top: 18px;
+      left: 36px;
+      right: 36px;
+      height: 1px;
+      background-color: var(--border-default);
+      z-index: 0;
+    }
+  }
+
+  .step {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .step__num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    border: 1px solid var(--border-default);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .step__title {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .step__desc {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+  }
+
+  .step__code {
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-default);
+    background-color: var(--color-surface);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-primary);
+    overflow-x: auto;
+  }
+
+  .quote-card__text {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--text-primary);
+    margin-bottom: var(--space-6);
+  }
+
+  .quote-card__author {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: auto;
+  }
+
+  .avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .quote-card__meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .quote-card__name {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .quote-card__role {
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+  }
+
+  .pricing__controls {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-bottom: var(--space-8);
+  }
+
+  .segmented {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+  }
+
+  .segmented__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 36px;
+    padding: 0 var(--space-4);
+    border: none;
+    border-radius: var(--radius-xs);
+    background-color: transparent;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .segmented__btn[aria-pressed="true"] {
+    background-color: var(--color-surface);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .segmented__btn:focus-visible {
+    outline: none;
+    box-shadow: var(--ring-offset), var(--ring);
+  }
+
+  .tier {
+    position: relative;
+  }
+
+  .tier--featured {
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-md);
+  }
+
+  :root[data-theme="dark"] .tier--featured {
+    border-color: var(--color-accent);
+  }
+
+  .tier__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    width: 100%;
+    margin-bottom: var(--space-3);
+  }
+
+  .tier__name {
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  .tier__price-row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-1);
+    margin-bottom: var(--space-2);
+  }
+
+  .tier__price {
+    font-size: 2.25rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tier__period {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  .tier__summary {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-6);
+  }
+
+  .tier__features {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    width: 100%;
+    margin-bottom: var(--space-6);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border-default);
+  }
+
+  .tier__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: 0.875rem;
+  }
+
+  .tier__check {
+    color: var(--color-accent-text);
+  }
+
+  .tier__cta {
+    margin-top: auto;
+    width: 100%;
+  }
+
+  .faq__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    max-width: 48rem;
+  }
+
+  .faq__item {
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+  }
+
+  .faq__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    min-height: 52px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq__trigger::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__chevron {
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .faq__item[open] .faq__chevron {
+    transform: rotate(180deg);
+  }
+
+  .faq__body {
+    padding: 0 var(--space-5) var(--space-5);
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+    max-width: 65ch;
+  }
+
+  .cta-band__wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-6);
+    max-width: 40rem;
+  }
+
+  .cta-form {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
+    width: 100%;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
+  }
+
+  .input-group__label {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .input-group__row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+  }
+
+  @media (min-width: 640px) {
+    .input-group__row {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+  }
+
+  .input-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 var(--space-8) 0 var(--space-3);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+    color: var(--text-primary);
+    font-size: 1rem;
+  }
+
+  .input::placeholder {
+    color: var(--text-secondary);
+  }
+
+  .input:focus-visible {
+    outline: none;
+    border-color: var(--color-ring);
+    box-shadow: var(--ring-offset), var(--ring);
+  }
+
+  .input[data-state="valid"] {
+    border-color: var(--border-success);
+  }
+
+  .input[data-state="invalid"] {
+    border-color: var(--border-error);
+  }
+
+  .input-wrap__icon {
+    position: absolute;
+    right: var(--space-3);
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .input-wrap__icon--valid {
+    color: var(--text-success);
+  }
+
+  .input-wrap__icon--error {
+    color: var(--text-error);
+  }
+
+  .input-group__feedback {
+    min-height: 1.25rem;
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+  }
+
+  .input-group__feedback--valid {
+    color: var(--text-success);
+  }
+
+  .input-group__feedback--error {
+    color: var(--text-error);
+  }
+
+  .footer {
+    border-top: 1px solid var(--border-default);
+    padding-block: var(--space-12) var(--space-8);
+    background-color: var(--bg-primary);
+  }
+
+  .footer__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+    margin-bottom: var(--space-8);
+  }
+
+  @media (min-width: 768px) {
+    .footer__grid {
+      grid-template-columns: minmax(0, 1.4fr) repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .footer__brand {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .footer__tagline {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    max-width: 28ch;
+  }
+
+  .footer__heading {
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: var(--space-3);
+  }
+
+  .footer__links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  .footer__link {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .footer__link:hover {
+      color: var(--text-primary);
+    }
+  }
+
+  .footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--border-default);
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+    transition: transform var(--transition-normal) var(--ease-out), opacity var(--transition-normal) var(--ease-out);
+  }
+
+  .reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    .btn, .card, .nav__link, .icon-btn, .segmented__btn, .faq__chevron, .reveal {
+      transition: opacity 200ms linear;
+      transform: none;
+    }
+    .skeleton {
+      animation: none;
+    }
+    .spinner {
+      animation: none;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .site-header {
+      backdrop-filter: none;
+      background-color: var(--color-surface);
+    }
+  }
 }
-/* ---------- Hero ---------- */
-.hero{padding-top:4rem;padding-bottom:clamp(4rem,8vw,6rem)}
-.hero__grid{display:flex;flex-direction:column;gap:3rem;align-items:center}
-.hero__copy{display:flex;flex-direction:column;align-items:flex-start;gap:1.25rem;max-width:36rem}
-.hero__badge{display:inline-flex;align-items:center;gap:0.5rem;padding:0.375rem 0.875rem;border-radius:var(--radius-pill);border:1px solid var(--border-default);background:var(--bg-secondary);font-size:0.8125rem;font-weight:500;color:var(--text-secondary)}
-.hero__badge .material-symbols-outlined{font-size:1rem;color:var(--color-accent-text)}
-.hero h1{font-size:clamp(2.25rem,5vw,3.5rem);line-height:1.08;letter-spacing:-0.03em;font-weight:700}
-.hero__sub{font-size:1.0625rem;color:var(--text-secondary);max-width:32rem}
-.hero__ctas{display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center}
-.hero__trust{display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem 1.5rem;margin-top:0.5rem}
-.hero__trust-label{font-size:0.75rem;color:var(--text-secondary);width:100%}
-.hero__wordmark{font-family:var(--font-mono);font-size:0.875rem;font-weight:500;color:var(--text-secondary);letter-spacing:0.02em}
-/* Hero mockup */
-.hero__visual{width:100%;max-width:34rem}
-.mockup{background:var(--color-surface);border:1px solid var(--border-default);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);overflow:hidden}
-.mockup__chrome{display:flex;align-items:center;gap:0.5rem;padding:0.625rem 0.875rem;border-bottom:1px solid var(--border-default);background:var(--bg-secondary)}
-.mockup__dot{width:10px;height:10px;border-radius:50%;background:var(--color-surface-active);border:1px solid var(--border-default)}
-.mockup__url{flex:1;margin-inline:0.5rem;font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary);background:var(--color-surface);border:1px solid var(--border-default);border-radius:var(--radius-sm);padding:0.25rem 0.625rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.mockup__body{padding:1rem;display:flex;flex-direction:column;align-items:stretch;gap:0.75rem}
-.mockup__row{display:flex;align-items:center;gap:0.75rem}
-.mockup__tile{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:var(--radius-md);background:var(--bg-secondary);border:1px solid var(--border-default);flex-shrink:0}
-.mockup__tile .material-symbols-outlined{font-size:1.125rem;color:var(--color-accent-text)}
-.mockup__meta{display:flex;flex-direction:column;align-items:flex-start;gap:0.125rem;flex:1;min-width:0}
-.mockup__title{font-size:0.875rem;font-weight:500}
-.mockup__sub{font-size:0.75rem;color:var(--text-secondary);font-family:var(--font-mono)}
-.badge{display:inline-flex;align-items:center;gap:0.25rem;padding:0.25rem 0.625rem;border-radius:var(--radius-pill);border:1px solid var(--border-default);background:var(--bg-secondary);font-size:0.75rem;font-weight:500;color:var(--text-secondary)}
-.badge--ok{color:var(--text-success);border-color:var(--border-success);background:transparent}
-.badge .material-symbols-outlined{font-size:0.875rem}
-.skeleton{position:relative;overflow:hidden;background:var(--bg-secondary);border-radius:var(--radius-sm);min-height:0.875rem}
-.skeleton::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgb(255 255 255 / 0.35),transparent);transform:translateX(-100%);animation:shimmer 1.2s ease-in-out infinite}
-:root[data-theme="dark"] .skeleton::after{background:linear-gradient(90deg,transparent,rgb(255 255 255 / 0.08),transparent)}
-@keyframes shimmer{to{transform:translateX(100%)}}
-@media(min-width:1024px){
-  .hero__grid{flex-direction:row;justify-content:space-between;gap:4rem}
-  .hero__copy{flex:1}
-  .hero__visual{flex:1;max-width:32rem}
-}
-/* ---------- Sections ---------- */
-.section{padding-block:clamp(4rem,8vw,7rem)}
-.section--alt{background:var(--bg-secondary);border-block:1px solid var(--border-default)}
-.section__head{display:flex;flex-direction:column;align-items:flex-start;gap:0.75rem;max-width:42rem;margin-bottom:3rem}
-.section__title{font-size:clamp(1.75rem,3.5vw,2.5rem);line-height:1.15;letter-spacing:-0.025em;font-weight:700}
-.section__sub{color:var(--text-secondary);font-size:1.0625rem;max-width:65ch}
-/* Cards */
-.cards{display:flex;flex-wrap:wrap;gap:var(--spacing-gap)}
-.card{display:flex;flex-direction:column;align-items:flex-start;gap:0.75rem;flex:1 1 16rem;background:var(--color-surface);border:1px solid var(--border-default);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);padding:var(--space-6);transition:box-shadow var(--transition-fast) var(--ease-standard),transform var(--transition-fast) var(--ease-standard),border-color var(--transition-fast)}
-.card:focus-within{border-color:var(--color-ring)}
-.card__icon{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:var(--radius-md);background:var(--bg-secondary);border:1px solid var(--border-default)}
-.card__icon .material-symbols-outlined{color:var(--color-accent-text)}
-.card__title{font-size:1.0625rem;font-weight:600;letter-spacing:-0.01em}
-.card__text{font-size:0.9375rem;color:var(--text-secondary)}
-@media(hover:hover) and (pointer:fine){.card--lift:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}}
-/* Steps */
-.steps{display:flex;flex-direction:column;gap:2rem;counter-reset:step}
-.step{display:flex;align-items:flex-start;gap:1.25rem;flex:1;position:relative}
-.step__num{font-family:var(--font-mono);font-size:0.875rem;font-weight:500;color:var(--color-accent-text);border:1px solid var(--border-default);background:var(--color-surface);border-radius:var(--radius-pill);padding:0.375rem 0.875rem;flex-shrink:0}
-.step__body{display:flex;flex-direction:column;align-items:flex-start;gap:0.375rem}
-.step__title{font-weight:600;font-size:1.0625rem}
-.step__text{color:var(--text-secondary);font-size:0.9375rem}
-@media(min-width:768px){
-  .steps{flex-direction:row;align-items:flex-start}
-  .step{flex-direction:column}
-  .step:not(:last-child)::after{content:"";position:absolute;top:1.125rem;left:4.5rem;right:-1rem;height:1px;background:var(--border-default)}
-}
-/* Testimonials */
-.quotes{display:flex;flex-wrap:wrap;gap:var(--spacing-gap)}
-.quote{flex:1 1 16rem}
-.quote__text{font-size:0.9375rem;color:var(--text-primary)}
-.quote__text::before{content:"\201C"}
-.quote__text::after{content:"\201D"}
-.quote__by{display:flex;align-items:center;gap:0.75rem;margin-top:0.5rem}
-.avatar{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--bg-secondary);border:1px solid var(--border-default);font-size:0.8125rem;font-weight:600;color:var(--text-primary);flex-shrink:0}
-.quote__name{font-size:0.875rem;font-weight:500}
-.quote__role{font-size:0.8125rem;color:var(--text-secondary)}
-/* Pricing */
-.billing{display:inline-flex;align-items:center;background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-pill);padding:0.25rem;gap:0.25rem}
-.billing__opt{border:none;background:transparent;color:var(--text-secondary);font-family:var(--font-base);font-weight:500;font-size:0.875rem;padding:0.5rem 1rem;border-radius:var(--radius-pill);cursor:pointer;min-height:40px;transition:background var(--transition-fast),color var(--transition-fast)}
-.billing__opt[aria-pressed="true"]{background:var(--color-surface);color:var(--text-primary);box-shadow:var(--shadow-sm)}
-.billing__opt:focus-visible{outline:none;box-shadow:var(--ring-offset),var(--ring)}
-.tiers{display:flex;flex-wrap:wrap;gap:var(--spacing-gap);align-items:stretch}
-.tier{position:relative;flex:1 1 16rem}
-.tier--featured{border-color:var(--color-primary);box-shadow:var(--shadow-md)}
-:root[data-theme="dark"] .tier--featured{border-color:var(--color-primary)}
-.tier__flag{position:absolute;top:-0.75rem;left:50%;transform:translateX(-50%);background:var(--color-primary);color:var(--color-primary-fg);font-size:0.75rem;font-weight:600;padding:0.25rem 0.75rem;border-radius:var(--radius-pill);white-space:nowrap}
-.tier__name{font-size:1.0625rem;font-weight:600}
-.tier__price{font-size:2.25rem;font-weight:700;letter-spacing:-0.03em;line-height:1.1}
-.tier__per{font-size:0.875rem;color:var(--text-secondary);font-weight:400;letter-spacing:0}
-.tier__list{list-style:none;display:flex;flex-direction:column;align-items:stretch;gap:0.625rem;margin-block:0.5rem 1rem}
-.tier__list li{display:flex;align-items:flex-start;gap:0.5rem;font-size:0.9375rem;color:var(--text-secondary)}
-.tier__list .material-symbols-outlined{font-size:1.125rem;color:var(--text-success);flex-shrink:0;margin-top:0.15rem}
-.tier .btn{width:100%;margin-top:auto}
-/* FAQ */
-.faq{max-width:44rem;display:flex;flex-direction:column;gap:0.75rem}
-.faq__item{border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--color-surface);overflow:hidden}
-.faq__item summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.25rem;font-weight:500;font-size:0.9375rem;cursor:pointer;list-style:none;min-height:44px}
-.faq__item summary::-webkit-details-marker{display:none}
-.faq__item summary:focus-visible{outline:none;box-shadow:var(--ring-offset),var(--ring)}
-.faq__chev{transition:transform var(--transition-normal) var(--ease-standard);color:var(--text-secondary)}
-.faq__item[open] .faq__chev{transform:rotate(180deg)}
-.faq__body{padding:0 1.25rem 1.25rem;color:var(--text-secondary);font-size:0.9375rem}
-/* CTA band */
-.cta-band{background:var(--bg-secondary);border-block:1px solid var(--border-default)}
-.cta-band__inner{display:flex;flex-direction:column;align-items:flex-start;gap:1.5rem;max-width:40rem}
-.cta-band h2{font-size:clamp(1.75rem,3.5vw,2.5rem);letter-spacing:-0.025em;line-height:1.15;font-weight:700}
-.cta-band p{color:var(--text-secondary)}
-/* Form */
-.input-group{display:flex;flex-direction:column;align-items:stretch;gap:0.375rem;width:100%}
-.input-group label{font-size:0.875rem;font-weight:500}
-.input-group__row{display:flex;flex-direction:column;gap:0.75rem;width:100%}
-.input{font-family:var(--font-base);font-size:0.9375rem;width:100%;min-height:44px;padding:0.625rem 0.875rem;border-radius:var(--radius-md);border:1px solid var(--border-default);background:var(--color-surface);color:var(--text-primary);box-shadow:var(--shadow-sm);transition:border-color var(--transition-fast),box-shadow var(--transition-fast)}
-.input::placeholder{color:var(--text-secondary)}
-.input:focus{outline:none;border-color:var(--color-ring);box-shadow:var(--ring-offset),var(--ring)}
-.input--valid{border-color:var(--border-success)}
-.input--invalid{border-color:var(--border-error)}
-.input:disabled{opacity:0.5;cursor:not-allowed;background:var(--bg-secondary)}
-.input:read-only{background:var(--bg-secondary)}
-.input-group__hint{font-size:0.8125rem;color:var(--text-secondary)}
-.input-group__error{display:flex;align-items:center;gap:0.375rem;font-size:0.8125rem;color:var(--text-error)}
-.input-group__error .material-symbols-outlined{font-size:1rem}
-.input-group__ok{display:flex;align-items:center;gap:0.375rem;font-size:0.875rem;color:var(--text-success);font-weight:500}
-.input-group__ok .material-symbols-outlined{font-size:1rem}
-@media(min-width:640px){.input-group__row{flex-direction:row;align-items:flex-start}.input-group__row .input{flex:1}}
-/* Footer */
-.footer{border-top:1px solid var(--border-default);padding-block:3rem 2rem}
-.footer__grid{display:flex;flex-wrap:wrap;gap:2.5rem}
-.footer__brand{display:flex;flex-direction:column;align-items:flex-start;gap:0.75rem;flex:1 1 14rem}
-.footer__tag{color:var(--text-secondary);font-size:0.9375rem;max-width:22rem}
-.footer__cols{display:flex;flex-wrap:wrap;gap:2.5rem;flex:2 1 24rem}
-.footer__col{display:flex;flex-direction:column;align-items:flex-start;gap:0.625rem;flex:1 1 8rem}
-.footer__col h3{font-size:0.8125rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-secondary)}
-.footer__col a{font-size:0.9375rem;color:var(--text-secondary);transition:color var(--transition-fast);padding-block:0.125rem}
-.footer__col a:focus-visible{outline:none;box-shadow:var(--ring-offset),var(--ring);border-radius:var(--radius-sm)}
-@media(hover:hover) and (pointer:fine){.footer__col a:hover{color:var(--text-primary)}}
-.footer__legal{margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--border-default);font-size:0.8125rem;color:var(--text-secondary)}
-/* Reveal */
-.reveal{opacity:1}
-.js .reveal{opacity:0;transform:translateY(12px);transition:opacity 400ms var(--ease-standard),transform 400ms var(--ease-standard)}
-.js .reveal.is-visible{opacity:1;transform:none}
-@media (prefers-reduced-motion: reduce){
-  html{scroll-behavior:auto}
-  *,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:150ms!important}
-  .skeleton::after{display:none}
-  .js .reveal{transform:none;transition:opacity 200ms ease}
-  .faq__chev{transition:none}
-}
-@media (prefers-reduced-transparency: reduce){
-  .nav{background:var(--color-bg);backdrop-filter:none}
+
+@layer utilities {
+  [hidden] {
+    display: none !important;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
 }
 </style>
+<style id="pd-icon-fix">.material-symbols-outlined{font-family:'Material Symbols Outlined'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 
-<header class="nav">
-  <div class="container nav__inner">
-    <a class="nav__brand" href="#top" aria-label="Relay home">
-      <span class="material-symbols-outlined" aria-hidden="true">deployed_code</span>
-      Relay
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="#top" aria-label="Nimbus home">
+      <span class="brand__mark" aria-hidden="true">
+        <span class="material-symbols-outlined">deployed_code</span>
+      </span>
+      <span>Nimbus</span>
     </a>
-    <nav class="nav__links" aria-label="Primary">
+
+    <nav class="nav" aria-label="Primary navigation">
       <a class="nav__link" href="#features">Features</a>
-      <a class="nav__link" href="#how">How it works</a>
+      <a class="nav__link" href="#workflow">Workflow</a>
       <a class="nav__link" href="#pricing">Pricing</a>
       <a class="nav__link" href="#faq">FAQ</a>
     </nav>
-    <div class="nav__actions">
-      <button class="nav__toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
-        <span class="material-symbols-outlined" id="theme-icon" aria-hidden="true">dark_mode</span>
+
+    <div class="header-actions">
+      <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+        <span class="material-symbols-outlined" aria-hidden="true" data-theme-icon>dark_mode</span>
       </button>
-      <a class="btn btn--primary" href="#cta">Start free</a>
-      <button class="nav__toggle nav__menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu-panel" aria-label="Open menu">
-        <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+      <a class="btn btn--primary header-actions__cta" href="#cta">Start deploying</a>
+      <button id="nav-toggle" class="icon-btn nav__toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+        <span class="material-symbols-outlined" aria-hidden="true" data-menu-icon>menu</span>
       </button>
     </div>
   </div>
-  <nav class="nav__panel" id="menu-panel" aria-label="Mobile">
-    <a class="nav__link" href="#features">Features</a>
-    <a class="nav__link" href="#how">How it works</a>
-    <a class="nav__link" href="#pricing">Pricing</a>
-    <a class="nav__link" href="#faq">FAQ</a>
-  </nav>
+
+  <div id="mobile-nav" class="mobile-nav" hidden>
+    <nav aria-label="Mobile navigation">
+      <ul class="mobile-nav__list">
+        <li><a class="mobile-nav__link" href="#features">Features</a></li>
+        <li><a class="mobile-nav__link" href="#workflow">Workflow</a></li>
+        <li><a class="mobile-nav__link" href="#pricing">Pricing</a></li>
+        <li><a class="mobile-nav__link" href="#faq">FAQ</a></li>
+      </ul>
+      <a class="btn btn--primary btn--full" href="#cta">Start deploying</a>
+    </nav>
+  </div>
 </header>
 
 <main id="main">
-  <!-- Hero -->
-  <section class="hero" id="top" aria-labelledby="hero-title">
+  <section id="top" class="hero" aria-labelledby="hero-heading">
     <div class="container hero__grid">
-      <div class="hero__copy">
-        <span class="hero__badge"><span class="material-symbols-outlined" aria-hidden="true">bolt</span>Preview deploys now ship in under 40 seconds</span>
-        <h1 id="hero-title">Preview every branch before it ships</h1>
-        <p class="hero__sub">Relay builds an isolated preview for every pull request, so your team reviews real software instead of screenshots.</p>
-        <div class="hero__ctas">
-          <a class="btn btn--primary" href="#cta">Start free</a>
-          <a class="btn btn--secondary" href="#how">See how it works</a>
+      <div class="hero__content">
+        <span class="badge badge--accent">
+          <span class="material-symbols-outlined" aria-hidden="true">bolt</span>
+          <span>Edge runtime v4.2 live in 38 regions</span>
+        </span>
+        <h1 id="hero-heading" class="hero__title">Ship every branch to an isolated edge URL</h1>
+        <p class="hero__subtitle">Push a commit and inspect live previews with regional routing, structured logs, and instant rollbacks.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="#cta">
+            <span>Start deploying</span>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </a>
+          <a class="btn btn--secondary" href="#workflow">Read workflow</a>
         </div>
-        <div class="hero__trust">
-          <span class="hero__trust-label">Trusted by engineering teams at</span>
-          <span class="hero__wordmark">hexlab</span>
-          <span class="hero__wordmark">Ferrous&nbsp;Co</span>
-          <span class="hero__wordmark">driftline</span>
-          <span class="hero__wordmark">OPENSIGNAL</span>
+        <div class="trust-strip" aria-label="Trusted engineering teams">
+          <span class="trust-strip__label">Running builds for</span>
+          <div class="trust-strip__logos">
+            <span>VELTRIX</span>
+            <span>KESTREL</span>
+            <span>LATTICE</span>
+            <span>NORTHSTAR</span>
+          </div>
         </div>
       </div>
-      <div class="hero__visual">
-        <div class="mockup" aria-label="Relay dashboard preview">
-          <div class="mockup__chrome">
-            <span class="mockup__dot"></span><span class="mockup__dot"></span><span class="mockup__dot"></span>
-            <span class="mockup__url">relay.dev/acme-storefront/previews</span>
+
+      <div class="card mockup" aria-label="Nimbus preview deployment console">
+        <div class="mockup__chrome">
+          <div class="mockup__dots" aria-hidden="true">
+            <span class="mockup__dot"></span>
+            <span class="mockup__dot"></span>
+            <span class="mockup__dot"></span>
           </div>
-          <div class="mockup__body" id="mockup-body">
-            <div class="mockup__row">
-              <span class="mockup__tile"><span class="material-symbols-outlined" aria-hidden="true">account_tree</span></span>
-              <div class="mockup__meta">
-                <span class="mockup__title">feat/checkout-redesign</span>
-                <span class="mockup__sub">#482 · opened by mtorres</span>
-              </div>
-              <span class="badge badge--ok"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Live</span>
-            </div>
-            <div class="mockup__row">
-              <span class="mockup__tile"><span class="material-symbols-outlined" aria-hidden="true">account_tree</span></span>
-              <div class="mockup__meta">
-                <span class="mockup__title">fix/cart-total-rounding</span>
-                <span class="mockup__sub">#481 · opened by jokafor</span>
-              </div>
-              <span class="badge"><span class="material-symbols-outlined" aria-hidden="true">progress_activity</span>Building</span>
-            </div>
-            <div class="mockup__row">
-              <span class="mockup__tile"><span class="material-symbols-outlined" aria-hidden="true">account_tree</span></span>
-              <div class="mockup__meta">
-                <span class="mockup__title">chore/upgrade-node-22</span>
-                <span class="mockup__sub">#479 · opened by sduarte</span>
-              </div>
-              <span class="badge badge--ok"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Live</span>
-            </div>
+          <span class="mockup__url">feat-edge-cache.nimbus-app.dev</span>
+          <span class="badge badge--success">Ready</span>
+        </div>
+        <div class="mockup__body">
+          <div class="mockup__top">
+            <span class="mockup__branch">
+              <span class="material-symbols-outlined" aria-hidden="true">terminal</span>
+              <span>feat/edge-cache</span>
+            </span>
+            <span class="badge">sha 8a4f2c1</span>
           </div>
+          <div class="mockup__search">
+            <label class="sr-only" for="mockup-filter">Filter edge regions</label>
+            <input id="mockup-filter" class="input" type="text" readonly value="Filter routes: /api/v2/* (38 regions active)">
+          </div>
+          <div id="mockup-skeleton" class="skeleton-group" aria-hidden="true">
+            <div class="skeleton"></div>
+            <div class="skeleton"></div>
+            <div class="skeleton"></div>
+          </div>
+          <ul id="mockup-routes" class="mockup__routes" hidden>
+            <li class="mockup__route">
+              <span>iad1 /api/v2/session</span>
+              <span class="mockup__metric">12 ms</span>
+            </li>
+            <li class="mockup__route">
+              <span>fra1 /api/v2/checkout</span>
+              <span class="mockup__metric">18 ms</span>
+            </li>
+            <li class="mockup__route">
+              <span>sin1 /api/v2/catalog</span>
+              <span class="mockup__metric">14 ms</span>
+            </li>
+          </ul>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Features -->
-  <section class="section section--alt" id="features" aria-labelledby="features-title">
+  <section id="features" class="section" aria-labelledby="features-heading">
     <div class="container">
-      <div class="section__head">
-        <h2 class="section__title" id="features-title">Built for the way teams review</h2>
-        <p class="section__sub">Every preview is a full environment with its own URL, logs, and data seed, ready the moment a pull request opens.</p>
+      <div class="section__header">
+        <h2 id="features-heading" class="section__title">Built for predictable deploys</h2>
+        <p class="section__subtitle">Every pull request receives an isolated runtime, deterministic build cache, and per-route latency trace.</p>
       </div>
-      <div class="cards">
-        <article class="card card--lift reveal">
-          <span class="card__icon"><span class="material-symbols-outlined" aria-hidden="true">rocket_launch</span></span>
-          <h3 class="card__title">Instant environments</h3>
-          <p class="card__text">Each branch gets a production-grade copy with seeded data and secrets injected from your vault. No shared staging, no collisions.</p>
+      <div class="grid-3">
+        <article class="card card--interactive reveal">
+          <div class="feature__tile" aria-hidden="true">
+            <span class="material-symbols-outlined">public</span>
+          </div>
+          <h3 class="feature__title">Zero-config preview URLs</h3>
+          <p class="feature__desc">Each commit builds in an isolated sandbox and publishes to a dedicated branch subdomain automatically.</p>
+          <p class="feature__spec">Cold boot: under 40 ms</p>
         </article>
-        <article class="card card--lift reveal">
-          <span class="card__icon"><span class="material-symbols-outlined" aria-hidden="true">forum</span></span>
-          <h3 class="card__title">Comments on the page</h3>
-          <p class="card__text">Reviewers pin feedback directly onto the running preview. Threads sync back to the pull request so nothing gets lost.</p>
+        <article class="card card--interactive reveal">
+          <div class="feature__tile" aria-hidden="true">
+            <span class="material-symbols-outlined">terminal</span>
+          </div>
+          <h3 class="feature__title">Structured request logs</h3>
+          <p class="feature__desc">Inspect edge headers, cache hits, and stack traces per request without leaving your pull request thread.</p>
+          <p class="feature__spec">Retention: 30 days indexed</p>
         </article>
-        <article class="card card--lift reveal">
-          <span class="card__icon"><span class="material-symbols-outlined" aria-hidden="true">monitoring</span></span>
-          <h3 class="card__title">Preview analytics</h3>
-          <p class="card__text">See which previews get reviewed, how long they stay open, and where reviewers drop off. Shorten the path from PR to merge.</p>
+        <article class="card card--interactive reveal">
+          <div class="feature__tile" aria-hidden="true">
+            <span class="material-symbols-outlined">shield</span>
+          </div>
+          <h3 class="feature__title">Atomic instant rollbacks</h3>
+          <p class="feature__desc">Immutable deployment pointers let you restore any previous production release in a single click.</p>
+          <p class="feature__spec">Cutover: 180 ms global</p>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- How it works -->
-  <section class="section" id="how" aria-labelledby="how-title">
+  <section id="workflow" class="section section--tinted" aria-labelledby="workflow-heading">
     <div class="container">
-      <div class="section__head">
-        <h2 class="section__title" id="how-title">Three steps to your first preview</h2>
-        <p class="section__sub">Connect a repository and Relay handles builds, environments, and teardown automatically.</p>
+      <div class="section__header">
+        <h2 id="workflow-heading" class="section__title">From local branch to global edge</h2>
+        <p class="section__subtitle">Connect your repository once and let every push trigger a reproducible build pipeline.</p>
       </div>
-      <div class="steps">
-        <div class="step reveal">
+      <ol class="steps__list">
+        <li class="step reveal">
           <span class="step__num">01</span>
-          <div class="step__body">
-            <h3 class="step__title">Connect your repo</h3>
-            <p class="step__text">Install the Relay GitHub or GitLab app. We detect your framework and build settings automatically.</p>
-          </div>
-        </div>
-        <div class="step reveal">
+          <h3 class="step__title">Connect your repository</h3>
+          <p class="step__desc">Link GitHub or GitLab and Nimbus detects your framework, lockfile, and build graph.</p>
+          <pre class="step__code"><code>npx nimbus init --edge</code></pre>
+        </li>
+        <li class="step reveal">
           <span class="step__num">02</span>
-          <div class="step__body">
-            <h3 class="step__title">Open a pull request</h3>
-            <p class="step__text">Relay builds the branch, seeds the database, and posts the preview URL as a PR comment.</p>
-          </div>
-        </div>
-        <div class="step reveal">
+          <h3 class="step__title">Push a feature branch</h3>
+          <p class="step__desc">Remote layer caching compiles changed workspaces and publishes an encrypted preview domain.</p>
+          <pre class="step__code"><code>git push origin feat/cache</code></pre>
+        </li>
+        <li class="step reveal">
           <span class="step__num">03</span>
-          <div class="step__body">
-            <h3 class="step__title">Review and merge</h3>
-            <p class="step__text">Your team reviews the live preview. On merge, the environment is torn down and logs archived.</p>
+          <h3 class="step__title">Promote with confidence</h3>
+          <p class="step__desc">Run automated checks against the live preview URL, then shift production traffic atomically.</p>
+          <pre class="step__code"><code>nimbus promote --prod</code></pre>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="testimonials-heading">
+    <div class="container">
+      <div class="section__header">
+        <h2 id="testimonials-heading" class="section__title">Trusted by shipping teams</h2>
+        <p class="section__subtitle">Engineering groups use Nimbus to replace brittle CI scripts with deterministic edge previews.</p>
+      </div>
+      <div class="grid-3">
+        <article class="card reveal">
+          <blockquote class="quote-card__text">&ldquo;Preview builds dropped from nine minutes to forty seconds, so reviewers test every UI change before merging.&rdquo;</blockquote>
+          <div class="quote-card__author">
+            <span class="avatar" aria-hidden="true">MK</span>
+            <div class="quote-card__meta">
+              <span class="quote-card__name">Maya Kapoor</span>
+              <span class="quote-card__role">Staff Engineer, Veltrix</span>
+            </div>
           </div>
-        </div>
+        </article>
+        <article class="card reveal">
+          <blockquote class="quote-card__text">&ldquo;Having structured edge logs attached to each branch saved our platform team hours during release triage.&rdquo;</blockquote>
+          <div class="quote-card__author">
+            <span class="avatar" aria-hidden="true">SL</span>
+            <div class="quote-card__meta">
+              <span class="quote-card__name">Soren Lindqvist</span>
+              <span class="quote-card__role">VP Engineering, Kestrel</span>
+            </div>
+          </div>
+        </article>
+        <article class="card reveal">
+          <blockquote class="quote-card__text">&ldquo;Instant rollbacks turned Friday deploys into a non-event. One command restores the prior edge pointer.&rdquo;</blockquote>
+          <div class="quote-card__author">
+            <span class="avatar" aria-hidden="true">DB</span>
+            <div class="quote-card__meta">
+              <span class="quote-card__name">Devon Brooks</span>
+              <span class="quote-card__role">Platform Lead, Lattice</span>
+            </div>
+          </div>
+        </article>
       </div>
     </div>
   </section>
 
-  <!-- Testimonials -->
-  <section class="section section--alt" id="testimonials" aria-labelledby="testimonials-title">
+  <section id="pricing" class="section section--tinted" aria-labelledby="pricing-heading">
     <div class="container">
-      <div class="section__head">
-        <h2 class="section__title" id="testimonials-title">Teams ship with more confidence</h2>
+      <div class="section__header">
+        <h2 id="pricing-heading" class="section__title">Simple, predictable pricing</h2>
+        <p class="section__subtitle">Start free on personal branches and scale per active team seat with transparent bandwidth rates.</p>
       </div>
-      <div class="quotes">
-        <article class="card quote reveal">
-          <p class="quote__text">Design reviews used to mean a week of screenshots in Slack. Now reviewers open the preview and leave comments the same day.</p>
-          <div class="quote__by">
-            <span class="avatar" aria-hidden="true">MT</span>
-            <div>
-              <p class="quote__name">Marina Torres</p>
-              <p class="quote__role">Engineering Lead, Ferrous Co</p>
-            </div>
-          </div>
-        </article>
-        <article class="card quote reveal">
-          <p class="quote__text">We killed our shared staging server entirely. Every branch gets its own environment and the cost is lower than what we paid before.</p>
-          <div class="quote__by">
-            <span class="avatar" aria-hidden="true">JO</span>
-            <div>
-              <p class="quote__name">Jerome Okafor</p>
-              <p class="quote__role">Platform Engineer, Driftline</p>
-            </div>
-          </div>
-        </article>
-        <article class="card quote reveal">
-          <p class="quote__text">The seeded data is the killer feature. Our QA team tests against realistic content on every single pull request.</p>
-          <div class="quote__by">
-            <span class="avatar" aria-hidden="true">SD</span>
-            <div>
-              <p class="quote__name">Sofia Duarte</p>
-              <p class="quote__role">QA Manager, Hexlab</p>
-            </div>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
 
-  <!-- Pricing -->
-  <section class="section" id="pricing" aria-labelledby="pricing-title">
-    <div class="container">
-      <div class="section__head">
-        <h2 class="section__title" id="pricing-title">Pricing that scales with your team</h2>
-        <p class="section__sub">Start free, upgrade when you need more concurrent previews or team controls.</p>
-        <div class="billing" role="group" aria-label="Billing period">
-          <button class="billing__opt" type="button" id="bill-monthly" aria-pressed="true">Monthly</button>
-          <button class="billing__opt" type="button" id="bill-annual" aria-pressed="false">Annual (save 20%)</button>
+      <div class="pricing__controls">
+        <div class="segmented" role="group" aria-label="Billing interval">
+          <button type="button" class="segmented__btn" data-billing="monthly" aria-pressed="true">Monthly</button>
+          <button type="button" class="segmented__btn" data-billing="annual" aria-pressed="false">Annual (save 20%)</button>
         </div>
+        <span id="billing-status" class="sr-only" aria-live="polite">Monthly billing selected</span>
       </div>
-      <div class="tiers" aria-live="polite" id="pricing-live">
+
+      <div class="grid-3">
         <article class="card tier reveal">
-          <h3 class="tier__name">Starter</h3>
-          <p class="tier__price"><span data-monthly="$0" data-annual="$0">$0</span><span class="tier__per"> /mo</span></p>
-          <ul class="tier__list">
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>3 concurrent previews</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>GitHub and GitLab apps</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>Community support</li>
+          <div class="tier__head">
+            <h3 class="tier__name">Starter</h3>
+          </div>
+          <div class="tier__price-row">
+            <span class="tier__price" data-price-monthly="$0" data-price-annual="$0">$0</span>
+            <span class="tier__period">/month</span>
+          </div>
+          <p class="tier__summary">For solo builders shipping prototypes and side projects.</p>
+          <ul class="tier__features">
+            <li class="tier__item"><span class="material-symbols-outlined tier__check" aria-hidden="true">check</span><span>Unlimited branch previews</span></li>
+            <li class="tier__item"><span class="material-symbols-outlined tier__check" aria-hidden="true">check</span><span>100 GB edge bandwidth</span></li>
+            <li class="tier__item"><span class="material-symbols-outlined tier__check" aria-hidden="true">check</span><span>24-hour request log retention</span></li>
           </ul>
-          <a class="btn btn--secondary" href="#cta">Start free</a>
+          <a class="btn btn--secondary tier__cta" href="#cta">Start deploying</a>
         </article>
+
         <article class="card tier tier--featured reveal">
-          <span class="tier__flag">Most popular</span>
-          <h3 class="tier__name">Team</h3>
-          <p class="tier__price"><span data-monthly="$24" data-annual="$19">$24</span><span class="tier__per"> /user/mo</span></p>
-          <ul class="tier__list">
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>Unlimited previews</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>Seeded databases and vault secrets</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>On-page review comments</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>Preview analytics</li>
+          <div class="tier__head">
+            <h3 class="tier__name">Pro</h3>
+            <span class="badge badge--accent">Most popular</span>
+          </div>
+          <div class="tier__price-row">
+            <span class="tier__price" data-price-monthly="$24" data-price-annual="$19">$24</span>
+            <span class="tier__period">/seat/month</span>
+          </div>
+          <p class="tier__summary">For product teams shipping production apps every day.</p>
+          <ul class="tier__features">
+            <li class="tier__item"><span class="material-symbols-outlined tier__check" aria-hidden="true">check</span><span>Concurrent remote build cache</span></li>
+            <li class="tier__item"><span class="material-symbols-outlined tier__check" aria-hidden="true">check</span><span>1 TB edge bandwidth included</span></li>
+            <li class="tier__item"><span class="material-symbols-outlined tier__check" aria-hidden="true">check</span><span>30-day searchable runtime logs</span></li>
+            <li class="tier__item"><span class="material-symbols-outlined tier__check" aria-hidden="true">check</span><span>Password-protected previews</span></li>
           </ul>
-          <a class="btn btn--primary" href="#cta">Start free</a>
+          <a class="btn btn--primary tier__cta" href="#cta">Start deploying</a>
         </article>
+
         <article class="card tier reveal">
-          <h3 class="tier__name">Enterprise</h3>
-          <p class="tier__price"><span data-monthly="Custom" data-annual="Custom">Custom</span></p>
-          <ul class="tier__list">
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>SSO and SCIM provisioning</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>Self-hosted runners</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>Audit logs and SLA</li>
+          <div class="tier__head">
+            <h3 class="tier__name">Enterprise</h3>
+          </div>
+          <div class="tier__price-row">
+            <span class="tier__price" data-price-monthly="$79" data-price-annual="$64">$79</span>
+            <span class="tier__period">/seat/month</span>
+          </div>
+          <p class="tier__summary">For organizations needing SSO, audit logs, and SLAs.</p>
+          <ul class="tier__features">
+            <li class="tier__item"><span class="material-symbols-outlined tier__check" aria-hidden="true">check</span><span>SAML SSO and SCIM provisioning</span></li>
+            <li class="tier__item"><span class="material-symbols-outlined tier__check" aria-hidden="true">check</span><span>Dedicated edge IP pools</span></li>
+            <li class="tier__item"><span class="material-symbols-outlined tier__check" aria-hidden="true">check</span><span>99.99% uptime SLA guarantee</span></li>
           </ul>
-          <a class="btn btn--secondary" href="#cta">Contact sales</a>
+          <a class="btn btn--secondary tier__cta" href="#cta">Start deploying</a>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- FAQ -->
-  <section class="section section--alt" id="faq" aria-labelledby="faq-title">
+  <section id="faq" class="section" aria-labelledby="faq-heading">
     <div class="container">
-      <div class="section__head">
-        <h2 class="section__title" id="faq-title">Frequently asked questions</h2>
+      <div class="section__header">
+        <h2 id="faq-heading" class="section__title">Frequently asked questions</h2>
+        <p class="section__subtitle">Clear answers on framework support, cold starts, and data residency.</p>
       </div>
-      <div class="faq">
-        <details class="faq__item">
-          <summary>How long does a preview take to build?<span class="material-symbols-outlined faq__chev" aria-hidden="true">expand_more</span></summary>
-          <p class="faq__body">Most previews are live in under a minute. Relay caches your dependencies and build layers, so repeat builds on the same branch are nearly instant.</p>
+      <div class="faq__list">
+        <details class="faq__item" name="faq" open>
+          <summary class="faq__trigger">
+            <span>Which frameworks work out of the box?</span>
+            <span class="material-symbols-outlined faq__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq__body">Nimbus automatically configures Next.js, Astro, Remix, SvelteKit, Vite, and static sites using your existing lockfile and build script.</div>
         </details>
-        <details class="faq__item">
-          <summary>Can I use my own database seed?<span class="material-symbols-outlined faq__chev" aria-hidden="true">expand_more</span></summary>
-          <p class="faq__body">Yes. You can upload a sanitized snapshot or point Relay at a seed script in your repo. Each preview gets an isolated copy that resets on every rebuild.</p>
+        <details class="faq__item" name="faq">
+          <summary class="faq__trigger">
+            <span>How fast do rollbacks take across regions?</span>
+            <span class="material-symbols-outlined faq__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq__body">Because every build artifact is immutable, rolling back swaps the production routing pointer globally in under 200 milliseconds without rebuilding.</div>
         </details>
-        <details class="faq__item">
-          <summary>What happens to previews after a merge?<span class="material-symbols-outlined faq__chev" aria-hidden="true">expand_more</span></summary>
-          <p class="faq__body">Environments are torn down automatically when the pull request closes. Build logs and review threads are archived and searchable for 90 days.</p>
+        <details class="faq__item" name="faq">
+          <summary class="faq__trigger">
+            <span>Can I restrict preview URLs to my team?</span>
+            <span class="material-symbols-outlined faq__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq__body">Yes. Pro and Enterprise workspaces enforce identity checks or signed access tokens before any preview route is served.</div>
+        </details>
+        <details class="faq__item" name="faq">
+          <summary class="faq__trigger">
+            <span>Do unused preview deployments expire automatically?</span>
+            <span class="material-symbols-outlined faq__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq__body">Merged or closed branches are archived automatically after seven days, while pinned releases stay online indefinitely.</div>
         </details>
       </div>
     </div>
   </section>
 
-  <!-- Final CTA -->
-  <section class="section cta-band" id="cta" aria-labelledby="cta-title">
-    <div class="container cta-band__inner">
-      <h2 id="cta-title">Ship your first preview today</h2>
-      <p>Join the waitlist for team workspaces or start a free Starter account with your repository.</p>
-      <form class="input-group" id="signup-form" novalidate>
-        <label for="email">Work email</label>
-        <div class="input-group__row">
-          <input class="input" id="email" name="email" type="email" placeholder="you@company.com" autocomplete="email" aria-describedby="email-hint email-error">
-          <button class="btn btn--primary" id="signup-btn" type="submit">Get started</button>
-        </div>
-        <p class="input-group__hint" id="email-hint">We will send one confirmation email. No spam.</p>
-        <p class="input-group__error" id="email-error" role="alert" hidden>
-          <span class="material-symbols-outlined" aria-hidden="true">error</span>
-          <span>Enter a valid work email address.</span>
-        </p>
-        <p class="input-group__ok" id="email-ok" aria-live="polite" hidden>
-          <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
-          <span>You are on the list. Check your inbox to confirm.</span>
-        </p>
-      </form>
+  <section id="cta" class="section section--tinted" aria-labelledby="cta-heading">
+    <div class="container">
+      <div class="cta-band__wrap">
+        <h2 id="cta-heading" class="section__title">Deploy your first branch today</h2>
+        <p class="section__subtitle">Enter your work email to receive CLI credentials and an instant sandbox workspace.</p>
+        <form id="cta-form" class="cta-form" novalidate>
+          <div class="input-group">
+            <label class="input-group__label" for="cta-email">Work email</label>
+            <div class="input-group__row">
+              <div class="input-wrap">
+                <input id="cta-email" class="input" type="email" name="email" autocomplete="email" placeholder="alex@company.com" aria-describedby="cta-feedback" required>
+                <span id="cta-icon-valid" class="material-symbols-outlined input-wrap__icon input-wrap__icon--valid" aria-hidden="true" hidden>check_circle</span>
+                <span id="cta-icon-error" class="material-symbols-outlined input-wrap__icon input-wrap__icon--error" aria-hidden="true" hidden>error</span>
+              </div>
+              <button id="cta-submit" class="btn btn--primary" type="submit">Start deploying</button>
+            </div>
+            <p id="cta-feedback" class="input-group__feedback" aria-live="polite">No credit card required for Starter workspaces.</p>
+          </div>
+        </form>
+      </div>
     </div>
   </section>
 </main>
@@ -542,197 +1756,225 @@ a{color:inherit;text-decoration:none}
   <div class="container">
     <div class="footer__grid">
       <div class="footer__brand">
-        <a class="nav__brand" href="#top"><span class="material-symbols-outlined" aria-hidden="true">deployed_code</span>Relay</a>
-        <p class="footer__tag">Preview environments for every pull request, built for teams that review real software.</p>
+        <a class="brand" href="#top" aria-label="Nimbus home">
+          <span class="brand__mark" aria-hidden="true">
+            <span class="material-symbols-outlined">deployed_code</span>
+          </span>
+          <span>Nimbus</span>
+        </a>
+        <p class="footer__tagline">Deterministic branch previews and global edge deployments for software teams.</p>
       </div>
-      <div class="footer__cols">
-        <div class="footer__col">
-          <h3>Product</h3>
-          <a href="#features">Features</a>
-          <a href="#pricing">Pricing</a>
-          <a href="#how">How it works</a>
-        </div>
-        <div class="footer__col">
-          <h3>Company</h3>
-          <a href="#">About</a>
-          <a href="#">Careers</a>
-          <a href="#">Blog</a>
-        </div>
-        <div class="footer__col">
-          <h3>Resources</h3>
-          <a href="#">Documentation</a>
-          <a href="#">Changelog</a>
-          <a href="#faq">FAQ</a>
-        </div>
-        <div class="footer__col">
-          <h3>Legal</h3>
-          <a href="#">Privacy</a>
-          <a href="#">Terms</a>
-          <a href="#">Security</a>
-        </div>
+      <div>
+        <h3 class="footer__heading">Product</h3>
+        <ul class="footer__links">
+          <li><a class="footer__link" href="#features">Features</a></li>
+          <li><a class="footer__link" href="#workflow">Workflow</a></li>
+          <li><a class="footer__link" href="#pricing">Pricing</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="footer__heading">Company</h3>
+        <ul class="footer__links">
+          <li><a class="footer__link" href="#top">About</a></li>
+          <li><a class="footer__link" href="#cta">Customers</a></li>
+          <li><a class="footer__link" href="#cta">Careers</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="footer__heading">Resources</h3>
+        <ul class="footer__links">
+          <li><a class="footer__link" href="#workflow">Documentation</a></li>
+          <li><a class="footer__link" href="#faq">FAQ</a></li>
+          <li><a class="footer__link" href="#top">Status</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="footer__heading">Legal</h3>
+        <ul class="footer__links">
+          <li><a class="footer__link" href="#">Privacy</a></li>
+          <li><a class="footer__link" href="#">Terms</a></li>
+          <li><a class="footer__link" href="#">Security</a></li>
+        </ul>
       </div>
     </div>
-    <p class="footer__legal">© 2026 Relay Systems, Inc. All rights reserved.</p>
+    <div class="footer__bottom">
+      <span>&copy; 2026 Nimbus Systems Inc. All rights reserved.</span>
+      <span>Edge regions: US, EU, APAC</span>
+    </div>
   </div>
 </footer>
 
 <script>
 (function(){
-  "use strict";
-  document.documentElement.classList.add("js");
+  var root = document.documentElement;
+  var toggleBtn = document.getElementById("theme-toggle");
+  var themeIcon = document.querySelector("[data-theme-icon]");
 
-  /* Theme toggle */
-  var toggle=document.getElementById("theme-toggle");
-  var icon=document.getElementById("theme-icon");
-  function applyTheme(t){
-    document.documentElement.dataset.theme=t;
-    var dark=t==="dark";
-    toggle.setAttribute("aria-pressed",String(dark));
-    toggle.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode");
-    icon.textContent=dark?"light_mode":"dark_mode";
+  function syncThemeUI(theme) {
+    var isDark = theme === "dark";
+    root.dataset.theme = theme;
+    root.classList.toggle("dark", isDark);
+    if (toggleBtn) {
+      toggleBtn.setAttribute("aria-pressed", String(isDark));
+      toggleBtn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+    }
+    if (themeIcon) {
+      themeIcon.textContent = isDark ? "light_mode" : "dark_mode";
+    }
   }
-  applyTheme(document.documentElement.dataset.theme==="dark"?"dark":"light");
-  toggle.addEventListener("click",function(){
-    var next=document.documentElement.dataset.theme==="dark"?"light":"dark";
-    localStorage.setItem("theme",next);
-    applyTheme(next);
-  });
 
-  /* Mobile menu */
-  var menuBtn=document.getElementById("menu-btn");
-  var panel=document.getElementById("menu-panel");
-  function closeMenu(returnFocus){
-    panel.classList.remove("is-open");
-    menuBtn.setAttribute("aria-expanded","false");
-    menuBtn.setAttribute("aria-label","Open menu");
-    if(returnFocus){menuBtn.focus();}
-  }
-  menuBtn.addEventListener("click",function(){
-    var open=panel.classList.toggle("is-open");
-    menuBtn.setAttribute("aria-expanded",String(open));
-    menuBtn.setAttribute("aria-label",open?"Close menu":"Open menu");
-    if(open){var first=panel.querySelector("a");if(first){first.focus();}}
-  });
-  panel.addEventListener("click",function(e){if(e.target.closest("a")){closeMenu(false);}});
-  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&panel.classList.contains("is-open")){closeMenu(true);}});
-  document.addEventListener("click",function(e){
-    if(panel.classList.contains("is-open")&&!e.target.closest("#menu-panel")&&!e.target.closest("#menu-btn")){closeMenu(false);}
-  });
+  syncThemeUI(root.dataset.theme === "dark" ? "dark" : "light");
 
-  /* Hero skeleton shimmer on first load */
-  var body=document.getElementById("mockup-body");
-  var rows=body.querySelectorAll(".mockup__row");
-  rows.forEach(function(row){
-    var title=row.querySelector(".mockup__title");
-    var sub=row.querySelector(".mockup__sub");
-    var badge=row.querySelector(".badge");
-    [title,sub].forEach(function(el){
-      el.dataset.text=el.textContent;
-      el.textContent="";
-      el.classList.add("skeleton");
-      el.style.width=el===title?"9rem":"12rem";
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", function() {
+      var next = root.dataset.theme === "dark" ? "light" : "dark";
+      localStorage.setItem("theme", next);
+      syncThemeUI(next);
     });
-    if(badge){badge.style.visibility="hidden";}
-  });
-  setTimeout(function(){
-    rows.forEach(function(row){
-      var title=row.querySelector(".mockup__title");
-      var sub=row.querySelector(".mockup__sub");
-      [title,sub].forEach(function(el){
-        el.classList.remove("skeleton");
-        el.style.width="";
-        el.textContent=el.dataset.text;
-      });
-      var badge=row.querySelector(".badge");
-      if(badge){badge.style.visibility="";}
+  }
+
+  var navToggle = document.getElementById("nav-toggle");
+  var mobileNav = document.getElementById("mobile-nav");
+  var menuIcon = document.querySelector("[data-menu-icon]");
+
+  function setMenuOpen(open, restoreFocus) {
+    if (!navToggle || !mobileNav) return;
+    mobileNav.hidden = !open;
+    navToggle.setAttribute("aria-expanded", String(open));
+    navToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    if (menuIcon) menuIcon.textContent = open ? "close" : "menu";
+    if (open) {
+      var firstLink = mobileNav.querySelector("a");
+      if (firstLink) firstLink.focus();
+    } else if (restoreFocus) {
+      navToggle.focus();
+    }
+  }
+
+  if (navToggle && mobileNav) {
+    navToggle.addEventListener("click", function() {
+      var isOpen = navToggle.getAttribute("aria-expanded") === "true";
+      setMenuOpen(!isOpen, false);
     });
-  },600);
 
-  /* Reveal on scroll */
-  var revealEls=document.querySelectorAll(".reveal");
-  if("IntersectionObserver" in window){
-    var io=new IntersectionObserver(function(entries){
-      entries.forEach(function(entry){
-        if(entry.isIntersecting){
-          var el=entry.target;
-          var idx=Array.prototype.indexOf.call(el.parentNode.children,el);
-          el.style.transitionDelay=(Math.min(idx,5)*60)+"ms";
-          el.classList.add("is-visible");
-          io.unobserve(el);
-        }
+    mobileNav.addEventListener("click", function(e) {
+      if (e.target.closest("a")) setMenuOpen(false, false);
+    });
+
+    document.addEventListener("keydown", function(e) {
+      if (e.key === "Escape" && navToggle.getAttribute("aria-expanded") === "true") {
+        setMenuOpen(false, true);
+      }
+    });
+
+    document.addEventListener("click", function(e) {
+      if (navToggle.getAttribute("aria-expanded") === "true" && !mobileNav.contains(e.target) && !navToggle.contains(e.target)) {
+        setMenuOpen(false, false);
+      }
+    });
+  }
+
+  var skel = document.getElementById("mockup-skeleton");
+  var routes = document.getElementById("mockup-routes");
+  if (skel && routes) {
+    window.setTimeout(function() {
+      skel.hidden = true;
+      routes.hidden = false;
+    }, 600);
+  }
+
+  var billingBtns = document.querySelectorAll("[data-billing]");
+  var prices = document.querySelectorAll("[data-price-monthly]");
+  var billingStatus = document.getElementById("billing-status");
+
+  billingBtns.forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var mode = btn.getAttribute("data-billing");
+      billingBtns.forEach(function(b) {
+        b.setAttribute("aria-pressed", String(b === btn));
       });
-    },{threshold:0.15});
-    revealEls.forEach(function(el){io.observe(el);});
-  }else{
-    revealEls.forEach(function(el){el.classList.add("is-visible");});
-  }
-
-  /* Pricing toggle */
-  var mBtn=document.getElementById("bill-monthly");
-  var aBtn=document.getElementById("bill-annual");
-  var prices=document.querySelectorAll("#pricing-live [data-monthly]");
-  function setBilling(annual){
-    mBtn.setAttribute("aria-pressed",String(!annual));
-    aBtn.setAttribute("aria-pressed",String(annual));
-    prices.forEach(function(p){p.textContent=annual?p.dataset.annual:p.dataset.monthly;});
-  }
-  mBtn.addEventListener("click",function(){setBilling(false);});
-  aBtn.addEventListener("click",function(){setBilling(true);});
-
-  /* FAQ: one open at a time */
-  var faqItems=document.querySelectorAll(".faq__item");
-  faqItems.forEach(function(item){
-    item.addEventListener("toggle",function(){
-      if(item.open){
-        faqItems.forEach(function(other){if(other!==item){other.open=false;}});
+      prices.forEach(function(el) {
+        el.textContent = mode === "annual" ? el.getAttribute("data-price-annual") : el.getAttribute("data-price-monthly");
+      });
+      if (billingStatus) {
+        billingStatus.textContent = mode === "annual" ? "Annual billing selected, 20% discount applied" : "Monthly billing selected";
       }
     });
   });
 
-  /* Newsletter form */
-  var form=document.getElementById("signup-form");
-  var email=document.getElementById("email");
-  var err=document.getElementById("email-error");
-  var ok=document.getElementById("email-ok");
-  var submitBtn=document.getElementById("signup-btn");
-  var btnLabel=submitBtn.innerHTML;
-  form.addEventListener("submit",function(e){
-    e.preventDefault();
-    ok.hidden=true;
-    var val=email.value.trim();
-    var valid=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val);
-    if(!valid){
-      email.classList.remove("input--valid");
-      email.classList.add("input--invalid");
-      email.setAttribute("aria-invalid","true");
-      err.hidden=false;
-      email.focus();
-      return;
+  var form = document.getElementById("cta-form");
+  var emailInput = document.getElementById("cta-email");
+  var submitBtn = document.getElementById("cta-submit");
+  var feedback = document.getElementById("cta-feedback");
+  var iconValid = document.getElementById("cta-icon-valid");
+  var iconError = document.getElementById("cta-icon-error");
+
+  function setInputState(state, message) {
+    if (!emailInput || !feedback) return;
+    if (state) {
+      emailInput.setAttribute("data-state", state);
+    } else {
+      emailInput.removeAttribute("data-state");
     }
-    email.classList.remove("input--invalid");
-    email.classList.add("input--valid");
-    email.removeAttribute("aria-invalid");
-    err.hidden=true;
-    submitBtn.classList.add("is-loading");
-    submitBtn.setAttribute("aria-busy","true");
-    submitBtn.disabled=true;
-    submitBtn.innerHTML='<span class="btn__spinner" aria-hidden="true"></span>Sending';
-    setTimeout(function(){
-      submitBtn.classList.remove("is-loading");
-      submitBtn.removeAttribute("aria-busy");
-      submitBtn.classList.add("btn--success");
-      submitBtn.innerHTML='<span class="material-symbols-outlined" aria-hidden="true">check</span>Done';
-      ok.hidden=false;
-      email.readOnly=true;
-    },800);
-  });
-  email.addEventListener("input",function(){
-    if(email.classList.contains("input--invalid")){
-      email.classList.remove("input--invalid");
-      email.removeAttribute("aria-invalid");
-      err.hidden=true;
-    }
-  });
+    if (iconValid) iconValid.hidden = state !== "valid";
+    if (iconError) iconError.hidden = state !== "invalid";
+    feedback.className = "input-group__feedback" + (state === "valid" ? " input-group__feedback--valid" : state === "invalid" ? " input-group__feedback--error" : "");
+    feedback.textContent = message;
+  }
+
+  if (emailInput) {
+    emailInput.addEventListener("input", function() {
+      var val = emailInput.value.trim();
+      if (!val) {
+        setInputState("", "No credit card required for Starter workspaces.");
+        return;
+      }
+      var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+      setInputState(valid ? "valid" : "invalid", valid ? "Ready to provision your sandbox." : "Enter a valid work email address.");
+    });
+  }
+
+  if (form && emailInput && submitBtn) {
+    form.addEventListener("submit", function(e) {
+      e.preventDefault();
+      var val = emailInput.value.trim();
+      var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+      if (!valid) {
+        setInputState("invalid", "Please enter a valid work email address.");
+        submitBtn.classList.add("btn--error");
+        window.setTimeout(function() { submitBtn.classList.remove("btn--error"); }, 900);
+        emailInput.focus();
+        return;
+      }
+      submitBtn.classList.add("btn--loading");
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = "<span class=\"spinner\" aria-hidden=\"true\"></span><span>Provisioning</span>";
+      window.setTimeout(function() {
+        submitBtn.classList.remove("btn--loading");
+        submitBtn.classList.add("btn--success");
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Workspace sent";
+        setInputState("valid", "Sandbox invite dispatched to " + val + ".");
+      }, 800);
+    });
+  }
+
+  var reveals = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var io = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry, idx) {
+        if (entry.isIntersecting) {
+          window.setTimeout(function() {
+            entry.target.classList.add("is-visible");
+          }, idx * 45);
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(function(el) { io.observe(el); });
+  } else {
+    reveals.forEach(function(el) { el.classList.add("is-visible"); });
+  }
 })();
 </script>
 </body>

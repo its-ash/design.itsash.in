@@ -23,7 +23,7 @@ for (const [id, meta] of Object.entries(cats)) {
   const demo = fs.existsSync(demoPath) ? fs.readFileSync(demoPath, 'utf8') : '';
   const thumbPath = path.join(THUMBS_DIR, `${id}.jpg`);
   const hasThumb = demo.length > 3000 && fs.existsSync(thumbPath);
-  const ready = prompt.length > 500;
+  const ready = prompt.length > 200;
   index.push({
     id,
     name: meta.name ?? id,

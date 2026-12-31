@@ -1,230 +1,2089 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Signal &amp; Silence — A Quiet Field</title>
-<meta name="description" content="Signal & Silence filters cosmic noise so the transmissions that matter arrive calm and clear.">
-<meta name="theme-color" content="#070B1A">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nimbus | Quiet Field Signal Routing</title>
+<meta name="description" content="Nimbus filters distributed telemetry spikes into calm, verified alerts for engineering teams.">
+<script>
+(function(){try{var s=localStorage.getItem("theme");var m=(s==="dark"||s==="light")?s:(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=m;}catch(e){}})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Poppins:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap">
 <style>
-:root{--primary:#7FE3FF;--secondary:#FFD9A8;--bg-primary:#070B1A;--bg-secondary:#0D1428;--text-primary:#EAF2FF;--text-secondary:#9DB0CF;--text-success:#7BE8B8;--text-error:#FF8FA3;--border-default:rgba(127,227,255,.18);--border-error:#FF8FA3;--border-success:#7BE8B8;--glass:rgba(13,20,40,.55);--field:rgba(127,227,255,.07);--ring:rgba(127,227,255,.32);--ring-err:rgba(255,143,163,.22);--radius-sm:10px;--radius-md:16px;--radius-lg:26px;--shadow-sm:0 2px 12px rgba(0,0,0,.3);--shadow-md:0 18px 44px rgba(0,0,0,.42);--spacing-gap:clamp(1.2rem,3.5vw,2rem);--transition-fast:.15s;--transition-normal:.3s;--ease-standard:cubic-bezier(.4,0,.2,1);--z-dropdown:10;--z-modal:100;--z-toast:200;--font-base:'Inter',system-ui,sans-serif}
-html.light{--bg-primary:#DCEBFF;--bg-secondary:#fefefe;--text-primary:#101828;--text-secondary:#46536E;--text-error:#C0314B;--text-success:#0E7A55;--border-error:#C0314B;--border-success:#0E7A55;--border-default:rgba(16,24,40,.15);--glass:rgba(254,254,254,.72);--field:rgba(7,11,26,.05);--ring:rgba(20,80,110,.22);--ring-err:rgba(192,49,75,.2);--shadow-sm:0 2px 10px rgba(20,40,80,.12);--shadow-md:0 18px 40px rgba(20,40,80,.18)}
-@media (prefers-color-scheme:dark){html:not(.light){color-scheme:dark}}
-@media (prefers-color-scheme:light){html:not(.dark){color-scheme:light}}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:5.5rem}
-body{margin:0;font-family:var(--font-base);line-height:1.6;color:var(--text-primary);overflow-x:hidden;background:radial-gradient(1100px 520px at 78% -8%,rgba(127,227,255,.16),transparent 60%),radial-gradient(900px 520px at 6% 108%,rgba(255,217,168,.09),transparent 62%),var(--bg-primary);-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.65;background-image:radial-gradient(1.4px 1.4px at 32px 44px,#fff,transparent),radial-gradient(1px 1px at 122px 18px,#DCEBFF,transparent),radial-gradient(1.8px 1.8px at 196px 132px,rgba(255,217,168,.85),transparent),radial-gradient(1px 1px at 74px 168px,rgba(127,227,255,.8),transparent);background-size:240px 240px;animation:drift 150s linear infinite,twinkle 7s ease-in-out infinite}
-html.light body::before{opacity:.2;filter:grayscale(1) brightness(.25)}
-@keyframes drift{to{background-position:240px 240px}}
-@keyframes twinkle{50%{opacity:.3}}
-@keyframes spin{to{transform:rotate(1turn)}}
-@keyframes pulse{50%{opacity:.35}}
-@keyframes shimmer{to{background-position:200% 0}}
-@keyframes fade{from{opacity:0;transform:translateY(-4px)}}
-.material-symbols-rounded{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:24px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;-webkit-font-smoothing:antialiased;user-select:none}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-figure{margin:0}
-.wrap{max-width:1100px;margin-inline:auto;padding-inline:clamp(1rem,4vw,2rem)}
-section{padding-block:clamp(2.8rem,7vw,4.5rem)}
-.row{display:flex;flex-wrap:wrap;gap:var(--spacing-gap);align-items:stretch}
-.row>*{flex:1 1 280px;min-width:0}
-.eyebrow{display:inline-flex;align-items:center;gap:.5rem;color:var(--primary);font-size:.78rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin:0}
-h2{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.15;margin:.5rem 0 .8rem}
-.lead{color:var(--text-secondary);max-width:52ch;margin:0}
-.sec-head{margin-bottom:clamp(1.6rem,4vw,2.6rem)}
-.link{color:var(--primary);font-weight:600}
-.skeleton{background:linear-gradient(90deg,var(--field) 25%,rgba(127,227,255,.16) 50%,var(--field) 75%);background-size:200% 100%;animation:shimmer 1.6s linear infinite;border-radius:var(--radius-sm)}
-.nav{position:sticky;top:0;z-index:var(--z-dropdown);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem 1.2rem;padding:.7rem clamp(1rem,4vw,2rem);background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border-default)}
-.brand{display:inline-flex;align-items:center;gap:.5rem;font-weight:800;color:var(--text-primary);text-decoration:none;font-size:1.05rem}
-.brand .material-symbols-rounded{color:var(--primary);text-shadow:0 0 12px rgba(127,227,255,.6)}
-.nav-links{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem 1.4rem;list-style:none;margin:0;padding:0}
-.nav-links a{color:var(--text-secondary);text-decoration:none;font-weight:600;font-size:.95rem;padding:.35rem .2rem;border-radius:var(--radius-sm);transition:color var(--transition-fast) var(--ease-standard)}
-.nav-links a:hover,.nav-links a:focus-visible{color:var(--primary)}
-.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.7rem 1.5rem;border-radius:999px;border:1px solid transparent;font:inherit;font-weight:700;font-size:.95rem;text-decoration:none;cursor:pointer;transition:transform var(--transition-fast) var(--ease-standard),box-shadow var(--transition-fast) var(--ease-standard),filter var(--transition-fast),color var(--transition-fast),border-color var(--transition-fast)}
-.btn--primary{background:linear-gradient(135deg,var(--primary),#A9ECFF);color:#070B1A}
-.btn--primary:hover{filter:brightness(1.07);box-shadow:0 0 26px rgba(127,227,255,.35)}
-.btn--ghost{background:transparent;color:var(--text-primary);border-color:var(--border-default)}
-.btn--ghost:hover{color:var(--primary);border-color:var(--primary)}
-.btn--success{background:var(--text-success);color:#04241B}
-.btn--danger{background:var(--text-error);color:#2B0713}
-.btn:active{transform:scale(.97)}
-.btn:focus-visible{outline:2px solid var(--primary);outline-offset:3px;box-shadow:0 0 0 4px var(--ring)}
-.btn:disabled,.btn[aria-disabled="true"]{opacity:.5;filter:grayscale(1);cursor:not-allowed}
-.btn.is-loading{pointer-events:none;color:transparent}
-.btn.is-loading::after{content:"";position:absolute;inset:0;margin:auto;width:18px;height:18px;border-radius:50%;border:2px solid rgba(7,11,26,.25);border-top-color:#070B1A;animation:spin .8s linear infinite}
-.btn--ghost.is-loading::after{border-color:var(--border-default);border-top-color:var(--text-primary)}
-.btn--icon{width:44px;min-width:44px;padding:0;border-radius:50%;background:transparent;border-color:var(--border-default);color:var(--text-primary)}
-.btn--icon:hover{border-color:var(--primary);color:var(--primary);box-shadow:0 0 18px rgba(127,227,255,.25)}
-.icon-moon{display:none}
-html.light .icon-moon{display:inline-block}
-html.light .icon-sun{display:none}
-.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1.1rem;padding-block:clamp(3.5rem,10vw,6.5rem)}
-.hero h1{margin:0;font-size:clamp(2.3rem,6.5vw,4rem);line-height:1.07;letter-spacing:-.02em;background:linear-gradient(115deg,var(--text-primary) 35%,var(--primary) 72%,var(--secondary));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 30px rgba(127,227,255,.28))}
-.hero .sub{margin:0;max-width:56ch;color:var(--text-secondary);font-size:1.05rem}
-.hero-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:.9rem;margin-top:.4rem}
-.pulse{width:8px;height:8px;border-radius:50%;background:var(--text-success);box-shadow:0 0 10px var(--text-success);animation:pulse 2.6s ease-in-out infinite}
-.card{display:flex;flex-direction:column;gap:.65rem;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--border-default);border-radius:var(--radius-md);padding:1.6rem;box-shadow:var(--shadow-sm);transition:transform var(--transition-normal) var(--ease-standard),box-shadow var(--transition-normal) var(--ease-standard),border-color var(--transition-normal)}
-.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--primary)}
-.card:focus-within{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary),var(--shadow-sm)}
-.card h3{margin:0;font-size:1.12rem}
-.card p{margin:0;color:var(--text-secondary);font-size:.97rem}
-.chip{display:inline-flex;align-items:center;justify-content:center;width:3rem;height:3rem;border-radius:var(--radius-sm);background:var(--bg-secondary);color:var(--primary);font-size:1.8rem;text-shadow:0 0 14px rgba(127,227,255,.5)}
-.step{flex-direction:row;align-items:flex-start;gap:1rem}
-.step-num{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:2.5rem;height:2.5rem;border-radius:50%;font-weight:800;color:#070B1A;background:linear-gradient(135deg,var(--primary),var(--secondary));box-shadow:0 0 22px rgba(127,227,255,.35)}
-.step-body{display:flex;flex-direction:column;gap:.4rem;min-width:0}
-.t-card .material-symbols-rounded{color:var(--secondary);font-size:1.7rem}
-blockquote{margin:0 0 1rem;font-size:1.02rem}
-figcaption{display:flex;align-items:center;gap:.7rem;color:var(--text-secondary);font-size:.88rem}
-.avatar{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;flex:0 0 auto;border-radius:50%;font-weight:800;font-size:.85rem;color:#070B1A;background:linear-gradient(135deg,var(--primary),var(--secondary))}
-.tier{position:relative;gap:.9rem}
-.price{margin:0;font-size:2.3rem;font-weight:800;letter-spacing:-.02em}
-.price span{font-size:.85rem;font-weight:500;color:var(--text-secondary);letter-spacing:0}
-.tier ul{list-style:none;display:flex;flex-direction:column;gap:.5rem;margin:.2rem 0 1.2rem;padding:0;font-size:.95rem;color:var(--text-secondary)}
-.tier li{display:flex;align-items:center;gap:.5rem}
-.tier li .material-symbols-rounded{font-size:1.15rem;color:var(--text-success)}
-.tier .btn{margin-top:auto;width:100%}
-.tier--featured{border-color:var(--primary);background:linear-gradient(180deg,var(--field),transparent 60%),var(--glass);box-shadow:0 0 0 1px var(--primary),0 0 42px rgba(127,227,255,.14),var(--shadow-md)}
-.tier--featured::before{content:"Most aligned";position:absolute;top:-.85rem;left:50%;transform:translateX(-50%);padding:.28rem .8rem;border-radius:999px;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#070B1A;font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
-.faq{max-width:780px}
-details{background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--border-default);border-radius:var(--radius-md);transition:border-color var(--transition-fast)}
-details+details{margin-top:.8rem}
-details[open]{border-color:var(--primary)}
-summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.2rem;cursor:pointer;font-weight:700;list-style:none}
-summary::-webkit-details-marker{display:none}
-summary .material-symbols-rounded{color:var(--primary);transition:transform var(--transition-normal) var(--ease-standard)}
-details[open] summary .material-symbols-rounded{transform:rotate(180deg)}
-details .a{margin:0;padding:0 1.2rem 1.1rem;color:var(--text-secondary);animation:fade var(--transition-normal) var(--ease-standard)}
-.cta-band{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.6rem;padding:clamp(1.8rem,5vw,3rem);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:linear-gradient(120deg,rgba(127,227,255,.13),rgba(255,217,168,.08)),var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--shadow-md)}
-.cta-band h2{margin:0 0 .4rem}
-.input-group{display:flex;flex-direction:column;gap:.45rem;flex:1 1 340px;min-width:270px}
-.f-row{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center}
-.input{flex:1 1 200px;min-height:44px;padding:.65rem 1.05rem;border-radius:999px;border:1px solid var(--border-default);background:var(--field);color:var(--text-primary);font:inherit;transition:border-color var(--transition-fast),box-shadow var(--transition-fast)}
-.input::placeholder{color:var(--text-secondary)}
-.input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--ring)}
-.input:disabled,.input[readonly]{opacity:.6;cursor:not-allowed}
-.input-group.is-error .input{border-color:var(--border-error);box-shadow:0 0 0 3px var(--ring-err)}
-.input-group.is-valid .input{border-color:var(--border-success)}
-.form-msg{display:flex;align-items:center;gap:.4rem;margin:0;min-height:1.3rem;font-size:.86rem;color:var(--text-secondary)}
-.form-msg .material-symbols-rounded{font-size:1.05rem}
-.input-group.is-error .form-msg{color:var(--text-error)}
-.input-group.is-valid .form-msg{color:var(--text-success)}
-footer{border-top:1px solid var(--border-default);padding-block:2.4rem}
-.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem 2rem}
-.foot-links{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1.5rem;list-style:none;margin:0;padding:0}
-footer a{color:var(--text-secondary);text-decoration:none;font-size:.9rem;transition:color var(--transition-fast)}
-footer a:hover,footer a:focus-visible{color:var(--primary)}
-footer .brand{font-size:.95rem}
-.copy{margin:1.4rem 0 0;color:var(--text-secondary);font-size:.84rem}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@layer tokens, base, layout, components, utilities;
+
+@layer tokens {
+  :root {
+    color-scheme: light;
+    --font-base: 'Poppins', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    --bg-primary: #F5F8FE;
+    --bg-canvas-alt: #ECF2FC;
+    --bg-secondary: rgba(254, 254, 254, 0.84);
+    --bg-elevated: #FEFEFE;
+    --bg-surface-solid: #FEFEFE;
+    --bg-field-tint: #DCEBFF;
+    --bg-track: rgba(11, 19, 43, 0.06);
+
+    --primary: #006B8F;
+    --on-primary: #FEFEFE;
+    --primary-tint: rgba(0, 107, 143, 0.10);
+    --secondary: #9A5B00;
+    --on-secondary: #FEFEFE;
+    --secondary-tint: rgba(154, 91, 0, 0.10);
+
+    --text-primary: #0B132B;
+    --text-secondary: #33415C;
+    --text-muted: #4E5D78;
+    --text-success: #0F6B48;
+    --text-error: #B42318;
+    --on-danger: #FEFEFE;
+    --bg-danger: #B42318;
+
+    --border-default: rgba(11, 19, 43, 0.14);
+    --border-strong: rgba(0, 107, 143, 0.42);
+    --border-success: rgba(15, 107, 72, 0.50);
+    --border-error: rgba(180, 35, 24, 0.55);
+    --focus-ring: #006B8F;
+
+    --bg-hero-field: radial-gradient(72% 64% at 72% 28%, rgba(0, 107, 143, 0.14) 0%, rgba(220, 235, 255, 0.55) 48%, rgba(245, 248, 254, 0) 100%);
+    --bg-cta-band: linear-gradient(135deg, rgba(220, 235, 255, 0.92) 0%, rgba(245, 248, 254, 0.96) 55%, rgba(0, 107, 143, 0.12) 100%);
+    --star-tone: rgba(0, 107, 143, 0.24);
+    --star-tone-warm: rgba(154, 91, 0, 0.22);
+    --orbit-line: rgba(11, 19, 43, 0.12);
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-pill: 999px;
+
+    --shadow-sm: 0 2px 10px rgba(11, 19, 43, 0.06);
+    --shadow-md: 0 12px 32px rgba(11, 19, 43, 0.09);
+    --shadow-glow: 0 0 0 1px rgba(0, 107, 143, 0.24), 0 14px 36px rgba(0, 107, 143, 0.12);
+
+    --spacing-gap: 1.5rem;
+    --container-max: 1200px;
+    --header-height: 68px;
+
+    --transition-fast: 160ms;
+    --transition-normal: 240ms;
+    --ease-standard: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+    --z-header: 40;
+    --z-dropdown: 50;
+    --z-modal: 60;
+    --z-toast: 70;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg-primary: #070B1A;
+      --bg-canvas-alt: #0B1228;
+      --bg-secondary: rgba(14, 22, 48, 0.72);
+      --bg-elevated: rgba(20, 32, 68, 0.84);
+      --bg-surface-solid: #0E1630;
+      --bg-field-tint: rgba(220, 235, 255, 0.08);
+      --bg-track: rgba(220, 235, 255, 0.08);
+
+      --primary: #7FE3FF;
+      --on-primary: #051324;
+      --primary-tint: rgba(127, 227, 255, 0.12);
+      --secondary: #FFD9A8;
+      --on-secondary: #1F1304;
+      --secondary-tint: rgba(255, 217, 168, 0.12);
+
+      --text-primary: #EEF4FF;
+      --text-secondary: #DCEBFF;
+      --text-muted: #98AED3;
+      --text-success: #6EE7B7;
+      --text-error: #FCA5A5;
+      --on-danger: #2A0808;
+      --bg-danger: #FCA5A5;
+
+      --border-default: rgba(220, 235, 255, 0.16);
+      --border-strong: rgba(127, 227, 255, 0.44);
+      --border-success: rgba(110, 231, 183, 0.48);
+      --border-error: rgba(252, 165, 165, 0.56);
+      --focus-ring: #7FE3FF;
+
+      --bg-hero-field: radial-gradient(68% 62% at 72% 28%, rgba(127, 227, 255, 0.16) 0%, rgba(220, 235, 255, 0.06) 46%, rgba(7, 11, 26, 0) 100%);
+      --bg-cta-band: linear-gradient(135deg, rgba(14, 24, 54, 0.94) 0%, rgba(10, 17, 38, 0.98) 52%, rgba(127, 227, 255, 0.14) 100%);
+      --star-tone: rgba(127, 227, 255, 0.52);
+      --star-tone-warm: rgba(255, 217, 168, 0.48);
+      --orbit-line: rgba(220, 235, 255, 0.16);
+
+      --shadow-sm: 0 4px 18px rgba(3, 6, 18, 0.42);
+      --shadow-md: 0 16px 40px rgba(2, 5, 16, 0.56);
+      --shadow-glow: 0 0 0 1px rgba(127, 227, 255, 0.34), 0 16px 44px rgba(127, 227, 255, 0.12);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg-primary: #070B1A;
+    --bg-canvas-alt: #0B1228;
+    --bg-secondary: rgba(14, 22, 48, 0.72);
+    --bg-elevated: rgba(20, 32, 68, 0.84);
+    --bg-surface-solid: #0E1630;
+    --bg-field-tint: rgba(220, 235, 255, 0.08);
+    --bg-track: rgba(220, 235, 255, 0.08);
+
+    --primary: #7FE3FF;
+    --on-primary: #051324;
+    --primary-tint: rgba(127, 227, 255, 0.12);
+    --secondary: #FFD9A8;
+    --on-secondary: #1F1304;
+    --secondary-tint: rgba(255, 217, 168, 0.12);
+
+    --text-primary: #EEF4FF;
+    --text-secondary: #DCEBFF;
+    --text-muted: #98AED3;
+    --text-success: #6EE7B7;
+    --text-error: #FCA5A5;
+    --on-danger: #2A0808;
+    --bg-danger: #FCA5A5;
+
+    --border-default: rgba(220, 235, 255, 0.16);
+    --border-strong: rgba(127, 227, 255, 0.44);
+    --border-success: rgba(110, 231, 183, 0.48);
+    --border-error: rgba(252, 165, 165, 0.56);
+    --focus-ring: #7FE3FF;
+
+    --bg-hero-field: radial-gradient(68% 62% at 72% 28%, rgba(127, 227, 255, 0.16) 0%, rgba(220, 235, 255, 0.06) 46%, rgba(7, 11, 26, 0) 100%);
+    --bg-cta-band: linear-gradient(135deg, rgba(14, 24, 54, 0.94) 0%, rgba(10, 17, 38, 0.98) 52%, rgba(127, 227, 255, 0.14) 100%);
+    --star-tone: rgba(127, 227, 255, 0.52);
+    --star-tone-warm: rgba(255, 217, 168, 0.48);
+    --orbit-line: rgba(220, 235, 255, 0.16);
+
+    --shadow-sm: 0 4px 18px rgba(3, 6, 18, 0.42);
+    --shadow-md: 0 16px 40px rgba(2, 5, 16, 0.56);
+    --shadow-glow: 0 0 0 1px rgba(127, 227, 255, 0.34), 0 16px 44px rgba(127, 227, 255, 0.12);
+  }
+}
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    max-width: 100%;
+    font-size: 16px;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: hidden;
+    max-width: 100%;
+    min-height: 100dvh;
+    font-family: var(--font-base);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text-primary);
+    background-color: var(--bg-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, p, ul, ol, figure, blockquote {
+    margin: 0;
+  }
+
+  ul, ol {
+    padding: 0;
+    list-style: none;
+  }
+
+  img, svg, pre, code {
+    max-width: 100%;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button, input {
+    font-family: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  section[id] {
+    scroll-margin-top: calc(var(--header-height) + 1rem);
+  }
+
+  .material-symbols-rounded {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    line-height: 1;
+    user-select: none;
+    vertical-align: middle;
+  }
+}
+
+@layer layout {
+  .container {
+    width: 100%;
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .container {
+      padding-inline: 2rem;
+    }
+  }
+
+  .section {
+    padding-block: clamp(3.5rem, 6vw, 5.5rem);
+    position: relative;
+  }
+
+  .section--alt {
+    background-color: var(--bg-canvas-alt);
+    border-top: 1px solid var(--border-default);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .section__header {
+    max-width: 42rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .section__title {
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.025rem;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+
+  .section__sub {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    max-width: 58ch;
+  }
+}
+
+@layer components {
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -100px;
+    z-index: var(--z-toast);
+    padding: 0.75rem 1rem;
+    background-color: var(--primary);
+    color: var(--on-primary);
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .skip-link:focus {
+    top: 0.75rem;
+  }
+
+  /* Header */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    width: 100%;
+    border-radius: 0;
+    background-color: var(--bg-secondary);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .site-header__inner {
+    height: var(--header-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-weight: 600;
+    font-size: 1.0625rem;
+    letter-spacing: -0.02rem;
+    color: var(--text-primary);
+    min-height: 44px;
+    flex-shrink: 0;
+  }
+
+  .brand__mark {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--primary-tint);
+    border: 1px solid var(--border-strong);
+    color: var(--primary);
+    font-size: 1.125rem;
+  }
+
+  .site-nav {
+    display: none;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .site-nav__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.875rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    position: relative;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .site-nav__link::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border-radius: var(--radius-sm);
+    background-color: var(--primary-tint);
+    opacity: 0;
+    z-index: -1;
+    transition: opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .header-cta {
+    display: none;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .icon-btn:active {
+    transform: scale(0.97);
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+
+  .mobile-panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: var(--z-dropdown);
+    background-color: var(--bg-surface-solid);
+    border-bottom: 1px solid var(--border-default);
+    box-shadow: var(--shadow-md);
+    padding: 1rem 1.25rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .mobile-panel__link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    border-radius: var(--radius-sm);
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    border: 1px solid transparent;
+  }
+
+  @media (min-width: 768px) {
+    .site-nav {
+      display: flex;
+    }
+
+    .header-cta {
+      display: inline-flex;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    .mobile-panel {
+      display: none !important;
+    }
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.625rem 1.25rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    border: 1px solid transparent;
+    position: relative;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn--primary {
+    background-color: var(--primary);
+    color: var(--on-primary);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .btn--secondary {
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
+    border-color: var(--border-default);
+  }
+
+  .btn--danger {
+    background-color: var(--bg-danger);
+    color: var(--on-danger);
+  }
+
+  .btn--sm {
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  .btn[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .btn--loading {
+    pointer-events: none;
+    opacity: 0.8;
+  }
+
+  /* Tonal badge / eyebrow */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.3125rem 0.75rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--primary-tint);
+    border: 1px solid var(--border-strong);
+    color: var(--primary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04rem;
+    text-transform: uppercase;
+  }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(2.5rem, 5vw, 4.25rem) clamp(3rem, 5vw, 4.5rem);
+    background-image: var(--bg-hero-field);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .starfield {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .starfield__layer {
+    position: absolute;
+    inset: -12%;
+    background-image:
+      radial-gradient(2px 2px at 14% 22%, var(--star-tone) 50%, transparent 100%),
+      radial-gradient(2px 2px at 38% 12%, var(--star-tone-warm) 50%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 62% 32%, var(--star-tone) 50%, transparent 100%),
+      radial-gradient(2px 2px at 84% 18%, var(--star-tone) 50%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 24% 68%, var(--star-tone) 50%, transparent 100%),
+      radial-gradient(2px 2px at 52% 76%, var(--star-tone-warm) 50%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 78% 64%, var(--star-tone) 50%, transparent 100%),
+      radial-gradient(2px 2px at 91% 82%, var(--star-tone) 50%, transparent 100%);
+    animation: fieldDrift 28s linear infinite;
+    will-change: transform, opacity;
+  }
+
+  .starfield__ring {
+    position: absolute;
+    width: 460px;
+    height: 460px;
+    right: -80px;
+    top: -90px;
+    border-radius: 50%;
+    border: 1px solid var(--orbit-line);
+    opacity: 0.7;
+    animation: subtleTwinkle 9s ease-in-out infinite;
+  }
+
+  .hero__grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 3.25rem);
+    align-items: center;
+  }
+
+  @media (min-width: 960px) {
+    .hero__grid {
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    }
+  }
+
+  .hero__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+
+  .hero__title {
+    font-size: clamp(2.125rem, 4.4vw, 3.375rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.035rem;
+    color: var(--text-primary);
+    text-wrap: balance;
+    max-width: 14ch;
+  }
+
+  .hero__sub {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    max-width: 46ch;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.875rem;
+    padding-top: 0.25rem;
+  }
+
+  /* Hero visual: Quiet Field Signal Console */
+  .console {
+    min-width: 0;
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-secondary);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border-default);
+    box-shadow: var(--shadow-md);
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .console__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 0.875rem;
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .console__title-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .console__icon {
+    color: var(--primary);
+    font-size: 1.25rem;
+  }
+
+  .console__label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .seg-tabs {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-track);
+    border: 1px solid var(--border-default);
+    gap: 2px;
+  }
+
+  .seg-tabs__btn {
+    min-height: 32px;
+    padding: 0 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: var(--text-secondary);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .seg-tabs__btn[aria-selected="true"] {
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
+    border-color: var(--border-default);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .console__kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .kpi-cell {
+    min-width: 0;
+    padding: 0.75rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-field-tint);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .kpi-cell__scope {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .kpi-cell__val {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+
+  .kpi-cell__base {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .console__stream {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--border-default);
+  }
+
+  .stream-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0.25rem;
+    border-bottom: 1px solid var(--border-default);
+    font-size: 0.875rem;
+  }
+
+  .stream-row:last-child {
+    border-bottom: 0;
+  }
+
+  .stream-row__badge {
+    padding: 0.1875rem 0.5rem;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    background-color: var(--primary-tint);
+    color: var(--primary);
+    border: 1px solid var(--border-strong);
+  }
+
+  .stream-row__badge--warn {
+    background-color: var(--secondary-tint);
+    color: var(--secondary);
+    border-color: var(--border-default);
+  }
+
+  .stream-row__msg {
+    min-width: 0;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .stream-row__time {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .console__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Glass Card Base */
+  .card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-secondary);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border-default);
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-normal) var(--ease-out);
+  }
+
+  .card:focus-within {
+    border-color: var(--border-strong);
+  }
+
+  /* Layout Family 2: Bento Features (3 items: 1 large + 2 stacked) */
+  .bento {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-gap);
+  }
+
+  @media (min-width: 768px) {
+    .bento {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto auto;
+    }
+
+    .bento__lead {
+      grid-row: span 2;
+      justify-content: space-between;
+    }
+  }
+
+  .bento__lead {
+    background-color: var(--bg-elevated);
+    background-image: var(--bg-hero-field);
+    border-color: var(--border-strong);
+  }
+
+  .bento__card-tinted {
+    background-color: var(--bg-field-tint);
+  }
+
+  .feature-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--primary-tint);
+    border: 1px solid var(--border-strong);
+    color: var(--primary);
+    margin-bottom: 1.25rem;
+  }
+
+  .feature-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+  }
+
+  .feature-desc {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  .bento__telemetry {
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-default);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .stat-pair__num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .stat-pair__lbl {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+
+  /* Layout Family 3: How It Works (Horizontal Flex Row -> 1 col mobile) */
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-gap);
+  }
+
+  @media (min-width: 768px) {
+    .steps {
+      flex-direction: row;
+      align-items: stretch;
+    }
+  }
+
+  .step-item {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+  }
+
+  .step-item__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .step-item__num {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-pill);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.875rem;
+    font-weight: 600;
+    background-color: var(--primary-tint);
+    color: var(--primary);
+    border: 1px solid var(--border-strong);
+  }
+
+  .step-item__icon {
+    color: var(--text-muted);
+    font-size: 1.25rem;
+  }
+
+  .step-item__title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .step-item__copy {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* Layout Family 4: Testimonials (3-col editorial quote strip) */
+  .quotes-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-gap);
+  }
+
+  @media (min-width: 768px) {
+    .quotes-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .quote-card {
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .quote-card__text {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text-primary);
+  }
+
+  .quote-card__author {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-default);
+  }
+
+  .monogram {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-pill);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    background-color: var(--primary-tint);
+    color: var(--primary);
+    border: 1px solid var(--border-strong);
+    flex-shrink: 0;
+  }
+
+  .author__name {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.25;
+  }
+
+  .author__role {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    line-height: 1.35;
+  }
+
+  /* Pricing (3 tiers, middle featured) */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-gap);
+    align-items: stretch;
+  }
+
+  @media (min-width: 768px) {
+    .pricing-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .tier {
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .tier--featured {
+    background-color: var(--bg-elevated);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-glow);
+  }
+
+  :root[data-theme="dark"] .tier--featured {
+    background-color: var(--bg-elevated);
+    border-color: var(--border-strong);
+  }
+
+  .tier__head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .tier__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .tier__name {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .tier__tag {
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--secondary-tint);
+    color: var(--secondary);
+    border: 1px solid var(--border-default);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .tier__price {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 2.25rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--text-primary);
+    margin-top: 0.375rem;
+  }
+
+  .tier__unit {
+    font-family: var(--font-base);
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+
+  .tier__desc {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  .tier__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-default);
+  }
+
+  .tier__item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+  }
+
+  .tier__check {
+    color: var(--primary);
+    font-size: 1.125rem;
+    flex-shrink: 0;
+  }
+
+  /* Layout Family 5: FAQ Narrow Stack + Optional Question Form */
+  .faq-wrap {
+    max-width: 48rem;
+    margin-inline: auto;
+  }
+
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .faq-item {
+    border-radius: var(--radius-md);
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    padding: 0;
+  }
+
+  .faq-item__q {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 52px;
+    padding: 0.875rem 1.25rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+
+  .faq-item__q::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item__chevron {
+    color: var(--primary);
+    font-size: 1.25rem;
+    flex-shrink: 0;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .faq-item[open] .faq-item__chevron {
+    transform: rotate(180deg);
+  }
+
+  .faq-item__a {
+    padding: 0 1.25rem 1.125rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  .faq-contact {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+  }
+
+  /* Forms & .input-group */
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-width: 0;
+  }
+
+  .input-group__label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .input-group__row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.625rem;
+  }
+
+  @media (min-width: 600px) {
+    .input-group__row {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+  }
+
+  .input-group__control {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.5rem 0.875rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-surface-solid);
+    color: var(--text-primary);
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .input-group__control::placeholder {
+    color: var(--text-muted);
+  }
+
+  .input-group__control[aria-invalid="true"] {
+    border-color: var(--border-error);
+  }
+
+  .input-group__control[data-valid="true"] {
+    border-color: var(--border-success);
+  }
+
+  .input-group__feedback {
+    min-height: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+
+  .input-group__feedback--error {
+    color: var(--text-error);
+  }
+
+  .input-group__feedback--success {
+    color: var(--text-success);
+  }
+
+  /* Layout Family 6: Full-Width Cosmic CTA Band */
+  .cta-band {
+    padding-block: clamp(3.5rem, 6vw, 5rem);
+  }
+
+  .cta-panel {
+    border-radius: var(--radius-lg);
+    background-image: var(--bg-cta-band);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-md);
+    padding: clamp(2rem, 4vw, 3.25rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    align-items: center;
+  }
+
+  @media (min-width: 840px) {
+    .cta-panel {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    }
+  }
+
+  /* Layout Family 7: Multi-Column Footer */
+  .site-footer {
+    border-top: 1px solid var(--border-default);
+    background-color: var(--bg-canvas-alt);
+    padding-block: 3rem 2rem;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  @media (min-width: 768px) {
+    .footer-grid {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.7fr) minmax(0, 1.2fr);
+    }
+  }
+
+  .footer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .footer-links__title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.375rem;
+  }
+
+  .footer-links__item {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+  }
+
+  .footer-bottom {
+    padding-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  /* Hover gating */
+  @media (hover: hover) and (pointer: fine) {
+    .site-nav__link:hover::after {
+      opacity: 1;
+    }
+
+    .site-nav__link:hover {
+      color: var(--text-primary);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.94;
+    }
+
+    .icon-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--border-strong);
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .footer-links__item:hover {
+      color: var(--primary);
+    }
+  }
+
+  /* Mobile collapse for decorative cosmic layers */
+  @media (max-width: 767px) {
+    .starfield__ring {
+      display: none;
+    }
+
+    .console__kpis {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Reveal animation */
+  .js-reveal [data-reveal] {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+    transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  .js-reveal [data-reveal].is-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  @keyframes fieldDrift {
+    0% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(-18px, 12px, 0);
+    }
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes subtleTwinkle {
+    0%, 100% {
+      opacity: 0.45;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.85;
+      transform: scale(1.03);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    .starfield__layer,
+    .starfield__ring {
+      animation: none;
+      transform: none;
+    }
+
+    .js-reveal [data-reveal] {
+      transform: none;
+      transition: opacity 200ms linear;
+    }
+
+    .btn,
+    .card,
+    .icon-btn,
+    .faq-item__chevron {
+      transition: opacity 150ms linear;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .site-header,
+    .console,
+    .card {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background-color: var(--bg-surface-solid);
+    }
+  }
+}
+
+@layer utilities {
+  [hidden] {
+    display: none !important;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
 </style>
+<style id="pd-icon-fix">.material-symbols-rounded{font-family:'Material Symbols Rounded'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
-<header class="nav">
-  <a class="brand" href="#top"><span class="material-symbols-rounded" aria-hidden="true">settings_input_antenna</span>Signal &amp; Silence</a>
-  <nav aria-label="Primary">
-    <ul class="nav-links">
-      <li><a href="#features">Features</a></li>
-      <li><a href="#how">Method</a></li>
-      <li><a href="#pricing">Pricing</a></li>
-      <li><a href="#faq">FAQ</a></li>
-    </ul>
-  </nav>
-  <button id="themeToggle" class="btn btn--icon" type="button" aria-pressed="true" aria-label="Switch to light mode">
-    <span class="material-symbols-rounded icon-sun" aria-hidden="true">light_mode</span>
-    <span class="material-symbols-rounded icon-moon" aria-hidden="true">dark_mode</span>
-  </button>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="#top">
+      <span class="brand__mark" aria-hidden="true">
+        <span class="material-symbols-rounded">radar</span>
+      </span>
+      <span>Nimbus</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a class="site-nav__link" href="#features">Features</a>
+      <a class="site-nav__link" href="#how-it-works">How It Works</a>
+      <a class="site-nav__link" href="#pricing">Pricing</a>
+      <a class="site-nav__link" href="#faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+        <span class="material-symbols-rounded" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="btn btn--primary btn--sm header-cta" href="#cta">Request Access</a>
+      <button id="menu-toggle" class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="nav-panel" aria-label="Open navigation menu">
+        <span class="material-symbols-rounded" aria-hidden="true">menu</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="nav-panel" class="mobile-panel" hidden>
+    <a class="mobile-panel__link" href="#features">Features</a>
+    <a class="mobile-panel__link" href="#how-it-works">How It Works</a>
+    <a class="mobile-panel__link" href="#pricing">Pricing</a>
+    <a class="mobile-panel__link" href="#faq">FAQ</a>
+    <a class="btn btn--primary" href="#cta">Request Access</a>
+  </div>
 </header>
-<main id="top">
-<section class="hero wrap" aria-labelledby="heroTitle">
-  <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>Now broadcasting · v2.4</p>
-  <h1 id="heroTitle">A quiet field for every signal.</h1>
-  <p class="sub">Signal &amp; Silence gathers every transmission your tools emit, folds the noise into stillness, and hands you one calm digest — so nothing urgent is lost in the static.</p>
-  <div class="hero-cta">
-    <a class="btn btn--primary" href="#pricing">Begin listening free<span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
-    <a class="btn btn--ghost" href="#how">See how it tunes</a>
-  </div>
-</section>
-<section id="features" class="wrap">
-  <div class="sec-head"><p class="eyebrow">Features</p><h2>Three quiet instruments</h2><p class="lead">Everything you need to hear less, and understand more.</p></div>
-  <div class="row">
-    <article class="card"><span class="material-symbols-rounded chip" aria-hidden="true">satellite_alt</span><h3>Wide-band capture</h3><p>Point the array at any feed — logs, alerts, inboxes, satellites. Every transmission lands in one field; nothing is turned away.</p></article>
-    <article class="card"><span class="material-symbols-rounded chip" aria-hidden="true">graphic_eq</span><h3>Gentle filtration</h3><p>Adaptive filters learn what matters to your team and fold the rest into silence. Noise isn't deleted — it's allowed to rest.</p></article>
-    <article class="card"><span class="material-symbols-rounded chip" aria-hidden="true">schedule</span><h3>Calm delivery</h3><p>One considered digest, on your schedule. No pings at 3 a.m., no red badges — just a clear morning signal.</p></article>
-  </div>
-</section>
-<section id="how" class="wrap">
-  <div class="sec-head"><p class="eyebrow">The method</p><h2>From static to stillness, in three steps</h2><p class="lead">No rip-and-replace. The field settles around your existing tools.</p></div>
-  <div class="row">
-    <article class="card step"><span class="step-num" aria-hidden="true">1</span><div class="step-body"><h3>Point at the noise</h3><p>Connect your channels with a single quiet handshake. The array goes live in minutes, not sprints.</p></div></article>
-    <article class="card step"><span class="step-num" aria-hidden="true">2</span><div class="step-body"><h3>We tune the field</h3><p>Our models listen for a week, mapping your signal landscape and marking what deserves attention.</p></div></article>
-    <article class="card step"><span class="step-num" aria-hidden="true">3</span><div class="step-body"><h3>You hear what matters</h3><p>A calm, prioritized digest arrives each morning, in orbit around your team's real priorities.</p></div></article>
-  </div>
-</section>
-<section id="notes" class="wrap">
-  <div class="sec-head"><p class="eyebrow">Field notes</p><h2>What quiet teams say</h2></div>
-  <div class="row">
-    <figure class="card t-card"><span class="material-symbols-rounded" aria-hidden="true">format_quote</span><blockquote>We used to chase every blip across five dashboards. Now the blips that matter find us — the rest is a still, starry field.</blockquote><figcaption><span class="avatar" aria-hidden="true">MO</span><span><strong>Mara Oyelaran</strong><br>Ops Lead, Helios Labs</span></figcaption></figure>
-    <figure class="card t-card"><span class="material-symbols-rounded" aria-hidden="true">format_quote</span><blockquote>The first tool that treats silence as a feature, not a gap. Our on-call rotations finally sleep through the night.</blockquote><figcaption><span class="avatar" aria-hidden="true">DR</span><span><strong>Dev Ramanathan</strong><br>Founder, Cartwright Instruments</span></figcaption></figure>
-    <figure class="card t-card"><span class="material-symbols-rounded" aria-hidden="true">format_quote</span><blockquote>Signal &amp; Silence cut our alert volume by 90% and missed nothing. It feels less like software and more like weather.</blockquote><figcaption><span class="avatar" aria-hidden="true">JP</span><span><strong>June Park</strong><br>Signal Analyst, Northlight Relay</span></figcaption></figure>
-  </div>
-</section>
-<section id="pricing" class="wrap">
-  <div class="sec-head"><p class="eyebrow">Pricing</p><h2>Choose your field</h2><p class="lead">Every tier includes the full silence engine. Scale only the sky you listen to.</p></div>
-  <div class="row">
-    <article class="card tier"><h3>Drift</h3><p class="price">$0 <span>/ forever</span></p><p>For solo listeners finding their quiet.</p><ul><li><span class="material-symbols-rounded" aria-hidden="true">check</span>3 connected channels</li><li><span class="material-symbols-rounded" aria-hidden="true">check</span>Weekly calm digest</li><li><span class="material-symbols-rounded" aria-hidden="true">check</span>Community field notes</li></ul><a class="btn btn--ghost" href="#cta">Start drifting</a></article>
-    <article class="card tier tier--featured"><h3>Beacon</h3><p class="price">$12 <span>/ month</span></p><p>For teams tuning a loud sky.</p><ul><li><span class="material-symbols-rounded" aria-hidden="true">check</span>Unlimited channels</li><li><span class="material-symbols-rounded" aria-hidden="true">check</span>Real-time hush + daily digest</li><li><span class="material-symbols-rounded" aria-hidden="true">check</span>Custom silence thresholds</li><li><span class="material-symbols-rounded" aria-hidden="true">check</span>Priority relay support</li></ul><a class="btn btn--primary" href="#cta">Tune in<span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a></article>
-    <article class="card tier"><h3>Constellation</h3><p class="price">$29 <span>/ seat / month</span></p><p>For fleets and quiet observatories.</p><ul><li><span class="material-symbols-rounded" aria-hidden="true">check</span>Everything in Beacon</li><li><span class="material-symbols-rounded" aria-hidden="true">check</span>SSO &amp; private fields</li><li><span class="material-symbols-rounded" aria-hidden="true">check</span>Full audit trail</li><li><span class="material-symbols-rounded" aria-hidden="true">check</span>Dedicated operator</li></ul><a class="btn btn--ghost" href="#cta">Talk to us</a></article>
-  </div>
-</section>
-<section id="faq" class="wrap">
-  <div class="sec-head"><p class="eyebrow">FAQ</p><h2>Quiet answers</h2><p class="lead">Still curious? <a class="link" href="#cta">Send us a transmission</a>.</p></div>
-  <div class="faq">
-    <details><summary>Will Silence ever hide an urgent signal?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary><p class="a">No. Urgency thresholds are yours to set, and anything crossing them bypasses filtration instantly — with a clear escalation trail, never a quiet drop.</p></details>
-    <details><summary>How long until the field goes quiet?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary><p class="a">Most teams connect their first channel in under ten minutes. The filters need about a week of listening before the noise settles into stillness.</p></details>
-    <details><summary>Can I export what the array captures?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary><p class="a">Always. Every raw transmission is archived and exportable as JSON or CSV. Your signals remain yours — silence is only a lens.</p></details>
-  </div>
-</section>
-<section id="cta" class="wrap">
-  <div class="cta-band">
-    <div><h2>Step into the quiet field.</h2><p class="lead">Join 400+ teams who hear less — and miss nothing.</p></div>
-    <form id="ctaForm" class="input-group" novalidate>
-      <label class="sr" for="ctaEmail">Email address</label>
-      <div class="f-row">
-        <input class="input" id="ctaEmail" name="email" type="email" placeholder="you@station.io" autocomplete="email" required>
-        <button class="btn btn--primary" id="ctaBtn" type="submit">Request access<span class="material-symbols-rounded" aria-hidden="true">send</span></button>
+
+<main id="main-content">
+  <section id="top" class="hero" aria-labelledby="hero-heading">
+    <div class="starfield" aria-hidden="true">
+      <div class="starfield__layer"></div>
+      <div class="starfield__ring"></div>
+    </div>
+
+    <div class="container hero__grid">
+      <div class="hero__copy">
+        <span class="eyebrow">
+          <span class="material-symbols-rounded" aria-hidden="true">graphic_eq</span>
+          <span>Quiet Field Telemetry</span>
+        </span>
+        <h1 id="hero-heading" class="hero__title">Clear signal inside noisy clusters</h1>
+        <p class="hero__sub">Nimbus isolates verified anomalies across distributed services, silencing duplicate alerts before they wake your on-call engineers.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="#cta">
+            <span>Request Access</span>
+            <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+          </a>
+          <a class="btn btn--secondary" href="#how-it-works">
+            <span>Inspect Workflow</span>
+          </a>
+        </div>
       </div>
-      <p class="form-msg" id="ctaMsg" role="status" aria-live="polite"></p>
-    </form>
-  </div>
-</section>
+
+      <div class="console" aria-label="Live signal filter console preview">
+        <div class="console__top">
+          <div class="console__title-group">
+            <span class="material-symbols-rounded console__icon" aria-hidden="true">sensors</span>
+            <span class="console__label">Relay Field Monitor</span>
+          </div>
+          <div class="seg-tabs" role="tablist" aria-label="Signal stream filter">
+            <button class="seg-tabs__btn" type="button" role="tab" aria-selected="true" data-filter="all">All</button>
+            <button class="seg-tabs__btn" type="button" role="tab" aria-selected="false" data-filter="filtered">Filtered</button>
+            <button class="seg-tabs__btn" type="button" role="tab" aria-selected="false" data-filter="urgent">Urgent</button>
+          </div>
+        </div>
+
+        <div class="console__kpis">
+          <div class="kpi-cell">
+            <span class="kpi-cell__scope">Suppressed spikes / 24h</span>
+            <span class="kpi-cell__val">1,420 events</span>
+            <span class="kpi-cell__base">Baseline 1,380</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-cell__scope">Median route latency</span>
+            <span class="kpi-cell__val">18 ms</span>
+            <span class="kpi-cell__base">Target under 25 ms</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-cell__scope">Active incidents now</span>
+            <span class="kpi-cell__val">2 verified</span>
+            <span class="kpi-cell__base">Updated 12s ago</span>
+          </div>
+        </div>
+
+        <div class="console__stream" id="signal-stream" aria-live="polite">
+          <div class="stream-row" data-kind="urgent">
+            <span class="stream-row__badge stream-row__badge--warn">URGENT</span>
+            <span class="stream-row__msg">eu-west-2 ingress TLS handshake timeout</span>
+            <span class="stream-row__time">14:22:08</span>
+          </div>
+          <div class="stream-row" data-kind="filtered">
+            <span class="stream-row__badge">MUTED</span>
+            <span class="stream-row__msg">worker-09 transient retry burst absorbed</span>
+            <span class="stream-row__time">14:21:44</span>
+          </div>
+          <div class="stream-row" data-kind="filtered">
+            <span class="stream-row__badge">MUTED</span>
+            <span class="stream-row__msg">cache-shard-04 brief read spike resolved</span>
+            <span class="stream-row__time">14:19:15</span>
+          </div>
+        </div>
+
+        <div class="console__foot">
+          <span>Cluster scope: production-core</span>
+          <span>Window: 15 min rolling</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="section" aria-labelledby="features-heading">
+    <div class="container">
+      <div class="section__header" data-reveal>
+        <h2 id="features-heading" class="section__title">Built to protect operator attention</h2>
+        <p class="section__sub">Every stream passes through deterministic correlation before reaching human channels, keeping focus on real failures.</p>
+      </div>
+
+      <div class="bento">
+        <article class="card bento__lead" data-reveal>
+          <div>
+            <div class="feature-icon" aria-hidden="true">
+              <span class="material-symbols-rounded">hub</span>
+            </div>
+            <h3 class="feature-title">Topology-Aware Suppression</h3>
+            <p class="feature-desc">When an upstream gateway stalls, downstream services emit hundreds of sympathetic errors. Nimbus maps service dependencies in real time and folds every echo into one root incident.</p>
+          </div>
+          <div class="bento__telemetry">
+            <div>
+              <div class="stat-pair__num">94.2%</div>
+              <div class="stat-pair__lbl">Noise folded per outage</div>
+            </div>
+            <div>
+              <div class="stat-pair__num">14 ms</div>
+              <div class="stat-pair__lbl">Graph lookup p95</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card bento__card-tinted" data-reveal>
+          <div class="feature-icon" aria-hidden="true">
+            <span class="material-symbols-rounded">tune</span>
+          </div>
+          <h3 class="feature-title">Adaptive Baseline Windows</h3>
+          <p class="feature-desc">Thresholds follow weekly traffic curves automatically so scheduled batch jobs stop triggering false pages at midnight.</p>
+        </article>
+
+        <article class="card" data-reveal>
+          <div class="feature-icon" aria-hidden="true">
+            <span class="material-symbols-rounded">shield_lock</span>
+          </div>
+          <h3 class="feature-title">Zero-Payload Metadata Mode</h3>
+          <p class="feature-desc">Route alerts using structured labels and latency histograms without transmitting raw customer payloads outside your region.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="how-it-works" class="section section--alt" aria-labelledby="workflow-heading">
+    <div class="container">
+      <div class="section__header" data-reveal>
+        <h2 id="workflow-heading" class="section__title">From raw stream to calm handoff</h2>
+        <p class="section__sub">Connect existing telemetry collectors in minutes without rewriting instrumentation libraries.</p>
+      </div>
+
+      <ol class="steps">
+        <li class="step-item" data-reveal>
+          <div class="step-item__head">
+            <span class="step-item__num">01</span>
+            <span class="material-symbols-rounded step-item__icon" aria-hidden="true">cable</span>
+          </div>
+          <h3 class="step-item__title">Mirror OpenTelemetry Streams</h3>
+          <p class="step-item__copy">Point your OTLP collector or Prometheus alert webhook at a regional Nimbus relay endpoint.</p>
+        </li>
+
+        <li class="step-item" data-reveal>
+          <div class="step-item__head">
+            <span class="step-item__num">02</span>
+            <span class="material-symbols-rounded step-item__icon" aria-hidden="true">filter_alt</span>
+          </div>
+          <h3 class="step-item__title">Verify Against Field Baselines</h3>
+          <p class="step-item__copy">Transients under your recovery window stay logged quietly while sustained regressions elevate cleanly.</p>
+        </li>
+
+        <li class="step-item" data-reveal>
+          <div class="step-item__head">
+            <span class="step-item__num">03</span>
+            <span class="material-symbols-rounded step-item__icon" aria-hidden="true">notifications_active</span>
+          </div>
+          <h3 class="step-item__title">Deliver One Root Signal</h3>
+          <p class="step-item__copy">Send a single concise summary with affected nodes and recent deploys straight to the owning responder.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="testimonials" class="section" aria-labelledby="testimonials-heading">
+    <div class="container">
+      <div class="section__header" data-reveal>
+        <h2 id="testimonials-heading" class="section__title">Trusted by quiet on-call rotations</h2>
+        <p class="section__sub">Engineering teams rely on Nimbus to keep night shifts predictable and post-incident reviews focused.</p>
+      </div>
+
+      <div class="quotes-grid">
+        <article class="card quote-card" data-reveal>
+          <p class="quote-card__text">&ldquo;Our weekly page volume dropped from sixty alerts to four actionable incidents within the first ten days.&rdquo;</p>
+          <div class="quote-card__author">
+            <span class="monogram" aria-hidden="true">ML</span>
+            <div>
+              <div class="author__name">Maya Lin</div>
+              <div class="author__role">Principal SRE, Harborline Cloud</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card quote-card" data-reveal>
+          <p class="quote-card__text">&ldquo;Dependency folding caught a cascading DNS stall before our queue backlog triggered twenty separate team pages.&rdquo;</p>
+          <div class="quote-card__author">
+            <span class="monogram" aria-hidden="true">DO</span>
+            <div>
+              <div class="author__name">David Okafor</div>
+              <div class="author__role">Staff Platform Engineer, Northstar Grid</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card quote-card" data-reveal>
+          <p class="quote-card__text">&ldquo;Deployment took twenty minutes over OTLP. Engineers actually trust the alerts that reach their phones now.&rdquo;</p>
+          <div class="quote-card__author">
+            <span class="monogram" aria-hidden="true">HL</span>
+            <div>
+              <div class="author__name">Hannah Lindholm</div>
+              <div class="author__role">Director of Reliability, Veridian Telemetry</div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" class="section section--alt" aria-labelledby="pricing-heading">
+    <div class="container">
+      <div class="section__header" data-reveal>
+        <span class="eyebrow">Transparent Metering</span>
+        <h2 id="pricing-heading" class="section__title">Predictable plans by active signal</h2>
+        <p class="section__sub">Pay for verified incident routing rather than raw event spikes during an outage.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <article class="card tier" data-reveal>
+          <div class="tier__head">
+            <div class="tier__top">
+              <h3 class="tier__name">Beacon</h3>
+            </div>
+            <div class="tier__price">$49 <span class="tier__unit">/ month</span></div>
+            <p class="tier__desc">For small product teams stabilizing core services.</p>
+          </div>
+          <ul class="tier__list">
+            <li class="tier__item">
+              <span class="material-symbols-rounded tier__check" aria-hidden="true">check_circle</span>
+              <span>Up to 15 service nodes</span>
+            </li>
+            <li class="tier__item">
+              <span class="material-symbols-rounded tier__check" aria-hidden="true">check_circle</span>
+              <span>30-day quiet audit log</span>
+            </li>
+            <li class="tier__item">
+              <span class="material-symbols-rounded tier__check" aria-hidden="true">check_circle</span>
+              <span>Slack and webhook routing</span>
+            </li>
+          </ul>
+          <a class="btn btn--secondary" href="#cta">Start Beacon</a>
+        </article>
+
+        <article class="card tier tier--featured" data-reveal>
+          <div class="tier__head">
+            <div class="tier__top">
+              <h3 class="tier__name">Constellation</h3>
+              <span class="tier__tag">Most Popular</span>
+            </div>
+            <div class="tier__price">$189 <span class="tier__unit">/ month</span></div>
+            <p class="tier__desc">For multi-cluster platforms needing dependency correlation.</p>
+          </div>
+          <ul class="tier__list">
+            <li class="tier__item">
+              <span class="material-symbols-rounded tier__check" aria-hidden="true">check_circle</span>
+              <span>Up to 150 service nodes</span>
+            </li>
+            <li class="tier__item">
+              <span class="material-symbols-rounded tier__check" aria-hidden="true">check_circle</span>
+              <span>Topology-aware folding</span>
+            </li>
+            <li class="tier__item">
+              <span class="material-symbols-rounded tier__check" aria-hidden="true">check_circle</span>
+              <span>90-day baseline memory</span>
+            </li>
+          </ul>
+          <a class="btn btn--primary" href="#cta">Choose Constellation</a>
+        </article>
+
+        <article class="card tier" data-reveal>
+          <div class="tier__head">
+            <div class="tier__top">
+              <h3 class="tier__name">Observatory</h3>
+            </div>
+            <div class="tier__price">$540 <span class="tier__unit">/ month</span></div>
+            <p class="tier__desc">For regulated infrastructures with regional isolation.</p>
+          </div>
+          <ul class="tier__list">
+            <li class="tier__item">
+              <span class="material-symbols-rounded tier__check" aria-hidden="true">check_circle</span>
+              <span>Unlimited service nodes</span>
+            </li>
+            <li class="tier__item">
+              <span class="material-symbols-rounded tier__check" aria-hidden="true">check_circle</span>
+              <span>Dedicated regional relays</span>
+            </li>
+            <li class="tier__item">
+              <span class="material-symbols-rounded tier__check" aria-hidden="true">check_circle</span>
+              <span>SAML SSO and 365-day retention</span>
+            </li>
+          </ul>
+          <a class="btn btn--secondary" href="#cta">Contact Sales</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="section" aria-labelledby="faq-heading">
+    <div class="container faq-wrap">
+      <div class="section__header" data-reveal>
+        <h2 id="faq-heading" class="section__title">Common questions</h2>
+        <p class="section__sub">Answers on latency, failover safety, and deployment footprint.</p>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item" data-reveal>
+          <summary class="faq-item__q">
+            <span>What happens if a critical alert arrives during suppression?</span>
+            <span class="material-symbols-rounded faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__a">
+            Hard severity rules bypass suppression windows immediately. Nimbus only folds child alerts that share a verified upstream root cause or recover within your configured grace period.
+          </div>
+        </details>
+
+        <details class="faq-item" data-reveal>
+          <summary class="faq-item__q">
+            <span>Does Nimbus require installing proprietary agents on hosts?</span>
+            <span class="material-symbols-rounded faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__a">
+            No host agent is required. Point existing OpenTelemetry collectors, Prometheus Alertmanager, or webhook emitters directly to your encrypted Nimbus relay URL.
+          </div>
+        </details>
+
+        <details class="faq-item" data-reveal>
+          <summary class="faq-item__q">
+            <span>How is failover handled if a relay region degrades?</span>
+            <span class="material-symbols-rounded faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__a">
+            Each workspace runs an active secondary relay in a separate availability zone with automatic DNS failover and deterministic queue replay.
+          </div>
+        </details>
+      </div>
+
+      <form class="faq-contact js-form" novalidate data-success-msg="Question logged. Our reliability team will reply shortly.">
+        <div class="input-group">
+          <label class="input-group__label" for="faq-question">Have a specific architecture question?</label>
+          <div class="input-group__row">
+            <input id="faq-question" class="input-group__control" type="text" name="question" placeholder="Ask about OTLP collectors, SLAs, or VPC peering" required minlength="8">
+            <button class="btn btn--secondary" type="submit">Send Question</button>
+          </div>
+          <div class="input-group__feedback" aria-live="polite">Replies typically arrive within one business day.</div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section id="cta" class="cta-band" aria-labelledby="cta-heading">
+    <div class="container">
+      <div class="cta-panel" data-reveal>
+        <div>
+          <h2 id="cta-heading" class="section__title">Bring calm to your next incident</h2>
+          <p class="section__sub">Start a 14-day trial workspace with live OTLP mirroring and zero billing spikes.</p>
+        </div>
+
+        <form class="js-form" novalidate data-success-msg="Workspace invite sent. Check your inbox for relay credentials.">
+          <div class="input-group">
+            <label class="input-group__label" for="cta-email">Work email address</label>
+            <div class="input-group__row">
+              <input id="cta-email" class="input-group__control" type="email" name="email" placeholder="alex@company.com" autocomplete="email" required>
+              <button class="btn btn--primary" type="submit">Request Access</button>
+            </div>
+            <div class="input-group__feedback" aria-live="polite">No credit card required to open a trial relay.</div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
 </main>
-<footer class="wrap">
-  <div class="foot">
-    <a class="brand" href="#top"><span class="material-symbols-rounded" aria-hidden="true">settings_input_antenna</span>Signal &amp; Silence</a>
-    <nav aria-label="Secondary"><ul class="foot-links"><li><a href="#top">About</a></li><li><a href="#top">Privacy</a></li><li><a href="#top">Terms</a></li><li><a href="#cta">Contact</a></li></ul></nav>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="#top">
+          <span class="brand__mark" aria-hidden="true">
+            <span class="material-symbols-rounded">radar</span>
+          </span>
+          <span>Nimbus</span>
+        </a>
+        <p class="section__sub">Quiet field signal correlation for distributed engineering teams.</p>
+      </div>
+
+      <div>
+        <div class="footer-links__title">Company</div>
+        <nav class="footer-links" aria-label="Footer links">
+          <a class="footer-links__item" href="#features">About</a>
+          <a class="footer-links__item" href="#pricing">Privacy</a>
+          <a class="footer-links__item" href="#faq">Terms</a>
+          <a class="footer-links__item" href="#cta">Contact</a>
+        </nav>
+      </div>
+
+      <form class="js-form" novalidate data-success-msg="Subscribed to quarterly release dispatches.">
+        <div class="input-group">
+          <label class="input-group__label" for="footer-newsletter">Quarterly release dispatches</label>
+          <div class="input-group__row">
+            <input id="footer-newsletter" class="input-group__control" type="email" name="newsletter" placeholder="you@company.com" autocomplete="email" required>
+            <button class="btn btn--secondary" type="submit">Subscribe</button>
+          </div>
+          <div class="input-group__feedback" aria-live="polite">Low-noise changelog notes four times a year.</div>
+        </div>
+      </form>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; 2026 Nimbus Systems. All rights reserved.</span>
+      <button class="btn btn--secondary btn--sm js-theme-sync" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+        <span class="material-symbols-rounded" aria-hidden="true">dark_mode</span>
+        <span class="js-theme-label">Dark mode</span>
+      </button>
+    </div>
   </div>
-  <p class="copy">© 2026 Signal &amp; Silence. Broadcast from a quiet orbit. All rights reserved.</p>
 </footer>
+
 <script>
-(function(){var root=document.documentElement,btn=document.getElementById('themeToggle'),KEY='ss-theme';
-function set(t){root.classList.toggle('light',t==='light');root.classList.toggle('dark',t==='dark');btn.setAttribute('aria-pressed',t==='dark');btn.setAttribute('aria-label',t==='dark'?'Switch to light mode':'Switch to dark mode');}
-var saved=null;try{saved=localStorage.getItem(KEY)}catch(e){}
-set(saved||(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));
-btn.addEventListener('click',function(){var t=root.classList.contains('light')?'dark':'light';set(t);try{localStorage.setItem(KEY,t)}catch(e){}});
-var f=document.getElementById('ctaForm');
-if(f){var i=document.getElementById('ctaEmail'),m=document.getElementById('ctaMsg'),b=document.getElementById('ctaBtn');
-function msg(state,text,icon){f.classList.toggle('is-error',state==='err');f.classList.toggle('is-valid',state==='ok');m.innerHTML='<span class="material-symbols-rounded" aria-hidden="true">'+icon+'</span> '+text;}
-i.addEventListener('input',function(){if(f.classList.contains('is-error')){f.classList.remove('is-error');m.textContent='';}});
-f.addEventListener('submit',function(e){e.preventDefault();var v=i.value.trim();
-if(!v){msg('err','Please enter a signal address — an email works.','error');i.focus();return}
-if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){msg('err','That address looks lost in static — check the format and retry.','error');i.focus();return}
-b.classList.add('is-loading');b.setAttribute('aria-disabled','true');msg('load','Listening to the field…','graphic_eq');
-setTimeout(function(){b.classList.remove('is-loading');b.removeAttribute('aria-disabled');i.value='';msg('ok','Transmission received — check your inbox soon.','check_circle');},900);});}})();
+(function () {
+  var root = document.documentElement;
+  var themeToggle = document.getElementById("theme-toggle");
+  var syncToggle = document.querySelector(".js-theme-sync");
+
+  function getTheme() {
+    return root.dataset.theme === "dark" ? "dark" : "light";
+  }
+
+  function applyThemeUI(mode) {
+    var isDark = mode === "dark";
+    var nextLabel = isDark ? "Switch to light mode" : "Switch to dark mode";
+    var iconName = isDark ? "light_mode" : "dark_mode";
+
+    if (themeToggle) {
+      themeToggle.setAttribute("aria-pressed", String(isDark));
+      themeToggle.setAttribute("aria-label", nextLabel);
+      var iconEl = themeToggle.querySelector(".material-symbols-rounded");
+      if (iconEl) iconEl.textContent = iconName;
+    }
+
+    if (syncToggle) {
+      syncToggle.setAttribute("aria-pressed", String(isDark));
+      syncToggle.setAttribute("aria-label", nextLabel);
+      var syncIcon = syncToggle.querySelector(".material-symbols-rounded");
+      var syncText = syncToggle.querySelector(".js-theme-label");
+      if (syncIcon) syncIcon.textContent = iconName;
+      if (syncText) syncText.textContent = isDark ? "Light mode" : "Dark mode";
+    }
+  }
+
+  function toggleTheme() {
+    var next = getTheme() === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem("theme", next);
+    } catch (e) {}
+    applyThemeUI(next);
+  }
+
+  applyThemeUI(getTheme());
+  if (themeToggle) themeToggle.addEventListener("click", toggleTheme);
+  if (syncToggle) syncToggle.addEventListener("click", toggleTheme);
+
+  /* Mobile menu drawer */
+  var menuBtn = document.getElementById("menu-toggle");
+  var navPanel = document.getElementById("nav-panel");
+
+  function setMenuOpen(open) {
+    if (!menuBtn || !navPanel) return;
+    navPanel.hidden = !open;
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+    var iconEl = menuBtn.querySelector(".material-symbols-rounded");
+    if (iconEl) iconEl.textContent = open ? "close" : "menu";
+  }
+
+  if (menuBtn && navPanel) {
+    menuBtn.addEventListener("click", function () {
+      var isOpen = menuBtn.getAttribute("aria-expanded") === "true";
+      setMenuOpen(!isOpen);
+    });
+
+    navPanel.addEventListener("click", function (e) {
+      if (e.target && e.target.closest("a")) {
+        setMenuOpen(false);
+      }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && menuBtn.getAttribute("aria-expanded") === "true") {
+        setMenuOpen(false);
+        menuBtn.focus();
+      }
+    });
+
+    document.addEventListener("click", function (e) {
+      if (menuBtn.getAttribute("aria-expanded") === "true" && !e.target.closest(".site-header")) {
+        setMenuOpen(false);
+      }
+    });
+  }
+
+  /* Hero console segmented filter tabs */
+  var tabs = document.querySelectorAll(".seg-tabs__btn");
+  var streamRows = document.querySelectorAll("#signal-stream .stream-row");
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      var filter = tab.dataset.filter || "all";
+      tabs.forEach(function (btn) {
+        btn.setAttribute("aria-selected", String(btn === tab));
+      });
+      streamRows.forEach(function (row) {
+        var match = filter === "all" || row.dataset.kind === filter;
+        row.hidden = !match;
+      });
+    });
+  });
+
+  /* Form validation with aria-live feedback */
+  var forms = document.querySelectorAll(".js-form");
+  forms.forEach(function (form) {
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var input = form.querySelector(".input-group__control");
+      var feedback = form.querySelector(".input-group__feedback");
+      var submitBtn = form.querySelector("button[type='submit']");
+      if (!input || !feedback) return;
+
+      var val = input.value.trim();
+      var isEmail = input.type === "email";
+      var validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+      var isValid = isEmail ? validEmail : val.length >= 8;
+
+      feedback.classList.remove("input-group__feedback--error", "input-group__feedback--success");
+
+      if (!isValid) {
+        input.setAttribute("aria-invalid", "true");
+        input.removeAttribute("data-valid");
+        feedback.classList.add("input-group__feedback--error");
+        feedback.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">error</span><span>' + (isEmail ? "Enter a valid work email address." : "Please enter at least 8 characters.") + "</span>";
+        input.focus();
+        return;
+      }
+
+      input.setAttribute("aria-invalid", "false");
+      input.setAttribute("data-valid", "true");
+      if (submitBtn) submitBtn.classList.add("btn--loading");
+
+      window.setTimeout(function () {
+        if (submitBtn) submitBtn.classList.remove("btn--loading");
+        feedback.classList.add("input-group__feedback--success");
+        feedback.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">check_circle</span><span>' + (form.dataset.successMsg || "Submitted.") + "</span>";
+        input.value = "";
+      }, 180);
+    });
+  });
+
+  /* Reveal on scroll without scroll listeners */
+  var revealItems = document.querySelectorAll("[data-reveal]");
+  var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if ("IntersectionObserver" in window && !reducedMotion && revealItems.length) {
+    root.classList.add("js-reveal");
+    revealItems.forEach(function (el, idx) {
+      el.style.setProperty("--reveal-delay", ((idx % 3) * 45) + "ms");
+    });
+
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    revealItems.forEach(function (el) {
+      observer.observe(el);
+    });
+  } else {
+    revealItems.forEach(function (el) {
+      el.classList.add("is-visible");
+    });
+  }
+})();
 </script>
 </body>
 </html>

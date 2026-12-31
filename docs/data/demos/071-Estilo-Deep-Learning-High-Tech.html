@@ -1,307 +1,2010 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#1A1A1A">
-<title>NeuraCore — Deep Learning Acceleration Platform</title>
-<meta name="description" content="NeuraCore orchestrates elastic GPU clusters, autotuned training pipelines and live telemetry for teams shipping frontier models.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Roboto+Mono:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block" rel="stylesheet">
-<style>
-@layer tokens,base,layout,components,utilities;
-@layer tokens{:root{--primary:#76B900;--secondary:#00BFFF;--bg-primary:#1A1A1A;--bg-secondary:#2A2A2A;--text-primary:#FFF;--text-secondary:#BDBDBD;--text-success:#6EFA5F;--text-error:#FF5252;--border-default:#4A4A4A;--border-success:#6EFA5F;--border-error:#FF5252;--glow-primary:rgba(118,185,0,.3);--glow-secondary:rgba(0,191,255,.25);--shadow-inset:inset 0 0 15px rgba(0,0,0,.5);--accent-bar:3px solid #76B900;--radius-sm:6px;--radius-md:12px;--radius-lg:20px;--shadow-sm:0 2px 8px rgba(0,0,0,.4);--shadow-md:0 10px 30px rgba(0,0,0,.55);--spacing-gap:1.5rem;--transition-fast:150ms;--transition-normal:300ms;--ease-standard:cubic-bezier(.4,0,.2,1);--z-dropdown:100;--z-modal:200;--z-toast:300;--font-base:'Inter',sans-serif;--font-display:'Space Grotesk',sans-serif;--font-mono:'Roboto Mono',monospace}}
-@layer base{*,*::before,*::after{box-sizing:border-box;margin:0}html{scroll-padding-top:5rem}@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}body{background:var(--bg-primary);color:var(--text-secondary);font-family:var(--font-base);line-height:1.6}h1,h2,h3{font-family:var(--font-display);color:var(--text-primary);line-height:1.15}a{color:var(--secondary)}button{font:inherit;color:inherit;background:0 0}canvas{display:block;max-width:100%}ul{list-style:none;padding:0}:focus-visible{outline:2px solid var(--secondary);outline-offset:2px;box-shadow:0 0 0 4px var(--glow-secondary)}.material-symbols-outlined{font-size:1.15em;line-height:1;vertical-align:-.25em}}
-@layer layout{.container{width:min(1080px,100% - 2.5rem);margin-inline:auto}.container--narrow{max-width:740px}.section{padding-block:4.5rem}section[id]{scroll-margin-top:5rem}.grid{display:flex;flex-wrap:wrap;gap:var(--spacing-gap);align-items:stretch}/* exception: grids stretch so cards equal height */}
-@layer components{
-.skip{position:fixed;left:1rem;top:-4rem;z-index:var(--z-toast);background:var(--primary);color:#1A1A1A;font-weight:600;padding:.7rem 1.1rem;border-radius:var(--radius-sm);text-decoration:none;transition:top var(--transition-normal)}
-.skip:focus{top:1rem}
-.header{position:fixed;inset:0 0 auto;z-index:var(--z-dropdown);border-bottom:1px solid transparent;transition:background var(--transition-normal),border-color var(--transition-normal)}
-.header.is-scrolled{background:rgba(26,26,26,.72);backdrop-filter:blur(12px);border-bottom-color:var(--border-default)}
-.nav{display:flex;align-items:center;gap:1.25rem;height:4.2rem}
-.brand{display:flex;align-items:center;gap:.45rem;font-family:var(--font-display);font-weight:700;font-size:1.15rem;color:var(--text-primary);text-decoration:none}
-.brand .material-symbols-outlined{color:var(--primary);font-size:1.4em}
-.nav__menu{display:flex;align-items:center;gap:1.25rem;margin-left:auto}
-.nav__link{color:var(--text-secondary);text-decoration:none;font-size:.92rem;transition:color var(--transition-fast)}
-.nav__link:hover{color:var(--text-primary);text-shadow:0 0 8px var(--glow-secondary)}
-.eyebrow{font-family:var(--font-mono);font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;color:var(--text-success);text-shadow:0 0 8px var(--glow-primary)}
-.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;overflow:hidden;padding:6.5rem 0 3rem;background:radial-gradient(55% 45% at 15% 12%,var(--glow-primary),transparent 60%),radial-gradient(50% 45% at 85% 80%,var(--glow-secondary),transparent 60%)}
-.hero__bg{position:absolute;inset:0;width:100%;height:100%}
-.hero--static .hero__bg{display:none}
-.hero--static::after{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--secondary) 1px,transparent 1.5px);background-size:44px 44px;opacity:.14}
-.hero__inner{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:1.15rem;max-width:54rem;margin-inline:auto}
-.hero__title{font-size:clamp(2.1rem,5.5vw,3.9rem);font-weight:700;letter-spacing:-.01em}
-.hero__title em{font-style:normal;background:linear-gradient(90deg,var(--primary),var(--secondary));background-clip:text;-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 10px var(--glow-primary))}
-.hero__sub{font-size:clamp(1rem,2vw,1.2rem);max-width:38rem}
-.hero__actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:1rem}
-.terminal{background:var(--bg-secondary);border:1px solid var(--border-default);border-left:var(--accent-bar);border-radius:var(--radius-sm);box-shadow:var(--shadow-inset);padding:.7rem 1.1rem;font-family:var(--font-mono);font-size:.78rem;letter-spacing:.06em;color:var(--text-primary)}
-.hero__stats{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.4rem 1.6rem;margin-top:1rem}
-.shead{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.8rem;max-width:46rem;margin:0 auto 3rem}
-.shead__title{font-size:clamp(1.7rem,3.4vw,2.4rem)}
-.btn{position:relative;display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;min-width:44px;padding:.55rem 1.3rem;border-radius:var(--radius-sm);border:1px solid transparent;cursor:pointer;text-decoration:none;font-weight:600;font-size:.95rem;transition:filter var(--transition-fast) var(--ease-standard),transform var(--transition-fast) var(--ease-standard),box-shadow var(--transition-fast),background var(--transition-fast),color var(--transition-fast),border-color var(--transition-fast)}
-.btn:active{transform:scale(.97)}
-.btn:disabled{opacity:.5;filter:grayscale(1);cursor:not-allowed;transform:none}
-.btn--primary{background:var(--primary);color:#1A1A1A;box-shadow:0 0 18px var(--glow-primary)}
-.btn--primary:hover{filter:brightness(1.12);box-shadow:0 0 32px var(--glow-primary)}
-.btn--secondary{border-color:var(--primary);color:var(--primary)}
-.btn--secondary:hover{background:rgba(118,185,0,.12);box-shadow:0 0 18px var(--glow-primary)}
-.btn--ghost{color:var(--secondary);padding-inline:.25rem}
-.btn--ghost .material-symbols-outlined{font-size:1.1em;transition:transform var(--transition-fast)}
-.btn--ghost:hover .material-symbols-outlined{transform:translateX(4px)}
-.btn--ok{background:var(--text-success);color:#1A1A1A;box-shadow:0 0 20px rgba(110,250,95,.3)}
-.btn--ok:disabled{opacity:1}
-.btn--loading{pointer-events:none}
-.btn--loading>*{visibility:hidden}
-.btn--loading::after{content:"";position:absolute;inset:0;margin:auto;width:18px;height:18px;border-radius:50%;border:2px solid var(--border-default);border-top-color:var(--primary);animation:spin .7s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:.7rem;background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-md);padding:1.5rem;box-shadow:var(--shadow-sm);transition:transform var(--transition-normal) var(--ease-standard),border-color var(--transition-normal),box-shadow var(--transition-normal)}
-/* exception: cards stack content from the top */
-.card:hover{transform:translateY(-2px);border-color:var(--primary);box-shadow:var(--shadow-md),0 0 22px var(--glow-primary)}
-.card:focus-within{border-color:var(--secondary);box-shadow:var(--shadow-md),0 0 22px var(--glow-secondary)}
-.card h3{font-size:1.15rem}.card p{font-size:.95rem}
-.card>.btn{margin-top:auto}
-.chip{display:flex;align-items:center;justify-content:center;width:3rem;height:3rem;border-radius:var(--radius-sm);background:rgba(118,185,0,.1);border:1px solid var(--primary);color:var(--primary);box-shadow:0 0 18px var(--glow-primary)}
-.chip .material-symbols-outlined{font-size:1.6em}
-.tilt{perspective:1500px}
-.tilt .card:hover{transform:translateY(-2px) rotateX(1.6deg) rotateY(-1.6deg)}
-.card--featured{scale:1.03;margin-block:-.9rem;padding-block:2.2rem;border-color:var(--primary);box-shadow:var(--shadow-md),0 0 42px var(--glow-primary)}
-.badge{position:absolute;top:-.85rem;left:1.4rem;background:var(--primary);color:#1A1A1A;font-family:var(--font-mono);font-size:.68rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:.22rem .6rem;border-radius:var(--radius-sm)}
-.steps{position:relative;display:flex;align-items:flex-start;gap:var(--spacing-gap)}/* exception: badges align along the top rail */
-.steps__line{position:absolute;top:1.25rem;left:10%;right:10%;height:2px;z-index:0;opacity:.65;background:linear-gradient(90deg,transparent,var(--primary),var(--secondary),transparent) 0 0/200px 2px;animation:data-flow 10s linear infinite}
-@keyframes data-flow{to{background-position:200px 0}}
-.step{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.6rem}
-.step__badge{display:flex;align-items:center;justify-content:center;width:2.6rem;height:2.6rem;border-radius:50%;background:var(--bg-secondary);border:1px solid var(--primary);color:var(--primary);font-family:var(--font-mono);font-weight:600;box-shadow:0 0 16px var(--glow-primary)}
-.step__icon{color:var(--secondary);font-size:2em}
-.step h3{font-size:1.1rem}.step p{font-size:.92rem;max-width:17rem}
-.quote{gap:1rem}.quote figcaption{width:100%}
-.quote__meta{display:flex;align-items:center;gap:.8rem}
-.avatar{display:flex;align-items:center;justify-content:center;width:2.9rem;height:2.9rem;flex:0 0 auto;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#1A1A1A;font-weight:700;font-size:.85rem}
-.quote--hl{border-color:var(--primary);box-shadow:var(--shadow-md),0 0 30px var(--glow-primary)}
-.quote__name{color:var(--text-primary);font-weight:600;font-size:.95rem}
-.quote__role{font-family:var(--font-mono);font-size:.7rem;color:var(--secondary)}
-.price{font-family:var(--font-mono);font-size:1.9rem;font-weight:600;color:var(--text-primary)}
-.price small{font-size:.85rem;font-weight:400;color:var(--text-secondary)}
-.flist{display:flex;flex-direction:column;gap:.45rem;width:100%;font-size:.92rem;margin:.25rem 0 1.25rem}/* exception: list items align to the top */
-.flist li::before{content:"check";font-family:"Material Symbols Outlined";color:var(--text-success);font-size:1.15em;vertical-align:-.28em;margin-right:.45rem}
-.faq{display:flex;flex-direction:column;gap:.75rem}
-.faq__btn{display:flex;width:100%;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.2rem;border:1px solid var(--border-default);border-radius:var(--radius-sm);color:var(--text-primary);font-weight:600;text-align:left;cursor:pointer;transition:border-color var(--transition-fast),background var(--transition-fast)}
-.faq__btn:hover{border-color:var(--primary);background:rgba(118,185,0,.05)}
-.faq__icon{color:var(--primary);transition:transform var(--transition-normal) var(--ease-standard)}
-.faq__item.is-open .faq__icon{transform:rotate(180deg)}
-.faq__a{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--transition-normal) var(--ease-standard)}
-.faq__item.is-open .faq__a{grid-template-rows:1fr}
-.faq__a>div{min-height:0;overflow:hidden}
-.faq__a p{padding:.2rem 1.2rem 1.1rem;font-size:.93rem}
-.field{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.7rem;width:100%;max-width:36rem;margin-inline:auto}
-.field__label{width:100%;font-family:var(--font-mono);font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--text-secondary)}
-.field input{flex:1 1 15rem;min-width:0;min-height:44px;padding:.55rem .9rem;background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-sm);color:var(--text-primary);font:inherit;transition:border-color var(--transition-fast),box-shadow var(--transition-fast)}
-.field input:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 3px var(--glow-primary)}
-.field input:disabled{opacity:.6}
-.field--error input{border-color:var(--border-error)}
-.field--ok input{border-color:var(--border-success)}
-.field__msg{width:100%;min-height:1.4em;display:flex;align-items:center;justify-content:center;gap:.35rem;font-size:.85rem;text-align:center}
-.field--error .field__msg{color:var(--text-error)}
-.field--ok .field__msg{color:var(--text-success)}
-.cta{position:relative;padding-block:4.5rem;border-block:1px solid var(--border-default);background:radial-gradient(50% 90% at 15% 0%,var(--glow-primary),transparent 60%),radial-gradient(50% 90% at 85% 100%,var(--glow-secondary),transparent 60%),linear-gradient(180deg,var(--bg-primary),var(--bg-secondary))}
-.cta::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--primary),var(--secondary),transparent) 0 0/200px 2px;animation:data-flow 10s linear infinite}
-.cta .shead{margin-bottom:0}.cta .btn--ghost{margin-top:.4rem}
-.footer{padding:3rem 0 2rem;border-top:1px solid var(--border-default);font-size:.9rem}
-.footer__grid{display:flex;align-items:flex-start;flex-wrap:wrap;gap:2rem}/* exception: columns align to the top */
-.footer__brand{display:flex;flex-direction:column;gap:.7rem;max-width:20rem;margin-right:auto}
-.footer__col{display:flex;flex-direction:column;gap:.5rem}
-.footer__head{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--text-primary)}
-.footer a{color:var(--text-secondary);text-decoration:none;transition:color var(--transition-fast)}
-.footer a:hover{color:var(--primary)}
-.footer__tag{font-family:var(--font-mono);font-size:.74rem;letter-spacing:.18em;color:var(--text-success);text-shadow:0 0 8px var(--glow-primary)}
-.footer__legal{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin-top:2.5rem;font-size:.8rem}
-@media(max-width:768px){.grid--3>*{flex-basis:100%}.section{padding-block:3.5rem}.steps{flex-direction:column;align-items:center}.steps__line{display:none}.step{max-width:26rem}}
-@media(max-width:640px){.nav__link{display:none}.footer__grid{flex-direction:column}}
-}
-@layer utilities{
-.reveal{opacity:0;translate:0 22px;transition:opacity .6s var(--ease-standard),translate .6s var(--ease-standard)}
-.reveal.is-visible{opacity:1;translate:none}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;translate:none}.card:hover,.tilt .card:hover{transform:none}}
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeuraCore - Distributed Deep Learning &amp; Inference Fabric</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Roboto+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,-50..200&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme');
+        if (saved !== 'dark' && saved !== 'light') {
+          saved = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = saved;
+      } catch (err) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    })();
+  </script>
+  <style>
+    @layer tokens, base, layout, components, utilities;
+
+    @layer tokens {
+      :root {
+        --bg-primary: #F4F6F3;
+        --bg-secondary: #EAEFEA;
+        --bg-elevated: #FAFCF9;
+        --bg-muted: #E1E7DF;
+        --primary: #76B900;
+        --primary-hover: #67A300;
+        --on-primary: #141A10;
+        --accent-ink: #3B6300;
+        --secondary: #0099CC;
+        --secondary-ink: #005F82;
+        --text-primary: #171A16;
+        --text-secondary: #484E46;
+        --text-tertiary: #5E655B;
+        --text-success: #246B1E;
+        --text-error: #B91C1C;
+        --border-default: #C6CFC3;
+        --border-subtle: #D9E0D6;
+        --border-success: #246B1E;
+        --border-error: #B91C1C;
+        --glow-primary: rgba(118, 185, 0, 0.22);
+        --glow-secondary: rgba(0, 153, 204, 0.18);
+        --shadow-sm: 0 2px 8px rgba(20, 26, 16, 0.08);
+        --shadow-md: 0 10px 28px rgba(20, 26, 16, 0.12);
+        --shadow-inset: inset 0 0 12px rgba(20, 26, 16, 0.06);
+        --header-bg: rgba(244, 246, 243, 0.9);
+        --focus-ring: #005F82;
+        --canvas-node: rgba(59, 99, 0, 0.55);
+        --canvas-pulse: rgba(0, 95, 130, 0.72);
+        --canvas-edge: rgba(23, 26, 22, 0.12);
+
+        --font-display: 'Space Grotesk', system-ui, sans-serif;
+        --font-base: 'Inter', system-ui, sans-serif;
+        --font-mono: 'Roboto Mono', monospace;
+
+        --radius-sm: 6px;
+        --radius-md: 12px;
+        --radius-lg: 20px;
+        --spacing-gap: 1.5rem;
+        --transition-fast: 150ms;
+        --transition-normal: 240ms;
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+        --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+        --z-header: 50;
+        --z-dropdown: 100;
+        --z-modal: 200;
+        --z-toast: 300;
+        color-scheme: light;
+      }
+
+      :root[data-theme="dark"] {
+        --bg-primary: #1A1A1A;
+        --bg-secondary: #2A2A2A;
+        --bg-elevated: #323232;
+        --bg-muted: #222222;
+        --primary: #76B900;
+        --primary-hover: #86CF00;
+        --on-primary: #1A1A1A;
+        --accent-ink: #8CE000;
+        --secondary: #00BFFF;
+        --secondary-ink: #33CCFF;
+        --text-primary: #FFFFFF;
+        --text-secondary: #BDBDBD;
+        --text-tertiary: #A3A3A3;
+        --text-success: #6EFA5F;
+        --text-error: #FF6B6B;
+        --border-default: #4A4A4A;
+        --border-subtle: #383838;
+        --border-success: #6EFA5F;
+        --border-error: #FF6B6B;
+        --glow-primary: rgba(118, 185, 0, 0.3);
+        --glow-secondary: rgba(0, 191, 255, 0.25);
+        --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+        --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.55);
+        --shadow-inset: inset 0 0 15px rgba(0, 0, 0, 0.5);
+        --header-bg: rgba(26, 26, 26, 0.9);
+        --focus-ring: #00BFFF;
+        --canvas-node: rgba(118, 185, 0, 0.72);
+        --canvas-pulse: rgba(0, 191, 255, 0.85);
+        --canvas-edge: rgba(255, 255, 255, 0.12);
+        color-scheme: dark;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg-primary: #1A1A1A;
+          --bg-secondary: #2A2A2A;
+          --bg-elevated: #323232;
+          --bg-muted: #222222;
+          --primary: #76B900;
+          --primary-hover: #86CF00;
+          --on-primary: #1A1A1A;
+          --accent-ink: #8CE000;
+          --secondary: #00BFFF;
+          --secondary-ink: #33CCFF;
+          --text-primary: #FFFFFF;
+          --text-secondary: #BDBDBD;
+          --text-tertiary: #A3A3A3;
+          --text-success: #6EFA5F;
+          --text-error: #FF6B6B;
+          --border-default: #4A4A4A;
+          --border-subtle: #383838;
+          --border-success: #6EFA5F;
+          --border-error: #FF6B6B;
+          --glow-primary: rgba(118, 185, 0, 0.3);
+          --glow-secondary: rgba(0, 191, 255, 0.25);
+          --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+          --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.55);
+          --shadow-inset: inset 0 0 15px rgba(0, 0, 0, 0.5);
+          --header-bg: rgba(26, 26, 26, 0.9);
+          --focus-ring: #00BFFF;
+          --canvas-node: rgba(118, 185, 0, 0.72);
+          --canvas-pulse: rgba(0, 191, 255, 0.85);
+          --canvas-edge: rgba(255, 255, 255, 0.12);
+          color-scheme: dark;
+        }
+      }
+    }
+
+    @layer base {
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        overflow-x: hidden;
+        max-width: 100%;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        overflow-x: hidden;
+        max-width: 100%;
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+        font-family: var(--font-base);
+        font-size: 1rem;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      img, svg, canvas, pre, code {
+        max-width: 100%;
+      }
+
+      h1, h2, h3, p, ul, ol, dl, dd, figure {
+        margin: 0;
+      }
+
+      ul, ol {
+        padding: 0;
+        list-style: none;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button, input {
+        font: inherit;
+        color: inherit;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--focus-ring);
+        outline-offset: 2px;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+    }
+
+    @layer layout {
+      .container {
+        width: 100%;
+        max-width: 1200px;
+        margin-inline: auto;
+        padding-inline: 1.25rem;
+      }
+
+      @media (min-width: 768px) {
+        .container {
+          padding-inline: 2rem;
+        }
+      }
+
+      .section {
+        padding-block: clamp(3.5rem, 6vw, 5.5rem);
+        scroll-margin-top: 84px;
+      }
+
+      .section--alt {
+        background-color: var(--bg-muted);
+        border-top: 1px solid var(--border-subtle);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .section__header {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+        max-width: 640px;
+        margin-bottom: clamp(2rem, 4vw, 3rem);
+      }
+
+      .section__header--center {
+        align-items: center;
+        text-align: center;
+        margin-inline: auto;
+      }
+
+      .section__title {
+        font-family: var(--font-display);
+        font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+        font-weight: 700;
+        line-height: 1.12;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+      }
+
+      .section__sub {
+        font-size: 1.0625rem;
+        color: var(--text-secondary);
+        line-height: 1.55;
+        max-width: 58ch;
+      }
+
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--spacing-gap);
+        perspective: 1500px;
+      }
+
+      .pricing-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--spacing-gap);
+        align-items: stretch;
+        perspective: 1500px;
+      }
+
+      .bento-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        gap: var(--spacing-gap);
+      }
+
+      .steps-grid {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--spacing-gap);
+      }
+
+      .footer-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
+        gap: 2rem;
+      }
+
+      .features-grid > *,
+      .pricing-grid > *,
+      .bento-grid > *,
+      .steps-grid > *,
+      .footer-grid > *,
+      .hero__grid > * {
+        min-width: 0;
+      }
+
+      @media (max-width: 767px) {
+        .features-grid,
+        .pricing-grid,
+        .bento-grid,
+        .steps-grid,
+        .footer-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+    }
+
+    @layer components {
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        top: 0.75rem;
+        z-index: var(--z-toast);
+        padding: 0.75rem 1.25rem;
+        background-color: var(--primary);
+        color: var(--on-primary);
+        font-weight: 600;
+        border-radius: var(--radius-sm);
+      }
+
+      .skip-link:focus {
+        left: 1rem;
+      }
+
+      .material-symbols-outlined {
+        font-size: 20px;
+        line-height: 1;
+        vertical-align: middle;
+        user-select: none;
+      }
+
+      .eyebrow {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--accent-ink);
+        text-shadow: 0 0 8px var(--glow-primary);
+      }
+
+      .tabular {
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Header */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: var(--z-header);
+        width: 100%;
+        height: 68px;
+        border-radius: 0;
+        background-color: var(--header-bg);
+        border-bottom: 1px solid var(--border-subtle);
+        backdrop-filter: blur(12px);
+      }
+
+      .site-header.is-scrolled {
+        border-bottom-color: var(--border-default);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .header__inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        height: 100%;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 44px;
+        font-family: var(--font-display);
+        font-size: 1.125rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+      }
+
+      .brand__icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: var(--radius-sm);
+        background-color: var(--primary);
+        color: var(--on-primary);
+        font-size: 19px;
+      }
+
+      .nav-desktop {
+        display: none;
+        align-items: center;
+        gap: 0.25rem;
+      }
+
+      .nav-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 0.875rem;
+        border-radius: var(--radius-sm);
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .nav-link:active {
+        transform: scale(0.98);
+      }
+
+      .header__actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .header__cta {
+        display: none;
+      }
+
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0;
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-sm);
+        background-color: var(--bg-secondary);
+        color: var(--text-primary);
+        cursor: pointer;
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .icon-btn:active {
+        transform: scale(0.97);
+      }
+
+      .menu-btn {
+        display: inline-flex;
+      }
+
+      @media (min-width: 768px) {
+        .nav-desktop {
+          display: flex;
+        }
+        .header__cta {
+          display: inline-flex;
+        }
+        .menu-btn {
+          display: none;
+        }
+      }
+
+      .mobile-panel {
+        position: fixed;
+        inset: 68px 0 auto 0;
+        z-index: var(--z-dropdown);
+        background-color: var(--bg-elevated);
+        border-bottom: 1px solid var(--border-default);
+        box-shadow: var(--shadow-md);
+        padding: 1rem 1.25rem 1.5rem;
+      }
+
+      .mobile-panel__list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        margin-bottom: 1rem;
+      }
+
+      .mobile-panel__link {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 0.75rem;
+        border-radius: var(--radius-sm);
+        font-weight: 500;
+        color: var(--text-primary);
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0 1.25rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid transparent;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        line-height: 1;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+      }
+
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn[disabled] {
+        opacity: 0.5;
+        filter: grayscale(1);
+        cursor: not-allowed;
+        pointer-events: none;
+      }
+
+      .btn--primary {
+        background-color: var(--primary);
+        color: var(--on-primary);
+        box-shadow: 0 0 18px var(--glow-primary);
+      }
+
+      .btn--secondary {
+        background-color: var(--bg-secondary);
+        border-color: var(--border-default);
+        color: var(--text-primary);
+      }
+
+      .btn--ghost {
+        background-color: transparent;
+        border-color: var(--border-default);
+        color: var(--accent-ink);
+      }
+
+      .btn--full {
+        width: 100%;
+      }
+
+      .btn--loading {
+        pointer-events: none;
+        opacity: 0.85;
+      }
+
+      .btn__spinner {
+        width: 16px;
+        height: 16px;
+        border: 2px solid var(--on-primary);
+        border-top-color: transparent;
+        border-radius: 50%;
+        animation: spin 700ms linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Hero */
+      .hero {
+        position: relative;
+        overflow: hidden;
+        padding-block: clamp(2rem, 4.5vw, 3.5rem) clamp(2.5rem, 5vw, 4rem);
+        background-image:
+          radial-gradient(circle at 18% 22%, var(--glow-primary), transparent 48%),
+          radial-gradient(circle at 82% 70%, var(--glow-secondary), transparent 48%);
+      }
+
+      .hero__canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        opacity: 0.8;
+      }
+
+      .hero__grid {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+        align-items: center;
+        gap: clamp(1.5rem, 4vw, 3rem);
+      }
+
+      .hero__content {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.125rem;
+      }
+
+      .hero__title {
+        font-family: var(--font-display);
+        font-size: clamp(2.25rem, 4.2vw, 3.5rem);
+        font-weight: 700;
+        line-height: 1.06;
+        letter-spacing: -0.03em;
+        text-wrap: balance;
+      }
+
+      .hero__accent {
+        color: var(--accent-ink);
+        text-shadow: 0 0 12px var(--glow-primary);
+      }
+
+      .hero__sub {
+        font-size: 1.0625rem;
+        line-height: 1.55;
+        color: var(--text-secondary);
+        max-width: 52ch;
+      }
+
+      .hero__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        padding-top: 0.25rem;
+      }
+
+      .hero__stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem 2rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--border-subtle);
+        width: 100%;
+      }
+
+      .stat-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.125rem;
+      }
+
+      .stat-item__val {
+        font-family: var(--font-mono);
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .stat-item__lbl {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--text-tertiary);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      /* Hero Telemetry Visual */
+      .telemetry-panel {
+        background-color: var(--bg-elevated);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-md);
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .telemetry__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .telemetry__cluster {
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.25rem 0.625rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-default);
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .badge--accent {
+        background-color: color-mix(in srgb, var(--primary) 16%, transparent);
+        border-color: var(--accent-ink);
+        color: var(--accent-ink);
+      }
+
+      .telemetry__rows {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .telemetry__row {
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 0.75rem;
+        padding-block: 0.625rem;
+        border-bottom: 1px solid var(--border-subtle);
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+      }
+
+      .telemetry__row:last-child {
+        border-bottom: 0;
+      }
+
+      .telemetry__node {
+        color: var(--text-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .meter {
+        height: 6px;
+        border-radius: var(--radius-sm);
+        background-color: var(--bg-muted);
+        overflow: hidden;
+      }
+
+      .meter__fill {
+        height: 100%;
+        border-radius: var(--radius-sm);
+        background-color: var(--primary);
+      }
+
+      .meter__fill--94 { width: 94%; }
+      .meter__fill--91 { width: 91%; }
+      .meter__fill--96 { width: 96%; background-color: var(--secondary); }
+
+      .telemetry__val {
+        color: var(--accent-ink);
+        font-weight: 500;
+      }
+
+      .terminal-box {
+        background-color: var(--bg-muted);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-sm);
+        box-shadow: var(--shadow-inset);
+        padding: 0.875rem;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        line-height: 1.55;
+        color: var(--text-secondary);
+        overflow-x: auto;
+      }
+
+      .terminal-box__cmd {
+        color: var(--text-primary);
+      }
+
+      .terminal-box__ok {
+        color: var(--text-success);
+      }
+
+      @media (max-width: 960px) {
+        .hero__grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      /* Cards */
+      .card {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1.5rem;
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-sm);
+        transition: transform var(--transition-normal) var(--ease-out);
+      }
+
+      .card:focus-within {
+        border-color: var(--secondary);
+      }
+
+      .card__icon-chip {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: var(--radius-sm);
+        background-color: color-mix(in srgb, var(--primary) 14%, transparent);
+        border: 1px solid var(--border-default);
+        color: var(--accent-ink);
+      }
+
+      .card__title {
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        font-weight: 600;
+        line-height: 1.25;
+      }
+
+      .card__body {
+        color: var(--text-secondary);
+        font-size: 0.9375rem;
+      }
+
+      /* Steps Pipeline */
+      .steps-connector {
+        position: absolute;
+        top: 22px;
+        left: 16%;
+        right: 16%;
+        height: 2px;
+        background-color: var(--border-default);
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      .steps-connector__pulse {
+        width: 45%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, var(--primary), var(--secondary), transparent);
+        animation: data-flow 4s linear infinite;
+      }
+
+      @keyframes data-flow {
+        0% {
+          transform: translateX(-100%);
+        }
+        100% {
+          transform: translateX(320%);
+        }
+      }
+
+      .step-item {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.875rem;
+        padding: 1.5rem;
+        background-color: var(--bg-elevated);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+      }
+
+      .step-item__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+      }
+
+      .step-item__num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 32px;
+        padding-inline: 0.625rem;
+        border-radius: var(--radius-sm);
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--accent-ink);
+      }
+
+      @media (max-width: 767px) {
+        .steps-connector {
+          display: none;
+        }
+      }
+
+      /* Bento Testimonials */
+      .quote-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.5rem;
+        padding: 1.5rem;
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+      }
+
+      .quote-card--featured {
+        grid-row: span 2;
+        background-color: var(--bg-elevated);
+        border-color: var(--accent-ink);
+        box-shadow: 0 0 24px var(--glow-primary);
+      }
+
+      .quote-card--tinted {
+        background-color: var(--bg-muted);
+      }
+
+      .quote-card__text {
+        font-size: 1rem;
+        line-height: 1.6;
+        color: var(--text-primary);
+      }
+
+      .quote-card--featured .quote-card__text {
+        font-family: var(--font-display);
+        font-size: 1.375rem;
+        line-height: 1.4;
+      }
+
+      .quote-card__author {
+        display: flex;
+        align-items: center;
+        gap: 0.875rem;
+      }
+
+      .avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background-color: color-mix(in srgb, var(--primary) 18%, transparent);
+        border: 1px solid var(--accent-ink);
+        font-family: var(--font-mono);
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--accent-ink);
+      }
+
+      .author__name {
+        font-weight: 600;
+        font-size: 0.9375rem;
+      }
+
+      .author__role {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--text-tertiary);
+      }
+
+      @media (max-width: 767px) {
+        .quote-card--featured {
+          grid-row: auto;
+        }
+      }
+
+      /* Pricing & Segmented Control */
+      .billing-toggle-wrap {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 2rem;
+      }
+
+      .segmented {
+        display: inline-flex;
+        gap: 0.25rem;
+        padding: 4px;
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+      }
+
+      .segmented__btn {
+        min-height: 40px;
+        padding: 0 1rem;
+        border: 1px solid transparent;
+        border-radius: calc(var(--radius-md) - 4px);
+        background-color: transparent;
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .segmented__btn[aria-pressed="true"] {
+        background-color: var(--bg-elevated);
+        border-color: var(--border-default);
+        color: var(--text-primary);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .card--featured {
+        background-color: var(--bg-elevated);
+        border-color: var(--primary);
+        box-shadow: 0 0 28px var(--glow-primary);
+      }
+
+      :root[data-theme="dark"] .card--featured {
+        background-color: var(--bg-elevated);
+        border-color: var(--primary);
+      }
+
+      .pricing__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+
+      .pricing__price-row {
+        display: flex;
+        align-items: baseline;
+        gap: 0.375rem;
+      }
+
+      .pricing__price {
+        font-family: var(--font-mono);
+        font-size: 2.25rem;
+        font-weight: 600;
+        line-height: 1.1;
+      }
+
+      .pricing__cadence {
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        color: var(--text-tertiary);
+      }
+
+      .pricing__list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        margin-bottom: auto;
+        padding-top: 0.5rem;
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      .pricing__item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+      }
+
+      .pricing__check {
+        color: var(--accent-ink);
+        font-size: 18px;
+        flex-shrink: 0;
+      }
+
+      /* FAQ */
+      .faq-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        max-width: 780px;
+        margin-inline: auto;
+      }
+
+      .faq-item {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+      }
+
+      .faq-item__trigger {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 56px;
+        padding: 1rem 1.25rem;
+        font-family: var(--font-display);
+        font-size: 1.0625rem;
+        font-weight: 600;
+        cursor: pointer;
+        list-style: none;
+      }
+
+      .faq-item__trigger::-webkit-details-marker {
+        display: none;
+      }
+
+      .faq-item__icon {
+        flex-shrink: 0;
+        color: var(--accent-ink);
+        transition: transform var(--transition-normal) var(--ease-out);
+      }
+
+      .faq-item[open] .faq-item__icon {
+        transform: rotate(180deg);
+      }
+
+      .faq-item__answer {
+        padding: 0 1.25rem 1.25rem;
+        color: var(--text-secondary);
+        font-size: 0.9375rem;
+        line-height: 1.6;
+      }
+
+      /* Final CTA Band */
+      .cta-band {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-lg);
+        padding: clamp(2rem, 5vw, 3.5rem);
+        background-image:
+          radial-gradient(circle at 12% 20%, var(--glow-primary), transparent 45%),
+          radial-gradient(circle at 88% 80%, var(--glow-secondary), transparent 45%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 1.25rem;
+      }
+
+      .cta-form {
+        width: 100%;
+        max-width: 540px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+        text-align: left;
+      }
+
+      .cta-form__label {
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: var(--text-primary);
+      }
+
+      .cta-form__row {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        width: 100%;
+      }
+
+      .cta-form__input {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 44px;
+        padding: 0 0.875rem;
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-sm);
+        background-color: var(--bg-elevated);
+        color: var(--text-primary);
+        font-size: 1rem;
+      }
+
+      .cta-form__input[aria-invalid="true"] {
+        border-color: var(--border-error);
+      }
+
+      .cta-form__input.is-valid {
+        border-color: var(--border-success);
+      }
+
+      .input-feedback {
+        min-height: 1.25rem;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      .input-feedback--error {
+        color: var(--text-error);
+      }
+
+      .input-feedback--success {
+        color: var(--text-success);
+      }
+
+      @media (max-width: 639px) {
+        .cta-form__row {
+          flex-direction: column;
+        }
+        .cta-form__row .btn {
+          width: 100%;
+        }
+      }
+
+      /* Footer */
+      .site-footer {
+        border-top: 1px solid var(--border-subtle);
+        padding-block: 3rem 2rem;
+        background-color: var(--bg-primary);
+      }
+
+      .footer__brand-col {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .footer__blurb {
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+        max-width: 34ch;
+      }
+
+      .footer__col-title {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--text-primary);
+        margin-bottom: 0.75rem;
+      }
+
+      .footer__links {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .footer__link {
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+        min-height: 28px;
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .footer__bottom {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: 2.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border-subtle);
+        font-size: 0.875rem;
+        color: var(--text-tertiary);
+      }
+
+      .footer__tagline {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--accent-ink);
+      }
+
+      /* Hover gating for fine pointer devices */
+      @media (hover: hover) and (pointer: fine) {
+        .nav-link:hover,
+        .mobile-panel__link:hover {
+          background-color: var(--bg-secondary);
+          color: var(--text-primary);
+        }
+        .btn--primary:hover {
+          background-color: var(--primary-hover);
+          transform: translateY(-1px);
+        }
+        .btn--secondary:hover,
+        .btn--ghost:hover,
+        .icon-btn:hover {
+          border-color: var(--accent-ink);
+          transform: translateY(-1px);
+        }
+        .card:hover {
+          transform: perspective(1500px) rotateX(1.2deg) rotateY(-1.2deg) translateY(-2px);
+          border-color: var(--accent-ink);
+          box-shadow: var(--shadow-md);
+        }
+        .footer__link:hover {
+          color: var(--text-primary);
+        }
+      }
+
+      /* Scroll Reveal */
+      .reveal {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+        transition: opacity 280ms var(--ease-out), transform 280ms var(--ease-out);
+      }
+
+      .reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+
+      /* Accessibility media queries */
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .steps-connector__pulse,
+        .btn__spinner {
+          animation: none;
+        }
+        .reveal {
+          transform: none;
+          transition: opacity 200ms var(--ease-out);
+        }
+        .reveal.is-visible {
+          transform: none;
+        }
+        .card:hover,
+        .btn:hover,
+        .btn:active {
+          transform: none;
+        }
+      }
+
+      @media (prefers-reduced-transparency: reduce) {
+        .site-header {
+          backdrop-filter: none;
+          background-color: var(--bg-primary);
+        }
+      }
+    }
+  </style>
+<style id="pd-icon-fix">.material-symbols-outlined{font-family:'Material Symbols Outlined'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="header">
-  <div class="container nav">
-    <a class="brand" href="#top"><span class="material-symbols-outlined" aria-hidden="true">hub</span>NeuraCore</a>
-    <nav class="nav__menu" aria-label="Primary">
-      <a class="nav__link" href="#features">Features</a>
-      <a class="nav__link" href="#how">How It Works</a>
-      <a class="nav__link" href="#pricing">Pricing</a>
-      <a class="nav__link" href="#faq">FAQ</a>
-    </nav>
-    <a class="btn btn--primary" href="#cta">Get Access</a>
-  </div>
-</header>
-<main id="main">
-<section class="hero" aria-label="Introduction">
-  <canvas class="hero__bg" id="net" aria-hidden="true"></canvas>
-  <div class="container hero__inner">
-    <p class="eyebrow">Deep Learning Infrastructure // 2026</p>
-    <h1 class="hero__title">Train frontier models on <em>accelerated</em> silicon.</h1>
-    <p class="hero__sub">NeuraCore orchestrates elastic GPU clusters, autotuned pipelines and 60&nbsp;Hz telemetry — so your team ships production models in days, not quarters.</p>
-    <div class="hero__actions">
-      <a class="btn btn--primary" href="#pricing">Start Training<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
-      <a class="btn btn--secondary" href="#how">See the Pipeline</a>
-    </div>
-    <p class="terminal hero__stats"><span>120 PFLOPS</span><span>99.99% UPTIME</span><span>50M+ INFERENCES/DAY</span></p>
-  </div>
-</section>
-<section class="section" id="features">
-  <div class="container">
-    <div class="shead reveal"><p class="eyebrow">Capabilities</p><h2 class="shead__title">Built for the compute-hungry.</h2><p>Three primitives power every NeuraCore deployment, from a single fine-tune to thousand-GPU pretraining runs.</p></div>
-    <div class="grid grid--3 tilt">
-      <article class="card reveal"><span class="chip"><span class="material-symbols-outlined" aria-hidden="true">memory</span></span><h3>Elastic GPU Fabric</h3><p>Thousands of H-class accelerators in seconds, meshed over a 3.2&nbsp;Tb/s interconnect. Billed per second you actually burn.</p></article>
-      <article class="card reveal"><span class="chip"><span class="material-symbols-outlined" aria-hidden="true">bolt</span></span><h3>Zero-Regression Autotuning</h3><p>Kernel search, mixed precision and sharding strategies benchmarked on your workload — 47% faster training, no code changes.</p></article>
-      <article class="card reveal"><span class="chip"><span class="material-symbols-outlined" aria-hidden="true">analytics</span></span><h3>Live Telemetry</h3><p>Token-level loss, thermal maps and gradient norms streamed at 60&nbsp;Hz. Bugs surface in seconds, not in post-mortems.</p></article>
-    </div>
-  </div>
-</section>
-<section class="section" id="how">
-  <div class="container">
-    <div class="shead reveal"><p class="eyebrow">Pipeline</p><h2 class="shead__title">From data to deployment in three moves.</h2><p>One CLI, three verbs. NeuraCore handles sharding, scheduling and serving underneath.</p></div>
-    <div class="steps">
-      <span class="steps__line" aria-hidden="true"></span>
-      <div class="step reveal"><span class="step__badge">01</span><span class="material-symbols-outlined step__icon" aria-hidden="true">cloud_upload</span><h3>Connect your data</h3><p>Point NeuraCore at your buckets or streams — schemas are inferred, validated and sharded automatically.</p></div>
-      <div class="step reveal"><span class="step__badge">02</span><span class="material-symbols-outlined step__icon" aria-hidden="true">model_training</span><h3>Launch training</h3><p>Pick a recipe or bring your own. The scheduler shards work across the fabric and autotunes as it learns.</p></div>
-      <div class="step reveal"><span class="step__badge">03</span><span class="material-symbols-outlined step__icon" aria-hidden="true">rocket_launch</span><h3>Serve globally</h3><p>One command quantizes and deploys to 30 edge regions behind autoscaling inference endpoints.</p></div>
-    </div>
-  </div>
-</section>
-<section class="section" id="stories">
-  <div class="container">
-    <div class="shead reveal"><p class="eyebrow">Field Reports</p><h2 class="shead__title">Trusted where latency is money.</h2><p>Teams running production models on NeuraCore, in their own words.</p></div>
-    <div class="grid grid--3">
-      <figure class="card quote quote--hl reveal"><blockquote>“We cut GPT-scale pretraining from eleven weeks to nineteen days. The fabric never blinked once.”</blockquote><figcaption class="quote__meta"><span class="avatar" aria-hidden="true">MO</span><span><span class="quote__name">Maya Okafor</span><br><span class="quote__role">VP of AI Infrastructure · Helix Systems</span></span></figcaption></figure>
-      <figure class="card quote reveal"><blockquote>“Autotuning alone paid for the contract — our inference bill dropped 38% in the first month.”</blockquote><figcaption class="quote__meta"><span class="avatar" aria-hidden="true">DR</span><span><span class="quote__name">Daniel Reyes</span><br><span class="quote__role">ML Platform Lead · Orbital Labs</span></span></figcaption></figure>
-      <figure class="card quote reveal"><blockquote>“The telemetry is absurd. I watch gradient norms like a heartbeat monitor now.”</blockquote><figcaption class="quote__meta"><span class="avatar" aria-hidden="true">PN</span><span><span class="quote__name">Priya Nair</span><br><span class="quote__role">Research Scientist · Aether Institute</span></span></figcaption></figure>
-    </div>
-  </div>
-</section>
-<section class="section" id="pricing">
-  <div class="container">
-    <div class="shead reveal"><p class="eyebrow">Pricing</p><h2 class="shead__title">Pay for compute, not ceremony.</h2><p>Every plan includes the fabric CLI, live dashboards and encryption at rest. No seat taxes.</p></div>
-    <div class="grid grid--3 tilt">
-      <article class="card reveal"><h3>Solo</h3><p class="price">$49<small>/mo</small></p>
-        <ul class="flist"><li>80 GPU-hours included</li><li>Shared fabric, burstable</li><li>1 Hz telemetry</li><li>Community support</li></ul>
-        <a class="btn btn--secondary" href="#cta">Start Solo</a></article>
-      <article class="card card--featured reveal"><span class="badge">Most Popular</span><h3>Scale</h3><p class="price">$199<small>/mo</small></p>
-        <ul class="flist"><li>400 GPU-hours included</li><li>Zero-regression autotuning</li><li>60 Hz telemetry</li><li>Priority scheduling queue</li><li>SSO + audit logs</li></ul>
-        <a class="btn btn--primary" href="#cta">Go Scale</a></article>
-      <article class="card reveal"><h3>Enterprise</h3><p class="price">Custom</p>
-        <ul class="flist"><li>Dedicated clusters &amp; VPC peering</li><li>99.99% uptime SLA</li><li>Private model registry</li><li>24/7 named engineers</li></ul>
-        <a class="btn btn--secondary" href="#cta">Talk to Us</a></article>
-    </div>
-  </div>
-</section>
-<section class="section" id="faq">
-  <div class="container container--narrow">
-    <div class="shead reveal"><p class="eyebrow">FAQ</p><h2 class="shead__title">Questions, answered.</h2><p>Everything teams ask before their first training run.</p></div>
-    <div class="faq reveal">
-      <div class="faq__item is-open"><h3 class="faq__q"><button class="faq__btn" id="q1" aria-expanded="true" aria-controls="a1">What hardware runs underneath?<span class="material-symbols-outlined faq__icon" aria-hidden="true">expand_more</span></button></h3>
-        <div class="faq__a" id="a1" role="region" aria-labelledby="q1"><div><p>H-class and next-generation accelerators across 12 regions, meshed over a 3.2&nbsp;Tb/s interconnect. Capacity is reserved in seconds and billed per second — no queues, no ticket walls.</p></div></div></div>
-      <div class="faq__item"><h3 class="faq__q"><button class="faq__btn" id="q2" aria-expanded="false" aria-controls="a2">Do you support distributed training out of the box?<span class="material-symbols-outlined faq__icon" aria-hidden="true">expand_more</span></button></h3>
-        <div class="faq__a" id="a2" role="region" aria-labelledby="q2"><div><p>Yes. Data, tensor and pipeline parallelism are configured automatically from your model graph — PyTorch FSDP and JAX sharding just work, no cluster YAML required.</p></div></div></div>
-      <div class="faq__item"><h3 class="faq__q"><button class="faq__btn" id="q3" aria-expanded="false" aria-controls="a3">How is my data kept private?<span class="material-symbols-outlined faq__icon" aria-hidden="true">expand_more</span></button></h3>
-        <div class="faq__a" id="a3" role="region" aria-labelledby="q3"><div><p>Every artifact is encrypted at rest (AES-256) and in transit. Workloads run in single-tenant sandboxes, regions can be pinned for compliance, and your data is never used for training.</p></div></div></div>
-      <div class="faq__item"><h3 class="faq__q"><button class="faq__btn" id="q4" aria-expanded="false" aria-controls="a4">Can I bring my own model code and kernels?<span class="material-symbols-outlined faq__icon" aria-hidden="true">expand_more</span></button></h3>
-        <div class="faq__a" id="a4" role="region" aria-labelledby="q4"><div><p>Absolutely. Ship standard PyTorch or JAX containers, custom CUDA/Triton kernels and private base weights — the fabric treats your image as the source of truth.</p></div></div></div>
-      <div class="faq__item"><h3 class="faq__q"><button class="faq__btn" id="q5" aria-expanded="false" aria-controls="a5">What happens if I exceed my included hours?<span class="material-symbols-outlined faq__icon" aria-hidden="true">expand_more</span></button></h3>
-        <div class="faq__a" id="a5" role="region" aria-labelledby="q5"><div><p>Metered overage kicks in at $1.20 per GPU-hour with configurable budget alerts and hard caps, so a runaway run can never surprise your invoice.</p></div></div></div>
-    </div>
-  </div>
-</section>
-<section class="cta" id="cta">
-  <div class="container shead">
-    <p class="eyebrow">Final Boarding</p>
-    <h2>Ship your next model this quarter.</h2>
-    <p>Request access and get 100 free GPU-hours to benchmark the fabric on your own workload.</p>
-    <form class="field" id="cta-form" novalidate>
-      <label class="field__label" for="email">Work email</label>
-      <input type="email" id="email" name="email" placeholder="you@company.com" autocomplete="email" required>
-      <button class="btn btn--primary" type="submit"><span class="material-symbols-outlined" aria-hidden="true">bolt</span>Request Access</button>
-      <p class="field__msg" id="form-msg" aria-live="polite"></p>
-    </form>
-    <a class="btn btn--ghost" href="#stories">Read customer stories<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
-  </div>
-</section>
-</main>
-<footer class="footer">
-  <div class="container">
-    <div class="footer__grid">
-      <div class="footer__brand">
-        <a class="brand" href="#top"><span class="material-symbols-outlined" aria-hidden="true">hub</span>NeuraCore</a>
-        <p>Accelerated computing for the teams training the next decade of models.</p>
-        <p class="footer__tag">// ACCELERATE EVERYTHING</p>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="site-header">
+    <div class="container header__inner">
+      <a class="brand" href="#top">
+        <span class="material-symbols-outlined brand__icon" aria-hidden="true">hub</span>
+        <span>NeuraCore</span>
+      </a>
+
+      <nav class="nav-desktop" aria-label="Primary">
+        <a class="nav-link" href="#features">Features</a>
+        <a class="nav-link" href="#architecture">Architecture</a>
+        <a class="nav-link" href="#pricing">Pricing</a>
+        <a class="nav-link" href="#faq">FAQ</a>
+      </nav>
+
+      <div class="header__actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+          <span class="material-symbols-outlined" id="theme-icon" aria-hidden="true">dark_mode</span>
+        </button>
+        <a class="btn btn--primary header__cta" href="#cta">Deploy Cluster</a>
+        <button id="menu-toggle" class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav-panel" aria-label="Open navigation menu">
+          <span class="material-symbols-outlined" id="menu-icon" aria-hidden="true">menu</span>
+        </button>
       </div>
-      <nav class="footer__col" aria-label="Product"><p class="footer__head">Product</p><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#how">Pipeline</a><a href="#cta">Get Access</a></nav>
-      <nav class="footer__col" aria-label="Company"><p class="footer__head">Company</p><a href="#stories">Customers</a><a href="#faq">FAQ</a><a href="#">About</a><a href="#">Careers</a></nav>
-      <nav class="footer__col" aria-label="Resources"><p class="footer__head">Resources</p><a href="#">Docs</a><a href="#">API Reference</a><a href="#">Status</a><a href="#">Blog</a></nav>
     </div>
-    <div class="footer__legal">
-      <p>© 2026 NeuraCore, Inc. All rights reserved.</p>
-      <p><a href="#">Privacy</a> · <a href="#">Terms</a> · <a href="#">GitHub</a> · <a href="#">X</a></p>
+
+    <div id="mobile-nav-panel" class="mobile-panel" hidden>
+      <nav aria-label="Mobile navigation">
+        <ul class="mobile-panel__list">
+          <li><a class="mobile-panel__link" href="#features">Features</a></li>
+          <li><a class="mobile-panel__link" href="#architecture">Architecture</a></li>
+          <li><a class="mobile-panel__link" href="#pricing">Pricing</a></li>
+          <li><a class="mobile-panel__link" href="#faq">FAQ</a></li>
+        </ul>
+      </nav>
+      <a class="btn btn--primary btn--full mobile-panel__cta" href="#cta">Deploy Cluster</a>
     </div>
-  </div>
-</footer>
-<script>
-(function(){
-"use strict";
-var reduced=matchMedia("(prefers-reduced-motion: reduce)").matches,hd=document.querySelector(".header");
-function upd(){hd.classList.toggle("is-scrolled",scrollY>8)}
-addEventListener("scroll",upd,{passive:true});upd();
-var els=document.querySelectorAll(".reveal");
-if("IntersectionObserver"in window&&!reduced){var o=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){x.target.classList.add("is-visible");o.unobserve(x.target)}})},{threshold:.12});els.forEach(function(e){o.observe(e)})}
-else els.forEach(function(e){e.classList.add("is-visible")});
-document.querySelectorAll(".faq__btn").forEach(function(b){b.addEventListener("click",function(){var open=b.getAttribute("aria-expanded")==="true";document.querySelectorAll(".faq__btn").forEach(function(x){x.setAttribute("aria-expanded","false");x.closest(".faq__item").classList.remove("is-open")});if(!open){b.setAttribute("aria-expanded","true");b.closest(".faq__item").classList.add("is-open")}})});
-var f=document.getElementById("cta-form"),ip=document.getElementById("email"),msg=document.getElementById("form-msg"),btn=f.querySelector("button");
-function say(t,txt){f.classList.remove("field--error","field--ok");if(t)f.classList.add("field--"+t);msg.innerHTML=t?'<span class="material-symbols-outlined" aria-hidden="true">'+(t==="error"?"error":"check")+"</span> "+txt:""}
-function check(){var v=ip.value.trim();if(!v){say("error","Enter your work email to continue.");return!1}if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){say("error","That address doesn't look right — check the format.");return!1}say("ok","Address verified. Ready to launch.");return!0}
-ip.addEventListener("blur",function(){if(ip.value)check()});
-ip.addEventListener("input",function(){if(msg.innerHTML)msg.innerHTML="";f.classList.remove("field--error","field--ok")});
-f.addEventListener("submit",function(e){e.preventDefault();if(btn.disabled)return;if(!check())return;btn.disabled=!0;btn.classList.add("btn--loading");ip.disabled=!0;setTimeout(function(){btn.classList.remove("btn--loading");btn.classList.add("btn--ok");btn.innerHTML='<span class="material-symbols-outlined" aria-hidden="true">check</span>Access requested';say("ok","You're on the list — check your inbox for your cluster key.")},900)});
-var cv=document.getElementById("net"),hero=document.querySelector(".hero");
-if(cv){var gl=cv.getContext("webgl");
-if(!gl)hero.classList.add("hero--static");
-else{
-var dpr=Math.min(devicePixelRatio||1,2),nodes=[],edges=[],pulses=[],i,j,L=[5,7,7,5];
-for(i=0;i<L.length;i++)for(j=0;j<L[i];j++)nodes.push({x:.06+.88*i/(L.length-1),y:(j+.5)/L[i],ph:Math.random()*6.3,sp:.3+Math.random()*.5,l:i});
-for(i=0;i<nodes.length;i++)for(j=0;j<nodes.length;j++)if(nodes[j].l===nodes[i].l+1&&Math.random()<.45)edges.push([i,j]);
-for(i=0;i<16;i++)pulses.push({e:Math.random()*edges.length|0,t:Math.random(),v:.12+Math.random()*.3,b:Math.random()<.5});
-function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o}
-var pr=gl.createProgram();
-gl.attachShader(pr,sh(gl.VERTEX_SHADER,"attribute vec2 p;attribute float s;uniform vec2 u;void main(){vec2 c=p/u*2.0-1.0;gl_Position=vec4(c.x,-c.y,0.0,1.0);gl_PointSize=s;}"));
-gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,"precision mediump float;uniform vec4 c;void main(){vec2 d=gl_PointCoord-0.5;if(dot(d,d)>0.25)discard;gl_FragColor=c;}"));
-gl.linkProgram(pr);gl.useProgram(pr);
-var bp=gl.getAttribLocation(pr,"p"),bs=gl.getAttribLocation(pr,"s"),uc=gl.getUniformLocation(pr,"c"),uu=gl.getUniformLocation(pr,"u"),buf=gl.createBuffer();
-gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(bp);gl.vertexAttribPointer(bp,2,gl.FLOAT,!1,12,0);gl.enableVertexAttribArray(bs);gl.vertexAttribPointer(bs,1,gl.FLOAT,!1,12,8);
-gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
-function draw(m,d,r,g,b,a){if(!d.length)return;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.DYNAMIC_DRAW);gl.uniform4f(uc,r,g,b,a);gl.drawArrays(m,0,d.length/3)}
-var vis=!0,run=!document.hidden,last=0;
-function frame(t){var dt=last?Math.min(t-last,.05):.016;last=t;var s=t/1e3;
-var P=nodes.map(function(n){return[n.x,n.y+Math.sin(s*n.sp+n.ph)*.02]});
-gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform2f(uu,1,1);
-var l=[];edges.forEach(function(e){l.push(P[e[0]][0],P[e[0]][1],0,P[e[1]][0],P[e[1]][1],0)});draw(gl.LINES,l,.46,.72,0,.1);
-var pg=[],pc=[];P.forEach(function(p){pg.push(p[0],p[1],16*dpr);pc.push(p[0],p[1],4.5*dpr)});
-draw(gl.POINTS,pg,.46,.72,0,.1);draw(gl.POINTS,pc,.62,.88,.1,.95);
-var a=[],b=[];pulses.forEach(function(p){p.t+=p.v*dt;if(p.t>1){p.t=0;p.e=Math.random()*edges.length|0;p.b=Math.random()<.5}
-var e=edges[p.e],x=P[e[0]],y=P[e[1]];(p.b?b:a).push(x[0]+(y[0]-x[0])*p.t,x[1]+(y[1]-x[1])*p.t,6*dpr)});
-draw(gl.POINTS,a,.46,.72,0,.9);draw(gl.POINTS,b,.1,.75,1,.9)}
-function size(){dpr=Math.min(devicePixelRatio||1,2);cv.width=cv.clientWidth*dpr;cv.height=cv.clientHeight*dpr}
-addEventListener("resize",size);size();
-if("IntersectionObserver"in window)new IntersectionObserver(function(e){vis=e[0].isIntersecting},{threshold:0}).observe(hero);
-document.addEventListener("visibilitychange",function(){run=!document.hidden});
-if(reduced)frame(0);
-else requestAnimationFrame(function loop(t){if(run&&vis)frame(t);requestAnimationFrame(loop)});
-}}
-})();
-</script>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-heading">
+      <canvas id="neural-canvas" class="hero__canvas" aria-hidden="true"></canvas>
+      <div class="container hero__grid">
+        <div class="hero__content">
+          <p class="eyebrow">Distributed Inference Engine</p>
+          <h1 class="hero__title" id="hero-heading">Compile models to silicon at <span class="hero__accent">wire speed</span></h1>
+          <p class="hero__sub">NeuraCore schedules multi-node GPU clusters, quantizes weights automatically, and serves deterministic inference across global regions.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#cta">
+              <span>Launch Sandbox</span>
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+            </a>
+            <a class="btn btn--secondary" href="#features">View Benchmarks</a>
+          </div>
+          <dl class="hero__stats">
+            <div class="stat-item">
+              <dt class="stat-item__lbl">Peak Compute</dt>
+              <dd class="stat-item__val tabular">120 PFLOPS</dd>
+            </div>
+            <div class="stat-item">
+              <dt class="stat-item__lbl">Cluster Uptime</dt>
+              <dd class="stat-item__val tabular">99.99%</dd>
+            </div>
+            <div class="stat-item">
+              <dt class="stat-item__lbl">p99 Latency</dt>
+              <dd class="stat-item__val tabular">1.4 ms</dd>
+            </div>
+          </dl>
+        </div>
+
+        <aside class="telemetry-panel" aria-label="Cluster kernel telemetry">
+          <div class="telemetry__head">
+            <span class="telemetry__cluster tabular">cluster: us-west-h200-04</span>
+            <span class="badge badge--accent">Active</span>
+          </div>
+          <div class="telemetry__rows">
+            <div class="telemetry__row">
+              <span class="telemetry__node">Node 01, H200 SXM</span>
+              <div class="meter" aria-label="94 percent utilization"><div class="meter__fill meter__fill--94"></div></div>
+              <span class="telemetry__val tabular">1.3 ms</span>
+            </div>
+            <div class="telemetry__row">
+              <span class="telemetry__node">Node 02, H200 SXM</span>
+              <div class="meter" aria-label="91 percent utilization"><div class="meter__fill meter__fill--91"></div></div>
+              <span class="telemetry__val tabular">1.4 ms</span>
+            </div>
+            <div class="telemetry__row">
+              <span class="telemetry__node">Node 03, B200 NVL</span>
+              <div class="meter" aria-label="96 percent utilization"><div class="meter__fill meter__fill--96"></div></div>
+              <span class="telemetry__val tabular">1.1 ms</span>
+            </div>
+          </div>
+          <div class="terminal-box">
+            <div class="terminal-box__cmd">$ neuracore deploy llama-70b.safetensors -p fp8 -r us-west</div>
+            <div class="terminal-box__ok tabular">Compiled 84 fused kernels in 410 ms. Throughput: 14,200 tok/s.</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="features" aria-labelledby="features-heading">
+      <div class="container">
+        <div class="section__header section__header--center">
+          <h2 class="section__title" id="features-heading">Built for bare-metal tensor throughput</h2>
+          <p class="section__sub">Eliminate orchestration overhead and memory bottlenecks across every layer of your inference stack.</p>
+        </div>
+        <div class="features-grid">
+          <article class="card reveal">
+            <div class="card__icon-chip" aria-hidden="true">
+              <span class="material-symbols-outlined">memory</span>
+            </div>
+            <h3 class="card__title">Kernel Graph Fusion</h3>
+            <p class="card__body">Compiles PyTorch and JAX graphs into fused CUDA kernels, cutting global memory bandwidth overhead by 42%.</p>
+          </article>
+          <article class="card reveal">
+            <div class="card__icon-chip" aria-hidden="true">
+              <span class="material-symbols-outlined">bolt</span>
+            </div>
+            <h3 class="card__title">Zero-Copy Sharding</h3>
+            <p class="card__body">Streams tensor slices directly over NVLink and InfiniBand interconnects without intermediate host CPU copies.</p>
+          </article>
+          <article class="card reveal">
+            <div class="card__icon-chip" aria-hidden="true">
+              <span class="material-symbols-outlined">speed</span>
+            </div>
+            <h3 class="card__title">Deterministic Autoscaling</h3>
+            <p class="card__body">Pre-warms cold weights in 180 milliseconds using predictive request queues and pinned KV-cache pools.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--alt" id="architecture" aria-labelledby="architecture-heading">
+      <div class="container">
+        <div class="section__header">
+          <p class="eyebrow">Pipeline</p>
+          <h2 class="section__title" id="architecture-heading">From checkpoint to production cluster</h2>
+          <p class="section__sub">Ship calibrated models across multi-region accelerators with reproducible compilation and zero manual tuning.</p>
+        </div>
+        <div class="steps-grid">
+          <div class="steps-connector" aria-hidden="true">
+            <div class="steps-connector__pulse"></div>
+          </div>
+          <div class="step-item reveal">
+            <div class="step-item__top">
+              <span class="step-item__num tabular">01</span>
+              <span class="material-symbols-outlined" aria-hidden="true">terminal</span>
+            </div>
+            <h3 class="card__title">Push Model Artifact</h3>
+            <p class="card__body">Point the CLI at your Safetensors or ONNX weights along with your target p99 latency budget.</p>
+          </div>
+          <div class="step-item reveal">
+            <div class="step-item__top">
+              <span class="step-item__num tabular">02</span>
+              <span class="material-symbols-outlined" aria-hidden="true">analytics</span>
+            </div>
+            <h3 class="card__title">Auto-Profile Kernels</h3>
+            <p class="card__body">NeuraCore benchmarks FP8 and INT4 schedules across H200 and B200 topologies before rollout.</p>
+          </div>
+          <div class="step-item reveal">
+            <div class="step-item__top">
+              <span class="step-item__num tabular">03</span>
+              <span class="material-symbols-outlined" aria-hidden="true">hub</span>
+            </div>
+            <h3 class="card__title">Route Global Traffic</h3>
+            <p class="card__body">Endpoints cut over atomically with zero dropped tokens and live per-tenant GPU telemetry.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="testimonials" aria-labelledby="testimonials-heading">
+      <div class="container">
+        <div class="section__header">
+          <h2 class="section__title" id="testimonials-heading">Verified by infrastructure teams</h2>
+          <p class="section__sub">Production ML engineering teams run mission-critical reasoning and vision workloads on NeuraCore.</p>
+        </div>
+        <div class="bento-grid">
+          <blockquote class="quote-card quote-card--featured reveal">
+            <p class="quote-card__text">&ldquo;Moving our 70B reasoning pipeline to NeuraCore cut tail latency from 480 milliseconds to 112 milliseconds without rewriting a single CUDA kernel.&rdquo;</p>
+            <footer class="quote-card__author">
+              <span class="avatar" aria-hidden="true">ER</span>
+              <div>
+                <div class="author__name">Elena Rostova</div>
+                <div class="author__role">VP of Inference, Veridian Labs</div>
+              </div>
+            </footer>
+          </blockquote>
+          <blockquote class="quote-card quote-card--tinted reveal">
+            <p class="quote-card__text">&ldquo;Cold starts dropped under 200 milliseconds across twelve GPU regions, letting us scale down idle capacity overnight.&rdquo;</p>
+            <footer class="quote-card__author">
+              <span class="avatar" aria-hidden="true">DK</span>
+              <div>
+                <div class="author__name">David Kim</div>
+                <div class="author__role">Principal Architect, Northstar AI</div>
+              </div>
+            </footer>
+          </blockquote>
+          <blockquote class="quote-card reveal">
+            <p class="quote-card__text">&ldquo;Deterministic FP8 calibration caught precision drift before deployment and cut monthly GPU spend by thirty percent.&rdquo;</p>
+            <footer class="quote-card__author">
+              <span class="avatar" aria-hidden="true">MS</span>
+              <div>
+                <div class="author__name">Maya Srinivasan</div>
+                <div class="author__role">Staff ML Engineer, Kestrel Compute</div>
+              </div>
+            </footer>
+          </blockquote>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--alt" id="pricing" aria-labelledby="pricing-heading">
+      <div class="container">
+        <div class="section__header section__header--center">
+          <h2 class="section__title" id="pricing-heading">Predictable compute pricing</h2>
+          <p class="section__sub">Pay per active cluster hour or reserve dedicated NVLink fabrics with zero egress fees.</p>
+        </div>
+
+        <div class="billing-toggle-wrap">
+          <div class="segmented" role="group" aria-label="Billing interval">
+            <button type="button" class="segmented__btn" id="bill-monthly" data-billing="monthly" aria-pressed="true">Monthly</button>
+            <button type="button" class="segmented__btn" id="bill-annual" data-billing="annual" aria-pressed="false">Annual (Save 20%)</button>
+          </div>
+        </div>
+
+        <div class="pricing-grid">
+          <article class="card reveal">
+            <div class="pricing__head">
+              <h3 class="card__title">Sandbox</h3>
+              <span class="badge">Dev</span>
+            </div>
+            <div class="pricing__price-row">
+              <span class="pricing__price tabular" data-monthly="$0" data-annual="$0">$0</span>
+              <span class="pricing__cadence">/ month</span>
+            </div>
+            <p class="card__body">Evaluate kernel compilation and quantized inference on shared clusters.</p>
+            <ul class="pricing__list">
+              <li class="pricing__item"><span class="material-symbols-outlined pricing__check" aria-hidden="true">check</span><span>400 H200 compute hours included</span></li>
+              <li class="pricing__item"><span class="material-symbols-outlined pricing__check" aria-hidden="true">check</span><span>FP8 and INT4 auto-calibration</span></li>
+              <li class="pricing__item"><span class="material-symbols-outlined pricing__check" aria-hidden="true">check</span><span>CLI and REST telemetry stream</span></li>
+            </ul>
+            <a class="btn btn--secondary btn--full" href="#cta" data-plan="Sandbox">Start Free</a>
+          </article>
+
+          <article class="card card--featured reveal">
+            <div class="pricing__head">
+              <h3 class="card__title">Production</h3>
+              <span class="badge badge--accent">Most Popular</span>
+            </div>
+            <div class="pricing__price-row">
+              <span class="pricing__price tabular" data-monthly="$490" data-annual="$390">$490</span>
+              <span class="pricing__cadence">/ month</span>
+            </div>
+            <p class="card__body">Dedicated autoscaling endpoints with global routing and 99.99% uptime SLA.</p>
+            <ul class="pricing__list">
+              <li class="pricing__item"><span class="material-symbols-outlined pricing__check" aria-hidden="true">check</span><span>Multi-region NVLink scheduling</span></li>
+              <li class="pricing__item"><span class="material-symbols-outlined pricing__check" aria-hidden="true">check</span><span>180 ms deterministic cold starts</span></li>
+              <li class="pricing__item"><span class="material-symbols-outlined pricing__check" aria-hidden="true">check</span><span>OpenTelemetry metrics export</span></li>
+            </ul>
+            <a class="btn btn--primary btn--full" href="#cta" data-plan="Production">Deploy Production</a>
+          </article>
+
+          <article class="card reveal">
+            <div class="pricing__head">
+              <h3 class="card__title">Dedicated Fabric</h3>
+              <span class="badge">Enterprise</span>
+            </div>
+            <div class="pricing__price-row">
+              <span class="pricing__price tabular" data-monthly="$2,400" data-annual="$1,920">$2,400</span>
+              <span class="pricing__cadence">/ month</span>
+            </div>
+            <p class="card__body">Single-tenant B200 pods with private VPC peering and custom kernel SLAs.</p>
+            <ul class="pricing__list">
+              <li class="pricing__item"><span class="material-symbols-outlined pricing__check" aria-hidden="true">check</span><span>Isolated InfiniBand pod topology</span></li>
+              <li class="pricing__item"><span class="material-symbols-outlined pricing__check" aria-hidden="true">check</span><span>SOC 2 Type II and HIPAA BAA</span></li>
+              <li class="pricing__item"><span class="material-symbols-outlined pricing__check" aria-hidden="true">check</span><span>24/7 kernel engineering support</span></li>
+            </ul>
+            <a class="btn btn--ghost btn--full" href="#cta" data-plan="Dedicated Fabric">Contact Sales</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq" aria-labelledby="faq-heading">
+      <div class="container">
+        <div class="section__header section__header--center">
+          <p class="eyebrow">Questions</p>
+          <h2 class="section__title" id="faq-heading">Technical details and deployment</h2>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item" name="neuracore-faq" open>
+            <summary class="faq-item__trigger">
+              <span>Which model formats and frameworks are supported?</span>
+              <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="faq-item__answer">NeuraCore compiles Safetensors, PyTorch 2 export graphs, JAX StableHLO, and ONNX checkpoints directly into fused TensorRT and Triton kernels with zero manual C++ wrappers.</p>
+          </details>
+          <details class="faq-item" name="neuracore-faq">
+            <summary class="faq-item__trigger">
+              <span>How does FP8 calibration preserve output accuracy?</span>
+              <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="faq-item__answer">Before traffic shifts, our profiler runs layer-by-layer KL-divergence verification against your golden eval prompts and keeps sensitive attention blocks in BF16 automatically.</p>
+          </details>
+          <details class="faq-item" name="neuracore-faq">
+            <summary class="faq-item__trigger">
+              <span>Can we run NeuraCore inside our own cloud VPC?</span>
+              <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="faq-item__answer">Yes. Dedicated Fabric clusters deploy as a control-plane agent inside AWS, GCP, or bare-metal InfiniBand racks so model weights and customer prompts never leave your boundary.</p>
+          </details>
+          <details class="faq-item" name="neuracore-faq">
+            <summary class="faq-item__trigger">
+              <span>How quickly do cold replicas warm during traffic spikes?</span>
+              <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="faq-item__answer">Weights remain streamed across NVMe-oF peer caches, allowing new H200 replicas to attach tensor shards and begin token generation in 180 milliseconds.</p>
+          </details>
+          <details class="faq-item" name="neuracore-faq">
+            <summary class="faq-item__trigger">
+              <span>Are there egress fees for high-volume streaming responses?</span>
+              <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="faq-item__answer">No. All plans include unmetered token and embedding egress over our anycast edge network.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="cta" aria-labelledby="cta-heading">
+      <div class="container">
+        <div class="cta-band">
+          <h2 class="section__title" id="cta-heading">Provision your first GPU cluster</h2>
+          <p class="section__sub">Launch an isolated sandbox with 400 free H200 compute hours and full kernel profiling.</p>
+          <form id="cta-form" class="cta-form" novalidate>
+            <label class="cta-form__label" for="cta-email">Work email</label>
+            <div class="cta-form__row">
+              <input id="cta-email" class="cta-form__input" name="email" type="email" autocomplete="email" placeholder="alex@company.com" aria-describedby="cta-feedback" required>
+              <button id="cta-submit" class="btn btn--primary" type="submit">Request Access</button>
+            </div>
+            <p id="cta-feedback" class="input-feedback" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer__brand-col">
+          <a class="brand" href="#top">
+            <span class="material-symbols-outlined brand__icon" aria-hidden="true">hub</span>
+            <span>NeuraCore</span>
+          </a>
+          <p class="footer__blurb">High-throughput neural compilation and bare-metal GPU orchestration for production AI teams.</p>
+        </div>
+        <div>
+          <h2 class="footer__col-title">Product</h2>
+          <ul class="footer__links">
+            <li><a class="footer__link" href="#features">Kernel Fusion</a></li>
+            <li><a class="footer__link" href="#architecture">Pipeline</a></li>
+            <li><a class="footer__link" href="#pricing">Pricing</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer__col-title">Resources</h2>
+          <ul class="footer__links">
+            <li><a class="footer__link" href="#faq">Documentation</a></li>
+            <li><a class="footer__link" href="#top">Benchmarks</a></li>
+            <li><a class="footer__link" href="#cta">Cluster Status</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer__col-title">Company</h2>
+          <ul class="footer__links">
+            <li><a class="footer__link" href="#testimonials">Customers</a></li>
+            <li><a class="footer__link" href="#cta">Security &amp; SOC 2</a></li>
+            <li><a class="footer__link" href="#cta">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <span>&copy; 2026 NeuraCore Systems Inc. All rights reserved.</span>
+        <span class="footer__tagline">NEURACORE COMPUTE FABRIC · 99.99% SLA</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var toggle = document.getElementById('theme-toggle');
+      var icon = document.getElementById('theme-icon');
+      if (!toggle || !icon) return;
+
+      function syncThemeUI(theme) {
+        var isDark = theme === 'dark';
+        toggle.setAttribute('aria-pressed', String(isDark));
+        toggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+      }
+
+      syncThemeUI(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+
+      toggle.addEventListener('click', function () {
+        var current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+        var next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        try {
+          localStorage.setItem('theme', next);
+        } catch (err) {
+          /* ignore storage errors */
+        }
+        syncThemeUI(next);
+        window.dispatchEvent(new CustomEvent('neuracore:theme', { detail: next }));
+      });
+    })();
+
+    (function () {
+      var header = document.getElementById('site-header');
+      var menuBtn = document.getElementById('menu-toggle');
+      var menuIcon = document.getElementById('menu-icon');
+      var panel = document.getElementById('mobile-nav-panel');
+      if (!menuBtn || !menuIcon || !panel) return;
+
+      function setOpen(open) {
+        menuBtn.setAttribute('aria-expanded', String(open));
+        menuBtn.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+        menuIcon.textContent = open ? 'close' : 'menu';
+        panel.hidden = !open;
+      }
+
+      menuBtn.addEventListener('click', function () {
+        var expanded = menuBtn.getAttribute('aria-expanded') === 'true';
+        setOpen(!expanded);
+      });
+
+      panel.addEventListener('click', function (ev) {
+        if (ev.target.closest('a')) {
+          setOpen(false);
+        }
+      });
+
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && !panel.hidden) {
+          setOpen(false);
+          menuBtn.focus();
+        }
+      });
+
+      document.addEventListener('click', function (ev) {
+        if (!panel.hidden && !panel.contains(ev.target) && !menuBtn.contains(ev.target)) {
+          setOpen(false);
+        }
+      });
+
+      if (header && 'IntersectionObserver' in window) {
+        var sentinel = document.getElementById('top');
+        if (sentinel) {
+          var hdrObs = new IntersectionObserver(function (entries) {
+            header.classList.toggle('is-scrolled', !entries[0].isIntersecting);
+          }, { threshold: 0.95 });
+          hdrObs.observe(sentinel);
+        }
+      }
+    })();
+
+    (function () {
+      var btns = document.querySelectorAll('.segmented__btn');
+      var prices = document.querySelectorAll('.pricing__price');
+      if (!btns.length || !prices.length) return;
+
+      btns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var mode = btn.dataset.billing;
+          btns.forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          prices.forEach(function (el) {
+            el.textContent = mode === 'annual' ? el.dataset.annual : el.dataset.monthly;
+          });
+        });
+      });
+    })();
+
+    (function () {
+      var reveals = document.querySelectorAll('.reveal');
+      if (!reveals.length) return;
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced || !('IntersectionObserver' in window)) {
+        reveals.forEach(function (el) { el.classList.add('is-visible'); });
+        return;
+      }
+
+      var obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+
+      reveals.forEach(function (el, idx) {
+        el.style.transitionDelay = Math.min((idx % 3) * 60, 180) + 'ms';
+        obs.observe(el);
+      });
+    })();
+
+    (function () {
+      var form = document.getElementById('cta-form');
+      var input = document.getElementById('cta-email');
+      var submitBtn = document.getElementById('cta-submit');
+      var feedback = document.getElementById('cta-feedback');
+      if (!form || !input || !submitBtn || !feedback) return;
+
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var email = input.value.trim();
+        var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+        if (!valid) {
+          input.setAttribute('aria-invalid', 'true');
+          input.classList.remove('is-valid');
+          feedback.className = 'input-feedback input-feedback--error';
+          feedback.textContent = 'Enter a valid work email address to provision a cluster.';
+          input.focus();
+          return;
+        }
+
+        input.removeAttribute('aria-invalid');
+        input.classList.add('is-valid');
+        submitBtn.classList.add('btn--loading');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="btn__spinner" aria-hidden="true"></span><span>Provisioning</span>';
+        feedback.className = 'input-feedback';
+        feedback.textContent = 'Allocating sandbox credentials...';
+
+        window.setTimeout(function () {
+          submitBtn.classList.remove('btn--loading');
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Request Access';
+          feedback.className = 'input-feedback input-feedback--success';
+          feedback.textContent = 'Sandbox token sent to ' + email + '. Check your inbox to connect.';
+        }, 450);
+      });
+    })();
+
+    (function () {
+      var canvas = document.getElementById('neural-canvas');
+      var hero = document.getElementById('top');
+      if (!canvas || !hero) return;
+
+      var ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var nodes = [];
+      var active = true;
+      var rafId = 0;
+      var colors = { node: '', pulse: '', edge: '' };
+
+      function readTokens() {
+        var styles = getComputedStyle(document.documentElement);
+        colors.node = styles.getPropertyValue('--canvas-node').trim() || 'currentColor';
+        colors.pulse = styles.getPropertyValue('--canvas-pulse').trim() || 'currentColor';
+        colors.edge = styles.getPropertyValue('--canvas-edge').trim() || 'currentColor';
+      }
+
+      function resize() {
+        var rect = hero.getBoundingClientRect();
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        nodes = [];
+        var count = rect.width < 768 ? 16 : 28;
+        for (var i = 0; i < count; i++) {
+          nodes.push({
+            x: ((i * 137.5) % 100) * 0.01 * rect.width,
+            y: ((i * 73.1 + 19) % 100) * 0.01 * rect.height,
+            vx: ((i % 2 === 0 ? 1 : -1) * (0.14 + (i % 4) * 0.05)),
+            vy: ((i % 3 === 0 ? 1 : -1) * (0.12 + (i % 3) * 0.04)),
+            r: i % 4 === 0 ? 3 : 2,
+            accent: i % 3 === 0
+          });
+        }
+      }
+
+      function drawFrame() {
+        var w = canvas.clientWidth;
+        var h = canvas.clientHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        for (var i = 0; i < nodes.length; i++) {
+          var a = nodes[i];
+          if (!reduced) {
+            a.x += a.vx;
+            a.y += a.vy;
+            if (a.x < 0 || a.x > w) a.vx *= -1;
+            if (a.y < 0 || a.y > h) a.vy *= -1;
+          }
+
+          for (var j = i + 1; j < nodes.length; j++) {
+            var b = nodes[j];
+            var dx = a.x - b.x;
+            var dy = a.y - b.y;
+            var distSq = dx * dx + dy * dy;
+            if (distSq < 26000) {
+              ctx.strokeStyle = colors.edge;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
+            }
+          }
+        }
+
+        for (var k = 0; k < nodes.length; k++) {
+          var n = nodes[k];
+          ctx.fillStyle = n.accent ? colors.pulse : colors.node;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function loop() {
+        if (!active || document.hidden || reduced) return;
+        drawFrame();
+        rafId = window.requestAnimationFrame(loop);
+      }
+
+      readTokens();
+      resize();
+      drawFrame();
+
+      if (!reduced) {
+        rafId = window.requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('resize', function () {
+        resize();
+        drawFrame();
+      });
+
+      window.addEventListener('neuracore:theme', function () {
+        window.requestAnimationFrame(function () {
+          readTokens();
+          drawFrame();
+        });
+      });
+
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && active && !reduced) {
+          window.cancelAnimationFrame(rafId);
+          rafId = window.requestAnimationFrame(loop);
+        }
+      });
+
+      if ('IntersectionObserver' in window) {
+        var heroObs = new IntersectionObserver(function (entries) {
+          active = entries[0].isIntersecting;
+          if (active && !reduced && !document.hidden) {
+            window.cancelAnimationFrame(rafId);
+            rafId = window.requestAnimationFrame(loop);
+          }
+        }, { threshold: 0.05 });
+        heroObs.observe(hero);
+      }
+    })();
+  </script>
 </body>
 </html>

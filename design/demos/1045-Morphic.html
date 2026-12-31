@@ -3,334 +3,1795 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nimbus Story Studio</title>
+<title>Cineloom | AI Cinema Studio</title>
+<meta name="description" content="Direct AI cinema frame by frame with locked character continuity, optical lens control, and a non-destructive timeline.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=swap">
 <script>
-(function(){var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;})();
+(() => {
+  try {
+    const saved = localStorage.getItem("theme");
+    const preferred = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = (saved === "dark" || saved === "light") ? saved : preferred;
+  } catch (err) {
+    document.documentElement.dataset.theme = "dark";
+  }
+})();
 </script>
 <style>
-:root{
-  --color-pure-black:#000000;
-  --color-surface-one:#212121;
-  --color-surface-two:#292929;
-  --color-surface-three:#333333;
-  --color-paper-white:#ffffff;
-  --color-fog:#e5e7eb;
-  --color-mist:#f5f5f5;
-  --color-mid-gray:#999999;
-  --color-steel:#737373;
-  --color-graphite:#666666;
-  --color-slate:#525252;
-  --color-charcoal:#404040;
-  --color-electric-blue:#0075ff;
-  --primary:var(--color-electric-blue);
-  --secondary:var(--color-surface-two);
-  --bg-primary:var(--color-pure-black);
-  --bg-secondary:var(--color-surface-one);
-  --text-primary:var(--color-paper-white);
-  --text-secondary:var(--color-mid-gray);
-  --text-success:#22c55e;
-  --text-error:#ef4444;
-  --border-default:var(--color-fog);
-  --border-error:var(--text-error);
-  --border-success:var(--text-success);
-  --radius-sm:7px;
-  --radius-md:10px;
-  --radius-lg:16px;
-  --radius-xl:24px;
-  --radius-pill:100px;
-  --shadow-image:rgba(0,0,0,0.1) 0px 20px 25px -5px, rgba(0,0,0,0.1) 0px 8px 10px -6px;
-  --spacing-gap:8px;
-  --transition-fast:150ms ease;
-  --transition-normal:250ms ease;
-  --ease-standard:cubic-bezier(0.4,0,0.2,1);
-  --z-dropdown:100;
-  --z-modal:200;
-  --z-toast:300;
-  --font-base:'Inter',system-ui,sans-serif;
+@layer tokens, base, layout, components, utilities;
+
+@layer tokens {
+  :root {
+    color-scheme: light;
+    /* Exception: darkened #0075ff to #006ae6 so #ffffff label text meets WCAG AA >= 4.5:1 contrast */
+    --primary: #006ae6;
+    --on-primary: #ffffff;
+    --secondary: #e8eaee;
+    --on-secondary: #141416;
+    --bg-primary: #fefefe;
+    --bg-secondary: #f3f4f6;
+    --bg-elevated: #e8eaee;
+    --bg-floating: #dcdfe6;
+    --bg-header-glass: rgba(254, 254, 254, 0.86);
+    --text-primary: #141416;
+    --text-secondary: #52525b;
+    --text-success: #16a34a;
+    --text-error: #dc2626;
+    --border-default: rgba(20, 20, 22, 0.14);
+    --border-strong: rgba(20, 20, 22, 0.24);
+    --border-success: #16a34a;
+    --border-error: #dc2626;
+    --ring-focus: rgba(0, 106, 230, 0.45);
+    --surface-tint: rgba(0, 106, 230, 0.08);
+    --radius-sm: 7px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --radius-pill: 100px;
+    --shadow-sm: 0 1px 2px rgba(20, 20, 22, 0.06);
+    --shadow-md: 0 8px 20px -6px rgba(20, 20, 22, 0.12);
+    --shadow-image: rgba(0, 0, 0, 0.1) 0 20px 25px -5px, rgba(0, 0, 0, 0.1) 0 8px 10px -6px;
+    --spacing-gap: 8px;
+    --transition-fast: 150ms;
+    --transition-normal: 250ms;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+    --z-header: 50;
+    --z-dropdown: 100;
+    --z-modal: 200;
+    --z-toast: 300;
+    --font-base: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --primary: #006ae6;
+    --on-primary: #ffffff;
+    --secondary: #292929;
+    --on-secondary: #ffffff;
+    --bg-primary: #000000;
+    --bg-secondary: #212121;
+    --bg-elevated: #292929;
+    --bg-floating: #333333;
+    --bg-header-glass: rgba(0, 0, 0, 0.84);
+    --text-primary: #ffffff;
+    --text-secondary: #999999;
+    --text-success: #22c55e;
+    --text-error: #ef4444;
+    --border-default: rgba(229, 231, 235, 0.15);
+    --border-strong: rgba(229, 231, 235, 0.24);
+    --border-success: #22c55e;
+    --border-error: #ef4444;
+    --ring-focus: rgba(0, 117, 255, 0.65);
+    --surface-tint: rgba(0, 117, 255, 0.16);
+    --shadow-sm: 0 0 0 transparent;
+    --shadow-md: 0 0 0 transparent;
+    --shadow-image: rgba(0, 0, 0, 0.1) 0 20px 25px -5px, rgba(0, 0, 0, 0.1) 0 8px 10px -6px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --primary: #006ae6;
+      --on-primary: #ffffff;
+      --secondary: #292929;
+      --on-secondary: #ffffff;
+      --bg-primary: #000000;
+      --bg-secondary: #212121;
+      --bg-elevated: #292929;
+      --bg-floating: #333333;
+      --bg-header-glass: rgba(0, 0, 0, 0.84);
+      --text-primary: #ffffff;
+      --text-secondary: #999999;
+      --text-success: #22c55e;
+      --text-error: #ef4444;
+      --border-default: rgba(229, 231, 235, 0.15);
+      --border-strong: rgba(229, 231, 235, 0.24);
+      --border-success: #22c55e;
+      --border-error: #ef4444;
+      --ring-focus: rgba(0, 117, 255, 0.65);
+      --surface-tint: rgba(0, 117, 255, 0.16);
+      --shadow-sm: 0 0 0 transparent;
+      --shadow-md: 0 0 0 transparent;
+    }
+  }
 }
-:root[data-theme="light"]{
-  --bg-primary:#fefefe;
-  --bg-secondary:#f5f5f5;
-  --text-primary:#000000;
-  --text-secondary:#525252;
-  --secondary:#e5e7eb;
-  --border-default:#404040;
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-base);
+    font-feature-settings: "cv11", "ss01";
+    font-size: 1rem;
+    line-height: 1.55;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    max-width: 100%;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  img, svg, pre, code, video {
+    max-width: 100%;
+    display: block;
+  }
+
+  h1, h2, h3, h4, p, ul, ol, figure, blockquote {
+    margin: 0;
+  }
+
+  ul, ol {
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring-focus);
+    outline-offset: 2px;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: var(--z-toast);
+    padding: 0.625rem 1rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--primary);
+    color: var(--on-primary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .skip-link:focus {
+    top: 0.75rem;
+  }
+
+  .material-symbols-rounded {
+    font-family: 'Material Symbols Rounded';
+    font-weight: normal;
+    font-style: normal;
+    font-size: 20px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
 }
-*{box-sizing:border-box;margin:0;padding:0;}
-html{scroll-behavior:smooth;}
-body{font-family:var(--font-base);background:var(--bg-primary);color:var(--text-secondary);line-height:1.6;font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased;}
-a{color:inherit;text-decoration:none;}
-img{max-width:100%;display:block;}
-.container{max-width:1280px;margin:0 auto;padding:0 2rem;}
-.section{padding:96px 0;}
-@media(max-width:768px){.container{padding:0 1.25rem;}.section{padding:64px 0;}}
-.nav{position:sticky;top:0;z-index:var(--z-dropdown);height:64px;display:flex;align-items:center;background:transparent;}
-.nav__inner{display:flex;align-items:center;justify-content:space-between;width:100%;}
-.nav__logo{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:700;color:var(--text-primary);}
-.nav__links{display:flex;align-items:center;gap:32px;}
-.nav__link{font-size:14px;font-weight:500;color:var(--text-primary);}
-.nav__actions{display:flex;align-items:center;gap:12px;}
-.nav__toggle{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:none;background:transparent;color:var(--text-primary);cursor:pointer;border-radius:var(--radius-sm);}
-.btn{display:flex;align-items:center;justify-content:center;gap:0.5rem;min-height:44px;padding:8px 16px;border-radius:var(--radius-sm);font-size:14px;font-weight:500;border:none;cursor:pointer;transition:var(--transition-normal);}
-.btn--primary{background:var(--color-electric-blue);color:#ffffff;}
-.btn--secondary{background:var(--color-surface-two);color:#ffffff;}
-.btn--outline{background:transparent;border:1px solid rgba(229,231,235,0.2);color:#ffffff;}
-:root[data-theme="light"] .btn--secondary{background:#e5e7eb;color:#000000;}
-:root[data-theme="light"] .btn--outline{border-color:rgba(64,64,64,0.2);color:#000000;}
-.btn:hover{filter:brightness(1.1);}
-.btn:active{transform:scale(0.97);}
-.btn:focus-visible{outline:2px solid var(--color-electric-blue);outline-offset:2px;}
-.btn:disabled{opacity:0.5;filter:grayscale(1);cursor:not-allowed;}
-.hero{padding:96px 0;}
-.hero__grid{display:flex;align-items:center;gap:48px;}
-.hero__left{flex:1;}
-.hero__right{flex:1;}
-.announcement{display:flex;align-items:center;gap:8px;margin-bottom:24px;}
-.badge-new{background:var(--color-electric-blue);color:#ffffff;font-size:12px;font-weight:500;padding:4px 8px;border-radius:var(--radius-sm);}
-.announcement__text{font-size:12px;font-weight:400;color:var(--color-mid-gray);}
-.hero__headline{font-size:52px;font-weight:700;letter-spacing:-3.2px;line-height:1.15;color:#ffffff;margin:0;}
-.hero__headline--gray{color:#999999;}
-.hero__sub{font-size:16px;color:var(--color-mid-gray);max-width:65ch;margin:24px 0;}
-.hero__ctas{display:flex;gap:12px;flex-wrap:wrap;}
-.section-header{margin-bottom:48px;}
-.section-header__title{font-size:40px;font-weight:700;letter-spacing:-1.92px;line-height:1.15;color:#ffffff;margin:0;}
-.section-header__title--gray{color:#999999;}
-:root[data-theme="light"] .hero__headline,:root[data-theme="light"] .section-header__title{color:#000000;}
-:root[data-theme="light"] .hero__headline--gray,:root[data-theme="light"] .section-header__title--gray{color:#525252;}
-.features__grid{display:flex;gap:16px;flex-wrap:wrap;}
-.feature-card{flex:1;min-width:280px;background:var(--color-surface-one);border:1px solid rgba(229,231,235,0.15);border-radius:var(--radius-md);padding:12px;}
-.feature-card__img{width:100%;height:180px;object-fit:cover;border-radius:var(--radius-md);margin-bottom:12px;}
-.feature-card__title{font-size:14px;font-weight:600;color:#ffffff;margin-bottom:4px;}
-.feature-card__desc{font-size:12px;color:#999999;}
-:root[data-theme="light"] .feature-card{background:#f5f5f5;border-color:rgba(64,64,64,0.15);}
-:root[data-theme="light"] .feature-card__title{color:#000000;}
-.steps{display:flex;gap:24px;flex-wrap:wrap;}
-.step{flex:1;min-width:240px;}
-.step__num{width:40px;height:40px;border-radius:var(--radius-pill);background:var(--color-surface-two);color:#ffffff;display:flex;align-items:center;justify-content:center;font-weight:700;margin-bottom:12px;}
-.step__title{font-size:16px;font-weight:600;color:#ffffff;margin-bottom:4px;}
-.step__desc{font-size:14px;color:#999999;}
-:root[data-theme="light"] .step__num{background:#e5e7eb;color:#000000;}
-:root[data-theme="light"] .step__title{color:#000000;}
-.testimonial{display:flex;align-items:center;gap:16px;background:var(--color-surface-one);border:1px solid rgba(229,231,235,0.15);border-radius:var(--radius-md);padding:16px;}
-.testimonial__avatars{display:flex;}
-.testimonial__avatar{width:20px;height:20px;border-radius:50%;border:2px solid #000000;margin-left:-6px;overflow:hidden;}
-.testimonial__avatar:first-child{margin-left:0;}
-.testimonial__text{font-size:12px;color:#999999;}
-:root[data-theme="light"] .testimonial{background:#f5f5f5;}
-.pricing{display:flex;gap:16px;flex-wrap:wrap;}
-.pricing__card{flex:1;min-width:260px;background:var(--color-surface-one);border:1px solid rgba(229,231,235,0.15);border-radius:var(--radius-md);padding:24px;display:flex;flex-direction:column;gap:12px;}
-.pricing__card--featured{border-color:var(--color-electric-blue);}
-.pricing__name{font-size:16px;font-weight:600;color:#ffffff;}
-.pricing__price{font-size:32px;font-weight:700;color:#ffffff;}
-.pricing__features{list-style:none;display:flex;flex-direction:column;gap:8px;font-size:14px;color:#999999;}
-.pricing__features li::before{content:"✓ ";color:var(--color-electric-blue);}
-:root[data-theme="light"] .pricing__card{background:#f5f5f5;}
-:root[data-theme="light"] .pricing__name,:root[data-theme="light"] .pricing__price{color:#000000;}
-.faq{display:flex;flex-direction:column;gap:8px;}
-.faq__item{background:var(--color-surface-one);border:1px solid rgba(229,231,235,0.15);border-radius:var(--radius-md);padding:16px;}
-.faq__item summary{cursor:pointer;font-weight:600;color:#ffffff;list-style:none;}
-.faq__item p{margin-top:8px;color:#999999;font-size:14px;}
-:root[data-theme="light"] .faq__item{background:#f5f5f5;}
-:root[data-theme="light"] .faq__item summary{color:#000000;}
-.cta-band{text-align:center;padding:96px 0;}
-.cta-band__title{font-size:40px;font-weight:700;letter-spacing:-1.92px;color:#ffffff;margin-bottom:24px;}
-:root[data-theme="light"] .cta-band__title{color:#000000;}
-.footer{padding:48px 0;border-top:1px solid rgba(229,231,235,0.15);}
-.footer__inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;}
-.footer__copy{font-size:12px;color:#999999;}
-@media(max-width:768px){.hero__grid{flex-direction:column;}.nav__links{display:none;}}
-.material-symbols-rounded{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
+
+@layer layout {
+  .container {
+    width: 100%;
+    max-width: 1280px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+    min-width: 0;
+  }
+
+  .section {
+    padding-block: clamp(3.5rem, 6vw, 6rem);
+    scroll-margin-top: 72px;
+    min-width: 0;
+  }
+
+  .section--compact {
+    padding-block: clamp(2.5rem, 4.5vw, 4.5rem);
+  }
+
+  .section__head {
+    max-width: 44rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .section__head--center {
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .two-tone {
+    font-size: clamp(1.875rem, 3.6vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.048em;
+    text-wrap: balance;
+  }
+
+  .two-tone__lead {
+    display: block;
+    color: var(--text-primary);
+  }
+
+  .two-tone__sub {
+    display: block;
+    color: var(--text-secondary);
+  }
+
+  .section__copy {
+    margin-top: 0.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    max-width: 58ch;
+  }
+
+  @media (min-width: 768px) {
+    .container {
+      padding-inline: 2rem;
+    }
+  }
+}
+
+@layer components {
+  /* Header: sticky full-width bar, square corners, single desktop row */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    width: 100%;
+    border-radius: 0;
+    background-color: var(--bg-header-glass);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 64px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+    flex-shrink: 0;
+  }
+
+  .brand__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    background-color: var(--primary);
+    color: var(--on-primary);
+  }
+
+  .nav-desktop {
+    display: none;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 0.75rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    white-space: nowrap;
+    transition: opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .header-cta {
+    display: none;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-default);
+    background-color: transparent;
+    color: var(--text-primary);
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .icon-btn:active {
+    transform: scale(0.97);
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+
+  .mobile-nav {
+    border-top: 1px solid var(--border-default);
+    background-color: var(--bg-primary);
+    padding: 1rem 1.25rem 1.5rem;
+  }
+
+  .mobile-nav__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .mobile-nav__link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .mobile-nav__cta {
+    margin-top: 0.75rem;
+    width: 100%;
+  }
+
+  @media (min-width: 768px) {
+    .nav-desktop {
+      display: flex;
+    }
+
+    .header-cta {
+      display: inline-flex;
+    }
+
+    .menu-toggle {
+      display: none !important;
+    }
+
+    .mobile-nav {
+      display: none !important;
+    }
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    border: 1px solid transparent;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn--primary {
+    background-color: var(--primary);
+    color: var(--on-primary);
+  }
+
+  .btn--secondary {
+    background-color: var(--secondary);
+    color: var(--on-secondary);
+  }
+
+  .btn--outline {
+    background-color: transparent;
+    border-color: var(--border-default);
+    color: var(--text-primary);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nav-link:hover,
+    .btn:hover,
+    .icon-btn:hover {
+      opacity: 0.86;
+    }
+  }
+
+  /* Hero */
+  .hero {
+    padding-block: 2.25rem 2.5rem;
+    min-width: 0;
+  }
+
+  .hero__grid {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 1.5rem;
+    align-items: end;
+    margin-bottom: 2rem;
+  }
+
+  .hero__lead {
+    min-width: 0;
+  }
+
+  .hero__announce-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.875rem;
+    max-width: 100%;
+  }
+
+  .badge-new {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--primary);
+    color: var(--on-primary);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .hero__announce {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--text-secondary);
+  }
+
+  .hero__title {
+    font-size: clamp(2.125rem, 4.4vw, 3.25rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.062em;
+  }
+
+  .hero__title span {
+    display: block;
+    margin: 0;
+  }
+
+  .hero__title-primary {
+    color: var(--text-primary);
+  }
+
+  .hero__title-secondary {
+    color: var(--text-secondary);
+  }
+
+  .hero__right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.125rem;
+    min-width: 0;
+  }
+
+  .hero__sub {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    max-width: 44ch;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  /* Showcase Grid (2x7 desktop, 3x2 mobile) */
+  .showcase-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .showcase-tile {
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background-color: var(--bg-secondary);
+    box-shadow: var(--shadow-image);
+    aspect-ratio: 16 / 10;
+    min-width: 0;
+  }
+
+  .showcase-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .showcase-tile:nth-child(n + 7) {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .hero {
+      padding-block: 2.5rem 2.25rem;
+    }
+
+    .hero__grid {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+      gap: 2.5rem;
+      margin-bottom: 2.25rem;
+    }
+
+    .showcase-grid {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    .showcase-tile:nth-child(n + 7) {
+      display: block;
+    }
+  }
+
+  /* Studio Product Mockup */
+  .studio-mockup {
+    width: 100%;
+    max-width: 1024px;
+    margin-inline: auto;
+    margin-bottom: 3rem;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    padding: 0.75rem;
+  }
+
+  .studio-mockup__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .seg-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+  }
+
+  .seg-tab {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 0.75rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    transition: opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .seg-tab[aria-selected="true"] {
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
+  }
+
+  .studio-mockup__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .studio-mockup__stage {
+    position: relative;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background-color: var(--bg-primary);
+    aspect-ratio: 16 / 9;
+  }
+
+  .studio-mockup__stage img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .studio-mockup__caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .studio-mockup__prompt {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  /* 3-Card Feature Grid */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .features-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .workflow-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    min-width: 0;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .workflow-card:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  .workflow-card__media {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm) var(--radius-sm);
+    overflow: hidden;
+    background-color: var(--bg-elevated);
+  }
+
+  .workflow-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .workflow-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding-inline: 0.25rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .workflow-card__title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.35;
+  }
+
+  .workflow-card__desc {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  /* Workflow Carousel */
+  .carousel-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+  }
+
+  .carousel-header .section__head {
+    margin-bottom: 0;
+  }
+
+  .carousel-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .carousel-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(260px, 300px);
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 0.5rem;
+    scrollbar-width: thin;
+  }
+
+  .carousel-track .workflow-card {
+    scroll-snap-align: start;
+  }
+
+  /* How It Works (3-step rail) */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 1.5rem;
+    border-top: 1px solid var(--border-default);
+    padding-top: 2rem;
+  }
+
+  @media (min-width: 768px) {
+    .steps-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2rem;
+    }
+  }
+
+  .step-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    min-width: 0;
+  }
+
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 24px;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    color: var(--text-primary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .step-title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .step-desc {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+  }
+
+  /* Testimonials */
+  .social-proof-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .avatar-stack {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .avatar-chip {
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-pill);
+    border: 2px solid var(--bg-primary);
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
+    font-size: 0.625rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: -6px;
+  }
+
+  .avatar-chip:first-child {
+    margin-left: 0;
+  }
+
+  .social-proof-text {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .quotes-grid {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .quotes-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .quote-item {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    min-width: 0;
+  }
+
+  .quote-item__text {
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--text-primary);
+  }
+
+  .quote-item__author {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+  }
+
+  .quote-item__name {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  /* Pricing */
+  .pricing-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin-bottom: 2.25rem;
+  }
+
+  .pricing-top .section__head {
+    margin-bottom: 0;
+  }
+
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: stretch;
+  }
+
+  @media (min-width: 768px) {
+    .pricing-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .plan-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    min-width: 0;
+  }
+
+  :root .plan-card--featured,
+  :root[data-theme="dark"] .plan-card--featured {
+    background-color: var(--bg-elevated);
+    border-color: var(--primary);
+  }
+
+  .plan-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .plan-card__name {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .plan-card__price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.375rem;
+    margin-top: 0.75rem;
+  }
+
+  .plan-card__price {
+    font-size: 2.25rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .plan-card__period {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+  }
+
+  .plan-card__desc {
+    margin-top: 0.625rem;
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .plan-features {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-default);
+  }
+
+  .plan-features li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--text-primary);
+  }
+
+  .plan-features .material-symbols-rounded {
+    font-size: 18px;
+    color: var(--primary);
+    flex-shrink: 0;
+  }
+
+  .plan-card__cta {
+    width: 100%;
+  }
+
+  /* FAQ Accordion */
+  .faq-list {
+    max-width: 48rem;
+    margin-inline: auto;
+    border-top: 1px solid var(--border-default);
+  }
+
+  .faq-item {
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .faq-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 52px;
+    padding-block: 0.875rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-icon {
+    flex-shrink: 0;
+    color: var(--text-secondary);
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .faq-item[open] .faq-icon {
+    transform: rotate(180deg);
+  }
+
+  .faq-answer {
+    padding-bottom: 1.125rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  /* Final CTA Band */
+  .cta-band {
+    padding-block: clamp(4rem, 7vw, 6.5rem);
+    border-top: 1px solid var(--border-default);
+    border-bottom: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+    text-align: center;
+  }
+
+  .cta-band__actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 1.75rem;
+  }
+
+  /* Footer */
+  .site-footer {
+    padding-block: 2.5rem;
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+  }
+
+  .footer-copy {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (min-width: 768px) {
+    .footer-inner {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+}
+
+@layer utilities {
+  .reveal-ready [data-reveal] {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+  }
+
+  .reveal-ready [data-reveal].is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *, *::before, *::after {
+      transition-duration: 200ms !important;
+      animation-duration: 1ms !important;
+    }
+
+    .reveal-ready [data-reveal] {
+      transform: none;
+    }
+
+    .workflow-card:hover {
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .site-header {
+      backdrop-filter: none;
+      background-color: var(--bg-primary);
+    }
+  }
+}
 </style>
 <style id="pd-icon-fix">.material-symbols-rounded{font-family:'Material Symbols Rounded'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
-<nav class="nav">
-  <div class="container nav__inner">
-    <div class="nav__logo"><span class="material-symbols-rounded">auto_stories</span> Nimbus</div>
-    <div class="nav__links">
-      <a class="nav__link" href="#features">Features</a>
-      <a class="nav__link" href="#how">How it works</a>
-      <a class="nav__link" href="#pricing">Pricing</a>
-      <a class="nav__link" href="#faq">FAQ</a>
-    </div>
-    <div class="nav__actions">
-      <a class="nav__link" href="#">Log in</a>
-      <button class="btn btn--outline" type="button">Start creating</button>
-      <button id="theme-toggle" type="button" class="nav__toggle" aria-pressed="false" aria-label="Switch to dark mode">
-        <span class="material-symbols-rounded" id="theme-icon">dark_mode</span>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="#top">
+      <span class="brand__mark" aria-hidden="true">
+        <span class="material-symbols-rounded">movie</span>
+      </span>
+      <span>Cineloom</span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="Primary">
+      <a class="nav-link" href="#showcase">Showcase</a>
+      <a class="nav-link" href="#workflows">Workflows</a>
+      <a class="nav-link" href="#pricing">Pricing</a>
+      <a class="nav-link" href="#faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="btn btn--outline header-cta" href="#cta">Start creating</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="true" aria-label="Switch to light mode">
+        <span id="theme-icon" class="material-symbols-rounded" aria-hidden="true">light_mode</span>
+      </button>
+      <button id="menu-toggle" class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+        <span id="menu-icon" class="material-symbols-rounded" aria-hidden="true">menu</span>
       </button>
     </div>
   </div>
-</nav>
 
-<section class="hero">
-  <div class="container hero__grid">
-    <div class="hero__left">
-      <div class="announcement">
-        <span class="badge-new">New</span>
-        <span class="announcement__text">AI storytelling, reimagined</span>
-      </div>
-      <h1 class="hero__headline">Write stories that</h1>
-      <h1 class="hero__headline hero__headline--gray">feel alive on screen</h1>
-      <p class="hero__sub">Nimbus turns your ideas into cinematic narratives with characters, pacing, and mood in minutes.</p>
-      <div class="hero__ctas">
-        <button class="btn btn--primary" type="button">Start creating</button>
-        <button class="btn btn--secondary" type="button">See examples</button>
-      </div>
-    </div>
-    <div class="hero__right">
-      <img src="https://picsum.photos/seed/nimbus-hero/640/480" alt="Nimbus story preview" style="border-radius:10px;">
-    </div>
+  <div id="mobile-nav" class="mobile-nav" hidden>
+    <nav aria-label="Mobile navigation">
+      <ul class="mobile-nav__list">
+        <li><a class="mobile-nav__link" href="#showcase">Showcase</a></li>
+        <li><a class="mobile-nav__link" href="#workflows">Workflows</a></li>
+        <li><a class="mobile-nav__link" href="#pricing">Pricing</a></li>
+        <li><a class="mobile-nav__link" href="#faq">FAQ</a></li>
+      </ul>
+      <a class="btn btn--primary mobile-nav__cta" href="#cta">Start creating</a>
+    </nav>
   </div>
-</section>
+</header>
 
-<section id="features" class="section">
-  <div class="container">
-    <div class="section-header">
-      <h2 class="section-header__title">Crafted for storytellers</h2>
-      <h2 class="section-header__title section-header__title--gray">who ship faster</h2>
-    </div>
-    <div class="features__grid">
-      <div class="feature-card">
-        <img class="feature-card__img" src="https://picsum.photos/seed/nimbus-f1/400/180" alt="">
-        <div class="feature-card__title">Character voices</div>
-        <div class="feature-card__desc">Distinct personalities that stay consistent across scenes.</div>
-      </div>
-      <div class="feature-card">
-        <img class="feature-card__img" src="https://picsum.photos/seed/nimbus-f2/400/180" alt="">
-        <div class="feature-card__title">Scene pacing</div>
-        <div class="feature-card__desc">Automatic rhythm tuning for tension and release.</div>
-      </div>
-      <div class="feature-card">
-        <img class="feature-card__img" src="https://picsum.photos/seed/nimbus-f3/400/180" alt="">
-        <div class="feature-card__title">Mood boards</div>
-        <div class="feature-card__desc">Visual tone references generated per chapter.</div>
-      </div>
-    </div>
-  </div>
-</section>
+<main id="main">
+  <section id="top" class="hero" aria-labelledby="hero-heading">
+    <div class="container">
+      <div class="hero__grid">
+        <div class="hero__lead">
+          <div class="hero__announce-row">
+            <span class="badge-new">New</span>
+            <span class="hero__announce">Scene Continuity Engine 2.4 now available</span>
+          </div>
+          <h1 id="hero-heading" class="hero__title">
+            <span class="hero__title-primary">Direct AI cinema.</span>
+            <span class="hero__title-secondary">Frame by consistent frame.</span>
+          </h1>
+        </div>
 
-<section id="how" class="section">
-  <div class="container">
-    <div class="section-header">
-      <h2 class="section-header__title">Three steps to</h2>
-      <h2 class="section-header__title section-header__title--gray">your first story</h2>
-    </div>
-    <div class="steps">
-      <div class="step">
-        <div class="step__num">1</div>
-        <div class="step__title">Describe the premise</div>
-        <div class="step__desc">A sentence or two is enough to begin.</div>
+        <div class="hero__right">
+          <p class="hero__sub">Turn treatments into coherent shots, locked cast identity, and calibrated camera motion inside one darkroom.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#cta">Start creating</a>
+            <a class="btn btn--secondary" href="#studio-preview">
+              <span class="material-symbols-rounded" aria-hidden="true">play_arrow</span>
+              <span>Preview studio</span>
+            </a>
+          </div>
+        </div>
       </div>
-      <div class="step">
-        <div class="step__num">2</div>
-        <div class="step__title">Shape the cast</div>
-        <div class="step__desc">Pick archetypes or invent your own.</div>
-      </div>
-      <div class="step">
-        <div class="step__num">3</div>
-        <div class="step__title">Generate and refine</div>
-        <div class="step__desc">Iterate scenes until they sing.</div>
-      </div>
-    </div>
-  </div>
-</section>
 
-<section class="section">
-  <div class="container">
-    <div class="section-header">
-      <h2 class="section-header__title">Loved by writers</h2>
-      <h2 class="section-header__title section-header__title--gray">everywhere</h2>
-    </div>
-    <div class="testimonial">
-      <div class="testimonial__avatars">
-        <img class="testimonial__avatar" src="https://picsum.photos/seed/av1/20/20" alt="">
-        <img class="testimonial__avatar" src="https://picsum.photos/seed/av2/20/20" alt="">
-        <img class="testimonial__avatar" src="https://picsum.photos/seed/av3/20/20" alt="">
-      </div>
-      <div class="testimonial__text">"Nimbus cut my drafting time in half and kept my voice intact."</div>
-    </div>
-  </div>
-</section>
-
-<section id="pricing" class="section">
-  <div class="container">
-    <div class="section-header">
-      <h2 class="section-header__title">Simple pricing</h2>
-      <h2 class="section-header__title section-header__title--gray">for every writer</h2>
-    </div>
-    <div class="pricing">
-      <div class="pricing__card">
-        <div class="pricing__name">Starter</div>
-        <div class="pricing__price">$0</div>
-        <ul class="pricing__features"><li>3 stories</li><li>Basic voices</li></ul>
-        <button class="btn btn--outline" type="button">Start free</button>
-      </div>
-      <div class="pricing__card pricing__card--featured">
-        <div class="pricing__name">Creator</div>
-        <div class="pricing__price">$19</div>
-        <ul class="pricing__features"><li>Unlimited stories</li><li>All voices</li><li>Mood boards</li></ul>
-        <button class="btn btn--primary" type="button">Start creating</button>
-      </div>
-      <div class="pricing__card">
-        <div class="pricing__name">Studio</div>
-        <div class="pricing__price">$49</div>
-        <ul class="pricing__features"><li>Team seats</li><li>Priority support</li></ul>
-        <button class="btn btn--outline" type="button">Contact sales</button>
+      <div id="showcase" class="showcase-grid" aria-label="Recent community cinema frames">
+        <figure class="showcase-tile"><img src="https://picsum.photos/seed/rain-alley-35mm/320/200" alt="Rainy neon street shot on 35mm lens" width="320" height="200" fetchpriority="high"></figure>
+        <figure class="showcase-tile"><img src="https://picsum.photos/seed/orbital-dock-bay/320/200" alt="Orbital docking corridor in low key light" width="320" height="200" fetchpriority="high"></figure>
+        <figure class="showcase-tile"><img src="https://picsum.photos/seed/desert-salt-wide/320/200" alt="Wide desert salt flat at twilight" width="320" height="200"></figure>
+        <figure class="showcase-tile"><img src="https://picsum.photos/seed/alpine-station-fog/320/200" alt="Alpine weather station emerging through fog" width="320" height="200"></figure>
+        <figure class="showcase-tile"><img src="https://picsum.photos/seed/subway-platform-night/320/200" alt="Empty underground platform under sodium lamps" width="320" height="200"></figure>
+        <figure class="showcase-tile"><img src="https://picsum.photos/seed/coast-lighthouse-storm/320/200" alt="Coastal cliff beacon during ocean squall" width="320" height="200"></figure>
+        <figure class="showcase-tile"><img src="https://picsum.photos/seed/glass-foundry-glow/320/200" alt="Industrial foundry interior with amber sparks" width="320" height="200"></figure>
+        <figure class="showcase-tile"><img src="https://picsum.photos/seed/nordic-fjord-dusk/320/200" alt="Dark fjord waters beneath low cloud cover" width="320" height="200" loading="lazy"></figure>
+        <figure class="showcase-tile"><img src="https://picsum.photos/seed/library-reading-lamp/320/200" alt="Quiet archive desk lit by brass lamp" width="320" height="200" loading="lazy"></figure>
+        <figure class="showcase-tile"><img src="https://picsum.photos/seed/rooftop-antenna-city/320/200" alt="City rooftop overlooking distant expressway" width="320" height="200" loading="lazy"></figure>
+        <figure class="showcase-tile"><img src="https://picsum.photos/seed/greenhouse-mist-dawn/320/200" alt="Botanical conservatory at first light" width="320" height="200" loading="lazy"></figure>
+        <figure class="showcase-tile"><img src="https://picsum.photos/seed/tunnel-headlights-rain/320/200" alt="Wet concrete tunnel reflecting distant headlights" width="320" height="200" loading="lazy"></figure>
+        <figure class="showcase-tile"><img src="https://picsum.photos/seed/observatory-dome-stars/320/200" alt="Open observatory slit framed against night sky" width="320" height="200" loading="lazy"></figure>
+        <figure class="showcase-tile"><img src="https://picsum.photos/seed/harbor-crane-steel/320/200" alt="Steel cargo cranes silhouettes at blue hour" width="320" height="200" loading="lazy"></figure>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="faq" class="section">
-  <div class="container">
-    <div class="section-header">
-      <h2 class="section-header__title">Questions</h2>
-      <h2 class="section-header__title section-header__title--gray">answered</h2>
+  <section id="studio-preview" class="section" aria-labelledby="features-heading">
+    <div class="container">
+      <div class="section__head section__head--center">
+        <h2 id="features-heading" class="two-tone">
+          <span class="two-tone__lead">Every frame under directorial control.</span>
+          <span class="two-tone__sub">Compose shots, lock cast geometry, and grade takes in one timeline.</span>
+        </h2>
+      </div>
+
+      <div class="studio-mockup" data-reveal>
+        <div class="studio-mockup__bar">
+          <div class="seg-tabs" role="tablist" aria-label="Scene take selector">
+            <button class="seg-tab" type="button" role="tab" aria-selected="true" data-scene="0">Shot 01 · Rain Alley</button>
+            <button class="seg-tab" type="button" role="tab" aria-selected="false" data-scene="1">Shot 02 · Orbital Bay</button>
+            <button class="seg-tab" type="button" role="tab" aria-selected="false" data-scene="2">Shot 03 · Salt Flats</button>
+          </div>
+          <div class="studio-mockup__meta">
+            <span id="studio-lens">35mm Anamorphic · f/2.0 · 24fps</span>
+            <span id="studio-tc">00:04:18:12</span>
+          </div>
+        </div>
+        <div class="studio-mockup__stage">
+          <img id="studio-stage-img" src="https://picsum.photos/seed/rain-alley-35mm/1024/576" alt="Active storyboard shot in Cineloom timeline" width="1024" height="576" loading="lazy">
+        </div>
+        <div class="studio-mockup__caption">
+          <span id="studio-prompt" class="studio-mockup__prompt">Prompt: Handheld 35mm tracking shot, wet asphalt reflections, cool tungsten rim light</span>
+          <span id="studio-seed">Seed 409281 · 4K ProRes</span>
+        </div>
+      </div>
+
+      <div class="features-grid">
+        <article class="workflow-card" data-reveal>
+          <div class="workflow-card__media">
+            <img src="https://picsum.photos/seed/cast-lock-portrait/480/300" alt="Consistent character profile across three lighting setups" width="480" height="300" loading="lazy">
+          </div>
+          <div class="workflow-card__body">
+            <h3 class="workflow-card__title">Character Identity Lock</h3>
+            <p class="workflow-card__desc">Preserve facial geometry, wardrobe texture, and posture across forty sequential camera angles.</p>
+          </div>
+        </article>
+
+        <article class="workflow-card" data-reveal>
+          <div class="workflow-card__media">
+            <img src="https://picsum.photos/seed/optical-lens-glass/480/300" alt="Anamorphic cinema lens refraction test" width="480" height="300" loading="lazy">
+          </div>
+          <div class="workflow-card__body">
+            <h3 class="workflow-card__title">Anamorphic Lens Physics</h3>
+            <p class="workflow-card__desc">Dial in focal length, rack focus pull speed, and calibrated grain instead of guessing adjectives.</p>
+          </div>
+        </article>
+
+        <article class="workflow-card" data-reveal>
+          <div class="workflow-card__media">
+            <img src="https://picsum.photos/seed/timeline-color-grade/480/300" alt="Multi-track color grading and timeline sequence" width="480" height="300" loading="lazy">
+          </div>
+          <div class="workflow-card__body">
+            <h3 class="workflow-card__title">Non-Destructive Timeline</h3>
+            <p class="workflow-card__desc">Regenerate a single beat or extend a dolly move without breaking adjacent sound and color cuts.</p>
+          </div>
+        </article>
+      </div>
     </div>
-    <div class="faq">
-      <details class="faq__item"><summary>Can I export my stories?</summary><p>Yes, export to PDF, ePub, or plain text anytime.</p></details>
-      <details class="faq__item"><summary>Is my data private?</summary><p>Your stories are private by default and never used for training.</p></details>
-      <details class="faq__item"><summary>Do I need to code?</summary><p>No, everything is point and click.</p></details>
+  </section>
+
+  <section id="workflows" class="section section--compact" aria-labelledby="workflows-heading">
+    <div class="container">
+      <div class="carousel-header">
+        <div class="section__head">
+          <h2 id="workflows-heading" class="two-tone">
+            <span class="two-tone__lead">Built for directors and art departments.</span>
+            <span class="two-tone__sub">Start from repeatable pipelines tuned for narrative and commercial cuts.</span>
+          </h2>
+        </div>
+        <div class="carousel-controls">
+          <button id="carousel-prev" class="icon-btn" type="button" aria-label="Scroll workflows left">
+            <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
+          </button>
+          <button id="carousel-next" class="icon-btn" type="button" aria-label="Scroll workflows right">
+            <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="workflow-track" class="carousel-track" tabindex="0" aria-label="Production workflow presets">
+        <article class="workflow-card">
+          <div class="workflow-card__media">
+            <img src="https://picsum.photos/seed/wf-keyframe-morph/400/250" alt="Start and end keyframe interpolation preview" width="400" height="250" loading="lazy">
+          </div>
+          <div class="workflow-card__body">
+            <h3 class="workflow-card__title">Keyframe Bridge</h3>
+            <p class="workflow-card__desc">Interpolate camera motion cleanly between two director-approved still plates.</p>
+          </div>
+        </article>
+
+        <article class="workflow-card">
+          <div class="workflow-card__media">
+            <img src="https://picsum.photos/seed/wf-relight-stage/400/250" alt="Relighting pass on studio set" width="400" height="250" loading="lazy">
+          </div>
+          <div class="workflow-card__body">
+            <h3 class="workflow-card__title">Set Relighting Pass</h3>
+            <p class="workflow-card__desc">Shift golden hour exteriors to overcast twilight while keeping actor motion locked.</p>
+          </div>
+        </article>
+
+        <article class="workflow-card">
+          <div class="workflow-card__media">
+            <img src="https://picsum.photos/seed/wf-storyboard-animatic/400/250" alt="Rough charcoal storyboard converted to animatic" width="400" height="250" loading="lazy">
+          </div>
+          <div class="workflow-card__body">
+            <h3 class="workflow-card__title">Board to Animatic</h3>
+            <p class="workflow-card__desc">Convert rough pencil frames into timed pre-visualization clips for client sign-off.</p>
+          </div>
+        </article>
+
+        <article class="workflow-card">
+          <div class="workflow-card__media">
+            <img src="https://picsum.photos/seed/wf-foley-sync/400/250" alt="Waveform synced with dramatic action cut" width="400" height="250" loading="lazy">
+          </div>
+          <div class="workflow-card__body">
+            <h3 class="workflow-card__title">Beat-Synced Cuts</h3>
+            <p class="workflow-card__desc">Align motion impulses and strobe lighting cues directly to imported stem markers.</p>
+          </div>
+        </article>
+
+        <article class="workflow-card">
+          <div class="workflow-card__media">
+            <img src="https://picsum.photos/seed/wf-lookbook-lut/400/250" alt="Film stock LUT matching across scenes" width="400" height="250" loading="lazy">
+          </div>
+          <div class="workflow-card__body">
+            <h3 class="workflow-card__title">Show LUT Lock</h3>
+            <p class="workflow-card__desc">Enforce one ACES color pipeline across every generated shot in your reel.</p>
+          </div>
+        </article>
+
+        <article class="workflow-card">
+          <div class="workflow-card__media">
+            <img src="https://picsum.photos/seed/wf-upscale-prores/400/250" alt="High resolution film grain detail" width="400" height="250" loading="lazy">
+          </div>
+          <div class="workflow-card__body">
+            <h3 class="workflow-card__title">4K Master Export</h3>
+            <p class="workflow-card__desc">Deliver clean 10-bit ProRes 422 HQ plates ready for NLE finishing.</p>
+          </div>
+        </article>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="cta-band">
-  <div class="container">
-    <h2 class="cta-band__title">Start your first story today</h2>
-    <button class="btn btn--primary" type="button">Start creating</button>
-  </div>
-</section>
+  <section id="how-it-works" class="section section--compact" aria-labelledby="steps-heading">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="steps-heading" class="two-tone">
+          <span class="two-tone__lead">Treatment to rough cut in three passes.</span>
+          <span class="two-tone__sub">Predictable steps replace prompt roulette with studio repeatability.</span>
+        </h2>
+      </div>
 
-<footer class="footer">
-  <div class="container footer__inner">
-    <div class="nav__logo">Nimbus</div>
-    <div class="footer__copy">© 2026 Nimbus Story Studio. All rights reserved.</div>
+      <ol class="steps-grid">
+        <li class="step-item" data-reveal>
+          <span class="step-num">01</span>
+          <h3 class="step-title">Lock cast and lookbook</h3>
+          <p class="step-desc">Upload character sheets, location stills, and a reference LUT once so every scene inherits the same visual bible.</p>
+        </li>
+        <li class="step-item" data-reveal>
+          <span class="step-num">02</span>
+          <h3 class="step-title">Block camera and beats</h3>
+          <p class="step-desc">Set focal length, crane path, and shot duration along a timecoded track instead of re-rolling whole clips.</p>
+        </li>
+        <li class="step-item" data-reveal>
+          <span class="step-num">03</span>
+          <h3 class="step-title">Export finishing plates</h3>
+          <p class="step-desc">Render clean 24fps 4K masters with embedded timecode and depth passes for your editing suite.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="testimonials" class="section section--compact" aria-labelledby="testimonials-heading">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="testimonials-heading" class="two-tone">
+          <span class="two-tone__lead">Trusted in working edit suites.</span>
+          <span class="two-tone__sub">How independent directors and post teams ship pre-vis and final spots.</span>
+        </h2>
+      </div>
+
+      <div class="social-proof-bar">
+        <div class="avatar-stack" aria-hidden="true">
+          <span class="avatar-chip">NO</span>
+          <span class="avatar-chip">TK</span>
+          <span class="avatar-chip">MZ</span>
+          <span class="avatar-chip">DR</span>
+          <span class="avatar-chip">AP</span>
+        </div>
+        <p class="social-proof-text">Used across 1,400+ commercial pitches and independent festival shorts in 2026</p>
+      </div>
+
+      <div class="quotes-grid">
+        <figure class="quote-item" data-reveal>
+          <blockquote class="quote-item__text">&ldquo;Locking our lead actor across eighteen night exteriors cut pitch pre-vis from two weeks to one afternoon.&rdquo;</blockquote>
+          <figcaption class="quote-item__author"><span class="quote-item__name">Nadia Okafor</span>, VFX Supervisor, Northlight Pictures</figcaption>
+        </figure>
+
+        <figure class="quote-item" data-reveal>
+          <blockquote class="quote-item__text">&ldquo;The 35mm lens controls behave like real glass. Our DP actually recognizes the focal falloff on screen.&rdquo;</blockquote>
+          <figcaption class="quote-item__author"><span class="quote-item__name">Tomasz Kowalski</span>, Creative Director, Framehouse</figcaption>
+        </figure>
+
+        <figure class="quote-item" data-reveal>
+          <blockquote class="quote-item__text">&ldquo;Exporting clean ProRes takes with timecode meant we dropped shots straight into Resolve with zero conform friction.&rdquo;</blockquote>
+          <figcaption class="quote-item__author"><span class="quote-item__name">Mei-Ling Zhou</span>, Lead Editor, Sunline Post</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" class="section" aria-labelledby="pricing-heading">
+    <div class="container">
+      <div class="pricing-top">
+        <div class="section__head">
+          <h2 id="pricing-heading" class="two-tone">
+            <span class="two-tone__lead">Predictable render time for every slate.</span>
+            <span class="two-tone__sub">Monthly capacity with rollover credits and commercial rights included.</span>
+          </h2>
+        </div>
+
+        <div class="seg-tabs" role="group" aria-label="Billing interval">
+          <button id="bill-monthly" class="seg-tab" type="button" aria-pressed="true">Monthly</button>
+          <button id="bill-annual" class="seg-tab" type="button" aria-pressed="false">Annual (Save 20%)</button>
+        </div>
+      </div>
+
+      <div class="pricing-grid">
+        <article class="plan-card" data-reveal>
+          <div>
+            <div class="plan-card__head">
+              <h3 class="plan-card__name">Indie</h3>
+            </div>
+            <div class="plan-card__price-row">
+              <span class="plan-card__price" data-monthly="$29" data-annual="$23">$29</span>
+              <span class="plan-card__period">/ month</span>
+            </div>
+            <p class="plan-card__desc">For solo directors testing treatments, pitch decks, and festival shorts.</p>
+          </div>
+          <ul class="plan-features">
+            <li><span class="material-symbols-rounded" aria-hidden="true">check</span><span>45 render minutes per month</span></li>
+            <li><span class="material-symbols-rounded" aria-hidden="true">check</span><span>3 locked cast profiles</span></li>
+            <li><span class="material-symbols-rounded" aria-hidden="true">check</span><span>1080p MP4 and XML export</span></li>
+          </ul>
+          <a class="btn btn--outline plan-card__cta" href="#cta">Start Indie</a>
+        </article>
+
+        <article class="plan-card plan-card--featured" data-reveal>
+          <div>
+            <div class="plan-card__head">
+              <h3 class="plan-card__name">Studio</h3>
+              <span class="badge-new">Popular</span>
+            </div>
+            <div class="plan-card__price-row">
+              <span class="plan-card__price" data-monthly="$79" data-annual="$63">$79</span>
+              <span class="plan-card__period">/ month</span>
+            </div>
+            <p class="plan-card__desc">For commercial directors and finishing editors shipping client spots.</p>
+          </div>
+          <ul class="plan-features">
+            <li><span class="material-symbols-rounded" aria-hidden="true">check</span><span>180 render minutes per month</span></li>
+            <li><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Unlimited cast and LUT locks</span></li>
+            <li><span class="material-symbols-rounded" aria-hidden="true">check</span><span>4K ProRes 422 HQ + depth pass</span></li>
+          </ul>
+          <a class="btn btn--primary plan-card__cta" href="#cta">Start creating</a>
+        </article>
+
+        <article class="plan-card" data-reveal>
+          <div>
+            <div class="plan-card__head">
+              <h3 class="plan-card__name">Production House</h3>
+            </div>
+            <div class="plan-card__price-row">
+              <span class="plan-card__price" data-monthly="$249" data-annual="$199">$249</span>
+              <span class="plan-card__period">/ month</span>
+            </div>
+            <p class="plan-card__desc">Shared lookbooks, private queues, and seat controls for post teams.</p>
+          </div>
+          <ul class="plan-features">
+            <li><span class="material-symbols-rounded" aria-hidden="true">check</span><span>650 shared render minutes</span></li>
+            <li><span class="material-symbols-rounded" aria-hidden="true">check</span><span>5 director and editor seats</span></li>
+            <li><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Dedicated GPU queue + SSO</span></li>
+          </ul>
+          <a class="btn btn--outline plan-card__cta" href="#cta">Contact sales</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="section section--compact" aria-labelledby="faq-heading">
+    <div class="container">
+      <div class="section__head section__head--center">
+        <h2 id="faq-heading" class="two-tone">
+          <span class="two-tone__lead">Production questions answered.</span>
+          <span class="two-tone__sub">Clear terms on rights, exports, and team continuity.</span>
+        </h2>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Do I own full commercial rights to rendered footage?</span>
+            <span class="material-symbols-rounded faq-icon" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-answer">Yes. Every frame generated on Indie, Studio, and Production House plans includes full worldwide commercial distribution rights with zero attribution required.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>How does Character Identity Lock stay consistent across scenes?</span>
+            <span class="material-symbols-rounded faq-icon" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-answer">Cineloom encodes facial structure, hair silhouette, and costume fabric from your reference plates into a dedicated scene token that persists across camera angles and lighting passes.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Can I import sequences into DaVinci Resolve or Premiere Pro?</span>
+            <span class="material-symbols-rounded faq-icon" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-answer">Studio and Production House tiers export 10-bit ProRes 422 HQ clips alongside FCPXML timelines and 16-bit Z-depth maps for direct compositing.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Are my private scripts and reference plates used to train models?</span>
+            <span class="material-symbols-rounded faq-icon" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-answer">No. Treatments, storyboards, and character sheets remain isolated inside your workspace and are never used to train shared models.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="cta" class="cta-band" aria-labelledby="cta-heading">
+    <div class="container">
+      <div class="section__head section__head--center">
+        <h2 id="cta-heading" class="two-tone">
+          <span class="two-tone__lead">Bring your next storyboard to life.</span>
+          <span class="two-tone__sub">Open a blank darkroom timeline with forty free render minutes.</span>
+        </h2>
+      </div>
+      <div class="cta-band__actions">
+        <a class="btn btn--primary" href="#top">Start creating</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a class="brand" href="#top">
+      <span class="brand__mark" aria-hidden="true">
+        <span class="material-symbols-rounded">movie</span>
+      </span>
+      <span>Cineloom</span>
+    </a>
+
+    <ul class="footer-links">
+      <li><a href="#showcase">Showcase</a></li>
+      <li><a href="#workflows">Workflows</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+
+    <p class="footer-copy">Copyright &copy; 2026 Cineloom Labs Inc. All rights reserved.</p>
   </div>
 </footer>
 
 <script>
-(function(){
-  var toggle=document.getElementById('theme-toggle');
-  var icon=document.getElementById('theme-icon');
-  function apply(theme){
-    document.documentElement.dataset.theme=theme;
-    localStorage.setItem('theme',theme);
-    var dark=theme==='dark';
-    toggle.setAttribute('aria-pressed',String(dark));
-    toggle.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');
-    icon.textContent=dark?'light_mode':'dark_mode';
+(() => {
+  const root = document.documentElement;
+  const toggleBtn = document.getElementById("theme-toggle");
+  const toggleIcon = document.getElementById("theme-icon");
+
+  const syncThemeUI = (theme) => {
+    const isDark = theme === "dark";
+    if (toggleBtn) {
+      toggleBtn.setAttribute("aria-pressed", String(isDark));
+      toggleBtn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+    }
+    if (toggleIcon) {
+      toggleIcon.textContent = isDark ? "light_mode" : "dark_mode";
+    }
+  };
+
+  syncThemeUI(root.dataset.theme === "light" ? "light" : "dark");
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", () => {
+      const next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem("theme", next);
+      } catch (err) {
+        /* ignore storage restrictions */
+      }
+      syncThemeUI(next);
+    });
   }
-  toggle.addEventListener('click',function(){
-    apply(document.documentElement.dataset.theme==='dark'?'light':'dark');
+})();
+
+(() => {
+  const menuBtn = document.getElementById("menu-toggle");
+  const menuIcon = document.getElementById("menu-icon");
+  const mobileNav = document.getElementById("mobile-nav");
+  if (!menuBtn || !mobileNav) return;
+
+  const setOpen = (open) => {
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    if (menuIcon) menuIcon.textContent = open ? "close" : "menu";
+    mobileNav.hidden = !open;
+  };
+
+  menuBtn.addEventListener("click", () => {
+    const isOpen = menuBtn.getAttribute("aria-expanded") === "true";
+    setOpen(!isOpen);
   });
-  apply(document.documentElement.dataset.theme);
+
+  mobileNav.addEventListener("click", (ev) => {
+    if (ev.target.closest("a")) setOpen(false);
+  });
+
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && menuBtn.getAttribute("aria-expanded") === "true") {
+      setOpen(false);
+      menuBtn.focus();
+    }
+  });
+})();
+
+(() => {
+  const scenes = [
+    {
+      img: "https://picsum.photos/seed/rain-alley-35mm/1024/576",
+      alt: "Rainy neon street shot on 35mm anamorphic lens",
+      lens: "35mm Anamorphic · f/2.0 · 24fps",
+      tc: "00:04:18:12",
+      prompt: "Prompt: Handheld 35mm tracking shot, wet asphalt reflections, cool tungsten rim light",
+      seed: "Seed 409281 · 4K ProRes"
+    },
+    {
+      img: "https://picsum.photos/seed/orbital-dock-bay/1024/576",
+      alt: "Orbital docking bay lit with directional ceiling strips",
+      lens: "50mm Master Prime · f/2.8 · 24fps",
+      tc: "00:11:02:04",
+      prompt: "Prompt: Slow dolly push down metallic corridor, volumetric dust haze, crisp specular highlights",
+      seed: "Seed 773104 · 4K ProRes"
+    },
+    {
+      img: "https://picsum.photos/seed/desert-salt-wide/1024/576",
+      alt: "Wide twilight horizon across reflective salt flats",
+      lens: "24mm Wide · f/4.0 · 24fps",
+      tc: "00:19:45:19",
+      prompt: "Prompt: Locked tripod wide frame at blue hour, mirror salt crust, lone silhouette crossing frame",
+      seed: "Seed 185920 · 4K ProRes"
+    }
+  ];
+
+  const tabs = document.querySelectorAll("[data-scene]");
+  const stageImg = document.getElementById("studio-stage-img");
+  const lensEl = document.getElementById("studio-lens");
+  const tcEl = document.getElementById("studio-tc");
+  const promptEl = document.getElementById("studio-prompt");
+  const seedEl = document.getElementById("studio-seed");
+
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const idx = Number(tab.dataset.scene);
+      const data = scenes[idx];
+      if (!data) return;
+      tabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
+      if (stageImg) {
+        stageImg.src = data.img;
+        stageImg.alt = data.alt;
+      }
+      if (lensEl) lensEl.textContent = data.lens;
+      if (tcEl) tcEl.textContent = data.tc;
+      if (promptEl) promptEl.textContent = data.prompt;
+      if (seedEl) seedEl.textContent = data.seed;
+    });
+  });
+})();
+
+(() => {
+  const track = document.getElementById("workflow-track");
+  const prev = document.getElementById("carousel-prev");
+  const next = document.getElementById("carousel-next");
+  if (!track || !prev || !next) return;
+
+  const step = 320;
+  prev.addEventListener("click", () => track.scrollBy({ left: -step, behavior: "smooth" }));
+  next.addEventListener("click", () => track.scrollBy({ left: step, behavior: "smooth" }));
+})();
+
+(() => {
+  const monthlyBtn = document.getElementById("bill-monthly");
+  const annualBtn = document.getElementById("bill-annual");
+  const prices = document.querySelectorAll("[data-monthly][data-annual]");
+  if (!monthlyBtn || !annualBtn) return;
+
+  const setMode = (annual) => {
+    monthlyBtn.setAttribute("aria-pressed", String(!annual));
+    annualBtn.setAttribute("aria-pressed", String(annual));
+    prices.forEach((el) => {
+      el.textContent = annual ? el.dataset.annual : el.dataset.monthly;
+    });
+  };
+
+  monthlyBtn.addEventListener("click", () => setMode(false));
+  annualBtn.addEventListener("click", () => setMode(true));
+})();
+
+(() => {
+  if (!("IntersectionObserver" in window)) return;
+  const targets = document.querySelectorAll("[data-reveal]");
+  if (!targets.length) return;
+  document.documentElement.classList.add("reveal-ready");
+
+  const observer = new IntersectionObserver((entries, obs) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-visible");
+      obs.unobserve(entry.target);
+    });
+  }, { threshold: 0.12 });
+
+  targets.forEach((el) => observer.observe(el));
 })();
 </script>
 </body>

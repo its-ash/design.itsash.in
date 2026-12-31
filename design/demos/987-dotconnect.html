@@ -1,511 +1,1535 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nimbus - A calmer way to run your studio</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
-<script>
-(function(){
-  var t = localStorage.getItem('theme');
-  if (t !== 'dark' && t !== 'light') {
-    t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  }
-  document.documentElement.dataset.theme = t;
-})();
-</script>
-<style>
-:root {
-  --color-bone-canvas: #fcfbf8;
-  --color-charcoal-ink: #001011;
-  --color-smoke-veil: #0f1e1f;
-  --color-ash-layer: #ededea;
-  --color-mist-border: #c1c4c2;
-  --color-ember: #fd5321;
-  --color-signal-blue: #007aff;
-  --color-near-white: #fefefe;
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nimbus | Deterministic Telemetry for Physical Systems</title>
+  <meta name="description" content="Capture sub-millisecond sensor streams across distributed industrial hardware with deterministic binary schemas and zero packet loss.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0,0">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme');
+        var theme = (saved === 'dark' || saved === 'light')
+          ? saved
+          : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+  <style>
+    @layer tokens, base, layout, components, utilities;
 
-  --primary: var(--color-charcoal-ink);
-  --secondary: var(--color-smoke-veil);
-  --bg-primary: var(--color-bone-canvas);
-  --bg-secondary: var(--color-ash-layer);
-  --text-primary: var(--color-charcoal-ink);
-  --text-secondary: var(--color-smoke-veil);
-  --text-success: #1f7a3d;
-  --text-error: #b02020;
-  --border-default: var(--color-mist-border);
-  --border-error: #b02020;
-  --border-success: #1f7a3d;
-  --radius-sm: 8px;
-  --radius-md: 20px;
-  --radius-lg: 24px;
-  --radius-pill: 48px;
-  --shadow-sm: none;
-  --shadow-md: none;
-  --spacing-gap: 24px;
-  --transition-fast: 150ms;
-  --transition-normal: 250ms;
-  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --z-dropdown: 10;
-  --z-modal: 50;
-  --z-toast: 60;
-  --font-base: 'Inter', system-ui, -apple-system, sans-serif;
+    @layer tokens {
+      :root {
+        color-scheme: light;
+        --color-bone-canvas: #fcfbf8;
+        --color-charcoal-ink: #001011;
+        --color-smoke-veil: #2c3a3b;
+        --color-ash-layer: #ededea;
+        --color-ash-elevated: #e3e3de;
+        --color-mist-border: #c1c4c2;
+        --color-ember: #fd5321;
+        --color-ember-ink: #001011;
+        --color-signal-blue: #007aff;
+        --color-signal-blue-text: #0054b4;
+        --color-success: #0b5d38;
+        --color-error: #a91e14;
+        --color-pill-bg: #001011;
+        --color-pill-text: #fcfbf8;
 
-  --text-caption: 16px;
-  --text-body: 18px;
-  --text-subheading: 24px;
-  --text-heading-sm: 32px;
-  --text-heading: 36px;
-  --text-heading-lg: 72px;
-  --text-display: 101px;
+        --primary: var(--color-ember);
+        --secondary: var(--color-charcoal-ink);
+        --bg-primary: var(--color-bone-canvas);
+        --bg-secondary: var(--color-ash-layer);
+        --bg-elevated: var(--color-ash-elevated);
+        --text-primary: var(--color-charcoal-ink);
+        --text-secondary: var(--color-smoke-veil);
+        --text-success: var(--color-success);
+        --text-error: var(--color-error);
+        --border-default: var(--color-mist-border);
+        --border-strong: var(--color-charcoal-ink);
+        --border-success: var(--color-success);
+        --border-error: var(--color-error);
+        --border-focus: var(--color-signal-blue);
 
-  --page-max: 1200px;
-  --section-gap: 96px;
-  --card-padding: 24px;
-  --element-gap: 24px;
-}
+        --font-base: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        --text-caption: 16px;
+        --text-body: 18px;
+        --text-subheading: 24px;
+        --text-heading-sm: 32px;
+        --text-heading: 36px;
+        --text-heading-lg: 72px;
 
-:root[data-theme="dark"] {
-  --bg-primary: #0b0d0d;
-  --bg-secondary: #161a1a;
-  --text-primary: #f2f0ea;
-  --text-secondary: #b8b5ad;
-  --border-default: #2a2e2e;
-  --color-bone-canvas: #0b0d0d;
-  --color-charcoal-ink: #f2f0ea;
-  --color-smoke-veil: #b8b5ad;
-  --color-ash-layer: #161a1a;
-  --color-mist-border: #2a2e2e;
-  --text-success: #4ade80;
-  --text-error: #f87171;
-  --border-success: #4ade80;
-  --border-error: #f87171;
-  --primary: var(--text-primary);
-  --secondary: var(--text-secondary);
-  --color-ember: #fd5321;
-}
+        --radius-sm: 8px;
+        --radius-md: 20px;
+        --radius-lg: 24px;
+        --radius-pill: 48px;
+        --spacing-gap: 24px;
+        --section-gap: clamp(4rem, 7vw, 6rem);
 
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  margin: 0;
-  font-family: var(--font-base);
-  font-size: var(--text-body);
-  line-height: 1.4;
-  color: var(--text-primary);
-  background: var(--bg-primary);
-  -webkit-font-smoothing: antialiased;
-  font-feature-settings: "dlig" 1, "ss02" 1, "ss08" 1;
-  letter-spacing: 0.010em;
-}
-h1,h2,h3,h4 { margin: 0; font-weight: 500; letter-spacing: -0.025em; line-height: 0.9; }
-p { margin: 0; }
-a { color: inherit; text-decoration: none; }
-img { max-width: 100%; display: block; }
-button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+        --shadow-sm: none;
+        --shadow-md: none;
+        --transition-fast: 150ms;
+        --transition-normal: 240ms;
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+        --ease-standard: var(--ease-out);
 
-.container { max-width: var(--page-max); margin: 0 auto; padding: 0 2rem; }
-@media (max-width: 768px) { .container { padding: 0 1.25rem; } }
+        --z-header: 40;
+        --z-dropdown: 50;
+        --z-modal: 60;
+        --z-toast: 70;
+      }
 
-.section { padding: var(--section-gap) 0; }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --color-bone-canvas: #0c1212;
+        --color-charcoal-ink: #f4f3ee;
+        --color-smoke-veil: #b9c1bf;
+        --color-ash-layer: #151e1f;
+        --color-ash-elevated: #1e292b;
+        --color-mist-border: #2c3839;
+        --color-ember: #fd5321;
+        --color-ember-ink: #001011;
+        --color-signal-blue: #4da3ff;
+        --color-signal-blue-text: #7cbaff;
+        --color-success: #5cd69d;
+        --color-error: #ff857a;
+        --color-pill-bg: #f4f3ee;
+        --color-pill-text: #0c1212;
+      }
 
-/* Nav */
-.nav {
-  position: sticky; top: 0; z-index: var(--z-dropdown);
-  background: var(--bg-primary);
-  height: 72px;
-  display: flex; align-items: center;
-}
-.nav__inner { display: flex; align-items: center; justify-content: space-between; width: 100%; }
-.nav__logo { font-size: 19px; font-weight: 500; letter-spacing: -0.012em; }
-.nav__links { display: flex; gap: 24px; align-items: center; }
-.nav__links a { font-size: 16px; letter-spacing: 0.010em; }
-.nav__right { display: flex; align-items: center; gap: 16px; }
-.btn-ember {
-  background: var(--color-ember); color: #fff;
-  padding: 12px 24px; border-radius: var(--radius-pill);
-  font-size: 16px; font-weight: 500; min-height: 44px;
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-  transition: filter var(--transition-fast) var(--ease-standard), transform var(--transition-fast) var(--ease-standard);
-}
-.btn-ember:hover { filter: brightness(1.08); }
-.btn-ember:active { transform: scale(0.97); }
-.btn-ember:focus-visible { outline: 2px solid var(--color-ember); outline-offset: 3px; }
-.theme-toggle {
-  width: 44px; height: 44px; border-radius: 50%;
-  display: inline-flex; align-items: center; justify-content: center;
-  border: 1px solid var(--border-default);
-  transition: background var(--transition-fast) var(--ease-standard);
-}
-.theme-toggle:hover { background: var(--bg-secondary); }
-.theme-toggle .material-symbols-rounded { font-size: 20px; }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          color-scheme: dark;
+          --color-bone-canvas: #0c1212;
+          --color-charcoal-ink: #f4f3ee;
+          --color-smoke-veil: #b9c1bf;
+          --color-ash-layer: #151e1f;
+          --color-ash-elevated: #1e292b;
+          --color-mist-border: #2c3839;
+          --color-ember: #fd5321;
+          --color-ember-ink: #001011;
+          --color-signal-blue: #4da3ff;
+          --color-signal-blue-text: #7cbaff;
+          --color-success: #5cd69d;
+          --color-error: #ff857a;
+          --color-pill-bg: #f4f3ee;
+          --color-pill-text: #0c1212;
+        }
+      }
+    }
 
-/* Hero */
-.hero { padding: 120px 0; text-align: center; }
-.hero__inner { max-width: 900px; margin: 0 auto; }
-.hero__headline { font-size: var(--text-display); line-height: 0.8; letter-spacing: -0.025em; font-weight: 500; }
-.hero__sub { font-size: var(--text-body); max-width: 60ch; margin: 24px auto 0; color: var(--text-secondary); line-height: 1.4; }
-.hero__cta { margin-top: 40px; display: inline-flex; }
-.btn-pill-dark {
-  background: var(--color-charcoal-ink); color: var(--bg-primary);
-  padding: 14px 32px; border-radius: var(--radius-pill);
-  font-size: 16px; font-weight: 500; min-height: 44px;
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-  transition: filter var(--transition-fast) var(--ease-standard), transform var(--transition-fast) var(--ease-standard);
-}
-.btn-pill-dark:hover { filter: brightness(1.15); }
-.btn-pill-dark:active { transform: scale(0.97); }
-.btn-pill-dark:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 3px; }
-:root[data-theme="dark"] .btn-pill-dark { background: var(--text-primary); color: var(--bg-primary); }
+    @layer base {
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
 
-/* Section header */
-.section-header { margin-bottom: 48px; }
-.section-header__label { font-size: var(--text-caption); color: var(--text-secondary); letter-spacing: 0.010em; }
-.section-header__title { font-size: var(--text-heading); margin-top: 8px; }
+      html {
+        scroll-behavior: smooth;
+        overflow-x: hidden;
+        max-width: 100%;
+      }
 
-/* Features */
-.features-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-gap); }
-.feature-card {
-  background: var(--bg-secondary); border: 1px solid var(--border-default);
-  border-radius: var(--radius-md); padding: var(--card-padding);
-  display: flex; flex-direction: column; gap: 16px;
-  transition: transform var(--transition-normal) var(--ease-standard);
-}
-.feature-card:hover { transform: translateY(-2px); }
-.feature-card__head { display: flex; align-items: center; justify-content: space-between; }
-.feature-card__title { font-size: var(--text-subheading); font-weight: 500; letter-spacing: -0.012em; }
-.feature-card__arrow {
-  width: 40px; height: 40px; border-radius: 50%;
-  border: 1px solid var(--border-default);
-  display: inline-flex; align-items: center; justify-content: center;
-}
-.feature-card__body { font-size: var(--text-body); color: var(--text-secondary); line-height: 1.4; }
+      body {
+        margin: 0;
+        overflow-x: hidden;
+        max-width: 100%;
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+        font-family: var(--font-base);
+        font-size: var(--text-body);
+        font-weight: 400;
+        line-height: 1.45;
+        letter-spacing: 0.18px;
+        font-feature-settings: "dlig" 1, "ss02" 1, "ss08" 1;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
 
-/* How it works */
-.steps { display: flex; flex-direction: column; gap: 0; }
-.step {
-  display: grid; grid-template-columns: 80px 1fr; gap: 24px;
-  padding: 32px 0; border-top: 1px solid var(--border-default);
-  align-items: start;
-}
-.step:last-child { border-bottom: 1px solid var(--border-default); }
-.step__num { font-size: var(--text-heading); color: var(--text-secondary); }
-.step__title { font-size: var(--text-subheading); font-weight: 500; }
-.step__body { font-size: var(--text-body); color: var(--text-secondary); margin-top: 8px; }
+      h1, h2, h3, h4, p, ul, ol, dl, dd, figure {
+        margin: 0;
+      }
 
-/* Testimonials */
-.testimonials-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-gap); }
-.testimonial {
-  border: 1px solid var(--border-default); border-radius: var(--radius-md);
-  padding: var(--card-padding); display: flex; flex-direction: column; gap: 24px;
-}
-.testimonial__quote { font-size: var(--text-body); line-height: 1.4; }
-.testimonial__author { display: flex; align-items: center; gap: 12px; }
-.testimonial__avatar {
-  width: 40px; height: 40px; border-radius: 50%;
-  background: var(--bg-secondary); border: 1px solid var(--border-default);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 14px; font-weight: 500;
-}
-.testimonial__meta { font-size: var(--text-caption); color: var(--text-secondary); }
+      ul, ol {
+        padding: 0;
+        list-style: none;
+      }
 
-/* Pricing */
-.pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-gap); }
-.pricing-card {
-  border: 1px solid var(--border-default); border-radius: var(--radius-md);
-  padding: var(--card-padding); display: flex; flex-direction: column; gap: 16px;
-}
-.pricing-card--featured { background: var(--bg-secondary); }
-.pricing-card__name { font-size: var(--text-subheading); font-weight: 500; }
-.pricing-card__price { font-size: var(--text-heading-lg); line-height: 0.9; letter-spacing: -0.025em; }
-.pricing-card__price span { font-size: var(--text-body); color: var(--text-secondary); letter-spacing: 0.010em; }
-.pricing-card__list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; font-size: var(--text-body); color: var(--text-secondary); }
-.pricing-card__list li::before { content: ", "; color: var(--text-primary); }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
 
-/* FAQ */
-.faq { display: flex; flex-direction: column; }
-.faq__item { border-top: 1px solid var(--border-default); padding: 24px 0; }
-.faq__item:last-child { border-bottom: 1px solid var(--border-default); }
-.faq__q { font-size: var(--text-subheading); font-weight: 500; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
-.faq__q::-webkit-details-marker { display: none; }
-.faq__a { font-size: var(--text-body); color: var(--text-secondary); margin-top: 12px; line-height: 1.4; max-width: 65ch; }
+      button, input {
+        font: inherit;
+        color: inherit;
+      }
 
-/* Final CTA */
-.final-cta { text-align: center; padding: var(--section-gap) 0; }
-.final-cta__headline { font-size: var(--text-heading-lg); }
+      img, svg, pre, code {
+        max-width: 100%;
+      }
 
-/* Footer */
-.footer { border-top: 1px solid var(--border-default); padding: 48px 0; }
-.footer__inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
-.footer__links { display: flex; gap: 24px; font-size: 16px; color: var(--text-secondary); }
-.footer__copy { font-size: 16px; color: var(--text-secondary); }
+      :focus-visible {
+        outline: 2px solid var(--border-focus);
+        outline-offset: 2px;
+      }
 
-/* Reveal */
-.reveal { opacity: 0; transform: translateY(12px); transition: opacity var(--transition-normal) var(--ease-standard), transform var(--transition-normal) var(--ease-standard); }
-.reveal.is-visible { opacity: 1; transform: none; }
+      .material-symbols-outlined {
+        font-family: 'Material Symbols Outlined';
+        font-weight: 300;
+        font-style: normal;
+        font-size: 24px;
+        line-height: 1;
+        display: inline-block;
+        white-space: nowrap;
+        direction: ltr;
+        user-select: none;
+        flex-shrink: 0;
+      }
 
-@media (prefers-reduced-motion: reduce) {
-  .reveal { opacity: 1; transform: none; transition: opacity 200ms ease; }
-  * { transition-duration: 0.01ms !important; }
-}
+      .skip-link {
+        position: fixed;
+        top: -100px;
+        left: 16px;
+        z-index: var(--z-toast);
+        padding: 12px 20px;
+        border-radius: var(--radius-lg);
+        background-color: var(--color-pill-bg);
+        color: var(--color-pill-text);
+        font-size: var(--text-caption);
+        font-weight: 500;
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
 
-@media (max-width: 768px) {
-  .nav__links { display: none; }
-  .features-grid, .testimonials-grid, .pricing-grid { grid-template-columns: 1fr; }
-  .hero__headline { font-size: var(--text-heading-lg); }
-  .final-cta__headline { font-size: var(--text-heading); }
-}
+      .skip-link:focus {
+        top: 16px;
+      }
+    }
 
-@media (max-width: 640px) {
-  .hero { padding: 80px 0; }
-}
+    @layer layout {
+      .container {
+        width: 100%;
+        max-width: 1200px;
+        margin-inline: auto;
+        padding-inline: 2rem;
+      }
 
-[hidden] { display: none !important; }
-</style>
-<style id="pd-icon-fix">.material-symbols-rounded{font-family:'Material Symbols Rounded'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
+      .section {
+        padding-block: var(--section-gap);
+        scroll-margin-top: 76px;
+      }
+
+      .section-head {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: baseline;
+        gap: 16px;
+        padding-bottom: 16px;
+        margin-bottom: 40px;
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .section-index,
+      .section-count {
+        font-size: var(--text-caption);
+        font-weight: 500;
+        color: var(--text-secondary);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.16px;
+      }
+
+      .section-label {
+        font-size: var(--text-caption);
+        font-weight: 500;
+        color: var(--text-primary);
+        letter-spacing: 0.16px;
+      }
+
+      .section-title {
+        font-size: clamp(2rem, 3.4vw, 2.5rem);
+        font-weight: 500;
+        line-height: 1.08;
+        letter-spacing: -0.72px;
+        margin-bottom: 16px;
+        max-width: 24ch;
+        text-wrap: balance;
+      }
+
+      .section-intro {
+        font-size: var(--text-body);
+        color: var(--text-secondary);
+        max-width: 58ch;
+        margin-bottom: 40px;
+      }
+
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: var(--z-header);
+        width: 100%;
+        border-radius: 0;
+        background-color: var(--bg-primary);
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        min-height: 72px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 19px;
+        font-weight: 500;
+        letter-spacing: -0.24px;
+        flex-shrink: 0;
+      }
+
+      .brand-mark {
+        width: 10px;
+        height: 10px;
+        border-radius: var(--radius-pill);
+        background-color: var(--color-ember);
+        display: inline-block;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+      }
+
+      .nav-link {
+        font-size: var(--text-caption);
+        font-weight: 400;
+        letter-spacing: 0.16px;
+        padding: 8px 12px;
+        border-radius: var(--radius-pill);
+        white-space: nowrap;
+        transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-shrink: 0;
+      }
+
+      .mobile-nav {
+        position: fixed;
+        inset: 72px 0 auto 0;
+        z-index: var(--z-dropdown);
+        background-color: var(--bg-primary);
+        border-bottom: 1px solid var(--border-default);
+        padding: 24px 20px;
+      }
+
+      .mobile-nav-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .mobile-nav-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 44px;
+        padding: 10px 14px;
+        border-radius: var(--radius-sm);
+        font-size: var(--text-body);
+        border: 1px solid var(--border-default);
+        background-color: var(--bg-secondary);
+      }
+
+      .hero {
+        padding-top: clamp(2.5rem, 4.5vw, 4.5rem);
+        padding-bottom: clamp(3rem, 5vw, 5rem);
+      }
+
+      .hero-copy {
+        max-width: 900px;
+        margin-inline: auto;
+        text-align: center;
+      }
+
+      .hero-title {
+        font-size: clamp(2.75rem, 5.8vw, 5rem);
+        font-weight: 500;
+        line-height: 0.92;
+        letter-spacing: -2px;
+        text-wrap: balance;
+        margin-bottom: 20px;
+      }
+
+      .hero-sub {
+        font-size: var(--text-body);
+        line-height: 1.45;
+        letter-spacing: 0.18px;
+        color: var(--text-secondary);
+        max-width: 54ch;
+        margin-inline: auto;
+        margin-bottom: 28px;
+      }
+
+      .hero-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 40px;
+      }
+
+      .telemetry-matrix {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px;
+      }
+
+      .bento-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+      }
+
+      .workflow-list {
+        border-top: 1px solid var(--border-default);
+      }
+
+      .workflow-row {
+        display: grid;
+        grid-template-columns: 72px minmax(0, 1fr) minmax(0, 1.3fr) auto;
+        align-items: center;
+        gap: 24px;
+        padding-block: 28px;
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .quotes-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px;
+      }
+
+      .pricing-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px;
+        align-items: stretch;
+      }
+
+      .faq-list {
+        border-top: 1px solid var(--border-default);
+      }
+
+      .cta-band {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+        padding: clamp(2rem, 5vw, 4rem);
+      }
+
+      .cta-inner {
+        max-width: 640px;
+        margin-inline: auto;
+        text-align: center;
+      }
+
+      .site-footer {
+        border-top: 1px solid var(--border-default);
+        padding-block: 48px;
+      }
+
+      .footer-grid {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 24px;
+      }
+
+      .footer-links {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 24px;
+      }
+    }
+
+    @layer components {
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 10px 20px;
+        border-radius: var(--radius-lg);
+        border: 1px solid transparent;
+        font-size: var(--text-caption);
+        font-weight: 500;
+        line-height: 1.2;
+        white-space: nowrap;
+        cursor: pointer;
+        text-decoration: none;
+        transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+      }
+
+      .btn:active {
+        transform: scale(0.97);
+      }
+
+      .btn[disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+        pointer-events: none;
+      }
+
+      .btn--ember {
+        background-color: var(--color-ember);
+        color: var(--color-ember-ink);
+      }
+
+      .btn--pill {
+        background-color: var(--color-pill-bg);
+        color: var(--color-pill-text);
+        border-radius: var(--radius-pill);
+        padding: 8px 10px 8px 20px;
+      }
+
+      .btn--blue {
+        background-color: transparent;
+        color: var(--color-signal-blue-text);
+        border-color: var(--color-signal-blue);
+      }
+
+      .btn--icon {
+        padding: 0;
+        width: 44px;
+        height: 44px;
+        border-radius: var(--radius-pill);
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        color: var(--text-primary);
+      }
+
+      .pill-circle {
+        width: 28px;
+        height: 28px;
+        border-radius: var(--radius-pill);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--color-pill-text);
+        color: var(--color-pill-bg);
+      }
+
+      .pill-circle .material-symbols-outlined {
+        font-size: 18px;
+      }
+
+      #menu-toggle {
+        display: none;
+      }
+
+      .matrix-node {
+        min-width: 0;
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+        padding: 20px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .matrix-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .matrix-id {
+        font-size: var(--text-caption);
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .matrix-metrics {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border-default);
+      }
+
+      .matrix-value {
+        font-size: var(--text-subheading);
+        font-weight: 500;
+        letter-spacing: -0.29px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .matrix-meta {
+        font-size: var(--text-caption);
+        color: var(--text-secondary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .offer-card {
+        min-width: 0;
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+        padding: 32px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 24px;
+        transition: transform var(--transition-normal) var(--ease-out), opacity var(--transition-normal) var(--ease-out);
+      }
+
+      .offer-card--lead {
+        grid-row: span 2;
+        background-color: var(--bg-elevated);
+      }
+
+      .offer-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .offer-title {
+        font-size: var(--text-subheading);
+        font-weight: 500;
+        line-height: 1.25;
+        letter-spacing: -0.29px;
+      }
+
+      .offer-arrow {
+        width: 24px;
+        height: 24px;
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--border-default);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .offer-arrow .material-symbols-outlined {
+        font-size: 16px;
+      }
+
+      .offer-body {
+        font-size: var(--text-body);
+        color: var(--text-secondary);
+      }
+
+      .offer-spec {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-default);
+        font-size: var(--text-caption);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 12px;
+        border-radius: var(--radius-sm);
+        background-color: var(--bg-primary);
+        border: 1px solid var(--border-default);
+        font-size: var(--text-caption);
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .step-num {
+        font-size: var(--text-heading-sm);
+        font-weight: 500;
+        letter-spacing: -0.38px;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-secondary);
+      }
+
+      .step-title {
+        font-size: var(--text-subheading);
+        font-weight: 500;
+        letter-spacing: -0.29px;
+      }
+
+      .step-desc {
+        font-size: var(--text-body);
+        color: var(--text-secondary);
+      }
+
+      .quote-card {
+        min-width: 0;
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 24px;
+        transition: transform var(--transition-normal) var(--ease-out), opacity var(--transition-normal) var(--ease-out);
+      }
+
+      .quote-text {
+        font-size: var(--text-body);
+        line-height: 1.45;
+      }
+
+      .quote-author {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border-default);
+      }
+
+      .monogram {
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-pill);
+        background-color: var(--color-pill-bg);
+        color: var(--color-pill-text);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: var(--text-caption);
+        font-weight: 500;
+        flex-shrink: 0;
+      }
+
+      .author-name {
+        font-size: var(--text-caption);
+        font-weight: 500;
+      }
+
+      .author-role {
+        font-size: var(--text-caption);
+        color: var(--text-secondary);
+      }
+
+      .tier-card {
+        min-width: 0;
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 24px;
+        transition: transform var(--transition-normal) var(--ease-out), opacity var(--transition-normal) var(--ease-out);
+      }
+
+      .tier-card--featured {
+        background-color: var(--bg-elevated);
+        border-color: var(--border-strong);
+      }
+
+      .tier-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .tier-name {
+        font-size: var(--text-subheading);
+        font-weight: 500;
+        letter-spacing: -0.29px;
+      }
+
+      .tier-price {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .tier-amount {
+        font-size: var(--text-heading);
+        font-weight: 500;
+        letter-spacing: -0.72px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .tier-period {
+        font-size: var(--text-caption);
+        color: var(--text-secondary);
+      }
+
+      .tier-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding-block: 16px;
+        border-top: 1px solid var(--border-default);
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .tier-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: var(--text-caption);
+      }
+
+      .tier-item .material-symbols-outlined {
+        font-size: 20px;
+      }
+
+      .faq-item {
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .faq-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-block: 24px;
+        font-size: var(--text-subheading);
+        font-weight: 500;
+        letter-spacing: -0.29px;
+        cursor: pointer;
+        list-style: none;
+        min-height: 44px;
+      }
+
+      .faq-summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .faq-chevron {
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .faq-item[open] .faq-chevron {
+        transform: rotate(180deg);
+      }
+
+      .faq-answer {
+        padding-bottom: 24px;
+        font-size: var(--text-body);
+        color: var(--text-secondary);
+        max-width: 65ch;
+      }
+
+      .pilot-form {
+        margin-top: 28px;
+        text-align: left;
+      }
+
+      .field-label {
+        display: block;
+        font-size: var(--text-caption);
+        font-weight: 500;
+        margin-bottom: 8px;
+      }
+
+      .inline-control {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .input-field {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 48px;
+        padding: 12px 16px;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-default);
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+        font-size: var(--text-caption);
+      }
+
+      .input-field[aria-invalid="true"] {
+        border-color: var(--border-error);
+      }
+
+      .form-feedback {
+        min-height: 28px;
+        margin-top: 10px;
+        font-size: var(--text-caption);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .form-feedback--error {
+        color: var(--text-error);
+      }
+
+      .form-feedback--success {
+        color: var(--text-success);
+      }
+
+      .footer-copy {
+        font-size: var(--text-caption);
+        color: var(--text-secondary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .footer-link {
+        font-size: var(--text-caption);
+        padding: 8px 4px;
+      }
+    }
+
+    @layer utilities {
+      [hidden] {
+        display: none !important;
+      }
+
+      .js-reveal {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+
+      .js-reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+        transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .nav-link:hover,
+        .footer-link:hover {
+          opacity: 0.72;
+        }
+
+        .btn:hover {
+          transform: translateY(-2px);
+        }
+
+        .offer-card:hover,
+        .quote-card:hover,
+        .tier-card:hover {
+          transform: translateY(-2px);
+        }
+      }
+
+      @media (max-width: 960px) {
+        .telemetry-matrix,
+        .quotes-grid,
+        .pricing-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .workflow-row {
+          grid-template-columns: 56px minmax(0, 1fr);
+        }
+      }
+
+      @media (max-width: 767px) {
+        .container {
+          padding-inline: 1.25rem;
+        }
+
+        .nav-links,
+        #header-cta {
+          display: none;
+        }
+
+        #menu-toggle {
+          display: inline-flex;
+        }
+
+        .hero-title {
+          letter-spacing: -1.1px;
+        }
+
+        .telemetry-matrix,
+        .bento-grid,
+        .workflow-row,
+        .quotes-grid,
+        .pricing-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .offer-card--lead {
+          grid-row: auto;
+        }
+
+        .inline-control {
+          flex-direction: column;
+          align-items: stretch;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        .js-reveal {
+          opacity: 1;
+          transform: none;
+        }
+
+        *, *::before, *::after {
+          transition-duration: 150ms !important;
+          transform: none !important;
+        }
+      }
+    }
+  </style>
+<style id="pd-icon-fix">.material-symbols-outlined{font-family:'Material Symbols Outlined'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
-<nav class="nav">
-  <div class="container nav__inner">
-    <a class="nav__logo" href="#">Nimbus</a>
-    <div class="nav__links">
-      <a href="#about">about</a>
-      <a href="#offer">offer</a>
-      <a href="#brainpower">brainpower</a>
-      <a href="#stories">stories</a>
-      <a href="#team">team</a>
-      <a href="#philosophy">philosophy</a>
-    </div>
-    <div class="nav__right">
-      <button id="theme-toggle" type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch to dark mode">
-        <span class="material-symbols-rounded" id="theme-icon">dark_mode</span>
-      </button>
-      <a class="btn-ember" href="#start">Start a project</a>
-    </div>
-  </div>
-</nav>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
 
-<section class="hero">
-  <div class="container hero__inner">
-    <h1 class="hero__headline reveal">A calmer way to run your studio.</h1>
-    <p class="hero__sub reveal">Nimbus keeps briefs, people, and deadlines in one quiet place so your team can do the work instead of chasing it.</p>
-    <div class="hero__cta reveal">
-      <a class="btn-pill-dark" href="#start">See how it works <span class="material-symbols-rounded">arrow_forward</span></a>
-    </div>
-  </div>
-</section>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#hero" aria-label="Nimbus home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>nimbus</span>
+      </a>
 
-<section id="offer" class="section">
-  <div class="container">
-    <div class="section-header">
-      <div class="section-header__label">offer (3)</div>
-      <h2 class="section-header__title">Three tools, one rhythm.</h2>
-    </div>
-    <div class="features-grid">
-      <article class="feature-card reveal">
-        <div class="feature-card__head">
-          <h3 class="feature-card__title">Briefs that stay put</h3>
-          <span class="feature-card__arrow"><span class="material-symbols-rounded">arrow_outward</span></span>
-        </div>
-        <p class="feature-card__body">Capture scope, budget, and timeline once. Everyone reads the same version, forever.</p>
-      </article>
-      <article class="feature-card reveal">
-        <div class="feature-card__head">
-          <h3 class="feature-card__title">People, scheduled</h3>
-          <span class="feature-card__arrow"><span class="material-symbols-rounded">arrow_outward</span></span>
-        </div>
-        <p class="feature-card__body">See who is free, who is full, and who needs a hand before the week starts.</p>
-      </article>
-      <article class="feature-card reveal">
-        <div class="feature-card__head">
-          <h3 class="feature-card__title">Deadlines that breathe</h3>
-          <span class="feature-card__arrow"><span class="material-symbols-rounded">arrow_outward</span></span>
-        </div>
-        <p class="feature-card__body">Milestones shift together. One change updates the whole plan, not twelve emails.</p>
-      </article>
-    </div>
-  </div>
-</section>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a class="nav-link" href="#capabilities">Capabilities</a>
+        <a class="nav-link" href="#workflow">Workflow</a>
+        <a class="nav-link" href="#pricing">Pricing</a>
+        <a class="nav-link" href="#faq">FAQ</a>
+      </nav>
 
-<section id="brainpower" class="section">
-  <div class="container">
-    <div class="section-header">
-      <div class="section-header__label">how it works (3)</div>
-      <h2 class="section-header__title">From first brief to final invoice.</h2>
-    </div>
-    <div class="steps">
-      <div class="step reveal">
-        <div class="step__num">01</div>
-        <div>
-          <h3 class="step__title">Bring the brief</h3>
-          <p class="step__body">Paste a doc, forward an email, or type it in. Nimbus structures it for you.</p>
-        </div>
-      </div>
-      <div class="step reveal">
-        <div class="step__num">02</div>
-        <div>
-          <h3 class="step__title">Assign the team</h3>
-          <p class="step__body">Match skills to scope. Capacity is visible before anyone is overbooked.</p>
-        </div>
-      </div>
-      <div class="step reveal">
-        <div class="step__num">03</div>
-        <div>
-          <h3 class="step__title">Ship and bill</h3>
-          <p class="step__body">Track hours against the brief. Send an invoice that matches the work.</p>
-        </div>
+      <div class="header-actions">
+        <button id="theme-toggle" class="btn btn--icon" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+          <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+        </button>
+        <a id="header-cta" class="btn btn--ember" href="#contact">Get started</a>
+        <button id="menu-toggle" class="btn btn--icon" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open navigation menu">
+          <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+        </button>
       </div>
     </div>
-  </div>
-</section>
 
-<section id="stories" class="section">
-  <div class="container">
-    <div class="section-header">
-      <div class="section-header__label">stories (2)</div>
-      <h2 class="section-header__title">Quiet wins.</h2>
+    <div id="mobile-nav" class="mobile-nav" hidden>
+      <nav aria-label="Mobile navigation">
+        <ul class="mobile-nav-list">
+          <li><a class="mobile-nav-link" href="#capabilities">Capabilities <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a></li>
+          <li><a class="mobile-nav-link" href="#workflow">Workflow <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a></li>
+          <li><a class="mobile-nav-link" href="#pricing">Pricing <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a></li>
+          <li><a class="mobile-nav-link" href="#faq">FAQ <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a></li>
+          <li><a class="btn btn--ember" href="#contact">Get started</a></li>
+        </ul>
+      </nav>
     </div>
-    <div class="testimonials-grid">
-      <article class="testimonial reveal">
-        <p class="testimonial__quote">“We stopped losing Fridays to status meetings. The brief is the meeting now.”</p>
-        <div class="testimonial__author">
-          <div class="testimonial__avatar">MR</div>
-          <div>
-            <div>Mara Reinhardt</div>
-            <div class="testimonial__meta">Founder, Reinhardt Studio</div>
+  </header>
+
+  <main id="main-content">
+    <section id="hero" class="hero" aria-labelledby="hero-heading">
+      <div class="container">
+        <div class="hero-copy">
+          <h1 id="hero-heading" class="hero-title">Deterministic telemetry for physical hardware</h1>
+          <p class="hero-sub">Capture sub-millisecond sensor streams across distributed industrial fleets without packet loss or cloud lock-in.</p>
+          <div class="hero-actions">
+            <a class="btn btn--pill" href="#capabilities">
+              <span>Explore architecture</span>
+              <span class="pill-circle" aria-hidden="true">
+                <span class="material-symbols-outlined">arrow_forward</span>
+              </span>
+            </a>
+            <a class="btn btn--blue" href="#workflow">Read spec</a>
           </div>
         </div>
-      </article>
-      <article class="testimonial reveal">
-        <p class="testimonial__quote">“Nimbus made our capacity visible. We finally said no to the right projects.”</p>
-        <div class="testimonial__author">
-          <div class="testimonial__avatar">DK</div>
-          <div>
-            <div>Daniel Kwon</div>
-            <div class="testimonial__meta">Partner, Kwon &amp; Park</div>
+
+        <div class="telemetry-matrix" aria-label="Live hardware node telemetry sample">
+          <article class="matrix-node">
+            <div class="matrix-top">
+              <span class="matrix-id">NODE A-14 / ZURICH</span>
+              <span class="material-symbols-outlined" aria-hidden="true">sensors</span>
+            </div>
+            <div class="matrix-metrics">
+              <span class="matrix-value">0.42 ms</span>
+              <span class="matrix-meta">99.998% integrity</span>
+            </div>
+          </article>
+
+          <article class="matrix-node">
+            <div class="matrix-top">
+              <span class="matrix-id">NODE B-08 / MUNICH</span>
+              <span class="material-symbols-outlined" aria-hidden="true">memory</span>
+            </div>
+            <div class="matrix-metrics">
+              <span class="matrix-value">0.38 ms</span>
+              <span class="matrix-meta">14.2k frames/sec</span>
+            </div>
+          </article>
+
+          <article class="matrix-node">
+            <div class="matrix-top">
+              <span class="matrix-id">NODE C-22 / BASEL</span>
+              <span class="material-symbols-outlined" aria-hidden="true">hub</span>
+            </div>
+            <div class="matrix-metrics">
+              <span class="matrix-value">0.51 ms</span>
+              <span class="matrix-meta">48h local ring</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="capabilities" class="section" aria-labelledby="cap-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-index">01</span>
+          <span class="section-label">Capabilities</span>
+          <span class="section-count">(03)</span>
+        </div>
+
+        <h2 id="cap-heading" class="section-title">Engineered for harsh links and strict latency budgets</h2>
+        <p class="section-intro">Three core subsystems guarantee repeatable capture from field bus to analytical storage.</p>
+
+        <div class="bento-grid">
+          <article class="offer-card offer-card--lead js-reveal">
+            <div>
+              <div class="offer-head">
+                <h3 class="offer-title">Zero-allocation ring buffer collector</h3>
+                <span class="offer-arrow" aria-hidden="true">
+                  <span class="material-symbols-outlined">arrow_outward</span>
+                </span>
+              </div>
+              <p class="offer-body">Lock-free shared memory ingestion captures CAN, Modbus, and raw UDP frames at wire speed. During cellular blackouts, frames spill cleanly to checksummed NVMe segments and drain in chronological order once uplink returns.</p>
+            </div>
+            <div class="offer-spec">
+              <span>Footprint: 4.1 MB static binary</span>
+              <span class="badge">p99: 0.48 ms</span>
+            </div>
+          </article>
+
+          <article class="offer-card js-reveal">
+            <div>
+              <div class="offer-head">
+                <h3 class="offer-title">Typed binary schema enforcement</h3>
+                <span class="offer-arrow" aria-hidden="true">
+                  <span class="material-symbols-outlined">arrow_outward</span>
+                </span>
+              </div>
+              <p class="offer-body">Validate every sensor payload against versioned contracts before disk write, eliminating silent NaN drift across firmware releases.</p>
+            </div>
+            <div class="offer-spec">
+              <span>Overhead: 120 ns per frame</span>
+              <span class="badge">Zero heap alloc</span>
+            </div>
+          </article>
+
+          <article class="offer-card js-reveal">
+            <div>
+              <div class="offer-head">
+                <h3 class="offer-title">Deterministic replay and Parquet export</h3>
+                <span class="offer-arrow" aria-hidden="true">
+                  <span class="material-symbols-outlined">arrow_outward</span>
+                </span>
+              </div>
+              <p class="offer-body">Stream partitioned batches straight to object storage or replay exact fault windows into local simulation benches.</p>
+            </div>
+            <div class="offer-spec">
+              <span>Compression: 6.4x Zstd</span>
+              <span class="badge">S3 compatible</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow" class="section" aria-labelledby="work-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-index">02</span>
+          <span class="section-label">Workflow</span>
+          <span class="section-count">(03)</span>
+        </div>
+
+        <h2 id="work-heading" class="section-title">From bare gateway to verified fleet stream in three steps</h2>
+
+        <ol class="workflow-list">
+          <li class="workflow-row js-reveal">
+            <span class="step-num">01</span>
+            <h3 class="step-title">Install the static collector</h3>
+            <p class="step-desc">Deploy one signed executable across ARM64, x86, or RTOS edge controllers with zero runtime dependencies.</p>
+            <span class="badge">1 command</span>
+          </li>
+          <li class="workflow-row js-reveal">
+            <span class="step-num">02</span>
+            <h3 class="step-title">Bind hardware channels</h3>
+            <p class="step-desc">Map serial ports, industrial buses, and socket interfaces using declarative TOML manifests checked into Git.</p>
+            <span class="badge">Schema safe</span>
+          </li>
+          <li class="workflow-row js-reveal">
+            <span class="step-num">03</span>
+            <h3 class="step-title">Route verified batches</h3>
+            <p class="step-desc">Forward compressed frames to your existing warehouse with cryptographic sequence numbers and automatic backpressure.</p>
+            <span class="badge">Lossless</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="proof" class="section" aria-labelledby="proof-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-index">03</span>
+          <span class="section-label">Field reports</span>
+          <span class="section-count">(03)</span>
+        </div>
+
+        <h2 id="proof-heading" class="section-title">Trusted by hardware teams running critical infrastructure</h2>
+
+        <div class="quotes-grid">
+          <article class="quote-card js-reveal">
+            <p class="quote-text">&ldquo;We replaced three brittle Python daemons with one Nimbus binary and cut gateway RAM usage by 84 percent across 400 substations.&rdquo;</p>
+            <div class="quote-author">
+              <span class="monogram" aria-hidden="true">HL</span>
+              <div>
+                <p class="author-name">Henrik Lindholm</p>
+                <p class="author-role">Principal Controls Engineer, Nordic Grid Systems</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="quote-card js-reveal">
+            <p class="quote-text">&ldquo;Replaying exact millisecond motor controller faults into our test bench turned two-week field investigations into twenty-minute fixes.&rdquo;</p>
+            <div class="quote-author">
+              <span class="monogram" aria-hidden="true">AO</span>
+              <div>
+                <p class="author-name">Amara Okafor</p>
+                <p class="author-role">VP of Robotics Infrastructure, Kestrel Automation</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="quote-card js-reveal">
+            <p class="quote-text">&ldquo;Even when rail corridors drop cellular for forty minutes, every IMU sample arrives in strict sequence once trains hit station Wi-Fi.&rdquo;</p>
+            <div class="quote-author">
+              <span class="monogram" aria-hidden="true">TK</span>
+              <div>
+                <p class="author-name">Tomasz Kowalski</p>
+                <p class="author-role">Head of Embedded Telemetry, Vistula Rail Labs</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section" aria-labelledby="pricing-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-index">04</span>
+          <span class="section-label">Licensing</span>
+          <span class="section-count">(03)</span>
+        </div>
+
+        <h2 id="pricing-heading" class="section-title">Predictable node pricing without per-gigabyte surprises</h2>
+        <p class="section-intro">Run the collector on your own infrastructure with flat per-fleet licensing.</p>
+
+        <div class="pricing-grid">
+          <article class="tier-card js-reveal">
+            <div>
+              <div class="tier-head">
+                <h3 class="tier-name">Core</h3>
+                <span class="badge">Self-hosted</span>
+              </div>
+              <div class="tier-price">
+                <span class="tier-amount">$0</span>
+                <span class="tier-period">/ month</span>
+              </div>
+            </div>
+
+            <ul class="tier-list">
+              <li class="tier-item"><span class="material-symbols-outlined" aria-hidden="true">check</span> Up to 10 edge nodes</li>
+              <li class="tier-item"><span class="material-symbols-outlined" aria-hidden="true">check</span> 7-day local ring buffer</li>
+              <li class="tier-item"><span class="material-symbols-outlined" aria-hidden="true">check</span> Parquet and CSV export</li>
+              <li class="tier-item"><span class="material-symbols-outlined" aria-hidden="true">check</span> Community schema registry</li>
+            </ul>
+
+            <a class="btn btn--pill" href="#contact">
+              <span>Start with Core</span>
+              <span class="pill-circle" aria-hidden="true">
+                <span class="material-symbols-outlined">arrow_forward</span>
+              </span>
+            </a>
+          </article>
+
+          <article class="tier-card tier-card--featured js-reveal">
+            <div>
+              <div class="tier-head">
+                <h3 class="tier-name">Cluster</h3>
+                <span class="badge">Recommended</span>
+              </div>
+              <div class="tier-price">
+                <span class="tier-amount">$240</span>
+                <span class="tier-period">/ month</span>
+              </div>
+            </div>
+
+            <ul class="tier-list">
+              <li class="tier-item"><span class="material-symbols-outlined" aria-hidden="true">check</span> Up to 250 edge nodes</li>
+              <li class="tier-item"><span class="material-symbols-outlined" aria-hidden="true">check</span> 90-day NVMe ring retention</li>
+              <li class="tier-item"><span class="material-symbols-outlined" aria-hidden="true">check</span> Direct S3 and Timescale sink</li>
+              <li class="tier-item"><span class="material-symbols-outlined" aria-hidden="true">check</span> Deterministic fault replay</li>
+            </ul>
+
+            <a class="btn btn--ember" href="#contact">Deploy Cluster</a>
+          </article>
+
+          <article class="tier-card js-reveal">
+            <div>
+              <div class="tier-head">
+                <h3 class="tier-name">Dedicated</h3>
+                <span class="badge">Air-gapped</span>
+              </div>
+              <div class="tier-price">
+                <span class="tier-amount">$890</span>
+                <span class="tier-period">/ month</span>
+              </div>
+            </div>
+
+            <ul class="tier-list">
+              <li class="tier-item"><span class="material-symbols-outlined" aria-hidden="true">check</span> Unlimited edge nodes</li>
+              <li class="tier-item"><span class="material-symbols-outlined" aria-hidden="true">check</span> Hardware HSM frame signing</li>
+              <li class="tier-item"><span class="material-symbols-outlined" aria-hidden="true">check</span> Custom RTOS driver builds</li>
+              <li class="tier-item"><span class="material-symbols-outlined" aria-hidden="true">check</span> 24/7 engineering SLA</li>
+            </ul>
+
+            <a class="btn btn--blue" href="#contact">Request architecture review</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section" aria-labelledby="faq-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-index">05</span>
+          <span class="section-label">Technical questions</span>
+          <span class="section-count">(04)</span>
+        </div>
+
+        <h2 id="faq-heading" class="section-title">Architecture and deployment details</h2>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary class="faq-summary">
+              <span>Does Nimbus require kernel modules or eBPF privileges?</span>
+              <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="faq-answer">No. The collector runs completely in user space as a static binary using standard POSIX sockets, serial descriptors, and memory-mapped ring files.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-summary">
+              <span>How are timestamps synchronized across disconnected nodes?</span>
+              <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="faq-answer">Each frame records both a monotonic hardware counter and a PTP or GPS-disciplined UTC offset so sequence ordering survives clock jumps.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-summary">
+              <span>Can we keep all sensor data inside our own VPC or air-gapped site?</span>
+              <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="faq-answer">Yes. Nimbus never calls external servers. All binaries, schema registries, and storage sinks run inside your private network or isolated facility.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-summary">
+              <span>What happens when local NVMe ring storage fills up?</span>
+              <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="faq-answer">Priority channels are pinned with guaranteed quotas while low-frequency diagnostic streams age out in deterministic FIFO order.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="section" aria-labelledby="cta-heading">
+      <div class="container">
+        <div class="cta-band">
+          <div class="cta-inner">
+            <h2 id="cta-heading" class="section-title">Build telemetry you can verify</h2>
+            <p class="hero-sub">Enter your engineering email to receive the signed static binary, reference TOML manifest, and benchmark suite.</p>
+
+            <form id="pilot-form" class="pilot-form" novalidate>
+              <label class="field-label" for="pilot-email">Work email address</label>
+              <div class="inline-control">
+                <input id="pilot-email" class="input-field" name="email" type="email" autocomplete="email" placeholder="engineer@company.com" aria-describedby="pilot-feedback" required>
+                <button id="pilot-submit" class="btn btn--ember" type="submit">Request pilot</button>
+              </div>
+              <div id="pilot-feedback" class="form-feedback" aria-live="polite"></div>
+            </form>
           </div>
         </div>
-      </article>
-    </div>
-  </div>
-</section>
+      </div>
+    </section>
+  </main>
 
-<section id="pricing" class="section">
-  <div class="container">
-    <div class="section-header">
-      <div class="section-header__label">pricing (3)</div>
-      <h2 class="section-header__title">Simple, honest tiers.</h2>
-    </div>
-    <div class="pricing-grid">
-      <article class="pricing-card reveal">
-        <h3 class="pricing-card__name">Solo</h3>
-        <div class="pricing-card__price">$12<span>/mo</span></div>
-        <ul class="pricing-card__list">
-          <li>1 seat</li>
-          <li>Unlimited briefs</li>
-          <li>Email support</li>
-        </ul>
-      </article>
-      <article class="pricing-card pricing-card--featured reveal">
-        <h3 class="pricing-card__name">Studio</h3>
-        <div class="pricing-card__price">$48<span>/mo</span></div>
-        <ul class="pricing-card__list">
-          <li>Up to 12 seats</li>
-          <li>Capacity planning</li>
-          <li>Priority support</li>
-        </ul>
-      </article>
-      <article class="pricing-card reveal">
-        <h3 class="pricing-card__name">Agency</h3>
-        <div class="pricing-card__price">$120<span>/mo</span></div>
-        <ul class="pricing-card__list">
-          <li>Unlimited seats</li>
-          <li>Custom workflows</li>
-          <li>Dedicated success</li>
-        </ul>
-      </article>
-    </div>
-  </div>
-</section>
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a class="brand" href="#hero">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span>nimbus</span>
+        </a>
+      </div>
 
-<section id="faq" class="section">
-  <div class="container">
-    <div class="section-header">
-      <div class="section-header__label">faq (3)</div>
-      <h2 class="section-header__title">Questions, answered.</h2>
-    </div>
-    <div class="faq">
-      <details class="faq__item">
-        <summary class="faq__q">Can I import existing projects? <span class="material-symbols-rounded">expand_more</span></summary>
-        <p class="faq__a">Yes. Import from CSV, Notion, or a forwarded email thread. We map fields for you.</p>
-      </details>
-      <details class="faq__item">
-        <summary class="faq__q">Is my data private? <span class="material-symbols-rounded">expand_more</span></summary>
-        <p class="faq__a">Always. Your data is encrypted at rest and in transit, and never used to train models.</p>
-      </details>
-      <details class="faq__item">
-        <summary class="faq__q">Can I cancel anytime? <span class="material-symbols-rounded">expand_more</span></summary>
-        <p class="faq__a">Yes. No contracts, no fees. Export everything with one click.</p>
-      </details>
-    </div>
-  </div>
-</section>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a class="footer-link" href="#capabilities">Capabilities</a>
+        <a class="footer-link" href="#workflow">Workflow</a>
+        <a class="footer-link" href="#pricing">Pricing</a>
+        <a class="footer-link" href="#faq">FAQ</a>
+        <a class="footer-link" href="#contact">Pilot</a>
+      </nav>
 
-<section id="start" class="final-cta">
-  <div class="container">
-    <h2 class="final-cta__headline reveal">Start your first brief today.</h2>
-    <div style="margin-top:32px">
-      <a class="btn-ember" href="#">Get started free</a>
+      <p class="footer-copy">&copy; 2026 Nimbus Systems AG. All rights reserved.</p>
     </div>
-  </div>
-</section>
+  </footer>
 
-<footer class="footer">
-  <div class="container footer__inner">
-    <div class="nav__logo">Nimbus</div>
-    <div class="footer__links">
-      <a href="#about">about</a>
-      <a href="#offer">offer</a>
-      <a href="#stories">stories</a>
-    </div>
-    <div class="footer__copy">&copy; 2026 Nimbus. All rights reserved.</div>
-  </div>
-</footer>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var toggle = document.getElementById('theme-toggle');
+      var toggleIcon = toggle ? toggle.querySelector('.material-symbols-outlined') : null;
 
-<script>
-(function(){
-  const toggle = document.getElementById('theme-toggle');
-  const icon = document.getElementById('theme-icon');
-  function apply(theme){
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem('theme', theme);
-    const dark = theme === 'dark';
-    toggle.setAttribute('aria-pressed', String(dark));
-    toggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-    icon.textContent = dark ? 'light_mode' : 'dark_mode';
-  }
-  toggle.addEventListener('click', function(){
-    const current = document.documentElement.dataset.theme;
-    apply(current === 'dark' ? 'light' : 'dark');
-  });
-  apply(document.documentElement.dataset.theme);
+      function syncThemeButton(theme) {
+        if (!toggle || !toggleIcon) return;
+        var isDark = theme === 'dark';
+        toggle.setAttribute('aria-pressed', String(isDark));
+        toggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        toggleIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+      }
 
-  // reveal
-  const els = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(function(entries){
-      entries.forEach(function(e){
-        if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
-      });
-    }, { threshold: 0.12 });
-    els.forEach(function(el){ io.observe(el); });
-  } else {
-    els.forEach(function(el){ el.classList.add('is-visible'); });
-  }
-})();
-</script>
+      syncThemeButton(root.dataset.theme || 'light');
+
+      if (toggle) {
+        toggle.addEventListener('click', function () {
+          var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          root.dataset.theme = next;
+          try {
+            localStorage.setItem('theme', next);
+          } catch (e) {}
+          syncThemeButton(next);
+        });
+      }
+
+      var menuBtn = document.getElementById('menu-toggle');
+      var mobileNav = document.getElementById('mobile-nav');
+      var menuIcon = menuBtn ? menuBtn.querySelector('.material-symbols-outlined') : null;
+
+      function setMenuOpen(open) {
+        if (!menuBtn || !mobileNav || !menuIcon) return;
+        menuBtn.setAttribute('aria-expanded', String(open));
+        menuBtn.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+        menuIcon.textContent = open ? 'close' : 'menu';
+        mobileNav.hidden = !open;
+      }
+
+      if (menuBtn && mobileNav) {
+        menuBtn.addEventListener('click', function () {
+          var isOpen = menuBtn.getAttribute('aria-expanded') === 'true';
+          setMenuOpen(!isOpen);
+        });
+
+        mobileNav.addEventListener('click', function (ev) {
+          if (ev.target.closest('a')) {
+            setMenuOpen(false);
+          }
+        });
+
+        document.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Escape' && menuBtn.getAttribute('aria-expanded') === 'true') {
+            setMenuOpen(false);
+            menuBtn.focus();
+          }
+        });
+
+        document.addEventListener('click', function (ev) {
+          if (menuBtn.getAttribute('aria-expanded') === 'true' && !mobileNav.contains(ev.target) && !menuBtn.contains(ev.target)) {
+            setMenuOpen(false);
+          }
+        });
+      }
+
+      var revealNodes = document.querySelectorAll('.js-reveal');
+      if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+
+        revealNodes.forEach(function (node) {
+          io.observe(node);
+        });
+      } else {
+        revealNodes.forEach(function (node) {
+          node.classList.add('is-visible');
+        });
+      }
+
+      var form = document.getElementById('pilot-form');
+      var emailInput = document.getElementById('pilot-email');
+      var feedback = document.getElementById('pilot-feedback');
+
+      if (form && emailInput && feedback) {
+        form.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var val = emailInput.value.trim();
+          var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+
+          feedback.className = 'form-feedback';
+          if (!valid) {
+            emailInput.setAttribute('aria-invalid', 'true');
+            feedback.classList.add('form-feedback--error');
+            feedback.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">error</span><span>Enter a valid work email address.</span>';
+            emailInput.focus();
+            return;
+          }
+
+          emailInput.removeAttribute('aria-invalid');
+          feedback.classList.add('form-feedback--success');
+          feedback.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span>Pilot kit queued for ' + val.replace(/[<>&"']/g, '') + '.</span>';
+          form.reset();
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

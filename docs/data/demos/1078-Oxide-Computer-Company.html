@@ -1,272 +1,2111 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nimbus - Infrastructure for the edge</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cairn Systems | Bare-Metal Cloud Infrastructure</title>
+<meta name="description" content="Cairn Systems builds rack-scale compute infrastructure with hardware root of trust, unified fabric, and deterministic bare-metal provisioning.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0" rel="stylesheet">
 <script>
-(function(){var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;})();
+(() => {
+  try {
+    const saved = localStorage.getItem('theme');
+    const mode = saved === 'dark' || saved === 'light'
+      ? saved
+      : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.dataset.theme = mode;
+  } catch (e) {
+    document.documentElement.dataset.theme = 'dark';
+  }
+})();
 </script>
 <style>
-:root{
---color-void-black:#0b0e12;--color-carbon:#181a1d;--color-graphite:#1f2124;--color-slate-base:#303235;--color-fog:#5d5e61;--color-steel:#818284;--color-ash:#a3a4a5;--color-silver:#bababb;--color-bone:#dedede;--color-phosphor-green:#00d892;--color-deep-teal:#002923;--color-emerald-depth:#005441;--color-diagnostic-magenta:#9f3f53;--color-syntax-violet:#c58aff;--color-syntax-coral:#ff6285;--color-syntax-forest:#006d4a;
---primary:var(--color-deep-teal);--secondary:var(--color-graphite);--bg-primary:var(--color-void-black);--bg-secondary:var(--color-carbon);--text-primary:var(--color-bone);--text-secondary:var(--color-silver);--text-muted:var(--color-steel);--border-default:var(--color-slate-base);--text-success:var(--color-phosphor-green);--text-error:var(--color-diagnostic-magenta);
---radius-sm:1px;--radius-md:1px;--radius-lg:1px;
---shadow-subtle:inset 0 0 0 1px oklab(0.77 -0.184 0.054 / 0.15);
---shadow-subtle-2:inset 0 0 0 1px oklab(0.79 -0.0002 -0.001 / 0.15);
---spacing-4:4px;--spacing-8:8px;--spacing-12:12px;--spacing-16:16px;--spacing-20:20px;--spacing-24:24px;--spacing-32:32px;--spacing-48:48px;--spacing-64:64px;--spacing-80:80px;--spacing-128:128px;
---spacing-gap:12px;--transition-fast:150ms;--transition-normal:250ms;--ease-standard:cubic-bezier(0.4,0,0.2,1);
---z-dropdown:100;--z-modal:200;--z-toast:300;
---font-suisseintl:'Inter',system-ui,sans-serif;--font-gt-america-mono:'JetBrains Mono',monospace;
---text-caption:10px;--text-body:14px;--text-subheading:20px;--text-heading-sm:25px;--text-heading:36px;--text-display:65px;
+@layer tokens, base, layout, components, utilities;
+
+@layer tokens {
+  :root {
+    color-scheme: light;
+    --color-void-black: #f4f5f7;
+    --color-carbon: #eaecf0;
+    --color-graphite: #e1e4e9;
+    --color-slate-base: #c3c7cf;
+    --color-fog: #6c7078;
+    --color-steel: #545861;
+    --color-ash: #3d4149;
+    --color-silver: #2d3138;
+    --color-bone: #111418;
+    --color-phosphor-green: #006b48;
+    --color-deep-teal: #002923;
+    --color-emerald-depth: #005441;
+    --color-diagnostic-magenta: #9f3f53;
+    --color-syntax-violet: #622bc4;
+    --color-syntax-coral: #b31d40;
+    --color-syntax-forest: #006d4a;
+
+    --bg-primary: var(--color-void-black);
+    --bg-secondary: var(--color-carbon);
+    --bg-elevated: var(--color-graphite);
+    --bg-chassis: #dde1e7;
+    --bg-chassis-bay: #e8ebef;
+    --text-primary: var(--color-bone);
+    --text-secondary: var(--color-silver);
+    --text-muted: var(--color-steel);
+    --border-default: var(--color-slate-base);
+    --border-strong: #8e949e;
+
+    --primary: var(--color-deep-teal);
+    --on-primary: #00d892;
+    --status-bg: #dff2eb;
+    --status-fg: #006b48;
+    --status-ring: #9bd4be;
+    --diagram-err-line: #9f3f53;
+    --diagram-err-text: #9f2740;
+    --diagram-grid-line: #d0d4dc;
+    --hero-vignette: rgba(0, 84, 65, 0.06);
+    --focus-ring: #006b48;
+
+    --font-suisseintl: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-gt-america-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    --text-caption: 0.6875rem;
+    --text-mono: 0.75rem;
+    --text-body: 0.875rem;
+    --text-subheading: 1.125rem;
+    --text-heading-sm: 1.5625rem;
+    --text-heading: 2.25rem;
+    --text-display: clamp(2.375rem, 4.1vw, 3.375rem);
+
+    --radius-sm: 1px;
+    --radius-md: 1px;
+    --radius-lg: 1px;
+
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-10: 40px;
+    --space-12: 48px;
+    --space-16: 64px;
+    --space-20: 80px;
+
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+    --dur-fast: 150ms;
+    --dur-norm: 220ms;
+
+    --z-header: 50;
+    --z-dropdown: 100;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --color-void-black: #0b0e12;
+      --color-carbon: #181a1d;
+      --color-graphite: #1f2124;
+      --color-slate-base: #303235;
+      --color-fog: #5d5e61;
+      --color-steel: #818284;
+      --color-ash: #a3a4a5;
+      --color-silver: #bababb;
+      --color-bone: #dedede;
+      --color-phosphor-green: #00d892;
+      --color-deep-teal: #002923;
+      --color-emerald-depth: #005441;
+      --color-diagnostic-magenta: #9f3f53;
+      --color-syntax-violet: #c58aff;
+      --color-syntax-coral: #ff6285;
+      --color-syntax-forest: #006d4a;
+
+      --bg-primary: var(--color-void-black);
+      --bg-secondary: var(--color-carbon);
+      --bg-elevated: var(--color-graphite);
+      --bg-chassis: #121519;
+      --bg-chassis-bay: #1c1f24;
+      --text-primary: var(--color-bone);
+      --text-secondary: var(--color-silver);
+      --text-muted: var(--color-ash);
+      --border-default: var(--color-slate-base);
+      --border-strong: var(--color-silver);
+
+      --primary: var(--color-deep-teal);
+      --on-primary: var(--color-phosphor-green);
+      --status-bg: var(--color-carbon);
+      --status-fg: var(--color-phosphor-green);
+      --status-ring: rgba(0, 216, 146, 0.24);
+      --diagram-err-line: var(--color-diagnostic-magenta);
+      --diagram-err-text: #ef748d;
+      --diagram-grid-line: #25282c;
+      --hero-vignette: rgba(0, 84, 65, 0.16);
+      --focus-ring: var(--color-phosphor-green);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-void-black: #0b0e12;
+    --color-carbon: #181a1d;
+    --color-graphite: #1f2124;
+    --color-slate-base: #303235;
+    --color-fog: #5d5e61;
+    --color-steel: #818284;
+    --color-ash: #a3a4a5;
+    --color-silver: #bababb;
+    --color-bone: #dedede;
+    --color-phosphor-green: #00d892;
+    --color-deep-teal: #002923;
+    --color-emerald-depth: #005441;
+    --color-diagnostic-magenta: #9f3f53;
+    --color-syntax-violet: #c58aff;
+    --color-syntax-coral: #ff6285;
+    --color-syntax-forest: #006d4a;
+
+    --bg-primary: var(--color-void-black);
+    --bg-secondary: var(--color-carbon);
+    --bg-elevated: var(--color-graphite);
+    --bg-chassis: #121519;
+    --bg-chassis-bay: #1c1f24;
+    --text-primary: var(--color-bone);
+    --text-secondary: var(--color-silver);
+    --text-muted: var(--color-ash);
+    --border-default: var(--color-slate-base);
+    --border-strong: var(--color-silver);
+
+    --primary: var(--color-deep-teal);
+    --on-primary: var(--color-phosphor-green);
+    --status-bg: var(--color-carbon);
+    --status-fg: var(--color-phosphor-green);
+    --status-ring: rgba(0, 216, 146, 0.24);
+    --diagram-err-line: var(--color-diagnostic-magenta);
+    --diagram-err-text: #ef748d;
+    --diagram-grid-line: #25282c;
+    --hero-vignette: rgba(0, 84, 65, 0.16);
+    --focus-ring: var(--color-phosphor-green);
+  }
 }
-:root[data-theme="dark"]{--bg-primary:var(--color-void-black);--bg-secondary:var(--color-carbon);--text-primary:var(--color-bone);--text-secondary:var(--color-silver);--text-muted:var(--color-steel);--border-default:var(--color-slate-base);}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg-primary:var(--color-void-black);--bg-secondary:var(--color-carbon);--text-primary:var(--color-bone);--text-secondary:var(--color-silver);--text-muted:var(--color-steel);--border-default:var(--color-slate-base);}}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:var(--font-suisseintl);font-weight:400;background:var(--bg-primary);color:var(--text-primary);font-size:var(--text-body);line-height:1.6;min-height:100vh}
-a{color:inherit;text-decoration:none}
-img{max-width:100%;display:block}
-.container{max-width:1200px;margin:0 auto;padding:0 2rem}
-.section{padding:80px 0}
-.mono{font-family:var(--font-gt-america-mono);font-weight:400}
-h1,h2,h3{font-weight:400;letter-spacing:-0.005em;line-height:1.05}
-h1{font-size:clamp(50px,6vw,65px)}
-h2{font-size:var(--text-heading)}
-h3{font-size:var(--text-heading-sm)}
-p{max-width:65ch}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;min-height:44px;padding:6px 12px;border-radius:var(--radius-sm);font-family:var(--font-gt-america-mono);font-size:12px;letter-spacing:0.053em;cursor:pointer;transition:transform var(--transition-fast) var(--ease-standard),filter var(--transition-fast) var(--ease-standard);border:1px solid transparent}
-.btn:active{transform:scale(0.97)}
-.btn:focus-visible{outline:2px solid var(--color-phosphor-green);outline-offset:2px}
-.btn-primary{background:var(--color-deep-teal);color:var(--color-phosphor-green);border-color:var(--color-deep-teal)}
-.btn-primary:hover{filter:brightness(1.15)}
-.btn-ghost{background:transparent;color:var(--color-silver);border-color:var(--color-silver)}
-.btn-ghost:hover{color:var(--color-bone);border-color:var(--color-bone)}
-.btn-danger{background:#7a1f2e;color:#ffb3b3;border-color:#7a1f2e}
-.btn:disabled{opacity:0.5;filter:grayscale(1);cursor:not-allowed}
-.card{background:var(--color-carbon);border:1px solid var(--color-slate-base);border-radius:var(--radius-sm);padding:20px;transition:transform var(--transition-normal) var(--ease-standard)}
-.card:hover{transform:translateY(-2px)}
-.card:focus-within{border-color:var(--color-phosphor-green)}
-.badge{display:inline-block;background:var(--color-carbon);border:1px solid rgba(0,216,146,0.15);color:var(--color-phosphor-green);font-family:var(--font-gt-america-mono);font-size:11px;letter-spacing:0.064em;text-transform:uppercase;padding:2px 8px;border-radius:var(--radius-sm)}
-.nav{height:68px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg-primary);border-bottom:1px solid var(--border-default);z-index:var(--z-dropdown);backdrop-filter:blur(8px)}
-.nav-links{display:flex;gap:24px;align-items:center}
-.nav-link{font-family:var(--font-gt-america-mono);font-size:12px;letter-spacing:0.053em;text-transform:uppercase;color:var(--color-silver);transition:color var(--transition-fast)}
-.nav-link:hover{color:var(--color-bone)}
-.theme-toggle{width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid var(--color-slate-base);border-radius:var(--radius-sm);color:var(--color-silver);cursor:pointer}
-.theme-toggle:hover{color:var(--color-bone);border-color:var(--color-bone)}
-.hero{padding:80px 0;display:grid;grid-template-columns:5fr 7fr;gap:32px;align-items:center}
-.hero-visual{position:relative}
-.terminal{background:var(--color-carbon);border:1px solid var(--color-slate-base);border-radius:var(--radius-sm);overflow:hidden}
-.terminal-tabs{display:flex;border-bottom:1px solid var(--color-slate-base)}
-.terminal-tab{padding:8px 16px;font-family:var(--font-gt-america-mono);font-size:12px;letter-spacing:0.053em;color:var(--color-steel);cursor:pointer;background:none;border:none}
-.terminal-tab.active{color:var(--color-phosphor-green);border-bottom:1px solid var(--color-phosphor-green)}
-.terminal-body{padding:16px;font-family:var(--font-gt-america-mono);font-size:13px;line-height:1.6}
-.t-prompt{color:var(--color-phosphor-green)}
-.t-key{color:var(--color-syntax-violet)}
-.t-val{color:var(--color-syntax-coral)}
-.t-comment{color:var(--color-syntax-forest)}
-.product-render{width:100%;aspect-ratio:4/3;background:var(--color-graphite);border:1px solid var(--color-slate-base);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
-.led{position:absolute;width:6px;height:6px;background:var(--color-phosphor-green);border-radius:50%;box-shadow:0 0 8px var(--color-phosphor-green)}
-.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.step{display:flex;gap:16px;align-items:flex-start;padding:24px 0;border-bottom:1px solid var(--color-slate-base)}
-.step-num{font-family:var(--font-gt-america-mono);font-size:12px;color:var(--color-phosphor-green);letter-spacing:0.053em}
-.testimonial{background:var(--color-carbon);border:1px solid var(--color-slate-base);border-radius:var(--radius-sm);padding:20px}
-.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.pricing-card{background:var(--color-carbon);border:1px solid var(--color-slate-base);border-radius:var(--radius-sm);padding:24px;display:flex;flex-direction:column;gap:16px}
-.pricing-card.highlighted{border-color:var(--color-deep-teal);background:var(--color-graphite)}
-.faq-item{border-bottom:1px solid var(--color-slate-base);padding:16px 0}
-.faq-q{display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:14px}
-.faq-a{color:var(--color-silver);padding-top:12px;max-height:0;overflow:hidden;transition:max-height var(--transition-normal) var(--ease-standard),opacity var(--transition-normal)}
-.faq-item.open .faq-a{max-height:200px;opacity:1}
-.logo-strip{display:flex;gap:48px;align-items:center;flex-wrap:wrap;justify-content:center;opacity:0.6}
-.logo-mark{color:var(--color-phosphor-green);font-family:var(--font-gt-america-mono);font-size:14px;letter-spacing:0.053em}
-@media (max-width:768px){
-.hero{grid-template-columns:1fr}
-.features-grid,.pricing-grid{grid-template-columns:1fr}
-.nav-links{display:none}
-.nav-links.open{display:flex;flex-direction:column;position:absolute;top:68px;left:0;right:0;background:var(--bg-primary);padding:16px;border-bottom:1px solid var(--border-default)}
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: hidden;
+    max-width: 100%;
+    min-height: 100dvh;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-suisseintl);
+    font-weight: 400;
+    font-size: var(--text-body);
+    line-height: 1.55;
+    font-feature-settings: "calt" 0, "ss02" 1, "ss03" 1, "ss06" 1, "ss07" 1, "ss08" 1, "ss09" 1;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, p, ul, ol, figure, blockquote {
+    margin: 0;
+  }
+
+  ul, ol {
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button {
+    font-family: inherit;
+    font-weight: 400;
+    cursor: pointer;
+  }
+
+  svg, img, pre, code {
+    max-width: 100%;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-[hidden]{display:none!important}
-.material-symbols-rounded{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+
+@layer layout {
+  .container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: var(--space-5);
+  }
+
+  .section {
+    padding-block: clamp(4rem, 7vw, 5.5rem);
+    scroll-margin-top: 72px;
+  }
+
+  .section__head {
+    max-width: 38rem;
+    margin-bottom: var(--space-8);
+  }
+
+  .section__title {
+    font-size: var(--text-heading);
+    font-weight: 400;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    color: var(--text-primary);
+    margin-top: var(--space-3);
+    text-wrap: balance;
+  }
+
+  .section__sub {
+    font-size: var(--text-body);
+    color: var(--text-secondary);
+    margin-top: var(--space-3);
+    max-width: 58ch;
+  }
+
+  @media (min-width: 768px) {
+    .container {
+      padding-inline: var(--space-8);
+    }
+  }
+}
+
+@layer components {
+  .skip-link {
+    position: fixed;
+    top: -64px;
+    left: var(--space-4);
+    z-index: var(--z-dropdown);
+    padding: var(--space-2) var(--space-4);
+    background: var(--primary);
+    color: var(--on-primary);
+    font-family: var(--font-gt-america-mono);
+    font-size: var(--text-mono);
+    border: 1px solid var(--on-primary);
+    border-radius: var(--radius-sm);
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .skip-link:focus {
+    transform: translateY(76px);
+  }
+
+  .material-symbols-outlined {
+    font-family: 'Material Symbols Outlined';
+    font-weight: 400;
+    font-style: normal;
+    font-size: 18px;
+    line-height: 1;
+    display: inline-block;
+    white-space: nowrap;
+    vertical-align: middle;
+    user-select: none;
+  }
+
+  .mono-label {
+    font-family: var(--font-gt-america-mono);
+    font-size: var(--text-caption);
+    font-weight: 400;
+    letter-spacing: 0.064em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-feature-settings: "calt" 0, "ss02" 1, "ss03" 1, "ss06" 1, "ss07" 1, "ss08" 1, "ss09" 1;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    background: var(--status-bg);
+    color: var(--status-fg);
+    border: 1px solid var(--status-ring);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-gt-america-mono);
+    font-size: var(--text-caption);
+    letter-spacing: 0.064em;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    min-width: 44px;
+    padding: 6px 14px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-gt-america-mono);
+    font-size: var(--text-mono);
+    font-weight: 400;
+    letter-spacing: 0.053em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn--primary {
+    background: var(--primary);
+    color: var(--on-primary);
+    border: 1px solid var(--primary);
+  }
+
+  .btn--ghost {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-strong);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn--primary:hover {
+      opacity: 0.9;
+    }
+    .btn--ghost:hover {
+      color: var(--text-primary);
+      border-color: var(--text-primary);
+    }
+  }
+
+  /* Header */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    width: 100%;
+    height: 64px;
+    background: var(--bg-primary);
+    border-bottom: 1px solid var(--border-default);
+    border-radius: 0;
+  }
+
+  .site-header__inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 44px;
+    flex-shrink: 0;
+  }
+
+  .brand__mark {
+    display: grid;
+    grid-template-columns: repeat(3, 5px);
+    grid-template-rows: repeat(3, 5px);
+    gap: 2px;
+    padding: 4px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+  }
+
+  .brand__cell {
+    background: var(--border-strong);
+  }
+
+  .brand__cell--lit {
+    background: var(--status-fg);
+  }
+
+  .brand__name {
+    font-family: var(--font-gt-america-mono);
+    font-size: var(--text-body);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+  }
+
+  .nav-desktop {
+    display: none;
+    align-items: center;
+    gap: var(--space-6);
+    min-width: 0;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    font-family: var(--font-gt-america-mono);
+    font-size: var(--text-mono);
+    letter-spacing: 0.053em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+
+  .nav-link .material-symbols-outlined {
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nav-link:hover {
+      color: var(--text-primary);
+    }
+    .nav-link:hover .material-symbols-outlined {
+      color: var(--status-fg);
+    }
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-shrink: 0;
+  }
+
+  .header-cta {
+    display: none;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .icon-btn:active {
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+    }
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+
+  @media (min-width: 768px) {
+    .nav-desktop {
+      display: flex;
+    }
+    .header-cta {
+      display: inline-flex;
+    }
+    .menu-toggle {
+      display: none;
+    }
+  }
+
+  .mobile-drawer {
+    position: fixed;
+    top: 64px;
+    left: 0;
+    right: 0;
+    z-index: var(--z-dropdown);
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-default);
+    padding: var(--space-4) var(--space-5) var(--space-6);
+  }
+
+  .mobile-drawer__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin-bottom: var(--space-4);
+  }
+
+  .mobile-drawer__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    padding-inline: var(--space-2);
+    border-bottom: 1px solid var(--border-default);
+    font-family: var(--font-gt-america-mono);
+    font-size: var(--text-mono);
+    letter-spacing: 0.053em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+  }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    padding-block: var(--space-6) var(--space-10);
+    background: radial-gradient(65% 70% at 75% 40%, var(--hero-vignette) 0%, transparent 72%);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: stretch;
+  }
+
+  .hero__left {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-6);
+    min-width: 0;
+  }
+
+  .hero__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .hero__title {
+    font-size: var(--text-display);
+    font-weight: 400;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    text-wrap: balance;
+    max-width: 14ch;
+  }
+
+  .hero__sub {
+    font-size: var(--text-subheading);
+    line-height: 1.45;
+    color: var(--text-muted);
+    max-width: 38ch;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  @media (min-width: 960px) {
+    .hero__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: var(--space-6);
+    }
+    .hero__left {
+      grid-column: span 5;
+    }
+    .hero__right {
+      grid-column: span 7;
+    }
+  }
+
+  /* Terminal Mockup Panel */
+  .terminal {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    min-width: 0;
+  }
+
+  .terminal__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: 0 var(--space-3);
+    border-bottom: 1px solid var(--border-default);
+    background: var(--bg-primary);
+  }
+
+  .terminal__tabs {
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-1);
+    padding-block: 4px;
+  }
+
+  .terminal__tab {
+    min-height: 36px;
+    padding: 4px 10px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    font-family: var(--font-gt-america-mono);
+    font-size: var(--text-mono);
+    letter-spacing: 0.053em;
+    text-transform: uppercase;
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+
+  .terminal__tab[aria-selected="true"] {
+    background: var(--bg-elevated);
+    border-color: var(--status-ring);
+    color: var(--status-fg);
+  }
+
+  .terminal__meta {
+    font-family: var(--font-gt-america-mono);
+    font-size: var(--text-caption);
+    letter-spacing: 0.053em;
+    color: var(--text-muted);
+  }
+
+  .terminal__body {
+    padding: var(--space-4);
+    font-family: var(--font-gt-america-mono);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    overflow-x: auto;
+    min-height: 158px;
+  }
+
+  .code-line {
+    display: block;
+    white-space: pre;
+  }
+
+  .tok-prompt { color: var(--status-fg); }
+  .tok-cmd { color: var(--text-primary); }
+  .tok-key { color: var(--color-syntax-violet); }
+  .tok-val { color: var(--color-syntax-coral); }
+  .tok-ok { color: var(--status-fg); }
+  .tok-cmt { color: var(--color-syntax-forest); }
+
+  /* Hardware Rack Visual */
+  .hero__right {
+    min-width: 0;
+    display: flex;
+  }
+
+  .rack-render {
+    width: 100%;
+    background: var(--bg-chassis);
+    border: 1px solid var(--border-default);
+    border-radius: 0;
+    padding: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .rack-render__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .rack-sleds {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .rack-sled {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr) 86px;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 9px var(--space-3);
+    background: var(--bg-chassis-bay);
+    border: 1px solid var(--border-default);
+  }
+
+  .rack-sled__id {
+    font-family: var(--font-gt-america-mono);
+    font-size: var(--text-caption);
+    letter-spacing: 0.053em;
+    color: var(--text-secondary);
+  }
+
+  .rack-sled__vents {
+    height: 12px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--border-default) 0px,
+      var(--border-default) 2px,
+      transparent 2px,
+      transparent 6px
+    );
+  }
+
+  .rack-sled__telemetry {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    font-family: var(--font-gt-america-mono);
+    font-size: var(--text-caption);
+    color: var(--text-muted);
+  }
+
+  .led-bar {
+    width: 14px;
+    height: 4px;
+    background: var(--status-fg);
+  }
+
+  .led-bar--dim {
+    background: var(--border-strong);
+  }
+
+  .rack-render__power {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--border-default);
+  }
+
+  .power-shelf {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-2) var(--space-3);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    font-family: var(--font-gt-america-mono);
+    font-size: var(--text-caption);
+    color: var(--text-secondary);
+  }
+
+  /* Features Grid */
+  .features-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  @media (min-width: 768px) {
+    .features-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    min-width: 0;
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+  }
+
+  .card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .card__icon {
+    color: var(--status-fg);
+  }
+
+  .card__title {
+    font-size: var(--text-subheading);
+    font-weight: 400;
+    color: var(--text-primary);
+    line-height: 1.3;
+  }
+
+  .card__body {
+    font-size: var(--text-body);
+    color: var(--text-secondary);
+  }
+
+  /* Architecture Comparison & CLI Prompt Card */
+  .compare-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    align-items: start;
+  }
+
+  @media (min-width: 960px) {
+    .compare-wrap {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .compare-grid {
+      grid-column: span 8;
+    }
+    .cli-prompt-col {
+      grid-column: span 4;
+    }
+  }
+
+  .compare-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    min-width: 0;
+  }
+
+  @media (min-width: 640px) {
+    .compare-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .compare-panel {
+    padding: var(--space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .compare-panel + .compare-panel {
+    border-top: 1px solid var(--border-default);
+  }
+
+  @media (min-width: 640px) {
+    .compare-panel + .compare-panel {
+      border-top: 0;
+      border-left: 1px solid var(--border-default);
+    }
+  }
+
+  .floorplan {
+    position: relative;
+    height: 120px;
+    padding: var(--space-3);
+    background-color: var(--bg-primary);
+    background-image:
+      linear-gradient(to right, var(--diagram-grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--diagram-grid-line) 1px, transparent 1px);
+    background-size: 20px 20px;
+    border: 1px solid var(--border-default);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .trace {
+    height: 2px;
+    width: 100%;
+  }
+
+  .trace--err {
+    width: 72%;
+    background: var(--diagram-err-line);
+  }
+
+  .trace--ok {
+    width: 100%;
+    background: var(--status-fg);
+  }
+
+  .diag-code {
+    font-family: var(--font-gt-america-mono);
+    font-size: var(--text-caption);
+    letter-spacing: 0.053em;
+    text-transform: uppercase;
+  }
+
+  .diag-code--err {
+    color: var(--diagram-err-text);
+  }
+
+  .diag-code--ok {
+    color: var(--status-fg);
+  }
+
+  .bullet-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .bullet-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    font-size: var(--text-body);
+    color: var(--text-secondary);
+  }
+
+  .bullet-list .material-symbols-outlined {
+    font-size: 16px;
+    margin-top: 3px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .cli-prompt {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .cli-prompt__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .cli-prompt__rack {
+    font-size: var(--text-mono);
+    color: var(--text-secondary);
+  }
+
+  .cli-prompt__status {
+    font-family: var(--font-gt-america-mono);
+    font-size: var(--text-caption);
+    letter-spacing: 0.064em;
+    color: var(--status-fg);
+  }
+
+  .cli-prompt__specs {
+    padding: var(--space-4) var(--space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .spec-row {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    font-size: var(--text-body);
+  }
+
+  .spec-row dt {
+    font-family: var(--font-gt-america-mono);
+    font-size: var(--text-mono);
+    color: var(--text-muted);
+  }
+
+  .spec-row dd {
+    margin: 0;
+    color: var(--text-primary);
+    text-align: right;
+  }
+
+  .cli-prompt__cta {
+    width: 100%;
+    min-height: 44px;
+    padding: var(--space-3) var(--space-4);
+    background: var(--primary);
+    color: var(--on-primary);
+    border: 0;
+    border-top: 1px solid var(--border-default);
+    border-radius: 0;
+    font-family: var(--font-gt-america-mono);
+    font-size: var(--text-mono);
+    letter-spacing: 0.053em;
+    text-transform: uppercase;
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .cli-prompt__cta:hover {
+      opacity: 0.9;
+    }
+  }
+
+  .cli-prompt__feedback {
+    padding: var(--space-2) var(--space-5);
+    min-height: 34px;
+    border-top: 1px solid var(--border-default);
+    font-family: var(--font-gt-america-mono);
+    font-size: var(--text-caption);
+    color: var(--status-fg);
+    background: var(--bg-primary);
+  }
+
+  /* How It Works Steps */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+
+  @media (min-width: 768px) {
+    .steps-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+      border: 1px solid var(--border-default);
+      background: var(--bg-secondary);
+    }
+  }
+
+  .step-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    min-width: 0;
+  }
+
+  @media (min-width: 768px) {
+    .step-item {
+      border: 0;
+    }
+    .step-item + .step-item {
+      border-left: 1px dashed var(--border-default);
+    }
+  }
+
+  .step-item__num {
+    font-family: var(--font-gt-america-mono);
+    font-size: var(--text-heading-sm);
+    color: var(--status-fg);
+    line-height: 1;
+  }
+
+  .step-item__title {
+    font-size: var(--text-subheading);
+    font-weight: 400;
+    color: var(--text-primary);
+  }
+
+  .step-item__body {
+    font-size: var(--text-body);
+    color: var(--text-secondary);
+  }
+
+  /* Pricing */
+  .billing-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+  }
+
+  .segmented {
+    display: inline-flex;
+    padding: 3px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    gap: 3px;
+  }
+
+  .segmented__btn {
+    min-height: 36px;
+    padding: 4px 14px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 0;
+    color: var(--text-muted);
+    font-family: var(--font-gt-america-mono);
+    font-size: var(--text-mono);
+    letter-spacing: 0.053em;
+    text-transform: uppercase;
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+
+  .segmented__btn[aria-pressed="true"] {
+    background: var(--primary);
+    color: var(--on-primary);
+    border-color: var(--primary);
+  }
+
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: stretch;
+  }
+
+  @media (min-width: 768px) {
+    .pricing-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .tier {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-5);
+    padding: var(--space-5);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    min-width: 0;
+  }
+
+  .tier--featured {
+    background: var(--bg-elevated);
+    border-color: var(--status-fg);
+  }
+
+  .tier__top {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .tier__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .tier__price {
+    font-size: var(--text-heading);
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--text-primary);
+  }
+
+  .tier__unit {
+    font-family: var(--font-gt-america-mono);
+    font-size: var(--text-mono);
+    color: var(--text-muted);
+  }
+
+  .tier__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border-default);
+  }
+
+  .tier__list li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-body);
+    color: var(--text-secondary);
+  }
+
+  .tier__list .material-symbols-outlined {
+    font-size: 16px;
+    color: var(--status-fg);
+  }
+
+  /* Testimonials */
+  .quotes-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  @media (min-width: 768px) {
+    .quotes-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .quote-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-5);
+    padding: var(--space-5);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    min-width: 0;
+  }
+
+  .quote-card__text {
+    font-size: var(--text-body);
+    line-height: 1.6;
+    color: var(--text-primary);
+  }
+
+  .quote-card__author {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border-default);
+  }
+
+  .monogram {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    font-family: var(--font-gt-america-mono);
+    font-size: var(--text-caption);
+    color: var(--status-fg);
+    flex-shrink: 0;
+  }
+
+  .quote-card__meta {
+    font-family: var(--font-gt-america-mono);
+    font-size: var(--text-caption);
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+
+  /* FAQ */
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border-default);
+    background: var(--bg-secondary);
+    border-radius: var(--radius-sm);
+  }
+
+  .faq-item + .faq-item {
+    border-top: 1px solid var(--border-default);
+  }
+
+  .faq-item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 52px;
+    padding: var(--space-4) var(--space-5);
+    font-size: var(--text-body);
+    color: var(--text-primary);
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item__icon {
+    color: var(--text-muted);
+    transition: transform var(--dur-fast) var(--ease-out);
+    flex-shrink: 0;
+  }
+
+  .faq-item[open] .faq-item__icon {
+    transform: rotate(180deg);
+    color: var(--status-fg);
+  }
+
+  .faq-item__body {
+    padding: 0 var(--space-5) var(--space-5);
+    font-size: var(--text-body);
+    color: var(--text-secondary);
+    max-width: 68ch;
+  }
+
+  /* Final CTA Band */
+  .cta-band {
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border-default);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .cta-band__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-5);
+    padding-block: clamp(3.5rem, 6vw, 4.5rem);
+  }
+
+  .cta-band__title {
+    font-size: var(--text-heading);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    max-width: 24ch;
+    color: var(--text-primary);
+  }
+
+  .cta-band__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  /* Footer */
+  .site-footer {
+    background: var(--bg-secondary);
+    padding-block: var(--space-12) var(--space-8);
+  }
+
+  .logo-strip {
+    padding-bottom: var(--space-8);
+    margin-bottom: var(--space-8);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .logo-strip__label {
+    display: block;
+    margin-bottom: var(--space-4);
+    font-family: var(--font-gt-america-mono);
+    font-size: var(--text-caption);
+    letter-spacing: 0.064em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .logo-strip__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-6) var(--space-12);
+  }
+
+  .customer-mark {
+    font-family: var(--font-gt-america-mono);
+    font-size: var(--text-body);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-fog);
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+
+  @media (min-width: 768px) {
+    .footer-grid {
+      grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .footer-col__title {
+    font-family: var(--font-gt-america-mono);
+    font-size: var(--text-mono);
+    letter-spacing: 0.053em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: var(--space-3);
+  }
+
+  .footer-col__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .footer-col__link {
+    font-size: var(--text-body);
+    color: var(--text-secondary);
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .footer-col__link:hover {
+      color: var(--text-primary);
+    }
+  }
+
+  .footer-bottom {
+    margin-top: var(--space-10);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--border-default);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    font-family: var(--font-gt-america-mono);
+    font-size: var(--text-caption);
+    color: var(--text-muted);
+  }
+
+  /* Reveal Animation */
+  .reveal {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity var(--dur-norm) var(--ease-out), transform var(--dur-norm) var(--ease-out);
+  }
+
+  .reveal--pending {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      transition-duration: 120ms !important;
+      animation-duration: 1ms !important;
+    }
+    .reveal--pending {
+      transform: none;
+    }
+  }
+}
 </style>
-<style id="pd-icon-fix">.material-symbols-rounded{font-family:'Material Symbols Rounded'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
+<style id="pd-icon-fix">.material-symbols-outlined{font-family:'Material Symbols Outlined'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
-<nav class="nav">
-  <div class="container" style="display:flex;align-items:center;justify-content:space-between;width:100%">
-    <a href="#" class="logo-mark">NIMBUS</a>
-    <div class="nav-links" id="nav-links">
-      <a class="nav-link" href="#features">Features</a>
-      <a class="nav-link" href="#how">How</a>
-      <a class="nav-link" href="#pricing">Pricing</a>
-      <a class="nav-link" href="#faq">FAQ</a>
-    </div>
-    <div style="display:flex;align-items:center;gap:12px">
-      <button id="theme-toggle" type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch to dark mode">
-        <span class="material-symbols-rounded" id="theme-icon">dark_mode</span>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="#top" aria-label="Cairn Systems home">
+      <span class="brand__mark" aria-hidden="true">
+        <span class="brand__cell"></span>
+        <span class="brand__cell brand__cell--lit"></span>
+        <span class="brand__cell"></span>
+        <span class="brand__cell brand__cell--lit"></span>
+        <span class="brand__cell brand__cell--lit"></span>
+        <span class="brand__cell"></span>
+        <span class="brand__cell"></span>
+        <span class="brand__cell"></span>
+        <span class="brand__cell brand__cell--lit"></span>
+      </span>
+      <span class="brand__name">Cairn</span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="Primary navigation">
+      <a class="nav-link" href="#features">Architecture <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a>
+      <a class="nav-link" href="#comparison">Fabric <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a>
+      <a class="nav-link" href="#pricing">Pricing <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a>
+      <a class="nav-link" href="#faq">FAQ <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="btn btn--primary header-cta" href="#cta">Request Rack</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="true" aria-label="Switch to light mode">
+        <span id="theme-icon" class="material-symbols-outlined" aria-hidden="true">light_mode</span>
       </button>
-      <button class="btn btn-ghost" id="menu-btn" aria-expanded="false" aria-controls="nav-links" style="display:none">Menu</button>
+      <button id="menu-toggle" class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open navigation menu">
+        <span id="menu-icon" class="material-symbols-outlined" aria-hidden="true">menu</span>
+      </button>
     </div>
   </div>
-</nav>
+</header>
 
-<section class="section">
+<div id="mobile-nav" class="mobile-drawer" hidden>
+  <nav aria-label="Mobile navigation">
+    <ul class="mobile-drawer__list">
+      <li><a class="mobile-drawer__link" href="#features">Architecture <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a></li>
+      <li><a class="mobile-drawer__link" href="#comparison">Fabric <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a></li>
+      <li><a class="mobile-drawer__link" href="#pricing">Pricing <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a></li>
+      <li><a class="mobile-drawer__link" href="#faq">FAQ <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a></li>
+    </ul>
+    <a class="btn btn--primary" href="#cta">Request Rack</a>
+  </nav>
+</div>
+
+<main id="main">
+  <section id="top" class="hero" aria-labelledby="hero-heading">
+    <div class="container hero__grid">
+      <div class="hero__left">
+        <div class="terminal" aria-label="Cairn rack control interface">
+          <div class="terminal__bar">
+            <div class="terminal__tabs" role="tablist" aria-label="Interface mode">
+              <button class="terminal__tab" role="tab" id="tab-cli" aria-selected="true" aria-controls="panel-cli" type="button">CLI</button>
+              <button class="terminal__tab" role="tab" id="tab-api" aria-selected="false" aria-controls="panel-api" type="button">API</button>
+              <button class="terminal__tab" role="tab" id="tab-console" aria-selected="false" aria-controls="panel-console" type="button">CONSOLE</button>
+            </div>
+            <span class="terminal__meta tabular">R4-US-WEST</span>
+          </div>
+          <div id="panel-cli" class="terminal__body tabular" role="tabpanel" aria-labelledby="tab-cli">
+            <span class="code-line"><span class="tok-prompt">$</span> <span class="tok-cmd">cairn rack status -r rack-06</span></span>
+            <span class="code-line"><span class="tok-key">sleds</span>: <span class="tok-ok">32 / 32 online</span>  <span class="tok-key">power</span>: <span class="tok-val">18.4 kW</span></span>
+            <span class="code-line"><span class="tok-key">fabric</span>: <span class="tok-ok">400GbE dual-tor</span>  <span class="tok-key">attest</span>: <span class="tok-ok">verified</span></span>
+            <span class="code-line"><span class="tok-prompt">$</span> <span class="tok-cmd">cairn instance boot -s sled-04 -p c4.metal</span></span>
+            <span class="code-line"><span class="tok-cmt"># boot completed in 1.18s via hardware RoT</span></span>
+          </div>
+          <div id="panel-api" class="terminal__body tabular" role="tabpanel" aria-labelledby="tab-api" hidden>
+            <span class="code-line"><span class="tok-prompt">POST</span> <span class="tok-cmd">/v1/projects/core/instances</span></span>
+            <span class="code-line">{ <span class="tok-key">"name"</span>: <span class="tok-val">"ingest-01"</span>, <span class="tok-key">"ncpus"</span>: <span class="tok-val">64</span>,</span>
+            <span class="code-line">  <span class="tok-key">"memory_gib"</span>: <span class="tok-val">512</span>, <span class="tok-key">"nvme_tb"</span>: <span class="tok-val">15.36</span>,</span>
+            <span class="code-line">  <span class="tok-key">"isolation"</span>: <span class="tok-val">"hardware-domain"</span> }</span>
+            <span class="code-line"><span class="tok-ok">201 CREATED</span> <span class="tok-cmt"># fd00:1122:3344::8a</span></span>
+          </div>
+          <div id="panel-console" class="terminal__body tabular" role="tabpanel" aria-labelledby="tab-console" hidden>
+            <span class="code-line"><span class="tok-key">RACK_ID</span>     <span class="tok-cmd">CRN-R4-06</span>    <span class="tok-ok">INITIALIZED</span></span>
+            <span class="code-line"><span class="tok-key">SWITCH_A</span>    <span class="tok-cmd">TOR-400G-A</span>   <span class="tok-ok">LINK UP 3.2T</span></span>
+            <span class="code-line"><span class="tok-key">SWITCH_B</span>    <span class="tok-cmd">TOR-400G-B</span>   <span class="tok-ok">LINK UP 3.2T</span></span>
+            <span class="code-line"><span class="tok-key">THERMAL</span>     <span class="tok-cmd">31.4 C IN</span>    <span class="tok-val">44.2 C EX</span></span>
+            <span class="code-line"><span class="tok-cmt"># telemetry stream active at 10 Hz</span></span>
+          </div>
+        </div>
+
+        <div class="hero__copy">
+          <span class="status-badge">INITIALIZED</span>
+          <h1 id="hero-heading" class="hero__title">Cloud compute built from the rack up</h1>
+          <p class="hero__sub">Unified bare-metal racks with co-designed silicon firmware, optical switching, and one control plane.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#cta">Request Rack</a>
+            <a class="btn btn--ghost" href="#comparison">Inspect Specs</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero__right">
+        <div class="rack-render" aria-label="Cairn R4 rack elevation hardware schematic">
+          <div class="rack-render__top">
+            <span class="mono-label tabular">CAIRN R4 CHASSIS · 42U</span>
+            <span class="status-badge">32 SLEDS ACTIVE</span>
+          </div>
+          <div class="rack-sleds">
+            <div class="rack-sled">
+              <span class="rack-sled__id tabular">TOR-SW-A</span>
+              <span class="rack-sled__vents" aria-hidden="true"></span>
+              <span class="rack-sled__telemetry tabular">400G <span class="led-bar"></span></span>
+            </div>
+            <div class="rack-sled">
+              <span class="rack-sled__id tabular">SLED-01</span>
+              <span class="rack-sled__vents" aria-hidden="true"></span>
+              <span class="rack-sled__telemetry tabular">128C <span class="led-bar"></span></span>
+            </div>
+            <div class="rack-sled">
+              <span class="rack-sled__id tabular">SLED-02</span>
+              <span class="rack-sled__vents" aria-hidden="true"></span>
+              <span class="rack-sled__telemetry tabular">128C <span class="led-bar"></span></span>
+            </div>
+            <div class="rack-sled">
+              <span class="rack-sled__id tabular">SLED-03</span>
+              <span class="rack-sled__vents" aria-hidden="true"></span>
+              <span class="rack-sled__telemetry tabular">128C <span class="led-bar"></span></span>
+            </div>
+            <div class="rack-sled">
+              <span class="rack-sled__id tabular">SLED-04</span>
+              <span class="rack-sled__vents" aria-hidden="true"></span>
+              <span class="rack-sled__telemetry tabular">128C <span class="led-bar"></span></span>
+            </div>
+            <div class="rack-sled">
+              <span class="rack-sled__id tabular">SLED-05</span>
+              <span class="rack-sled__vents" aria-hidden="true"></span>
+              <span class="rack-sled__telemetry tabular">128C <span class="led-bar"></span></span>
+            </div>
+            <div class="rack-sled">
+              <span class="rack-sled__id tabular">SLED-06</span>
+              <span class="rack-sled__vents" aria-hidden="true"></span>
+              <span class="rack-sled__telemetry tabular">STBY <span class="led-bar led-bar--dim"></span></span>
+            </div>
+          </div>
+          <div class="rack-render__power tabular">
+            <div class="power-shelf"><span>BUSBAR A</span><span>54V DC · NOMINAL</span></div>
+            <div class="power-shelf"><span>BUSBAR B</span><span>54V DC · NOMINAL</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="section" aria-labelledby="features-heading">
+    <div class="container">
+      <div class="section__head">
+        <span class="mono-label">HARDWARE ARCHITECTURE</span>
+        <h2 id="features-heading" class="section__title">Designed without legacy firmware layers</h2>
+        <p class="section__sub">Every compute sled, power shelf, and switch ASIC ships under one verifiable software stack.</p>
+      </div>
+      <div class="features-grid">
+        <article class="card reveal">
+          <div class="card__head">
+            <span class="mono-label">01 / SILICON</span>
+            <span class="material-symbols-outlined card__icon" aria-hidden="true">memory</span>
+          </div>
+          <h3 class="card__title">Measured hardware root of trust</h3>
+          <p class="card__body">Each sled verifies boot firmware and microcode against signed manifests before joining the fabric.</p>
+        </article>
+        <article class="card reveal">
+          <div class="card__head">
+            <span class="mono-label">02 / FABRIC</span>
+            <span class="material-symbols-outlined card__icon" aria-hidden="true">cable</span>
+          </div>
+          <h3 class="card__title">Cableless blind-mate backplane</h3>
+          <p class="card__body">High-speed differential pairs route directly from compute trays into dual top-of-rack switches.</p>
+        </article>
+        <article class="card reveal">
+          <div class="card__head">
+            <span class="mono-label">03 / CONTROL</span>
+            <span class="material-symbols-outlined card__icon" aria-hidden="true">terminal</span>
+          </div>
+          <h3 class="card__title">Single-command rack lifecycle</h3>
+          <p class="card__body">Provision virtual networks, attach NVMe volumes, and stream telemetry through one declarative API.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="comparison" class="section" aria-labelledby="comparison-heading">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="comparison-heading" class="section__title">Eliminate east-west bottlenecks across racks</h2>
+        <p class="section__sub">Compare multi-hop legacy virtualization against direct rack-level switching.</p>
+      </div>
+      <div class="compare-wrap">
+        <div class="compare-grid reveal">
+          <div class="compare-panel">
+            <span class="mono-label">LEGACY CHASSIS FABRIC</span>
+            <div class="floorplan" aria-label="Legacy chassis path showing packet drop fault">
+              <span class="mono-label tabular">HOP 04 / OVERLAY BRIDGE</span>
+              <div class="trace trace--err"></div>
+              <span class="diag-code diag-code--err tabular">STATUS ERROR 0x42B-0W</span>
+            </div>
+            <ul class="bullet-list">
+              <li><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span><span>380 us tail latency across VXLAN gateways</span></li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span><span>Manual BMC firmware updates per host</span></li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span><span>Unpredictable noisy-neighbor I/O contention</span></li>
+            </ul>
+          </div>
+          <div class="compare-panel">
+            <span class="mono-label">CAIRN R4 BACKPLANE</span>
+            <div class="floorplan" aria-label="Cairn backplane path showing nominal throughput">
+              <span class="mono-label tabular">DIRECT 400GBE TOR PATH</span>
+              <div class="trace trace--ok"></div>
+              <span class="diag-code diag-code--ok tabular">STATUS NOMINAL 0x00A-OK</span>
+            </div>
+            <ul class="bullet-list">
+              <li><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span><span>14 us rack-wide latency at full line rate</span></li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span><span>Atomic fleet upgrades signed in hardware</span></li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span><span>Dedicated PCIe Gen5 NVMe lanes per tenant</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <aside class="cli-prompt-col reveal" aria-label="Rack 6 live authentication prompt">
+          <div class="cli-prompt">
+            <div class="cli-prompt__top">
+              <span class="cli-prompt__rack">Rack 6</span>
+              <span class="cli-prompt__status">INITIALIZED</span>
+            </div>
+            <dl class="cli-prompt__specs tabular">
+              <div class="spec-row"><dt>REGION</dt><dd>us-west-2a</dd></div>
+              <div class="spec-row"><dt>CORES</dt><dd>4,096 EPYC</dd></div>
+              <div class="spec-row"><dt>MEMORY</dt><dd>32 TiB DDR5</dd></div>
+              <div class="spec-row"><dt>STORAGE</dt><dd>980 TB NVMe</dd></div>
+            </dl>
+            <button id="sso-btn" class="cli-prompt__cta" type="button">SIGN IN WITH SSO</button>
+            <div id="sso-status" class="cli-prompt__feedback tabular" role="status" aria-live="polite">Awaiting operator session</div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section id="workflow" class="section" aria-labelledby="workflow-heading">
+    <div class="container">
+      <div class="section__head">
+        <span class="mono-label">DEPLOYMENT PIPELINE</span>
+        <h2 id="workflow-heading" class="section__title">From crate delivery to production in hours</h2>
+      </div>
+      <div class="steps-grid">
+        <article class="step-item reveal">
+          <span class="step-item__num tabular">01</span>
+          <h3 class="step-item__title">Roll in pre-wired rack</h3>
+          <p class="step-item__body">Each R4 unit arrives factory-burned with compute sleds, power shelves, and top-of-rack switches seated.</p>
+        </article>
+        <article class="step-item reveal">
+          <span class="step-item__num tabular">02</span>
+          <h3 class="step-item__title">Terminate optical uplinks</h3>
+          <p class="step-item__body">Connect dual 400GbE QSFP-DD fibers and redundant AC feeds; the rack self-discovers and verifies keys.</p>
+        </article>
+        <article class="step-item reveal">
+          <span class="step-item__num tabular">03</span>
+          <h3 class="step-item__title">Push workloads via CLI</h3>
+          <p class="step-item__body">Define projects, subnets, and NVMe disks in Terraform or the Cairn CLI with immediate audit logs.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" class="section" aria-labelledby="pricing-heading">
+    <div class="container">
+      <div class="billing-bar">
+        <div class="section__head" style="margin-bottom:0">
+          <h2 id="pricing-heading" class="section__title">Transparent hardware capacity pricing</h2>
+          <p class="section__sub">Predictable monthly rates with zero egress markups or per-API-call surcharges.</p>
+        </div>
+        <div class="segmented" role="group" aria-label="Billing interval">
+          <button class="segmented__btn" id="bill-monthly" type="button" aria-pressed="true" data-cycle="monthly">Monthly</button>
+          <button class="segmented__btn" id="bill-annual" type="button" aria-pressed="false" data-cycle="annual">Annual</button>
+        </div>
+      </div>
+
+      <div class="pricing-grid">
+        <article class="tier reveal">
+          <div class="tier__top">
+            <div class="tier__head">
+              <span class="mono-label">HALF RACK / POD</span>
+            </div>
+            <p class="tier__price tabular" data-monthly="$4,800" data-annual="$4,100">$4,800 <span class="tier__unit">/ mo</span></p>
+            <ul class="tier__list tabular">
+              <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>16 compute sleds (2,048 cores)</span></li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>16 TiB DDR5 ECC memory</span></li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>480 TB Gen5 NVMe pool</span></li>
+            </ul>
+          </div>
+          <a class="btn btn--ghost" href="#cta">Reserve Pod</a>
+        </article>
+
+        <article class="tier tier--featured reveal">
+          <div class="tier__top">
+            <div class="tier__head">
+              <span class="mono-label">FULL RACK / R4</span>
+              <span class="status-badge">RECOMMENDED</span>
+            </div>
+            <p class="tier__price tabular" data-monthly="$8,900" data-annual="$7,600">$8,900 <span class="tier__unit">/ mo</span></p>
+            <ul class="tier__list tabular">
+              <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>32 compute sleds (4,096 cores)</span></li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>32 TiB DDR5 ECC memory</span></li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>980 TB Gen5 NVMe + dual 400G</span></li>
+            </ul>
+          </div>
+          <a class="btn btn--primary" href="#cta">Request Rack</a>
+        </article>
+
+        <article class="tier reveal">
+          <div class="tier__top">
+            <div class="tier__head">
+              <span class="mono-label">MULTI-RACK / CLUSTER</span>
+            </div>
+            <p class="tier__price tabular" data-monthly="$24,500" data-annual="$21,000">$24,500 <span class="tier__unit">/ mo</span></p>
+            <ul class="tier__list tabular">
+              <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>96 compute sleds (12,288 cores)</span></li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>96 TiB DDR5 ECC memory</span></li>
+              <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Non-blocking spine fabric + SLA</span></li>
+            </ul>
+          </div>
+          <a class="btn btn--ghost" href="#cta">Contact Engineering</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="testimonials" class="section" aria-labelledby="testimonials-heading">
+    <div class="container">
+      <div class="section__head">
+        <span class="mono-label">PRODUCTION DEPLOYMENTS</span>
+        <h2 id="testimonials-heading" class="section__title">Trusted by systems engineering teams</h2>
+      </div>
+      <div class="quotes-grid">
+        <blockquote class="quote-card reveal">
+          <p class="quote-card__text">&ldquo;Moving our matching engine onto two Cairn R4 racks cut p99 network jitter by 68 percent on day one.&rdquo;</p>
+          <footer class="quote-card__author">
+            <span class="monogram" aria-hidden="true">NK</span>
+            <span class="quote-card__meta">Nadia Kowalski, VP Infrastructure, Verve Clearing</span>
+          </footer>
+        </blockquote>
+        <blockquote class="quote-card reveal">
+          <p class="quote-card__text">&ldquo;Having one signed firmware image across power, switching, and compute removed half our operational runbooks.&rdquo;</p>
+          <footer class="quote-card__author">
+            <span class="monogram" aria-hidden="true">DR</span>
+            <span class="quote-card__meta">Devon Rao, Principal SRE, Northstar Telemetry</span>
+          </footer>
+        </blockquote>
+        <blockquote class="quote-card reveal">
+          <p class="quote-card__text">&ldquo;We replaced twelve legacy virtualization hosts with one Cairn pod and halved our colocation power draw.&rdquo;</p>
+          <footer class="quote-card__author">
+            <span class="monogram" aria-hidden="true">HL</span>
+            <span class="quote-card__meta">Hannah Lindqvist, Head of Platform, Kestrel Robotics</span>
+          </footer>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="section" aria-labelledby="faq-heading">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="faq-heading" class="section__title">Technical frequently asked questions</h2>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>
+            <span>Can Cairn R4 racks operate inside existing colocation cages?</span>
+            <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-item__body">Yes. R4 ships in a standard 42U footprint requiring dual 3-phase power feeds and two 400GbE optical uplinks to your border routers.</p>
+        </details>
+        <details class="faq-item">
+          <summary>
+            <span>How are tenant workloads isolated without a third-party hypervisor?</span>
+            <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-item__body">Workloads run in hardware-enforced memory encryption domains with dedicated SR-IOV network queues and encrypted NVMe namespaces.</p>
+        </details>
+        <details class="faq-item">
+          <summary>
+            <span>Do we keep root control over firmware and OS updates?</span>
+            <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-item__body">Operators approve and stage every signed rack bundle locally via the CLI or API. Nothing updates automatically without explicit quorum.</p>
+        </details>
+        <details class="faq-item">
+          <summary>
+            <span>What is the standard lead time from reservation to rack turn-up?</span>
+            <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-item__body">Pre-staged pods ship within three weeks for US and EU facilities, with remote cryptographic attestation completed before carrier dispatch.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="cta" class="cta-band" aria-labelledby="cta-heading">
+    <div class="container cta-band__inner">
+      <span class="status-badge">Q1 ALLOCATION OPEN</span>
+      <h2 id="cta-heading" class="cta-band__title">Deploy deterministic rack infrastructure for your fleet</h2>
+      <div class="cta-band__actions">
+        <a class="btn btn--primary" href="#top">Request Rack</a>
+        <a class="btn btn--ghost" href="#pricing">Compare Tiers</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
   <div class="container">
-    <div class="hero">
+    <div class="logo-strip">
+      <span class="logo-strip__label">POWERING THE BEST TEAMS</span>
+      <div class="logo-strip__row">
+        <span class="customer-mark">VERVE</span>
+        <span class="customer-mark">NORTHSTAR</span>
+        <span class="customer-mark">KESTREL</span>
+        <span class="customer-mark">MERIDIAN LABS</span>
+        <span class="customer-mark">FOUNDRY AI</span>
+      </div>
+    </div>
+
+    <div class="footer-grid">
       <div>
-        <div class="terminal">
-          <div class="terminal-tabs">
-            <button class="terminal-tab active">CLI</button>
-            <button class="terminal-tab">API</button>
-            <button class="terminal-tab">CONSOLE</button>
-          </div>
-          <div class="terminal-body">
-            <div><span class="t-prompt">$</span> nimbus deploy --region edge</div>
-            <div><span class="t-key">status</span>: <span class="t-val">initialized</span></div>
-            <div><span class="t-comment">// rack 6 online</span></div>
-          </div>
-        </div>
-        <div style="margin-top:24px">
-          <span class="badge">INITIALIZED</span>
-          <h1 style="margin-top:16px">Infrastructure that holds the edge.</h1>
-          <p style="margin-top:16px;color:var(--color-steel)">Deploy, observe, and scale compute across regions with a single command.</p>
-          <div style="display:flex;gap:12px;margin-top:24px;flex-wrap:wrap">
-            <button class="btn btn-primary">Start deploying</button>
-            <button class="btn btn-ghost">Read the docs</button>
-          </div>
-        </div>
+        <a class="brand" href="#top" aria-label="Cairn Systems home">
+          <span class="brand__mark" aria-hidden="true">
+            <span class="brand__cell"></span>
+            <span class="brand__cell brand__cell--lit"></span>
+            <span class="brand__cell"></span>
+            <span class="brand__cell brand__cell--lit"></span>
+            <span class="brand__cell brand__cell--lit"></span>
+            <span class="brand__cell"></span>
+            <span class="brand__cell"></span>
+            <span class="brand__cell"></span>
+            <span class="brand__cell brand__cell--lit"></span>
+          </span>
+          <span class="brand__name">Cairn</span>
+        </a>
       </div>
-      <div class="product-render">
-        <div class="led" style="top:20%;left:30%"></div>
-        <div class="led" style="top:60%;left:70%"></div>
-        <div class="led" style="top:40%;left:50%"></div>
-        <span class="mono" style="color:var(--color-steel);font-size:12px">PRODUCT RENDER</span>
-      </div>
-    </div>
-  </div>
-</section>
 
-<section class="section" id="features">
-  <div class="container">
-    <h2>Features</h2>
-    <p style="color:var(--color-steel);margin-top:8px">Built for teams that ship.</p>
-    <div class="features-grid" style="margin-top:32px">
-      <div class="card">
-        <span class="material-symbols-rounded" style="color:var(--color-phosphor-green)">bolt</span>
-        <h3 style="margin-top:12px">Edge deploy</h3>
-        <p style="color:var(--color-silver);margin-top:8px;font-size:14px">Ship to 40 regions in seconds.</p>
-        <span class="mono" style="color:var(--color-steel);font-size:11px;margin-top:8px;display:block">LATENCY 12MS</span>
+      <div>
+        <h3 class="footer-col__title">Platform</h3>
+        <ul class="footer-col__list">
+          <li><a class="footer-col__link" href="#features">Hardware Sleds</a></li>
+          <li><a class="footer-col__link" href="#comparison">Rack Fabric</a></li>
+          <li><a class="footer-col__link" href="#workflow">Deployment</a></li>
+          <li><a class="footer-col__link" href="#pricing">Capacity Pricing</a></li>
+        </ul>
       </div>
-      <div class="card">
-        <span class="material-symbols-rounded" style="color:var(--color-phosphor-green)">monitoring</span>
-        <h3 style="margin-top:12px">Live observe</h3>
-        <p style="color:var(--color-silver);margin-top:8px;font-size:14px">Metrics and traces in one view.</p>
-        <span class="mono" style="color:var(--color-steel);font-size:11px;margin-top:8px;display:block">UPTIME 99.99%</span>
+
+      <div>
+        <h3 class="footer-col__title">Documentation</h3>
+        <ul class="footer-col__list">
+          <li><a class="footer-col__link" href="#top">CLI Reference</a></li>
+          <li><a class="footer-col__link" href="#top">OpenAPI Spec</a></li>
+          <li><a class="footer-col__link" href="#faq">Security Architecture</a></li>
+          <li><a class="footer-col__link" href="#comparison">Telemetry Schema</a></li>
+        </ul>
       </div>
-      <div class="card">
-        <span class="material-symbols-rounded" style="color:var(--color-phosphor-green)">shield</span>
-        <h3 style="margin-top:12px">Secure by default</h3>
-        <p style="color:var(--color-silver);margin-top:8px;font-size:14px">Zero-trust networking built in.</p>
-        <span class="mono" style="color:var(--color-steel);font-size:11px;margin-top:8px;display:block">SOC2 TYPE II</span>
+
+      <div>
+        <h3 class="footer-col__title">Company</h3>
+        <ul class="footer-col__list">
+          <li><a class="footer-col__link" href="#testimonials">Customers</a></li>
+          <li><a class="footer-col__link" href="#cta">Request Rack</a></li>
+          <li><a class="footer-col__link" href="#faq">Compliance</a></li>
+          <li><a class="footer-col__link" href="#top">Status</a></li>
+        </ul>
       </div>
     </div>
-  </div>
-</section>
 
-<section class="section" id="how">
-  <div class="container">
-    <h2>How it works</h2>
-    <div style="margin-top:32px">
-      <div class="step"><span class="step-num">01</span><div><h3>Connect</h3><p style="color:var(--color-silver);font-size:14px;margin-top:4px">Link your repo and cloud account.</p></div></div>
-      <div class="step"><span class="step-num">02</span><div><h3>Configure</h3><p style="color:var(--color-silver);font-size:14px;margin-top:4px">Define regions and scaling rules.</p></div></div>
-      <div class="step"><span class="step-num">03</span><div><h3>Deploy</h3><p style="color:var(--color-silver);font-size:14px;margin-top:4px">Push and watch it go live.</p></div></div>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="container">
-    <h2>What teams say</h2>
-    <div class="features-grid" style="margin-top:32px">
-      <div class="testimonial"><p style="color:var(--color-bone)">"Nimbus cut our deploy time from hours to seconds."</p><span class="mono" style="color:var(--color-steel);font-size:11px;margin-top:12px;display:block">, MAYA CHEN, CTO, LATTICE</span></div>
-      <div class="testimonial"><p style="color:var(--color-bone)">"The observability alone paid for itself."</p><span class="mono" style="color:var(--color-steel);font-size:11px;margin-top:12px;display:block">, JAMES OKAFOR, LEAD ENG, PIVOT</span></div>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="pricing">
-  <div class="container">
-    <h2>Pricing</h2>
-    <div class="pricing-grid" style="margin-top:32px">
-      <div class="pricing-card"><span class="mono" style="color:var(--color-steel);font-size:12px">STARTER</span><div style="font-size:36px">Free</div><ul style="color:var(--color-silver);font-size:14px;list-style:none;display:flex;flex-direction:column;gap:8px"><li>3 regions</li><li>Community support</li></ul><button class="btn btn-ghost">Get started</button></div>
-      <div class="pricing-card highlighted"><span class="mono" style="color:var(--color-phosphor-green);font-size:12px">PRO</span><div style="font-size:36px">$49<span style="font-size:14px;color:var(--color-steel)">/mo</span></div><ul style="color:var(--color-silver);font-size:14px;list-style:none;display:flex;flex-direction:column;gap:8px"><li>40 regions</li><li>Priority support</li></ul><button class="btn btn-primary">Start trial</button></div>
-      <div class="pricing-card"><span class="mono" style="color:var(--color-steel);font-size:12px">ENTERPRISE</span><div style="font-size:36px">Custom</div><ul style="color:var(--color-silver);font-size:14px;list-style:none;display:flex;flex-direction:column;gap:8px"><li>Unlimited regions</li><li>Dedicated support</li></ul><button class="btn btn-ghost">Contact sales</button></div>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="faq">
-  <div class="container">
-    <h2>FAQ</h2>
-    <div style="margin-top:32px">
-      <div class="faq-item"><div class="faq-q" tabindex="0" role="button" aria-expanded="false">How fast is deploy? <span class="material-symbols-rounded">expand_more</span></div><div class="faq-a">Most deploys finish in under 30 seconds across all regions.</div></div>
-      <div class="faq-item"><div class="faq-q" tabindex="0" role="button" aria-expanded="false">Is there a free tier? <span class="material-symbols-rounded">expand_more</span></div><div class="faq-a">Yes, the Starter plan is free forever for small projects.</div></div>
-      <div class="faq-item"><div class="faq-q" tabindex="0" role="button" aria-expanded="false">Can I self-host? <span class="material-symbols-rounded">expand_more</span></div><div class="faq-a">Enterprise customers can run Nimbus on their own infrastructure.</div></div>
-    </div>
-  </div>
-</section>
-
-<section class="section" style="background:var(--color-carbon)">
-  <div class="container">
-    <h2 style="font-size:36px">Ready to ship faster?</h2>
-    <p style="color:var(--color-steel);margin-top:8px">Start deploying in minutes.</p>
-    <button class="btn btn-primary" style="margin-top:24px">Start deploying</button>
-  </div>
-</section>
-
-<footer style="background:var(--color-carbon);padding:48px 0">
-  <div class="container">
-    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:24px">
-      <div><span class="logo-mark">NIMBUS</span><p style="color:var(--color-steel);font-size:12px;margin-top:8px">© 2026 Nimbus Inc.</p></div>
-      <div style="display:flex;gap:48px;flex-wrap:wrap">
-        <div><span class="mono" style="color:var(--color-steel);font-size:11px;display:block;margin-bottom:8px">PRODUCT</span><a style="color:var(--color-ash);font-size:14px;display:block;margin-bottom:4px" href="#">Features</a><a style="color:var(--color-ash);font-size:14px;display:block;margin-bottom:4px" href="#">Pricing</a></div>
-        <div><span class="mono" style="color:var(--color-steel);font-size:11px;display:block;margin-bottom:8px">COMPANY</span><a style="color:var(--color-ash);font-size:14px;display:block;margin-bottom:4px" href="#">About</a><a style="color:var(--color-ash);font-size:14px;display:block;margin-bottom:4px" href="#">Careers</a></div>
-      </div>
-    </div>
-    <div style="margin-top:32px;text-align:center">
-      <span class="mono" style="color:var(--color-steel);font-size:10px;letter-spacing:0.064em">POWERING THE BEST TEAMS</span>
-      <div class="logo-strip" style="margin-top:16px"><span style="color:var(--color-fog)">ACME</span><span style="color:var(--color-fog)">LATTICE</span><span style="color:var(--color-fog)">PIVOT</span><span style="color:var(--color-fog)">NOVA</span></div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 Cairn Systems Inc. All rights reserved.</span>
+      <span class="tabular">CONTROL PLANE V4.2</span>
     </div>
   </div>
 </footer>
 
 <script>
-(function(){
-  var toggle=document.getElementById('theme-toggle');
-  var icon=document.getElementById('theme-icon');
-  function apply(theme){
-    document.documentElement.dataset.theme=theme;
-    localStorage.setItem('theme',theme);
-    toggle.setAttribute('aria-pressed',theme==='dark'?'true':'false');
-    toggle.setAttribute('aria-label',theme==='dark'?'Switch to light mode':'Switch to dark mode');
-    icon.textContent=theme==='dark'?'light_mode':'dark_mode';
+(() => {
+  const root = document.documentElement;
+  const themeBtn = document.getElementById('theme-toggle');
+  const themeIcon = document.getElementById('theme-icon');
+
+  const syncThemeUI = (mode) => {
+    const isDark = mode === 'dark';
+    themeBtn.setAttribute('aria-pressed', String(isDark));
+    themeBtn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+    themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+  };
+
+  syncThemeUI(root.dataset.theme || 'dark');
+
+  themeBtn.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch (e) {}
+    syncThemeUI(next);
+  });
+
+  const menuBtn = document.getElementById('menu-toggle');
+  const menuIcon = document.getElementById('menu-icon');
+  const drawer = document.getElementById('mobile-nav');
+
+  const setDrawer = (open) => {
+    drawer.hidden = !open;
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+    menuIcon.textContent = open ? 'close' : 'menu';
+  };
+
+  menuBtn.addEventListener('click', () => {
+    setDrawer(drawer.hidden);
+  });
+
+  drawer.addEventListener('click', (e) => {
+    if (e.target.closest('a')) setDrawer(false);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !drawer.hidden) {
+      setDrawer(false);
+      menuBtn.focus();
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!drawer.hidden && !drawer.contains(e.target) && !menuBtn.contains(e.target)) {
+      setDrawer(false);
+    }
+  });
+
+  const tabs = Array.from(document.querySelectorAll('.terminal__tab'));
+  const activateTab = (tab) => {
+    tabs.forEach((t) => {
+      const selected = t === tab;
+      t.setAttribute('aria-selected', String(selected));
+      const panel = document.getElementById(t.getAttribute('aria-controls'));
+      if (panel) panel.hidden = !selected;
+    });
+  };
+
+  tabs.forEach((tab, idx) => {
+    tab.addEventListener('click', () => activateTab(tab));
+    tab.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const nextIdx = e.key === 'ArrowRight'
+          ? (idx + 1) % tabs.length
+          : (idx - 1 + tabs.length) % tabs.length;
+        tabs[nextIdx].focus();
+        activateTab(tabs[nextIdx]);
+      }
+    });
+  });
+
+  const ssoBtn = document.getElementById('sso-btn');
+  const ssoStatus = document.getElementById('sso-status');
+  let ssoTimer = null;
+
+  ssoBtn.addEventListener('click', () => {
+    if (ssoTimer) clearTimeout(ssoTimer);
+    ssoStatus.textContent = 'Verifying OIDC assertion...';
+    ssoTimer = setTimeout(() => {
+      ssoStatus.textContent = 'SESSION ACTIVE · OPERATOR @ RACK-06';
+    }, 240);
+  });
+
+  const billBtns = Array.from(document.querySelectorAll('.segmented__btn'));
+  const priceEls = Array.from(document.querySelectorAll('.tier__price'));
+
+  billBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cycle = btn.dataset.cycle;
+      billBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      priceEls.forEach((el) => {
+        const val = cycle === 'annual' ? el.dataset.annual : el.dataset.monthly;
+        el.innerHTML = val + ' <span class="tier__unit">/ mo</span>';
+      });
+    });
+  });
+
+  const reveals = Array.from(document.querySelectorAll('.reveal'));
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if ('IntersectionObserver' in window && !reducedMotion) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.remove('reveal--pending');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+
+    reveals.forEach((el, i) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top > window.innerHeight) {
+        el.classList.add('reveal--pending');
+        el.style.transitionDelay = ((i % 3) * 45) + 'ms';
+        observer.observe(el);
+      }
+    });
   }
-  toggle.addEventListener('click',function(){
-    var cur=document.documentElement.dataset.theme;
-    apply(cur==='dark'?'light':'dark');
-  });
-  apply(document.documentElement.dataset.theme);
-  var menuBtn=document.getElementById('menu-btn');
-  var navLinks=document.getElementById('nav-links');
-  if(menuBtn){menuBtn.addEventListener('click',function(){var o=navLinks.classList.toggle('open');menuBtn.setAttribute('aria-expanded',o?'true':'false');});}
-  document.querySelectorAll('.faq-q').forEach(function(q){
-    q.addEventListener('click',function(){q.parentElement.classList.toggle('open');q.setAttribute('aria-expanded',q.parentElement.classList.contains('open')?'true':'false');});
-  });
 })();
 </script>
 </body>

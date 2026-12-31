@@ -1,129 +1,37 @@
-# Coding-AI Prompt: Supahub-Style Landing Page (Fictional Brand)
+# THEME: Supahub-Style Voltage Violet SaaS
+> Extends `common.md`. Theme rules override `common.md` on conflict.
 
-## 1. Project Overview & Architecture
+## IDENTITY
+- vibe: crisp feedback/SaaS aesthetic; voltage violet primary accents, lavender bands, macOS-style preview mockups backed by soft gradient orbs
+- brand: invent fictional feedback/SaaS brand name, product, logo, English copy; never use "Supahub", its logo, trademarks, or product names
 
-Build a complete, responsive landing page for a **fictional** feedback/SaaS product. Do NOT use the real brand name "Supahub", its logo, trademarks, or product names anywhere in the markup, copy, or assets. Invent an original fictional brand name, product name, and all user-facing copy. Reuse only the visual style described below.
+## TOKENS
+- light: `--color-voltage-violet` (`--primary`): #862fe7 (primary CTA, active nav, accent text); `--color-ultra-violet` (`--secondary`): #5f259e (hover/emphasis); `--color-lavender-mist`: #ad6df4 (card bg, icon tints, gradient mid-stop); `--color-orchid-wash`: #bd8ff0 (lightest violet wash behind cards); `--color-magenta-spark`: #ff5fe4 (pink wash, orbs only); `--color-hot-pink-ray`: #e22ba4 (pink orb stop); `--color-amber-pulse`: #dc5f05 (amber orb accent); `--color-midnight-ink` (`--text-primary`): #111827 (primary text, borders, dark CTA bg); `--color-graphite` (`--text-secondary`): #3f4654 (secondary text, nav borders); `--color-slate`: #6b7589 (tertiary text, icons, helper copy); `--color-pure-white` (`--bg-primary`): #fefefe (never #ffffff); `--color-fog` (`--bg-secondary`): #f1f5f9; `--color-mist`: #d8e0ea (hairlines, input borders, focus rings); `--color-mint-wash`: #d6fcf4 (highlighted panels, tag bg); `--color-lavender-field`: #ebdafd (feature/CTA band bg); stars #f59e0b; traffic dots #ff5f57, #febc20, #28c840; impact badge #1f2534
+- dark: define dark tokens under `@media (prefers-color-scheme: dark)` and `.dark`; preserve light/dark contrast pairing
+- shape: max-width 1200px centered; base unit 4px, scale `--spacing-4` to `--spacing-240`; section gap 80px; section-header-to-content gap 48px; card padding 24px; element gap 16px; radii: nav 8px, buttons 12px, images 16px, cards 24px, featured-card 40px, pills/avatars/tags/chips 9999px; shadows: `--shadow-subtle`: `inset 0 0 0 1px rgba(11,61,121,0.16)`, mockup depth `0 20px 40px rgba(124,58,237,0.15)`
+- motion: `--transition-fast`, `--transition-normal`, `--ease-standard`, `--z-dropdown`, `--z-modal`, `--z-toast`
 
-Deliverables: separate `index.html`, `style.css`, and `script.js` files. No inline `<script>` blocks beyond a single deferred entry-point reference. No inline CSS (`style="..."`) anywhere. All styling lives in `style.css`. Use one consistent class-naming convention (BEM) across the entire deliverable.
+## TYPOGRAPHY & ICONS
+- fonts: Google Fonts `--font-bricolage-grotesque` (Bricolage Grotesque 400, 600) for display/headings >= 20px only; `--font-inter` (Inter 400, 500, 600, 700) for body <= 20px; tracking -0.025em on Bricolage 32px+ (-1.4px at 56px); Inter uppercase eyebrows use +0.1em tracking
+- scale: `--text-caption`: 12px; `--text-body-sm`: 14px; `--text-body`: 16px; `--text-subheading`: 20px; `--text-heading-sm`: 24px; `--text-heading`: 32px; `--text-display`: 56px
+- icons: Google Material Symbols/Icons only; 5 gold stars #f59e0b; close icon top-right on testimonial cards #d8e0ea; no inline SVGs or local icon files
 
-## 2. CSS-First Architecture & Theme Tokens
+## COMPONENT OVERRIDES
+- btn: 12px radius (never 9999px pill); primary filled #862fe7 on white; dark filled #111827 on lavender #ebdafd; ghost outlined
+- card: 24px radius, #fefefe bg, 1px #d8e0ea border, 24px padding (featured-card 40px); product preview card: white surface, 16px radius, `0 20px 40px rgba(124,58,237,0.15)` shadow, top-left macOS traffic-light dots (10px circles, 4px gap: #ff5f57, #febc20, #28c840), uppercase tracked section header #862fe7
+- other: gradient orbs behind product mockups only (max 3 per composition; violet radial, pink linear, amber radial at 0.2-0.4 opacity); impact score badge: 9999px pill, #1f2534 bg, white text, Inter 12px w700, 2px 8px padding
 
-Store all visual tokens inside `:root` using CSS variables. Provide dark mode under `@media (prefers-color-scheme: dark)` and a `.dark` class selector. Persist user theme choice via `localStorage`, falling back to `prefers-color-scheme` on first visit; include a visible toggle with correct `aria-pressed`/`aria-label`.
+## SECTIONS
+- header: active nav #862fe7, nav borders #3f4654, 8px radius, theme toggle
+- hero: centered stack over #fefefe; eyebrow Inter 12px w700 uppercase +0.1em #862fe7 (16px above headline); headline Bricolage 56px w600 #111827 -1.4px tracking (max-width 680-720px); subcopy Inter 18px #6b7589; primary filled #862fe7 + ghost CTA row; below: 4 overlapping 40px circular avatars (-12px margin, 2px white border) + 5 gold stars + "loved by 300+ customers"
+- features: 3-column card grid (#fefefe bg, 1px #d8e0ea border, 24px radius, 24px padding; Material icon, Bricolage 24px heading, Inter 16px #6b7589 body)
+- how_it_works: 3-column numbered steps with numbered pill badge, heading, body
+- testimonials: 4-column masonry-style grid (#fefefe bg, 1px #d8e0ea border, 24px radius, 24px padding; 48px circular avatar, name Inter 16px w600, handle #6b7589 14px, quote Inter 15px #111827, top-right #d8e0ea dismiss icon, bottom 5 gold stars #f59e0b)
+- pricing: 3-column pricing cards; middle tier highlighted with #ebdafd bg and dark #111827 CTA
+- faq: keyboard-accessible accordion list
+- cta: full-width #ebdafd band, 80px padding; Bricolage 48px headline + dark #111827 filled CTA button
+- footer: secondary links grid, logo, copyright
 
-### Color Tokens (Light Mode)
-- `--color-voltage-violet: #862fe7` (primary CTA, active nav, accent text)
-- `--color-ultra-violet: #5f259e` (deeper violet, hover/emphasis)
-- `--color-lavender-mist: #ad6df4` (card bg, icon tints, gradient mid-stop)
-- `--color-orchid-wash: #bd8ff0` (lightest violet wash behind cards)
-- `--color-magenta-spark: #ff5fe4` (pink wash, decorative only)
-- `--color-hot-pink-ray: #e22ba4` (saturated pink gradient stop)
-- `--color-amber-pulse: #dc5f05` (warm orange gradient accent)
-- `--color-midnight-ink: #111827` (primary text, borders, dark CTA bg)
-- `--color-graphite: #3f4654` (secondary text, nav borders)
-- `--color-slate: #6b7589` (tertiary text, icons, helper copy)
-- `--color-pure-white: #fefefe` (card/surface bg, inverted text) — use `#fefefe` not `#ffffff` where near-white is needed
-- `--color-fog: #f1f5f9` (alternate section bg)
-- `--color-mist: #d8e0ea` (hairline borders, input borders, focus rings)
-- `--color-mint-wash: #d6fcf4` (highlighted feature panels, tag bg)
-- `--color-lavender-field: #ebdafd` (feature section bg)
-
-### Semantic Tokens (required by architecture)
-- `--primary: var(--color-voltage-violet)`
-- `--secondary: var(--color-ultra-violet)`
-- `--bg-primary: var(--color-pure-white)`
-- `--bg-secondary: var(--color-fog)`
-- `--text-primary: var(--color-midnight-ink)`
-- `--text-secondary: var(--color-graphite)`
-- `--text-success`, `--text-error`, `--border-default`, `--border-error`, `--border-success`
-- `--radius-sm`, `--radius-md`, `--radius-lg`, `--shadow-sm`, `--shadow-md`
-- `--spacing-gap`, `--transition-fast`, `--transition-normal`, `--ease-standard`
-- `--z-dropdown`, `--z-modal`, `--z-toast`
-
-### Typography
-- Google Fonts: Bricolage Grotesque (400, 600) and Inter (400, 500, 600, 700). Bind display to `--font-bricolage-grotesque`, body to `--font-inter`. Never use Bricolage below 20px. Letter-spacing -0.025em on Bricolage at 32px+. Inter uppercase labels use +0.1em tracking.
-- Type scale tokens: `--text-caption` (12px), `--text-body-sm` (14px), `--text-body` (16px), `--text-subheading` (20px), `--text-heading-sm` (24px), `--text-heading` (32px), `--text-display` (56px).
-
-### Spacing & Shapes
-- Base unit 4px. Spacing scale tokens `--spacing-4` through `--spacing-240` per spec. Section gap 80px, card padding 24px, element gap 16px.
-- Border radius: nav 8px, cards 24px, pills 9999px, images 16px, buttons 12px, featured-card 40px.
-- Shadows: single inset ring `--shadow-subtle: inset 0 0 0 1px rgba(11,61,121,0.16)`. Minimal product-mockup depth shadow `0 20px 40px rgba(124,58,237,0.15)`.
-
-### Dark Mode
-Define dark color tokens under `@media (prefers-color-scheme: dark)` and `.dark`. Maintain contrast pairing: light bg → dark text, dark bg → light text. Theme switch seamless, no HTML restructuring.
-
-## 3. Layout & Component Rules
-
-- Flexbox for all layouts. Every flex container defaults to `align-items: center` unless explicitly justified. Mobile-first, responsive, no horizontal scroll. Page max-width 1200px centered.
-- Tailwind CSS (or clean custom CSS via `@layer`/`@apply`) mapping utilities to CSS variables and reusable classes (`.btn`, `.card`, `.input-group`).
-- Google Material Symbols/Icons only — no inline SVGs or local icon files.
-- Accessibility: semantic HTML5, ARIA roles/labels, logical focus order, keyboard operability, `aria-live` for dynamic feedback, sufficient contrast both themes, never color-only state. Respect `prefers-reduced-motion`.
-- Smooth transitions on all state changes via `var(--transition-normal)`.
-
-## 4. Required Sections & Components
-
-Build these sections in order: Hero, Features (3 cards), How It Works (3 steps), Testimonials, Pricing (3 tiers), FAQ, Final CTA, Footer with secondary links.
-
-### Hero
-Centered text stack over white. Eyebrow Inter 12px weight 700 uppercase +0.1em #862fe7. Headline Bricolage Grotesque 56px weight 600 #111827 -1.4px tracking, max-width 680–720px column. Supporting paragraph Inter 18px #6b7589. Button row: primary filled violet CTA + ghost outlined button. Below: avatar stack (4 overlapping 40px circles, -12px margin, 2px white border) + 5 gold stars + "loved by 300+ customers".
-
-### Features (3 cards)
-3-column grid of cards. White bg, 1px #d8e0ea border, 24px radius, 24px padding. Each: Google Icon, heading Bricolage 24px, body Inter 16px #6b7589.
-
-### How It Works (3 steps)
-3-column numbered steps. Numbered pill badge, heading, body copy.
-
-### Testimonials
-Masonry-style 4-column grid of testimonial cards. White bg, 1px #d8e0ea border, 24px radius, 24px padding. Avatar 48px circle, name Inter 16px weight 600, handle #6b7589 14px, quote Inter 15px #111827, ✕ icon top-right #d8e0ea, 5 gold stars #f59e0b bottom.
-
-### Pricing (3 tiers)
-3-column pricing cards. Middle tier highlighted with lavender #ebdafd bg and dark CTA. Each: plan name, price, feature list, CTA button.
-
-### FAQ
-Accordion list. Each item: question + expandable answer. Keyboard accessible.
-
-### Final CTA
-Full-width lavender #ebdafd band, 80px padding. Headline Bricolage 48px, dark filled CTA button.
-
-### Footer
-Secondary links grid, logo, copyright.
-
-## 5. Component State Requirements
-
-### Buttons (Primary Filled, Dark Filled, Ghost)
-- Default: flex, align-items center, justify-content center, gap 0.5rem, min 44x44px touch target.
-- Hover: brightness/shadow shift, cursor pointer.
-- Focus: distinct focus ring via CSS variables.
-- Active: transform scale(0.97).
-- Loading: disabled, spinner/animated icon, no dimension distortion.
-- Disabled: opacity 0.5, greyscale, cursor not-allowed.
-- Success/Error: temporary feedback via --text-success/--text-error.
-
-### Cards
-Default flexible flexbox with subtle borders/elevation. Hover: translateY(-2px). Focus-within: highlight border. Loading skeleton shimmer. Empty state with icon + guidance text.
-
-### Forms/Inputs
-States: empty, focused (ring), filled, valid (success border/icon), invalid (error border, red text, error icon), disabled, read-only. Flex container wrapping label, input, error feedback.
-
-### Modal/Popup
-States: opening, open, loading, success/error, closing (CSS transitions). Centered flex, backdrop overlay, Google Icon close button, focus trap, Esc/overlay close.
-
-## 6. Decorative Elements
-
-- Gradient orbs behind product mockups only (never behind text/CTAs). Three recipes: violet radial, pink linear, amber radial at 0.2–0.4 opacity.
-- Product preview cards: white surface, 16px radius, soft shadow, macOS traffic-light dots (red #ff5f57, amber #febc20, green #28c840) top-left 10px circles 4px gap, uppercase tracked section header #862fe7.
-- Impact score badges: pill #1f2534 bg white text Inter 12px weight 700 9999px radius 2px/8px padding.
-
-## 7. Do's and Don'ts (enforce)
-
-- Bricolage Grotesque only for display/headings; Inter at 20px and below. Never mix at same size.
-- Primary CTA #862fe7 on white; #111827 on lavender #ebdafd. Never reverse.
-- Buttons 12px radius; 9999px pills only for avatars/tags/chips.
-- -0.025em tracking on Bricolage at 32px+.
-- Uppercase eyebrow Inter 12px weight 700 +0.1em, 16px above headline.
-- Gradient orbs behind product mockups only, never behind text/CTAs.
-- 80px section gap default; 48px between section header and first content block.
-- No new sans-serif families. No #862fe7 on lavender. No sharp 0/4px radii on primary surfaces. No Bricolage below 20px. Max 3 gradient orbs per composition. Decorative pinks/amber only inside orbs. No heavy drop shadows.
-
-## 8. Output
-
-Output only the finished prompt content — no preamble, no closing commentary. Mirror the numbered-header structure above. If any request conflicts with a mandatory rule, keep the rule and add a one-line explicit exception clause. Write all user-facing copy in English. Keep all CSS variable names, class names, and file names in English/ASCII.
+## DO / DONT
+- do: keep Bricolage >= 20px and Inter <= 20px; place #862fe7 CTA on white and #111827 CTA on #ebdafd; enforce 80px section gap and 48px header-to-content gap
+- dont: use Bricolage below 20px or mix fonts at same size; add new sans-serif families; place #862fe7 CTA on #ebdafd; use 9999px pills on buttons; use 0px/4px radii on primary surfaces; place gradient orbs behind text/CTAs or exceed 3 orbs; use pinks/amber outside orbs; use heavy drop shadows or pure #ffffff (use #fefefe)

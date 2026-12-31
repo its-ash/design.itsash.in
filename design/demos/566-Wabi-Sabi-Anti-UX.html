@@ -1,622 +1,2063 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nimbus - Software with a human hand</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nimbus | Tactile Notebook for Quiet Studio Work</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
 <script>
-(function(){var t=localStorage.getItem("theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;})();
+(function(){
+  try {
+    var saved = localStorage.getItem('theme');
+    var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var theme = (saved === 'dark' || saved === 'light') ? saved : (prefersDark ? 'dark' : 'light');
+    document.documentElement.dataset.theme = theme;
+  } catch (e) {
+    document.documentElement.dataset.theme = 'light';
+  }
+})();
 </script>
 <style>
-:root{
-  --primary:#1A1A1A;--secondary:#8B7355;
-  --bg-primary:#F5F0E8;--bg-secondary:#EDE6D9;--bg-band:#E4DACA;
-  --text-primary:#1A1A1A;--text-secondary:#4A4A4A;
-  --text-success:#3E6B50;--text-error:#9B4444;
-  --on-accent:#F5F0E8;
-  --border-default:rgba(26,26,26,0.25);--border-error:#9B4444;--border-success:#3E6B50;
-  --watercolor-blue:#6B9BD2;--watercolor-pink:#D4A0A0;--watercolor-green:#7BA68C;
-  --radius-sm:2px;--radius-md:4px;--radius-lg:8px;
-  --shadow-sm:0 2px 8px rgba(26,26,26,0.12);--shadow-md:0 0 20px rgba(26,26,26,0.15);
-  --spacing-gap:1.5rem;
-  --transition-fast:120ms;--transition-normal:300ms;
-  --ease-standard:cubic-bezier(0.4,0,0.2,1);
-  --z-dropdown:50;--z-modal:100;--z-toast:200;
-  --font-base:'Libre Baskerville',Georgia,serif;--font-hand:'Caveat',cursive;
-  --frame:255px 15px 225px 15px / 15px 225px 15px 255px;
-  --frame-alt:15px 225px 15px 255px / 255px 15px 225px 15px;
-  --grain-opacity:.07;
-}
-:root[data-theme="dark"]{
-  --primary:#EDE6D9;--secondary:#C4A87E;
-  --bg-primary:#1C1915;--bg-secondary:#26221C;--bg-band:#211D17;
-  --text-primary:#EDE6D9;--text-secondary:#C9BFAE;
-  --text-success:#8FBF9F;--text-error:#D4A0A0;
-  --on-accent:#1C1915;
-  --border-default:rgba(237,230,217,0.3);--border-error:#D4A0A0;--border-success:#8FBF9F;
-  --watercolor-blue:#3A5A80;--watercolor-pink:#7A5050;--watercolor-green:#3E5E4C;
-  --shadow-sm:0 2px 8px rgba(0,0,0,0.4);--shadow-md:0 0 20px rgba(0,0,0,0.45);
-  --grain-opacity:.1;
-}
-*{margin:0;padding:0;box-sizing:border-box}
-[hidden]{display:none!important}
-html{scroll-behavior:smooth}
-body{
-  font-family:var(--font-base);background:var(--bg-primary);color:var(--text-primary);
-  line-height:1.6;font-size:1rem;overflow-x:hidden;
-  transition:background var(--transition-normal) var(--ease-standard),color var(--transition-normal) var(--ease-standard);
-}
-body::before{
-  content:"";position:fixed;inset:0;z-index:var(--z-toast);pointer-events:none;
-  opacity:var(--grain-opacity);mix-blend-mode:multiply;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-img{max-width:100%;display:block}
-a{color:inherit}
-h1,h2,h3{line-height:1.12;letter-spacing:-0.02em;font-weight:700}
-h2{font-size:clamp(1.75rem,3.5vw,2.5rem);margin-bottom:0.75rem}
-p{max-width:65ch}
-.hand{font-family:var(--font-hand);font-weight:400}
-.material-symbols-outlined{font-family:'Material Symbols Outlined';font-style:normal;font-size:1.4em;line-height:1}
-.container{max-width:1200px;margin:0 auto;padding:0 1.25rem}
-@media(min-width:768px){.container{padding:0 2rem}}
-section{padding:clamp(4rem,8vw,7rem) 0;position:relative}
-.section-head{max-width:40rem;margin-bottom:3rem}
-.section-head p{color:var(--text-secondary);font-size:1.05rem}
+@layer tokens, base, layout, components, utilities;
 
-/* ---------- Nav ---------- */
-.nav{
-  position:sticky;top:0;z-index:var(--z-dropdown);
-  background:var(--bg-primary);border-bottom:1px solid var(--border-default);
-}
-.nav__inner{display:flex;align-items:center;justify-content:space-between;height:64px;gap:1rem}
-.nav__brand{display:flex;align-items:center;gap:.5rem;font-weight:700;font-size:1.15rem;text-decoration:none}
-.nav__brand .hand{color:var(--secondary);font-size:1.3rem}
-.nav__links{display:flex;align-items:center;gap:1.75rem;list-style:none}
-.nav__links a{text-decoration:none;font-size:.92rem;color:var(--text-secondary);border-bottom:2px solid transparent;transition:color var(--transition-fast) var(--ease-standard)}
-@media(hover:hover) and (pointer:fine){.nav__links a:hover{color:var(--text-primary);border-bottom-color:var(--secondary)}}
-.nav__links a:focus-visible,.btn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px dashed var(--secondary);outline-offset:3px}
-.nav__actions{display:flex;align-items:center;gap:.5rem}
-.icon-btn{
-  display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;
-  background:transparent;border:1px solid var(--border-default);border-radius:var(--frame-alt);
-  color:var(--text-primary);cursor:pointer;transition:transform var(--transition-fast) var(--ease-standard),box-shadow var(--transition-fast) var(--ease-standard);
-}
-@media(hover:hover) and (pointer:fine){.icon-btn:hover{box-shadow:var(--shadow-sm);transform:rotate(2deg)}}
-.icon-btn:active{transform:scale(.97)}
-#theme-toggle .icon-sun{display:none}
-:root[data-theme="dark"] #theme-toggle .icon-sun{display:block}
-:root[data-theme="dark"] #theme-toggle .icon-moon{display:none}
-.menu-btn{display:none}
-@media(max-width:767px){
-  .menu-btn{display:flex}
-  .nav__links{
-    display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;align-items:flex-start;
-    background:var(--bg-primary);border-bottom:1px solid var(--border-default);padding:1rem 1.25rem 1.5rem;gap:1rem;
+@layer tokens {
+  :root {
+    color-scheme: light;
+    --primary: #1A1A1A;
+    --on-primary: #F5F0E8;
+    --secondary: #6A563D;
+    --on-secondary: #FAF7F1;
+    --accent-sepia: #8B7355;
+    --bg-primary: #F5F0E8;
+    --bg-secondary: #EDE6D9;
+    --bg-elevated: #FAF7F1;
+    --text-primary: #1A1A1A;
+    --text-secondary: #4A4A4A;
+    --text-muted: #5C5346;
+    --text-success: #2F5D42;
+    --text-error: #8C3B3B;
+    --border-default: rgba(26, 26, 26, 0.25);
+    --border-strong: rgba(26, 26, 26, 0.58);
+    --border-success: #3D7353;
+    --border-error: #9E4747;
+    --watercolor-blue: #6B9BD2;
+    --watercolor-pink: #D4A0A0;
+    --watercolor-green: #7BA68C;
+    --splash-blue: rgba(107, 155, 210, 0.22);
+    --splash-pink: rgba(212, 160, 160, 0.24);
+    --splash-green: rgba(123, 166, 140, 0.22);
+    --surface-hover: rgba(26, 26, 26, 0.05);
+    --surface-tint: rgba(139, 115, 85, 0.12);
+    --focus-ring: #1A1A1A;
+    --header-bg: rgba(245, 240, 232, 0.92);
+    --grain-opacity: 0.065;
+    --grain-blend: multiply;
+    --splash-blend: multiply;
+    --radius-sm: 2px;
+    --radius-md: 4px;
+    --radius-lg: 8px;
+    --radius-organic: 255px 15px 225px 15px / 15px 225px 15px 255px;
+    --radius-organic-alt: 18px 220px 14px 240px / 220px 16px 240px 14px;
+    --shadow-sm: 0 2px 10px rgba(26, 26, 26, 0.08);
+    --shadow-md: 0 0 20px rgba(26, 26, 26, 0.15);
+    --shadow-bleed: 0 4px 26px rgba(26, 26, 26, 0.22);
+    --spacing-gap: 1.5rem;
+    --transition-fast: 120ms;
+    --transition-normal: 260ms;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+    --z-header: 40;
+    --z-dropdown: 50;
+    --z-modal: 60;
+    --z-toast: 70;
+    --font-base: 'Libre Baskerville', Georgia, serif;
+    --font-hand: 'Caveat', cursive;
+    --grain-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
   }
-  .nav__links.is-open{display:flex}
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --primary: #EDE5D6;
+    --on-primary: #191714;
+    --secondary: #C8B08E;
+    --on-secondary: #191714;
+    --accent-sepia: #C8B08E;
+    --bg-primary: #191714;
+    --bg-secondary: #23201B;
+    --bg-elevated: #2D2923;
+    --text-primary: #F2ECE1;
+    --text-secondary: #C9C0B1;
+    --text-muted: #A89E8E;
+    --text-success: #93C4A6;
+    --text-error: #E5A9A9;
+    --border-default: rgba(242, 236, 225, 0.24);
+    --border-strong: rgba(242, 236, 225, 0.56);
+    --border-success: #7EB392;
+    --border-error: #D69494;
+    --watercolor-blue: #6D97C7;
+    --watercolor-pink: #C48A8A;
+    --watercolor-green: #72A184;
+    --splash-blue: rgba(109, 151, 199, 0.16);
+    --splash-pink: rgba(196, 138, 138, 0.16);
+    --splash-green: rgba(114, 161, 132, 0.16);
+    --surface-hover: rgba(242, 236, 225, 0.08);
+    --surface-tint: rgba(200, 176, 142, 0.14);
+    --focus-ring: #F2ECE1;
+    --header-bg: rgba(25, 23, 20, 0.92);
+    --grain-opacity: 0.05;
+    --grain-blend: screen;
+    --splash-blend: screen;
+    --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 0 22px rgba(0, 0, 0, 0.48);
+    --shadow-bleed: 0 6px 28px rgba(0, 0, 0, 0.6);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --primary: #EDE5D6;
+      --on-primary: #191714;
+      --secondary: #C8B08E;
+      --on-secondary: #191714;
+      --accent-sepia: #C8B08E;
+      --bg-primary: #191714;
+      --bg-secondary: #23201B;
+      --bg-elevated: #2D2923;
+      --text-primary: #F2ECE1;
+      --text-secondary: #C9C0B1;
+      --text-muted: #A89E8E;
+      --text-success: #93C4A6;
+      --text-error: #E5A9A9;
+      --border-default: rgba(242, 236, 225, 0.24);
+      --border-strong: rgba(242, 236, 225, 0.56);
+      --border-success: #7EB392;
+      --border-error: #D69494;
+      --watercolor-blue: #6D97C7;
+      --watercolor-pink: #C48A8A;
+      --watercolor-green: #72A184;
+      --splash-blue: rgba(109, 151, 199, 0.16);
+      --splash-pink: rgba(196, 138, 138, 0.16);
+      --splash-green: rgba(114, 161, 132, 0.16);
+      --surface-hover: rgba(242, 236, 225, 0.08);
+      --surface-tint: rgba(200, 176, 142, 0.14);
+      --focus-ring: #F2ECE1;
+      --header-bg: rgba(25, 23, 20, 0.92);
+      --grain-opacity: 0.05;
+      --grain-blend: screen;
+      --splash-blend: screen;
+      --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 0 22px rgba(0, 0, 0, 0.48);
+      --shadow-bleed: 0 6px 28px rgba(0, 0, 0, 0.6);
+    }
+  }
 }
 
-/* ---------- Buttons ---------- */
-.btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
-  min-height:44px;padding:.7rem 1.6rem;font-family:var(--font-base);font-size:1rem;font-weight:700;
-  text-decoration:none;cursor:pointer;border:2px solid var(--primary);
-  border-radius:var(--frame);transition:transform var(--transition-fast) var(--ease-standard),box-shadow var(--transition-fast) var(--ease-standard);
-  white-space:nowrap;
-}
-.btn--primary{background:var(--primary);color:var(--on-accent);box-shadow:var(--shadow-md)}
-.btn--ghost{background:transparent;color:var(--text-primary)}
-@media(hover:hover) and (pointer:fine){
-  .btn:hover{transform:rotate(.5deg) translateY(-2px);box-shadow:0 0 28px rgba(26,26,26,.22)}
-  :root[data-theme="dark"] .btn:hover{box-shadow:0 0 28px rgba(0,0,0,.55)}
-}
-.btn:active{transform:scale(.97)}
-.btn[disabled]{opacity:.5;filter:grayscale(1);cursor:not-allowed}
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
 
-/* ---------- Hero ---------- */
-.hero{padding-top:clamp(3rem,6vw,5rem)}
-.hero__grid{display:flex;align-items:center;gap:3rem}
-.hero__text{flex:1 1 52%;min-width:0}
-.hero__visual{flex:1 1 42%;min-width:0;display:flex;align-items:center;justify-content:center}
-.hero h1{font-size:clamp(2.25rem,5vw,3.75rem);margin-bottom:1rem}
-.hero__sub{color:var(--text-secondary);font-size:1.08rem;margin-bottom:1.75rem}
-.hero__ctas{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
-.squiggle{position:relative;display:inline-block}
-.squiggle svg{position:absolute;left:0;right:0;bottom:-.35em;width:100%;height:.4em}
-.squiggle path{stroke:var(--watercolor-pink);stroke-width:3;fill:none;stroke-linecap:round}
-.arrow-note{display:flex;align-items:center;gap:.5rem;margin-top:1.25rem;color:var(--secondary)}
-.arrow-note .hand{font-size:1.35rem;transform:rotate(-2deg)}
-.arrow-note svg{width:56px;height:28px;flex:none}
-.arrow-note path{stroke:var(--secondary);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-dasharray:4 3}
-.hero__photo{
-  width:100%;max-width:420px;transform:rotate(2deg);
-  filter:saturate(.6) contrast(.95);
-  clip-path:polygon(2% 0,98% 1%,100% 96%,95% 100%,3% 99%,0 95%);
-  box-shadow:var(--shadow-md);
-}
-.hero__caption{font-family:var(--font-hand);font-size:1.25rem;color:var(--text-secondary);text-align:center;margin-top:.75rem;transform:rotate(-1deg)}
-@media(max-width:767px){
-  .hero__grid{flex-direction:column;align-items:flex-start;gap:2rem}
-  .hero__photo{transform:rotate(0);max-width:100%}
-}
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    max-width: 100%;
+  }
 
-/* ---------- Splash backgrounds ---------- */
-.splash{position:relative}
-.splash::before{
-  content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.5;
-  background-image:
-    radial-gradient(ellipse 340px 240px at 12% 20%,var(--watercolor-green),transparent 70%),
-    radial-gradient(ellipse 300px 260px at 88% 75%,var(--watercolor-blue),transparent 70%);
-}
-.splash--pink::before{
-  background-image:
-    radial-gradient(ellipse 380px 260px at 50% 40%,var(--watercolor-pink),transparent 70%),
-    radial-gradient(ellipse 280px 220px at 85% 85%,var(--watercolor-green),transparent 70%);
-}
-.splash>*{position:relative}
+  body {
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    max-width: 100%;
+    min-height: 100dvh;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-base);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
 
-/* ---------- Cards ---------- */
-.cards{display:flex;gap:var(--spacing-gap);align-items:stretch}
-.card{
-  flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:.75rem;
-  background:var(--bg-secondary);border:2px solid var(--border-default);border-radius:var(--frame);
-  padding:1.75rem;box-shadow:var(--shadow-sm);
-  transition:transform var(--transition-normal) var(--ease-standard),box-shadow var(--transition-normal) var(--ease-standard);
-}
-.card:focus-within{border-color:var(--secondary)}
-@media(hover:hover) and (pointer:fine){.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}}
-.card__icon{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border:2px solid var(--border-default);border-radius:var(--frame-alt);color:var(--secondary);background:var(--bg-primary)}
-.card__title{font-size:1.2rem}
-.card p{color:var(--text-secondary);font-size:.95rem}
-.tilt-left{transform:rotate(-1.2deg)}
-.tilt-right{transform:rotate(1.4deg)}
-.tilt-soft{transform:rotate(.6deg)}
-.offset-sm{margin-top:1.5rem}
-@media(hover:hover) and (pointer:fine){
-  .tilt-left:hover{transform:rotate(-1.2deg) translateY(-2px)}
-  .tilt-right:hover{transform:rotate(1.4deg) translateY(-2px)}
-  .tilt-soft:hover{transform:rotate(.6deg) translateY(-2px)}
-}
-@media(max-width:767px){
-  .cards{flex-direction:column}
-  .tilt-left,.tilt-right,.tilt-soft{transform:none}
-  .offset-sm{margin-top:0}
+  img, svg, pre, code {
+    max-width: 100%;
+  }
+
+  h1, h2, h3, h4, p, ul, ol, figure, blockquote {
+    margin: 0;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button, input {
+    font-family: inherit;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  section[id] {
+    scroll-margin-top: 5rem;
+  }
+
+  :focus-visible {
+    outline: 2px dashed var(--focus-ring);
+    outline-offset: 3px;
+  }
 }
 
-/* ---------- Steps ---------- */
-.steps{display:flex;gap:var(--spacing-gap);align-items:flex-start;list-style:none;counter-reset:step}
-.step{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:.6rem;position:relative}
-.step__num{
-  display:flex;align-items:center;justify-content:center;width:56px;height:56px;
-  font-family:var(--font-hand);font-size:1.9rem;color:var(--on-accent);background:var(--primary);
-  border-radius:var(--frame);box-shadow:var(--shadow-sm);
-}
-.step h3{font-size:1.15rem}
-.step p{color:var(--text-secondary);font-size:.95rem}
-.step__arrow{align-self:center;flex:none;width:44px}
-.step__arrow path{stroke:var(--secondary);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-dasharray:5 4}
-@media(max-width:767px){
-  .steps{flex-direction:column;gap:2rem}
-  .step__arrow{display:none}
+@layer layout {
+  .paper-grain::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-toast);
+    pointer-events: none;
+    background-image: var(--grain-svg);
+    background-repeat: repeat;
+    opacity: var(--grain-opacity);
+    mix-blend-mode: var(--grain-blend);
+  }
+
+  .container {
+    width: 100%;
+    max-width: 1180px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .container {
+      padding-inline: 2rem;
+    }
+  }
+
+  .section {
+    padding-block: clamp(3.5rem, 7vw, 5.5rem);
+    position: relative;
+  }
+
+  .section__header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    max-width: 40rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .section__eyebrow {
+    font-family: var(--font-hand);
+    font-size: 1.375rem;
+    line-height: 1.1;
+    color: var(--secondary);
+    letter-spacing: 0.01rem;
+  }
+
+  .section__title {
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    line-height: 1.15;
+    letter-spacing: -0.02rem;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+
+  .section__subtitle {
+    font-size: 1.0625rem;
+    color: var(--text-secondary);
+    max-width: 58ch;
+  }
 }
 
-/* ---------- Testimonials ---------- */
-.quote-card{background:var(--bg-secondary)}
-.quote-card blockquote{font-style:italic;font-size:1.02rem;color:var(--text-primary)}
-.quote-card__sig{display:flex;align-items:center;gap:.85rem;margin-top:.5rem}
-.monogram{
-  display:flex;align-items:center;justify-content:center;width:46px;height:46px;flex:none;
-  background:var(--watercolor-green);color:#fff;font-weight:700;border-radius:var(--frame-alt);font-size:.95rem;
-}
-.monogram--pink{background:var(--watercolor-pink)}
-.quote-card__who{font-size:.85rem;color:var(--text-secondary)}
-.quote-card__name{font-family:var(--font-hand);font-size:1.5rem;color:var(--text-primary);line-height:1.1}
+@layer components {
+  .skip-link {
+    position: fixed;
+    top: -100px;
+    left: 1rem;
+    z-index: var(--z-toast);
+    padding: 0.75rem 1rem;
+    background: var(--primary);
+    color: var(--on-primary);
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+    font-weight: 700;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
 
-/* ---------- Pricing ---------- */
-.pricing .card__price{font-size:2.1rem;font-weight:700;letter-spacing:-0.02em}
-.pricing .card__price span{font-size:.9rem;font-weight:400;color:var(--text-secondary)}
-.card__list{list-style:none;display:flex;flex-direction:column;gap:.55rem;font-size:.92rem;color:var(--text-secondary);margin:.5rem 0 1.25rem}
-.card__list li{display:flex;align-items:center;gap:.55rem}
-.card__list .material-symbols-outlined{color:var(--text-success);font-size:1.15em}
-.card .btn{margin-top:auto;width:100%}
-.card--featured{
-  background:var(--bg-primary);border-color:var(--primary);border-width:3px;
-  box-shadow:var(--shadow-md);position:relative;
-}
-:root[data-theme="dark"] .card--featured{background:var(--bg-secondary);border-color:var(--secondary)}
-.card--featured::before{
-  content:"";position:absolute;inset:-14px;z-index:-1;mix-blend-mode:multiply;opacity:.55;
-  background:radial-gradient(ellipse at 50% 30%,var(--watercolor-pink),transparent 70%);
-}
-.card__badge{
-  position:absolute;top:-14px;left:50%;transform:translateX(-50%) rotate(-2deg);
-  font-family:var(--font-hand);font-size:1.15rem;background:var(--primary);color:var(--on-accent);
-  padding:.15rem 1rem;border-radius:var(--frame);
+  .skip-link:focus {
+    top: 1rem;
+  }
+
+  /* Header */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    width: 100%;
+    border-radius: 0;
+    background-color: var(--header-bg);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .site-header {
+      background-color: var(--bg-primary);
+      backdrop-filter: none;
+    }
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 4.25rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02rem;
+    min-width: 0;
+    flex-shrink: 0;
+  }
+
+  .brand__mark {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+
+  .brand__mark path {
+    fill: none;
+    stroke: var(--primary);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .brand__note {
+    font-family: var(--font-hand);
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--secondary);
+  }
+
+  .site-nav {
+    display: none;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .site-nav__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem 0.875rem;
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+    border-radius: var(--radius-md);
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .site-nav__link:hover {
+      color: var(--text-primary);
+      background-color: var(--surface-hover);
+      transform: translateY(-1px);
+    }
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.5rem;
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-organic);
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .icon-btn:hover {
+      background-color: var(--bg-elevated);
+      transform: rotate(-1deg) translateY(-1px);
+    }
+  }
+
+  .icon-btn:active {
+    transform: scale(0.97);
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+
+  .header-cta {
+    display: none;
+  }
+
+  .mobile-drawer {
+    position: fixed;
+    top: 4.25rem;
+    left: 0;
+    right: 0;
+    z-index: var(--z-dropdown);
+    background-color: var(--bg-primary);
+    border-bottom: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-md);
+    padding: 1rem 1.25rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .mobile-drawer__link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--radius-md);
+    font-size: 1rem;
+    color: var(--text-primary);
+    border: 1px solid transparent;
+  }
+
+  .mobile-drawer__link:hover {
+    background-color: var(--bg-secondary);
+    border-color: var(--border-default);
+  }
+
+  @media (min-width: 768px) {
+    .site-nav {
+      display: flex;
+    }
+    .menu-toggle {
+      display: none;
+    }
+    .header-cta {
+      display: inline-flex;
+    }
+    .mobile-drawer {
+      display: none !important;
+    }
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.625rem 1.25rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    border-radius: var(--radius-organic);
+    border: 1.5px solid var(--primary);
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .btn--primary {
+    background-color: var(--primary);
+    color: var(--on-primary);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .btn--secondary {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+
+  .btn--danger {
+    background-color: var(--bg-elevated);
+    color: var(--text-error);
+    border-color: var(--border-error);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover:not(:disabled) {
+      transform: rotate(0.5deg) translateY(-1px);
+      box-shadow: var(--shadow-bleed);
+    }
+  }
+
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    filter: grayscale(1);
+    cursor: not-allowed;
+  }
+
+  .btn--loading {
+    pointer-events: none;
+    opacity: 0.85;
+  }
+
+  .btn__spinner {
+    display: none;
+    animation: spin-icon 0.9s linear infinite;
+  }
+
+  .btn--loading .btn__spinner {
+    display: inline-block;
+  }
+
+  .btn--loading .btn__icon {
+    display: none;
+  }
+
+  .btn--success {
+    background-color: var(--bg-elevated);
+    color: var(--text-success);
+    border-color: var(--border-success);
+  }
+
+  .btn--error {
+    background-color: var(--bg-elevated);
+    color: var(--text-error);
+    border-color: var(--border-error);
+  }
+
+  @keyframes spin-icon {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Material symbols baseline */
+  .material-symbols-outlined {
+    font-size: 1.25rem;
+    line-height: 1;
+    user-select: none;
+  }
+
+  /* Ink bleed & Watercolor splashes */
+  .ink-bleed {
+    box-shadow: var(--shadow-md);
+  }
+
+  .watercolor-splash {
+    position: relative;
+    isolation: isolate;
+    background-image:
+      radial-gradient(ellipse 60% 55% at 14% 24%, var(--splash-blue) 0%, transparent 72%),
+      radial-gradient(ellipse 52% 60% at 86% 22%, var(--splash-pink) 0%, transparent 70%),
+      radial-gradient(ellipse 65% 50% at 50% 88%, var(--splash-green) 0%, transparent 74%);
+  }
+
+  /* Hero */
+  .hero {
+    padding-top: clamp(2rem, 4.5vw, 3.5rem);
+    padding-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 3.5rem);
+    align-items: center;
+  }
+
+  @media (min-width: 900px) {
+    .hero__grid {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    }
+  }
+
+  .hero__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+
+  .hero__title {
+    font-size: clamp(2.125rem, 4.1vw, 3.375rem);
+    line-height: 1.12;
+    letter-spacing: -0.025rem;
+    font-weight: 700;
+    max-width: 15ch;
+  }
+
+  .hero__title-wrap {
+    position: relative;
+    display: inline-block;
+  }
+
+  .hero__squiggle {
+    display: block;
+    width: 100%;
+    max-width: 16rem;
+    height: 14px;
+    margin-top: 0.25rem;
+  }
+
+  .hero__squiggle path {
+    fill: none;
+    stroke: var(--watercolor-pink);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 6 3 12 2;
+  }
+
+  .hero__sub {
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--text-secondary);
+    max-width: 44ch;
+  }
+
+  .hero__actions {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 0.25rem;
+  }
+
+  .hero__arrow-wrap {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .hero__arrow-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      margin-left: 0.25rem;
+    }
+  }
+
+  .hero__arrow-svg {
+    width: 56px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+
+  .hero__arrow-svg path {
+    fill: none;
+    stroke: var(--secondary);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 4 2;
+  }
+
+  .hero__arrow-label {
+    font-family: var(--font-hand);
+    font-size: 1.25rem;
+    color: var(--secondary);
+    transform: rotate(-2deg);
+  }
+
+  .hero__visual {
+    position: relative;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hero__frame {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    padding: 0.75rem;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-organic-alt);
+    box-shadow: var(--shadow-md);
+  }
+
+  @media (min-width: 768px) {
+    .hero__frame {
+      transform: rotate(1.25deg);
+    }
+  }
+
+  .hero__photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    filter: saturate(0.6) contrast(0.95);
+    clip-path: polygon(1% 2%, 98% 0%, 100% 45%, 99% 98%, 52% 99%, 2% 97%, 0% 50%);
+    border-radius: var(--radius-sm);
+  }
+
+  .hero__caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 0.25rem 0.125rem;
+  }
+
+  .hero__hand-note {
+    font-family: var(--font-hand);
+    font-size: 1.3125rem;
+    line-height: 1.1;
+    color: var(--secondary);
+  }
+
+  .hero__stamp-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 44px;
+    padding: 0.375rem 0.75rem;
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-organic);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .hero__stamp-btn:active {
+    transform: scale(0.96);
+  }
+
+  /* Layout Family 2: Bento Features (1 large + 2 stacked) */
+  .bento {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-gap);
+  }
+
+  @media (min-width: 768px) {
+    .bento {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto auto;
+    }
+    .bento__lead {
+      grid-row: 1 / 3;
+    }
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.75rem;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-organic);
+    box-shadow: var(--shadow-md);
+    min-width: 0;
+    transition: transform var(--transition-normal) var(--ease-out), opacity var(--transition-normal) var(--ease-out);
+  }
+
+  .card--tinted-blue {
+    background-color: color-mix(in oklch, var(--bg-secondary) 86%, var(--watercolor-blue));
+  }
+
+  .card--tinted-green {
+    background-color: color-mix(in oklch, var(--bg-secondary) 86%, var(--watercolor-green));
+  }
+
+  .card--featured {
+    border-width: 1.5px;
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-bleed);
+  }
+
+  @media (min-width: 768px) {
+    .tilt-left {
+      transform: rotate(-1deg);
+    }
+    .tilt-right {
+      transform: rotate(1.2deg);
+    }
+    .offset-sm {
+      margin-top: 1rem;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  .card:focus-within {
+    border-color: var(--border-strong);
+  }
+
+  .card__doodle {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+  }
+
+  .card__doodle path,
+  .card__doodle circle,
+  .card__doodle line {
+    fill: none;
+    stroke: var(--primary);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .card__doodle--alt path {
+    stroke-dasharray: 5 2;
+  }
+
+  .card__title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .card__body {
+    color: var(--text-secondary);
+    font-size: 0.96875rem;
+  }
+
+  .card__note {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--border-default);
+    width: 100%;
+    font-family: var(--font-hand);
+    font-size: 1.25rem;
+    color: var(--secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Layout Family 3: Horizontal Process Ledger with connecting hand-drawn arrows */
+  .steps {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    list-style: none;
+    padding: 0;
+  }
+
+  @media (min-width: 768px) {
+    .steps {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: stretch;
+      gap: 0.75rem;
+    }
+  }
+
+  .step {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.5rem;
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    min-width: 0;
+  }
+
+  .step__num {
+    font-family: var(--font-hand);
+    font-size: 1.75rem;
+    line-height: 1;
+    font-weight: 700;
+    color: var(--secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .step__title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .step__desc {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+  }
+
+  .step-connector {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .step-connector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  .step-connector__svg {
+    width: 36px;
+    height: 24px;
+  }
+
+  .step-connector__svg path {
+    fill: none;
+    stroke: var(--secondary);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 4 3;
+  }
+
+  /* Layout Family 4: Testimonials Strip */
+  .quotes-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .quotes-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
+    }
+  }
+
+  .quote-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 1.75rem;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-organic-alt);
+    box-shadow: var(--shadow-md);
+    min-width: 0;
+  }
+
+  .quote-card__text {
+    font-size: 1rem;
+    line-height: 1.6;
+    font-style: italic;
+    color: var(--text-primary);
+  }
+
+  .quote-card__author {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: auto;
+  }
+
+  .monogram {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: var(--radius-organic);
+    background-color: var(--surface-tint);
+    border: 1px solid var(--border-default);
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .quote-card__sig {
+    font-family: var(--font-hand);
+    font-size: 1.4375rem;
+    line-height: 1.05;
+    color: var(--text-primary);
+  }
+
+  .quote-card__role {
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+  }
+
+  /* Layout Family 5: Pricing Tiers */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: stretch;
+  }
+
+  @media (min-width: 900px) {
+    .pricing-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .tier {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 2rem 1.75rem;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-organic);
+    box-shadow: var(--shadow-md);
+    min-width: 0;
+  }
+
+  .tier--featured {
+    background-color: var(--bg-elevated);
+    border-width: 1.5px;
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-bleed);
+  }
+
+  .tier__badge {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-md);
+    background-color: var(--surface-tint);
+    border: 1px solid var(--border-default);
+    font-family: var(--font-hand);
+    font-size: 1.1875rem;
+    line-height: 1.1;
+    color: var(--secondary);
+  }
+
+  .tier__name {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .tier__price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.375rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tier__amount {
+    font-size: 2.25rem;
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: -0.02rem;
+  }
+
+  .tier__period {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  .tier__list {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .tier__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+  }
+
+  .tier__check {
+    color: var(--text-success);
+    font-size: 1.125rem;
+    margin-top: 0.125rem;
+  }
+
+  .tier__cta {
+    margin-top: auto;
+    width: 100%;
+  }
+
+  /* Layout Family 6: FAQ Accordion */
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    max-width: 48rem;
+  }
+
+  .faq-item {
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    padding: 0.25rem 1.25rem;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .faq-item__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 52px;
+    padding-block: 0.75rem;
+    font-weight: 700;
+    font-size: 1.0625rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq-item__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item__icon {
+    flex-shrink: 0;
+    color: var(--secondary);
+    transition: transform var(--transition-normal) var(--ease-out);
+  }
+
+  .faq-item[open] .faq-item__icon {
+    transform: rotate(180deg);
+  }
+
+  .faq-item__body {
+    padding-bottom: 1.125rem;
+    color: var(--text-secondary);
+    font-size: 0.96875rem;
+    max-width: 62ch;
+  }
+
+  /* Layout Family 7: Full-width Watercolor CTA Band */
+  .cta-band {
+    padding: clamp(2.5rem, 5vw, 4rem);
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-organic);
+    box-shadow: var(--shadow-md);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    align-items: center;
+  }
+
+  @media (min-width: 840px) {
+    .cta-band {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    }
+  }
+
+  .cta-band__title {
+    font-size: clamp(1.625rem, 3vw, 2.25rem);
+    line-height: 1.18;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+
+  .cta-band__sub {
+    color: var(--text-secondary);
+    max-width: 44ch;
+  }
+
+  /* Input group */
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .input-group__label {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .input-group__row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 520px) {
+    .input-group__row {
+      flex-direction: row;
+      align-items: stretch;
+    }
+  }
+
+  .input-group__field {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.625rem 0.875rem;
+    font-size: 1rem;
+    color: var(--text-primary);
+    background-color: var(--bg-elevated);
+    border: 1.5px solid var(--border-default);
+    border-radius: var(--radius-md);
+  }
+
+  .input-group__field::placeholder {
+    color: var(--text-muted);
+  }
+
+  .input-group__field:focus {
+    outline: 2px dashed var(--focus-ring);
+    outline-offset: 2px;
+    border-color: var(--border-strong);
+  }
+
+  .input-group--valid .input-group__field {
+    border-color: var(--border-success);
+  }
+
+  .input-group--invalid .input-group__field {
+    border-color: var(--border-error);
+  }
+
+  .input-group__field:disabled,
+  .input-group__field[readonly] {
+    opacity: 0.68;
+    cursor: not-allowed;
+  }
+
+  .input-group__feedback {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 1.375rem;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  .input-group--valid .input-group__feedback {
+    color: var(--text-success);
+  }
+
+  .input-group--invalid .input-group__feedback {
+    color: var(--text-error);
+  }
+
+  /* Footer */
+  .site-footer {
+    border-top: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .footer__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .footer__grid {
+      grid-template-columns: minmax(0, 1.1fr) repeat(2, minmax(0, 0.7fr)) minmax(0, 1.2fr);
+    }
+  }
+
+  .footer__heading {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+
+  .footer__links {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .footer__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .footer__link:hover {
+      color: var(--text-primary);
+      text-decoration: underline;
+    }
+  }
+
+  .footer__bottom {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-default);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  .social-links {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .social-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-organic);
+    background-color: var(--bg-elevated);
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .social-link svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .social-link svg path {
+    fill: none;
+    stroke: var(--text-primary);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .social-link:hover {
+      transform: translateY(-1px);
+    }
+  }
+
+  /* Progressive reveal */
+  .reveal-ready [data-reveal] {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+  }
+
+  .reveal-ready [data-reveal].is-revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-/* ---------- FAQ ---------- */
-.faq{max-width:46rem}
-.faq details{border-bottom:2px dashed var(--border-default);padding:1.1rem 0}
-.faq summary{
-  display:flex;align-items:center;justify-content:space-between;gap:1rem;cursor:pointer;
-  font-weight:700;font-size:1.05rem;list-style:none;min-height:44px;
-}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary .material-symbols-outlined{transition:transform var(--transition-normal) var(--ease-standard);color:var(--secondary);flex:none}
-.faq details[open] summary .material-symbols-outlined{transform:rotate(45deg)}
-.faq details p{padding:.75rem 0 .25rem;color:var(--text-secondary);font-size:.95rem}
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
 
-/* ---------- CTA band ---------- */
-.cta-band{background:var(--bg-band);text-align:center}
-.cta-band .section-head{margin:0 auto 2rem}
-.cta-band h2{font-size:clamp(2rem,4.5vw,3rem)}
-.cta-band .hand{display:block;font-size:1.5rem;color:var(--secondary);margin-top:.5rem;transform:rotate(-1deg)}
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
 
-/* ---------- Footer ---------- */
-footer{border-top:2px dashed var(--border-default);padding:3.5rem 0 2rem;background:var(--bg-secondary)}
-.footer__grid{display:flex;gap:2.5rem;align-items:flex-start;flex-wrap:wrap;justify-content:space-between}
-.footer__col{display:flex;flex-direction:column;align-items:flex-start;gap:.6rem;min-width:140px}
-.footer__col h3{font-size:.85rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text-secondary);margin-bottom:.25rem}
-.footer__col a{text-decoration:none;font-size:.92rem;color:var(--text-secondary)}
-@media(hover:hover) and (pointer:fine){.footer__col a:hover{color:var(--text-primary);text-decoration:underline wavy var(--secondary)}}
-.news{display:flex;flex-direction:column;gap:.4rem;min-width:min(280px,100%)}
-.news label{font-size:.92rem;font-weight:700}
-.news__row{display:flex;gap:.5rem;align-items:stretch}
-.news input{
-  flex:1;min-width:0;min-height:44px;padding:.55rem .9rem;font-family:var(--font-base);font-size:.95rem;
-  background:var(--bg-primary);color:var(--text-primary);border:2px solid var(--border-default);border-radius:var(--frame-alt);
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    .tilt-left,
+    .tilt-right,
+    .hero__frame,
+    .hero__arrow-label {
+      transform: none;
+    }
+    .reveal-ready [data-reveal] {
+      transform: none;
+    }
+    .btn,
+    .card,
+    .icon-btn,
+    .site-nav__link,
+    .faq-item__icon,
+    .social-link {
+      transition: opacity var(--transition-fast) var(--ease-out);
+    }
+    .btn__spinner {
+      animation: none;
+    }
+  }
 }
-.news input::placeholder{color:var(--text-secondary)}
-.news input:focus{outline:2px dashed var(--secondary);outline-offset:2px}
-.news input.is-valid{border-color:var(--border-success)}
-.news input.is-invalid{border-color:var(--border-error)}
-.news__hint{font-size:.8rem;color:var(--text-secondary)}
-.news__msg{font-size:.85rem;min-height:1.3em}
-.news__msg.is-error{color:var(--text-error)}
-.news__msg.is-ok{color:var(--text-success)}
-.footer__bottom{margin-top:2.5rem;padding-top:1.25rem;border-top:1px solid var(--border-default);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.82rem;color:var(--text-secondary)}
-
-/* ---------- Reveal ---------- */
-.reveal{opacity:0;transform:translateY(14px) scale(.97);transition:opacity .5s var(--ease-standard),transform .5s var(--ease-standard)}
-.reveal.is-in{opacity:1;transform:none}
-@media (prefers-reduced-motion: reduce){
-  html{scroll-behavior:auto}
-  *,*::before,*::after{transition-duration:.15s!important;animation:none!important}
-  .reveal{transform:none}
-  .tilt-left,.tilt-right,.tilt-soft,.hero__photo,.arrow-note .hand,.cta-band .hand{transform:none!important}
-}
-@media (prefers-reduced-transparency: reduce){.splash::before,.card--featured::before{opacity:.9;mix-blend-mode:normal}}
 </style>
+<style id="pd-icon-fix">.material-symbols-outlined{font-family:'Material Symbols Outlined'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
-<body>
+<body class="paper-grain">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
 
-<header class="nav">
-  <div class="container nav__inner">
-    <a class="nav__brand" href="#top">Nimbus <span class="hand">made by hand</span></a>
-    <nav aria-label="Main">
-      <ul class="nav__links" id="nav-links">
-        <li><a href="#features">Features</a></li>
-        <li><a href="#how">How it works</a></li>
-        <li><a href="#pricing">Pricing</a></li>
-        <li><a href="#faq">FAQ</a></li>
-      </ul>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="#top">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M5 24 C10 12, 22 10, 27 6 M7 26 C14 23, 21 22, 26 24 M11 9 C10 15, 11 20, 14 24"></path>
+        </svg>
+        <span>Nimbus</span>
+        <span class="brand__note">field notes</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a class="site-nav__link" href="#features">Features</a>
+        <a class="site-nav__link" href="#process">Process</a>
+        <a class="site-nav__link" href="#pricing">Pricing</a>
+        <a class="site-nav__link" href="#faq">FAQ</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+          <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+        </button>
+        <a class="btn btn--primary header-cta" href="#cta">Start writing</a>
+        <button id="menu-toggle" class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+          <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <nav id="mobile-nav" class="mobile-drawer" aria-label="Mobile navigation" hidden>
+      <a class="mobile-drawer__link" href="#features">Features</a>
+      <a class="mobile-drawer__link" href="#process">Process</a>
+      <a class="mobile-drawer__link" href="#pricing">Pricing</a>
+      <a class="mobile-drawer__link" href="#faq">FAQ</a>
+      <a class="btn btn--primary" href="#cta">Start writing</a>
     </nav>
-    <div class="nav__actions">
-      <button class="icon-btn" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
-        <span class="material-symbols-outlined icon-moon" aria-hidden="true">dark_mode</span>
-        <span class="material-symbols-outlined icon-sun" aria-hidden="true">light_mode</span>
-      </button>
-      <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
-        <span class="material-symbols-outlined" aria-hidden="true">menu</span>
-      </button>
-    </div>
-  </div>
-</header>
+  </header>
 
-<main id="top">
-
-  <!-- HERO -->
-  <section class="hero splash">
-    <div class="container hero__grid">
-      <div class="hero__text">
-        <h1>Notes that feel <span class="squiggle">written<svg viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8 C 20 3, 40 10, 60 6 S 100 4, 118 7"/></svg></span>, not typed.</h1>
-        <p class="hero__sub">Nimbus is a quiet notebook app for people who think in margins, coffee rings, and half-finished sentences.</p>
-        <div class="hero__ctas">
-          <a class="btn btn--primary" href="#pricing">Start writing</a>
-          <a class="btn btn--ghost" href="#how">See how it works</a>
-        </div>
-        <div class="arrow-note">
-          <svg viewBox="0 0 60 30" aria-hidden="true"><path d="M4 4 C 20 18, 34 22, 52 20 M 44 14 L 53 20 L 45 26"/></svg>
-          <span class="hand">this one, it is free to try</span>
-        </div>
-      </div>
-      <div class="hero__visual">
-        <figure>
-          <img class="hero__photo" src="https://picsum.photos/seed/wabi-desk-notebook/640/760" alt="A worn paper notebook open on a wooden desk beside a cup of tea" width="640" height="760">
-          <figcaption class="hero__caption">an actual desk, not a render</figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <!-- FEATURES -->
-  <section class="features" id="features">
-    <div class="container">
-      <div class="section-head reveal">
-        <h2>Built slow, on purpose</h2>
-        <p>Three things Nimbus does well. It politely refuses to do the rest.</p>
-      </div>
-      <div class="cards">
-        <article class="card tilt-left reveal">
-          <span class="card__icon"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span></span>
-          <h3 class="card__title">Paper-first editor</h3>
-          <p>A page that behaves like paper. No toolbars shouting at you, no badges, no streaks. Just ink, margins, and room to wander.</p>
-        </article>
-        <article class="card tilt-soft offset-sm reveal">
-          <span class="card__icon"><span class="material-symbols-outlined" aria-hidden="true">ink_pen</span></span>
-          <h3 class="card__title">Honest search</h3>
-          <p>Find notes by the words you actually wrote, including the misspelled ones. We index your typos because that is how memory works.</p>
-        </article>
-        <article class="card tilt-right reveal">
-          <span class="card__icon"><span class="material-symbols-outlined" aria-hidden="true">cloud_off</span></span>
-          <h3 class="card__title">Offline by default</h3>
-          <p>Your notes live on your device first. Sync happens when you ask for it, over a connection you choose. Airplane mode is a feature.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- HOW IT WORKS -->
-  <section class="how splash" id="how">
-    <div class="container">
-      <div class="section-head reveal">
-        <h2>Three steps, no ceremony</h2>
-        <p>From download to first sentence in about a minute.</p>
-      </div>
-      <ol class="steps">
-        <li class="step reveal">
-          <span class="step__num" aria-hidden="true">1</span>
-          <h3>Open a blank page</h3>
-          <p>No onboarding tour, no template gallery. One honest page, dated today, waiting for you.</p>
-        </li>
-        <svg class="step__arrow" viewBox="0 0 44 24" aria-hidden="true"><path d="M3 12 C 14 4, 26 20, 38 10 M 32 6 L 39 10 L 33 16"/></svg>
-        <li class="step reveal">
-          <span class="step__num" aria-hidden="true">2</span>
-          <h3>Write badly first</h3>
-          <p>Drafts stay drafts until you mark them done. Crossed-out lines are kept, because the mess is the thinking.</p>
-        </li>
-        <svg class="step__arrow" viewBox="0 0 44 24" aria-hidden="true"><path d="M3 10 C 16 20, 28 4, 38 12 M 32 8 L 39 12 L 32 17"/></svg>
-        <li class="step reveal">
-          <span class="step__num" aria-hidden="true">3</span>
-          <h3>Stitch pages together</h3>
-          <p>Link notes by hand with a simple [[double bracket]]. Over time your notebook becomes a map of your mind.</p>
-        </li>
-      </ol>
-    </div>
-  </section>
-
-  <!-- TESTIMONIALS -->
-  <section class="testimonials" id="testimonials">
-    <div class="container">
-      <div class="section-head reveal">
-        <h2>People who stopped optimizing</h2>
-        <p>Notes from users, lightly edited for spelling.</p>
-      </div>
-      <div class="cards">
-        <article class="card quote-card tilt-left reveal">
-          <blockquote>&ldquo;I deleted four productivity apps after a week with Nimbus. It turns out I did not need a system. I needed a page.&rdquo;</blockquote>
-          <div class="quote-card__sig">
-            <span class="monogram" aria-hidden="true">MR</span>
-            <div>
-              <div class="quote-card__name">Marta Reyes</div>
-              <div class="quote-card__who">Ceramicist &amp; studio teacher, Portland</div>
+  <main id="main-content">
+    <section id="top" class="hero" aria-labelledby="hero-heading">
+      <div class="container hero__grid">
+        <div class="hero__content">
+          <h1 id="hero-heading" class="hero__title">
+            <span class="hero__title-wrap">
+              Software shaped like paper and ink
+              <svg class="hero__squiggle" viewBox="0 0 240 16" aria-hidden="true">
+                <path d="M3 10 Q 28 3, 56 10 T 112 9 T 172 11 T 236 8"></path>
+              </svg>
+            </span>
+          </h1>
+          <p class="hero__sub">
+            A calm studio notebook for writers and small teams who think better on textured pages without cluttered toolbars.
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--primary ink-bleed" href="#cta">
+              <span>Start writing</span>
+              <span class="material-symbols-outlined" aria-hidden="true">east</span>
+            </a>
+            <a class="btn btn--secondary" href="#process">Read the craft</a>
+            <div class="hero__arrow-wrap" aria-hidden="true">
+              <svg class="hero__arrow-svg" viewBox="0 0 64 30">
+                <path d="M58 6 C 40 2, 24 18, 6 16 M13 10 L5 16 L14 22"></path>
+              </svg>
+              <span class="hero__arrow-label">no account needed first</span>
             </div>
           </div>
-        </article>
-        <article class="card quote-card tilt-right offset-sm reveal">
-          <blockquote>&ldquo;The search finds my typos. My typos. It feels like the app actually reads my handwriting, metaphorically speaking.&rdquo;</blockquote>
-          <div class="quote-card__sig">
-            <span class="monogram monogram--pink" aria-hidden="true">TO</span>
-            <div>
-              <div class="quote-card__name">Tunde Okafor</div>
-              <div class="quote-card__who">Field researcher, Lagos</div>
-            </div>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- PRICING -->
-  <section class="pricing splash" id="pricing">
-    <div class="container">
-      <div class="section-head reveal">
-        <h2>Pay once, or pay a little</h2>
-        <p>No seats, no tiers of AI, no annual lock-in tricks.</p>
-      </div>
-      <div class="cards">
-        <article class="card tilt-left reveal">
-          <h3 class="card__title">Scrap</h3>
-          <p class="card__price">$0 <span>forever</span></p>
-          <ul class="card__list">
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>One notebook, unlimited pages</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>Offline first, always</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>Export to plain text</li>
-          </ul>
-          <a class="btn btn--ghost" href="#faq">Start free</a>
-        </article>
-        <article class="card card--featured reveal">
-          <span class="card__badge">most chosen</span>
-          <h3 class="card__title">Bound</h3>
-          <p class="card__price">$4 <span>/ month</span></p>
-          <ul class="card__list">
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>Unlimited notebooks</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>Optional end-to-end encrypted sync</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>Hand-drawn themes and inks</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>Typo-tolerant search</li>
-          </ul>
-          <a class="btn btn--primary" href="#faq">Start writing</a>
-        </article>
-        <article class="card tilt-right reveal">
-          <h3 class="card__title">Archive</h3>
-          <p class="card__price">$60 <span>once</span></p>
-          <ul class="card__list">
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>Everything in Bound, forever</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>Printed yearly digest of your pages</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>Founding reader badge</li>
-          </ul>
-          <a class="btn btn--ghost" href="#faq">Buy once</a>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section class="faq-section" id="faq">
-    <div class="container">
-      <div class="section-head reveal">
-        <h2>Fair questions</h2>
-        <p>Asked often, answered plainly.</p>
-      </div>
-      <div class="faq reveal">
-        <details>
-          <summary>Does Nimbus use AI to write for me?<span class="material-symbols-outlined" aria-hidden="true">add</span></summary>
-          <p>No. There is no autocomplete, no summary bot, no generated anything. Nimbus stores your words and finds them later. The thinking is entirely your job.</p>
-        </details>
-        <details>
-          <summary>What happens to my notes if you shut down?<span class="material-symbols-outlined" aria-hidden="true">add</span></summary>
-          <p>Every page can be exported to plain text or PDF at any time, on every plan including the free one. Your notes are files, not hostages.</p>
-        </details>
-        <details>
-          <summary>Can I sync between my phone and laptop?<span class="material-symbols-outlined" aria-hidden="true">add</span></summary>
-          <p>Yes, on the Bound and Archive plans. Sync is end-to-end encrypted and off by default. You turn it on, choose a passphrase, and we never see your pages.</p>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <!-- FINAL CTA -->
-  <section class="cta-band splash splash--pink">
-    <div class="container">
-      <div class="section-head reveal">
-        <h2>Your next thought deserves paper</h2>
-        <p>Download Nimbus, open one page, and write one true sentence. That is the whole pitch.</p>
-        <span class="hand">no credit card, no newsletter trap</span>
-      </div>
-      <a class="btn btn--primary" href="#pricing">Start writing</a>
-    </div>
-  </section>
-
-</main>
-
-<footer>
-  <div class="container">
-    <div class="footer__grid">
-      <div class="footer__col">
-        <h3>Nimbus</h3>
-        <a href="#features">Features</a>
-        <a href="#how">How it works</a>
-        <a href="#pricing">Pricing</a>
-      </div>
-      <div class="footer__col">
-        <h3>Company</h3>
-        <a href="#top">About the studio</a>
-        <a href="#top">Journal</a>
-        <a href="#top">Privacy, in plain words</a>
-      </div>
-      <form class="news" id="news-form" novalidate>
-        <label for="news-email">Occasional letters</label>
-        <div class="news__row">
-          <input id="news-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" aria-describedby="news-hint news-msg">
-          <button class="btn btn--primary" type="submit">Join</button>
         </div>
-        <span class="news__hint" id="news-hint">One letter a month. Unsubscribe anytime.</span>
-        <span class="news__msg" id="news-msg" aria-live="polite"></span>
-      </form>
+
+        <div class="hero__visual">
+          <figure class="hero__frame">
+            <img
+              class="hero__photo"
+              src="https://picsum.photos/seed/wabisabi-ceramic-desk/720/540"
+              width="720"
+              height="540"
+              alt="Open ceramic notebook and fountain pen resting on warm linen paper in soft morning light"
+              fetchpriority="high"
+            >
+            <figcaption class="hero__caption">
+              <span class="hero__hand-note">desk edition, quiet margin</span>
+              <button id="stamp-btn" class="hero__stamp-btn" type="button" aria-live="polite">
+                <span class="material-symbols-outlined" aria-hidden="true">ink_pen</span>
+                <span>Ink mark: <span id="stamp-count">01</span></span>
+              </button>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section" aria-labelledby="features-heading">
+      <div class="container">
+        <div class="section__header">
+          <span class="section__eyebrow">kept intentionally modest</span>
+          <h2 id="features-heading" class="section__title">Three surfaces that stay out of your way</h2>
+          <p class="section__subtitle">
+            Every page favors real margins, steady pacing, and clear drafts over blinking menus.
+          </p>
+        </div>
+
+        <div class="bento">
+          <article class="card card--tinted-blue bento__lead tilt-left" data-reveal>
+            <svg class="card__doodle" viewBox="0 0 40 40" aria-hidden="true">
+              <path d="M8 31 C 10 15, 19 8, 32 7 C 31 20, 24 29, 8 31 Z M8 31 C 16 23, 22 17, 29 10"></path>
+            </svg>
+            <h3 class="card__title">Rough draft margins</h3>
+            <p class="card__body">
+              Jot half-formed thoughts beside finished paragraphs. Side notes travel with each revision so context stays intact when you return weeks later.
+            </p>
+            <p class="card__body">
+              Export clean plain text or print-ready booklets whenever a piece is ready to leave your desk.
+            </p>
+            <p class="card__note">01 / saved offline in plain markdown</p>
+          </article>
+
+          <article class="card tilt-right" data-reveal>
+            <svg class="card__doodle card__doodle--alt" viewBox="0 0 40 40" aria-hidden="true">
+              <path d="M9 15 H27 V24 C27 29, 22 32, 18 32 C14 32, 9 29, 9 24 Z M27 17 C31 17, 33 19, 33 22 C33 25, 31 26, 27 26 M13 10 C13 8, 15 8, 15 6 M19 10 C19 8, 21 8, 21 6"></path>
+            </svg>
+            <h3 class="card__title">Unfiltered reading pace</h3>
+            <p class="card__body">
+              Warm serif measure capped at 65 characters per line, paired with gentle ink contrast that rests easy on tired eyes.
+            </p>
+            <p class="card__note">02 / zero popup interruptions</p>
+          </article>
+
+          <article class="card card--tinted-green offset-sm" data-reveal>
+            <svg class="card__doodle" viewBox="0 0 40 40" aria-hidden="true">
+              <path d="M20 5 L23 15 L33 15 L25 21 L28 31 L20 25 L12 31 L15 21 L7 15 L17 15 Z"></path>
+            </svg>
+            <h3 class="card__title">Shared studio table</h3>
+            <p class="card__body">
+              Invite two editors or a whole print shop into a single binder. Every comment stays signed by hand and dated in the margin.
+            </p>
+            <p class="card__note">03 / built for 1 to 12 collaborators</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="process" class="section" aria-labelledby="process-heading">
+      <div class="container">
+        <div class="section__header">
+          <h2 id="process-heading" class="section__title">How a note becomes a finished booklet</h2>
+          <p class="section__subtitle">
+            Three deliberate stages with room to pause, cross things out, and keep only what holds weight.
+          </p>
+        </div>
+
+        <ol class="steps">
+          <li class="step" data-reveal>
+            <span class="step__num">01.</span>
+            <h3 class="step__title">Open a fresh leaf</h3>
+            <p class="step__desc">
+              Begin typing in plain prose without folders or templates getting in the way of the first sentence.
+            </p>
+          </li>
+
+          <li class="step-connector" aria-hidden="true">
+            <svg class="step-connector__svg" viewBox="0 0 40 24">
+              <path d="M3 13 C 14 7, 24 17, 35 12 M29 7 L36 12 L30 17"></path>
+            </svg>
+          </li>
+
+          <li class="step" data-reveal>
+            <span class="step__num">02.</span>
+            <h3 class="step__title">Gather margin notes</h3>
+            <p class="step__desc">
+              Pin sketches, raw photos, and source snippets right beside the paragraph they belong to.
+            </p>
+          </li>
+
+          <li class="step-connector" aria-hidden="true">
+            <svg class="step-connector__svg" viewBox="0 0 40 24">
+              <path d="M3 11 C 15 16, 25 6, 35 12 M29 7 L36 12 L30 17"></path>
+            </svg>
+          </li>
+
+          <li class="step" data-reveal>
+            <span class="step__num">03.</span>
+            <h3 class="step__title">Bind and share</h3>
+            <p class="step__desc">
+              Publish a quiet reader link or export clean typeset pages ready for home printing.
+            </p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="testimonials" class="section" aria-labelledby="testimonials-heading">
+      <div class="container">
+        <div class="section__header">
+          <span class="section__eyebrow">letters from the table</span>
+          <h2 id="testimonials-heading" class="section__title">Used by people who still keep paper nearby</h2>
+        </div>
+
+        <div class="quotes-grid">
+          <blockquote class="quote-card tilt-left" data-reveal>
+            <p class="quote-card__text">
+              &ldquo;Nimbus feels like a clean sheaf of cotton paper. My essays finish faster because nothing asks to be formatted.&rdquo;
+            </p>
+            <footer class="quote-card__author">
+              <span class="monogram" aria-hidden="true">MK</span>
+              <div>
+                <div class="quote-card__sig">Mira Kobayashi</div>
+                <div class="quote-card__role">Editor, Hearthstone Press</div>
+              </div>
+            </footer>
+          </blockquote>
+
+          <blockquote class="quote-card offset-sm" data-reveal>
+            <p class="quote-card__text">
+              &ldquo;Our small ceramic studio plans every kiln firing in one shared binder. The margin notes save us every week.&rdquo;
+            </p>
+            <footer class="quote-card__author">
+              <span class="monogram" aria-hidden="true">TH</span>
+              <div>
+                <div class="quote-card__sig">Tomasz Halvorsen</div>
+                <div class="quote-card__role">Potter, North Kiln</div>
+              </div>
+            </footer>
+          </blockquote>
+
+          <blockquote class="quote-card tilt-right" data-reveal>
+            <p class="quote-card__text">
+              &ldquo;No noisy badges, no dashboards shouting for attention. Just steady typography and reliable exports.&rdquo;
+            </p>
+            <footer class="quote-card__author">
+              <span class="monogram" aria-hidden="true">NR</span>
+              <div>
+                <div class="quote-card__sig">Nadia Okafor</div>
+                <div class="quote-card__role">Bookbinder, Linen &amp; Thread</div>
+              </div>
+            </footer>
+          </blockquote>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section" aria-labelledby="pricing-heading">
+      <div class="container">
+        <div class="section__header">
+          <h2 id="pricing-heading" class="section__title">Honest pricing printed in plain ink</h2>
+          <p class="section__subtitle">
+            Keep your drafts forever in open files, whether you stay for a season or ten years.
+          </p>
+        </div>
+
+        <div class="pricing-grid">
+          <article class="tier" data-reveal>
+            <h3 class="tier__name">Pocket</h3>
+            <div class="tier__price">
+              <span class="tier__amount">$0</span>
+              <span class="tier__period">/ month</span>
+            </div>
+            <ul class="tier__list">
+              <li class="tier__item">
+                <span class="material-symbols-outlined tier__check" aria-hidden="true">check</span>
+                <span>Up to 12 active notebooks</span>
+              </li>
+              <li class="tier__item">
+                <span class="material-symbols-outlined tier__check" aria-hidden="true">check</span>
+                <span>Local offline markdown sync</span>
+              </li>
+              <li class="tier__item">
+                <span class="material-symbols-outlined tier__check" aria-hidden="true">check</span>
+                <span>Clean PDF booklet export</span>
+              </li>
+            </ul>
+            <a class="btn btn--secondary tier__cta" href="#cta">Open notebook</a>
+          </article>
+
+          <article class="tier tier--featured watercolor-splash" data-reveal>
+            <span class="tier__badge">most chosen by writers</span>
+            <h3 class="tier__name">Folio</h3>
+            <div class="tier__price">
+              <span class="tier__amount">$9</span>
+              <span class="tier__period">/ month</span>
+            </div>
+            <ul class="tier__list">
+              <li class="tier__item">
+                <span class="material-symbols-outlined tier__check" aria-hidden="true">check</span>
+                <span>Unlimited notebooks and binders</span>
+              </li>
+              <li class="tier__item">
+                <span class="material-symbols-outlined tier__check" aria-hidden="true">check</span>
+                <span>Full margin revision history</span>
+              </li>
+              <li class="tier__item">
+                <span class="material-symbols-outlined tier__check" aria-hidden="true">check</span>
+                <span>Private reader links for drafts</span>
+              </li>
+            </ul>
+            <a class="btn btn--primary tier__cta" href="#cta">Start writing</a>
+          </article>
+
+          <article class="tier" data-reveal>
+            <h3 class="tier__name">Pressroom</h3>
+            <div class="tier__price">
+              <span class="tier__amount">$24</span>
+              <span class="tier__period">/ month</span>
+            </div>
+            <ul class="tier__list">
+              <li class="tier__item">
+                <span class="material-symbols-outlined tier__check" aria-hidden="true">check</span>
+                <span>Up to 12 studio collaborators</span>
+              </li>
+              <li class="tier__item">
+                <span class="material-symbols-outlined tier__check" aria-hidden="true">check</span>
+                <span>Shared asset shelf and proofs</span>
+              </li>
+              <li class="tier__item">
+                <span class="material-symbols-outlined tier__check" aria-hidden="true">check</span>
+                <span>Priority archive backups</span>
+              </li>
+            </ul>
+            <a class="btn btn--secondary tier__cta" href="#cta">Invite studio</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section" aria-labelledby="faq-heading">
+      <div class="container">
+        <div class="section__header">
+          <span class="section__eyebrow">things people ask</span>
+          <h2 id="faq-heading" class="section__title">Questions answered without fine print</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" name="nimbus-faq" open>
+            <summary class="faq-item__summary">
+              <span>Do I lose access to my writing if I cancel?</span>
+              <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-item__body">
+              Never. Every notebook lives in standard markdown and plain image folders on your own device first, so you always keep complete local copies.
+            </div>
+          </details>
+
+          <details class="faq-item" name="nimbus-faq">
+            <summary class="faq-item__summary">
+              <span>Can I write completely offline on a train or cabin?</span>
+              <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-item__body">
+              Yes. Nimbus saves each keystroke locally and reconciles margin notes quietly whenever your device reconnects.
+            </div>
+          </details>
+
+          <details class="faq-item" name="nimbus-faq">
+            <summary class="faq-item__summary">
+              <span>How do reader links work for early drafts?</span>
+              <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-item__body">
+              Share a single quiet URL with an editor or friend. They can read and leave signed margin notes in a browser without creating an account.
+            </div>
+          </details>
+
+          <details class="faq-item" name="nimbus-faq">
+            <summary class="faq-item__summary">
+              <span>Is there any generative writing assistant built in?</span>
+              <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-item__body">
+              No. Nimbus is built solely for human thought, honest pacing, and careful revision by hand.
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="cta" class="section" aria-labelledby="cta-heading">
+      <div class="container">
+        <div class="cta-band watercolor-splash">
+          <div>
+            <h2 id="cta-heading" class="cta-band__title">Leave the noisy tabs behind for a morning</h2>
+            <p class="cta-band__sub">
+              Request an invite link for Nimbus and receive our quarterly print zine notes in your inbox.
+            </p>
+          </div>
+
+          <form id="invite-form" class="input-group" novalidate>
+            <label class="input-group__label" for="invite-email">Studio email address</label>
+            <div class="input-group__row">
+              <input
+                id="invite-email"
+                class="input-group__field"
+                type="email"
+                name="email"
+                autocomplete="email"
+                placeholder="you@studio.example"
+                aria-describedby="invite-feedback"
+                required
+              >
+              <button id="invite-submit" class="btn btn--primary ink-bleed" type="submit">
+                <span class="material-symbols-outlined btn__spinner" aria-hidden="true">progress_activity</span>
+                <span class="btn__text">Send invite</span>
+              </button>
+            </div>
+            <div id="invite-feedback" class="input-group__feedback" aria-live="polite">
+              We send one link and zero marketing sequences.
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div>
+          <a class="brand" href="#top">
+            <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M5 24 C10 12, 22 10, 27 6 M7 26 C14 23, 21 22, 26 24 M11 9 C10 15, 11 20, 14 24"></path>
+            </svg>
+            <span>Nimbus</span>
+          </a>
+          <p class="section__subtitle">
+            Crafted for quiet drafting, tactile margins, and patient work.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="footer__heading">Notebook</h2>
+          <ul class="footer__links">
+            <li><a class="footer__link" href="#features">Features</a></li>
+            <li><a class="footer__link" href="#process">Process</a></li>
+            <li><a class="footer__link" href="#pricing">Pricing</a></li>
+            <li><a class="footer__link" href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="footer__heading">Studio</h2>
+          <ul class="footer__links">
+            <li><a class="footer__link" href="#testimonials">Letters</a></li>
+            <li><a class="footer__link" href="#cta">Request invite</a></li>
+            <li><a class="footer__link" href="#top">Back to top</a></li>
+          </ul>
+        </div>
+
+        <form id="footer-newsletter" class="input-group" novalidate>
+          <label class="input-group__label" for="newsletter-email">Seasonal dispatch</label>
+          <div class="input-group__row">
+            <input
+              id="newsletter-email"
+              class="input-group__field"
+              type="email"
+              name="newsletter"
+              autocomplete="email"
+              placeholder="reader@domain.example"
+              aria-describedby="newsletter-feedback"
+              required
+            >
+            <button id="newsletter-submit" class="btn btn--secondary" type="submit">
+              <span>Join</span>
+            </button>
+          </div>
+          <div id="newsletter-feedback" class="input-group__feedback" aria-live="polite">
+            Four quiet letters a year.
+          </div>
+        </form>
+      </div>
+
+      <div class="footer__bottom">
+        <span>&copy; 2026 Nimbus. All rights reserved.</span>
+        <div class="social-links" aria-label="Social links">
+          <a class="social-link" href="#cta" aria-label="Nimbus on Mastodon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 17 V9 C5 6, 8 5, 12 5 C16 5, 19 6, 19 9 V14 C19 17, 16 18, 12 18 H9 M9 13 V10 C9 9, 10 8, 12 8 C14 8, 15 9, 15 10 V13"></path>
+            </svg>
+          </a>
+          <a class="social-link" href="#cta" aria-label="Nimbus RSS feed">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 18 A1 1 0 0 1 6 18 M6 12 A6 6 0 0 1 12 18 M6 6 A12 12 0 0 1 18 18"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
     </div>
-    <div class="footer__bottom">
-      <span>&copy; 2026 Nimbus Studio. Made slowly.</span>
-      <span class="hand">thanks for reading this far</span>
-    </div>
-  </div>
-</footer>
+  </footer>
 
 <script>
 (function(){
-  "use strict";
-  var root=document.documentElement;
+  var root = document.documentElement;
+  var themeToggle = document.getElementById('theme-toggle');
+  var menuToggle = document.getElementById('menu-toggle');
+  var mobileNav = document.getElementById('mobile-nav');
+  var stampBtn = document.getElementById('stamp-btn');
+  var stampCount = document.getElementById('stamp-count');
+  var stamps = 1;
 
-  /* Theme toggle */
-  var toggle=document.getElementById("theme-toggle");
-  function paintToggle(){
-    var dark=root.dataset.theme==="dark";
-    toggle.setAttribute("aria-pressed",String(dark));
-    toggle.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode");
+  function applyTheme(theme) {
+    var isDark = theme === 'dark';
+    root.dataset.theme = theme;
+    if (themeToggle) {
+      themeToggle.setAttribute('aria-pressed', String(isDark));
+      themeToggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+      var icon = themeToggle.querySelector('.material-symbols-outlined');
+      if (icon) {
+        icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+      }
+    }
   }
-  toggle.addEventListener("click",function(){
-    root.dataset.theme=root.dataset.theme==="dark"?"light":"dark";
-    localStorage.setItem("theme",root.dataset.theme);
-    paintToggle();
-  });
-  paintToggle();
 
-  /* Mobile menu */
-  var menuBtn=document.getElementById("menu-btn");
-  var links=document.getElementById("nav-links");
-  function closeMenu(){links.classList.remove("is-open");menuBtn.setAttribute("aria-expanded","false");}
-  menuBtn.addEventListener("click",function(){
-    var open=links.classList.toggle("is-open");
-    menuBtn.setAttribute("aria-expanded",String(open));
-  });
-  links.addEventListener("click",function(e){if(e.target.tagName==="A")closeMenu();});
-  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeMenu();});
+  applyTheme(root.dataset.theme === 'dark' ? 'dark' : 'light');
 
-  /* Reveal on scroll with stagger */
-  var items=document.querySelectorAll(".reveal");
-  if("IntersectionObserver" in window){
-    var io=new IntersectionObserver(function(entries){
-      entries.forEach(function(en){
-        if(en.isIntersecting){
-          var el=en.target;
-          var sibs=Array.prototype.slice.call(el.parentElement.children).filter(function(n){return n.classList&&n.classList.contains("reveal");});
-          var i=sibs.indexOf(el);
-          el.style.transitionDelay=(Math.max(0,i)*70)+"ms";
-          el.classList.add("is-in");
-          io.unobserve(el);
+  if (themeToggle) {
+    themeToggle.addEventListener('click', function() {
+      var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      try {
+        localStorage.setItem('theme', next);
+      } catch (e) {}
+    });
+  }
+
+  function closeMenu(returnFocus) {
+    if (!menuToggle || !mobileNav) return;
+    menuToggle.setAttribute('aria-expanded', 'false');
+    menuToggle.setAttribute('aria-label', 'Open menu');
+    var icon = menuToggle.querySelector('.material-symbols-outlined');
+    if (icon) icon.textContent = 'menu';
+    mobileNav.setAttribute('hidden', '');
+    if (returnFocus) menuToggle.focus();
+  }
+
+  if (menuToggle && mobileNav) {
+    menuToggle.addEventListener('click', function() {
+      var open = menuToggle.getAttribute('aria-expanded') === 'true';
+      if (open) {
+        closeMenu(false);
+      } else {
+        menuToggle.setAttribute('aria-expanded', 'true');
+        menuToggle.setAttribute('aria-label', 'Close menu');
+        var icon = menuToggle.querySelector('.material-symbols-outlined');
+        if (icon) icon.textContent = 'close';
+        mobileNav.removeAttribute('hidden');
+      }
+    });
+
+    mobileNav.addEventListener('click', function(e) {
+      if (e.target && e.target.closest('a')) {
+        closeMenu(false);
+      }
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {
+        closeMenu(true);
+      }
+    });
+
+    document.addEventListener('click', function(e) {
+      if (
+        menuToggle.getAttribute('aria-expanded') === 'true' &&
+        !mobileNav.contains(e.target) &&
+        !menuToggle.contains(e.target)
+      ) {
+        closeMenu(false);
+      }
+    });
+  }
+
+  if (stampBtn && stampCount) {
+    stampBtn.addEventListener('click', function() {
+      stamps = stamps >= 9 ? 1 : stamps + 1;
+      stampCount.textContent = stamps < 10 ? '0' + stamps : String(stamps);
+    });
+  }
+
+  function wireForm(formId, inputId, feedbackId, btnId, successCopy) {
+    var form = document.getElementById(formId);
+    var input = document.getElementById(inputId);
+    var feedback = document.getElementById(feedbackId);
+    var btn = document.getElementById(btnId);
+    if (!form || !input || !feedback || !btn) return;
+
+    function setState(mode, msg) {
+      form.classList.remove('input-group--valid', 'input-group--invalid');
+      btn.classList.remove('btn--success', 'btn--error', 'btn--loading');
+      if (mode === 'valid') {
+        form.classList.add('input-group--valid');
+        btn.classList.add('btn--success');
+      } else if (mode === 'invalid') {
+        form.classList.add('input-group--invalid');
+        btn.classList.add('btn--error');
+      }
+      feedback.textContent = msg;
+    }
+
+    input.addEventListener('input', function() {
+      if (!input.value.trim()) {
+        setState('idle', 'Enter an email address to continue.');
+      } else if (input.validity.valid) {
+        setState('valid', 'Address looks ready.');
+      }
+    });
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      var value = input.value.trim();
+      if (!value || !input.validity.valid) {
+        setState('invalid', 'Please enter a valid email address.');
+        input.focus();
+        return;
+      }
+      btn.classList.add('btn--loading');
+      btn.disabled = true;
+      window.setTimeout(function() {
+        btn.disabled = false;
+        setState('valid', successCopy);
+        input.value = '';
+      }, 280);
+    });
+  }
+
+  wireForm('invite-form', 'invite-email', 'invite-feedback', 'invite-submit', 'Invite link queued for your studio inbox.');
+  wireForm('footer-newsletter', 'newsletter-email', 'newsletter-feedback', 'newsletter-submit', 'Subscribed to the quarterly dispatch.');
+
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var targets = document.querySelectorAll('[data-reveal]');
+  if (!reduced && 'IntersectionObserver' in window && targets.length) {
+    document.body.classList.add('reveal-ready');
+    var io = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry, idx) {
+        if (entry.isIntersecting) {
+          window.setTimeout(function() {
+            entry.target.classList.add('is-revealed');
+          }, Math.min(idx * 55, 220));
+          io.unobserve(entry.target);
         }
       });
-    },{threshold:0.15});
-    items.forEach(function(el){io.observe(el);});
-  }else{
-    items.forEach(function(el){el.classList.add("is-in");});
+    }, { threshold: 0.12 });
+    targets.forEach(function(el) { io.observe(el); });
   }
-
-  /* Newsletter validation */
-  var form=document.getElementById("news-form");
-  var input=document.getElementById("news-email");
-  var msg=document.getElementById("news-msg");
-  form.addEventListener("submit",function(e){
-    e.preventDefault();
-    var v=input.value.trim();
-    input.classList.remove("is-valid","is-invalid");
-    msg.classList.remove("is-error","is-ok");
-    if(!v||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){
-      input.classList.add("is-invalid");
-      msg.classList.add("is-error");
-      msg.textContent="That address looks smudged. Check it and try again.";
-      input.focus();
-      return;
-    }
-    input.classList.add("is-valid");
-    msg.classList.add("is-ok");
-    msg.textContent="Welcome aboard. First letter arrives next month.";
-    form.reset();
-  });
 })();
 </script>
 </body>

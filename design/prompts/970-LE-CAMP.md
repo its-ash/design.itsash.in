@@ -1,144 +1,38 @@
-# UI/UX Coding Prompt — LE CAMP Landing Page
+# THEME: LE CAMP
+> Extends `common.md`. Theme rules override `common.md` on conflict.
 
-## 1. Project Overview
-Build a complete, responsive landing page for a **fictional brand** (invent a new brand name, product, and copy — never use "LE CAMP", its logo, trademarks, or real product names). The visual language is an alpine expedition base-camp aesthetic: near-monochrome canvas (#ffffff / #000000) pierced by a single flare-red accent (#fe3a3a), with dramatic photographic scale and badge-style illustration. Sections: Hero, Features (3 cards), How It Works (3 steps), Testimonials, Pricing (3 tiers), FAQ, Final CTA, Footer with secondary links.
+## IDENTITY
+- vibe: Alpine expedition base-camp aesthetic; near-monochrome canvas pierced by single flare-red accent (`#fe3a3a`), dramatic 100vh mountain photography, and shield patch badges.
+- brand: Fictional brand, product, and copy in English; never use "LE CAMP", its logo, trademarks, or real product names.
 
-## 2. Architecture & File Structure
-- Separate files: `index.html`, `style.css`, `script.js`. No inline `<script>` beyond a single deferred entry-point reference. No inline `style="..."` attributes anywhere.
-- All styling lives in `style.css`. Use class/ID selectors only. Keep HTML semantic and styling-agnostic.
-- Use Tailwind CSS (or clean custom CSS driven by Tailwind `@layer`/`@apply`) mapping utilities to CSS variables or reusable classes (`.btn`, `.card`, `.input-group`).
-- Enforce one consistent class-naming convention (BEM) across the entire deliverable — never mix conventions.
-- No lorem-ipsum-only submissions; invent real fictional copy and labels.
+## TOKENS
+- light: `--color-signal-red:#fe3a3a` (primary CTAs, brand logo, emphasis text only); `--color-carbon-ink:#000000` (primary text, 1px structural borders); `--color-summit-white:#fefefe` (use `#fefefe` instead of `#ffffff`); `--color-ridge-gray:#767676` (input borders & placeholders ONLY); `--bg-primary:var(--color-summit-white)`; `--bg-secondary:#f5f5f5`; `--bg-cream:#f5f0e8` (card surface only, never full page); `--bg-dark:#0a1628` (hero); `--text-primary:var(--color-carbon-ink)`; `--text-secondary:var(--color-ridge-gray)`; `--text-on-dark:var(--color-summit-white)`; `--text-success`, `--text-error`; `--border-default:var(--color-carbon-ink)`; `--border-input:var(--color-ridge-gray)`; `--border-error`, `--border-success`; secondary badge accent `#4a7fc5`.
+- dark: Switch bg/text tokens under `.dark` & `@media (prefers-color-scheme: dark)` preserving light/dark contrast pairings.
+- shape: Strict radii only 10px, 20px, 35px (`--radius-sm:10px` secondary/inputs/menu; `--radius-md:20px` cream cards; `--radius-lg:35px` primary pill CTA); never 0px or 4px; `--shadow-sm:0 2px 12px rgba(254,58,58,0.25)` (primary CTA only); `--shadow-md:0 4px 20px rgba(10,22,40,0.4)` (hero badges only); `--spacing-5:5px`, `--spacing-10:10px`, `--spacing-15:15px`, `--spacing-20:20px`, `--spacing-30:30px`, `--spacing-40:40px`, `--spacing-60:60px`, `--spacing-gap:10px`; max-width 1200px, section gap 60px.
+- motion: `--transition-fast`, `--transition-normal`, `--ease-standard`; `--z-dropdown`, `--z-modal`, `--z-toast`.
 
-## 3. CSS Variables & Theme Tokens
-Define all tokens in `:root` (and theme classes) in `style.css`:
+## TYPOGRAPHY & ICONS
+- fonts: `--font-display`: Bricolage Grotesque (Google Fonts, Agrandir substitute); `--font-base`: Inter (DM Sans substitute); `--font-mono`: JetBrains Mono or IBM Plex Mono.
+- scale: `--text-caption:10px` (mono w400, 1.3 leading, 0.04em tracking, uppercase); `--text-body:16px` (never >18px, never display font for running prose); `--text-subheading:26px`; `--text-display:90px` (Bricolage Grotesque w600, 1.0 leading, normal tracking, `#fefefe` on dark, `#000000` on light).
+- icons: Google Material Symbols only (3-line hamburger trigger, badge line-art icons, close).
 
-Colors:
-- `--color-signal-red: #fe3a3a;`
-- `--color-carbon-ink: #000000;`
-- `--color-summit-white: #fefefe;` (use `#fefefe` instead of pure white where a white/near-white is needed)
-- `--color-ridge-gray: #767676;`
-- `--bg-primary: var(--color-summit-white);`
-- `--bg-secondary: #f5f5f5;`
-- `--bg-cream: #f5f0e8;`
-- `--bg-dark: #0a1628;`
-- `--text-primary: var(--color-carbon-ink);`
-- `--text-secondary: var(--color-ridge-gray);`
-- `--text-on-dark: var(--color-summit-white);`
-- `--text-success` / `--text-error` (define for form states)
-- `--border-default: var(--color-carbon-ink);`
-- `--border-input: var(--color-ridge-gray);`
-- `--border-error` / `--border-success`
+## COMPONENT OVERRIDES
+- btn: Primary CTA Pill: `#fe3a3a` bg, `#fefefe` text, `--font-display` 14px w400, 35px radius, 10px 20px pad, no border, `--shadow-sm`. Secondary Rounded: transparent or `#fefefe` bg, `#000000` text, `--font-base` 14px w400, 10px radius, 10px 20px pad, 1px solid `#000000`. Menu Trigger: transparent bg, surface-adaptive text, `--font-base` 14px w400, hamburger icon left, 10px radius, 10px 20px pad.
+- card: Cream Feature Card: `#f5f0e8` bg, 20px radius, 40px pad, no border/shadow, mono 10px `#000000` label + `#fe3a3a` heading (26-90px display). Feature Card: `--bg-secondary`, subtle border, hover `translateY(-2px)`, no card drop shadow.
+- other: Program Patch Badge: shield-shaped (rounded top, flat/pointed bottom), ~120px wide, 2px stroke, monochromatic fill (`#fe3a3a`, `#4a7fc5`, or `#fefefe` outline on dark), line-art icon + 10-12px `--font-base` w400 name, `--shadow-md`. Input Field: `#fefefe` bg, 1px solid `#767676` (focus `#000000`), 10px radius, `--font-base` 16px w400, 10px 15px pad, `#767676` placeholder. Stat Block: no card wrapper, `--font-base` 16px body + 26px emphasis number.
 
-Typography (Google Fonts mandatory):
-- Text: Bricolage Grotesque (substitute for Agrandir) via Google Fonts `<link>`/`@import`, bound to `--font-display`.
-- Body/UI: Inter (substitute for DM Sans) via Google Fonts, bound to `--font-base`.
-- Mono labels: JetBrains Mono or IBM Plex Mono via Google Fonts, bound to `--font-mono`.
-- `--font-base`, `--font-display`, `--font-mono`.
-- Type scale tokens: `--text-caption: 10px;`, `--text-body: 16px;`, `--text-subheading: 26px;`, `--text-display: 90px;`
+## SECTIONS
+- header: Fixed top bar (transparent over hero / `#fefefe` + 1px `#000000` bottom border over light sections), 15px v-pad; left: red triangle brand mark; right: primary CTA pill + menu trigger + dark mode toggle.
+- hero: Full-bleed `#0a1628` mountain photo at 100vh; centered 10px mono uppercase `#fefefe` section label, 90px display `#fefefe` headline, 16px `#fefefe` (0.85 opacity) subtext, 3 floating shield Program Patch Badges around headline.
+- features: 3 cards on `#fefefe` (max-width 1200px, 60px v-pad) with Material Symbols icon, heading, body.
+- how_it_works: 3 numbered steps on `#f5f5f5` with 10px mono uppercase labels.
+- testimonials: Centered single-column on `#fefefe`.
+- pricing: 3 tiers using `#f5f0e8` cream cards (20px radius, 40px pad); `#fe3a3a` primary pill CTA on recommended tier.
+- faq: Accordion on `#fefefe` with 1px `#000000` borders.
+- cta: `#fefefe` or `#f5f5f5` section bg; `#fe3a3a` reserved strictly for primary CTA pill button.
+- footer: `#fefefe` bg, `#000000` text, 1px `#000000` top border, secondary links.
+- extra: Surface rhythm: `#0a1628` hero -> `#fefefe` -> `#f5f5f5` -> `#f5f0e8` cards, 60px vertical gaps.
 
-Spacing & shapes:
-- `--spacing-5: 5px; --spacing-10: 10px; --spacing-15: 15px; --spacing-20: 20px; --spacing-30: 30px; --spacing-40: 40px; --spacing-60: 60px;`
-- `--radius-sm: 10px; --radius-md: 20px; --radius-lg: 35px;`
-- `--shadow-sm: 0 2px 12px rgba(254,58,58,0.25);` (primary CTA)
-- `--shadow-md: 0 4px 20px rgba(10,22,40,0.4);` (badges)
-- `--spacing-gap: 10px;`
-- `--transition-fast`, `--transition-normal`, `--ease-standard`
-- `--z-dropdown`, `--z-modal`, `--z-toast`
-
-Contrast pairing: any light background token pairs with a dark text token; any dark background token pairs with a light text token — enforce for every theme.
-
-Light mode background must not be pure white; use `#fefefe` where a white/near-white is needed. Do not default to pure white.
-
-## 4. Mandatory Dark Mode
-- Provide dark mode color tokens under `@media (prefers-color-scheme: dark)` and/or a `.dark` class selector.
-- Background and text CSS variables switch seamlessly without HTML restructuring.
-- Persist user theme choice via `localStorage`, falling back to `prefers-color-scheme` on first visit.
-- Provide a visible toggle control with correct `aria-pressed`/`aria-label` state.
-
-## 5. Flexbox, Mobile-First, Accessibility
-- Build layouts with Flexbox (`display: flex`). Every flex container defaults to `align-items: center` unless explicitly justified.
-- Mobile-responsive out of the box: convert rows to columns on smaller viewports; prevent horizontal scrolling.
-- Accessibility: sufficient contrast in both light and dark modes; never rely solely on color for state; semantic HTML5; correct ARIA roles/labels; logical DOM/focus order; full keyboard operability; `aria-live` regions for dynamic feedback.
-- Respect `prefers-reduced-motion` for animations.
-- Smooth CSS transitions on all state changes (`transition: var(--transition-normal)`).
-
-## 6. Icons
-- Use Google Material Symbols/Icons only. Forbid raw inline SVGs or local icon files.
-
-## 7. Component Specifications
-
-### Primary CTA Button (Pill)
-- Filled `#fe3a3a` background, `#fefefe` text, display font 400 at 14px, 35px border-radius (pill), 10px vertical × 20px horizontal padding, no border. Drop shadow `0 2px 12px rgba(254,58,58,0.25)`.
-- States: default, hover (brightness/shadow shift, cursor pointer), focus (distinct focus ring via CSS vars), active (transform scale 0.97), loading (disabled interactions, CSS spinner, no dimension distortion), disabled (opacity 0.5, greyscale, cursor not-allowed), success/error (temporary feedback via `--text-success`/`--text-error`).
-- Min touch target 44x44px. Flex layout `display: flex; align-items: center; justify-content: center; gap: 0.5rem;`.
-
-### Secondary Button (Rounded)
-- Transparent or `#fefefe` background, `#000000` text, base font 400 at 14px, 10px border-radius, 10px×20px padding, 1px solid `#000000` border. Lower visual weight.
-
-### Menu Trigger
-- Transparent background, text color adapts to surface, base font 400 at 14px, hamburger icon (three horizontal lines) left of label, 10px border-radius, 10px×20px padding.
-
-### Display Heading (Agrandir 90)
-- Display font weight 600 at 90px, line-height 1.0, normal letter-spacing. `#fefefe` over dark imagery, `#000000` over light surfaces.
-
-### Section Label (Mono Tag)
-- Mono font 400 at 10px, line-height 1.3, letter-spacing 0.04em, uppercase, `#000000`. Sits above section headings.
-
-### Program Patch Badge
-- Shield/badge-shaped (rounded top, flat/pointed bottom), ~120px wide, 2px stroke, monochromatic fill in `#fe3a3a`, `#4a7fc5`, or `#fefefe` outline on dark. Contains line-art iconography and program name in base font 400 at 10–12px. Floating decorative elements in hero.
-
-### Cream Feature Card
-- `#f5f0e8` background, 20px border-radius, 40px padding all sides, no border, no shadow. Contains section label (mono tag) in `#000000` and body heading in `#fe3a3a` at display 26–90px.
-
-### Input Field
-- `#fefefe` background, 1px solid `#767676` border, 10px border-radius, base font 400 at 16px, 10px×15px padding. Placeholder in `#767676`. Focus: border shifts to `#000000`.
-
-### Navigation Bar
-- Fixed top bar, transparent over hero / `#fefefe` with 1px `#000000` bottom border over light sections. Brand mark (red triangle badge) left, CTA pill + menu trigger right. 15px vertical padding.
-
-### Stat Block
-- Centered or left-aligned, base font 400 at 16px body with 26px emphasis on the number. No card wrapper.
-
-### Card (Features)
-- Flexible flexbox layout, subtle borders and elevation using `--bg-secondary` and CSS vars. Hover: elevation/shadow shift or subtle transform (translateY -2px). Focus-within: highlights borders. Loading (skeleton): shimmer animation in CSS. Empty state: Google Icon + guidance text.
-
-### Modal (if used)
-- States: opening, open, loading, success/error, closing (CSS transitions). Centered flex container, backdrop overlay, Google Icon close button, keyboard focus trapping, close via Esc or overlay click.
-
-## 8. Page Sections
-1. **Hero** — full-bleed dark (`#0a1628`) mountain photograph at 100vh. Centered headline (display 90px, `#fefefe`). Subtext (base 16px, `#fefefe`, opacity 0.85). Three program patch badges floating around headline. Section label above headline (mono 10px uppercase, `#fefefe`).
-2. **Features** — 3 cards on `#fefefe`, max-width 1200px, 60px vertical padding. Each card: icon (Material Symbols), heading, body.
-3. **How It Works** — 3 steps, `#f5f5f5` background, numbered steps with mono labels.
-4. **Testimonials** — centered single-column, `#fefefe` background.
-5. **Pricing** — 3 tiers, `#f5f0e8` cream cards, primary CTA on recommended tier.
-6. **FAQ** — accordion-style, `#fefefe` background, `#000000` borders.
-7. **Final CTA** — `#fe3a3a` accent reserved for the button only; section background `#fefefe` or `#f5f5f5`.
-8. **Footer** — secondary links, `#000000` text on `#fefefe`, 1px top border.
-
-Section rhythm: dark hero → white → light gray → cream card, with 60px vertical gaps. Body sections max-width 1200px centered with generous side padding.
-
-## 9. Do's and Don'ts
-- Use `#fe3a3a` exclusively for primary CTAs, brand logo, and emphasis body text — never as background fill for large non-action surfaces.
-- Set display headlines at 90px display weight 600, line-height 1.0.
-- Apply 35px radius to primary CTA, 10px to secondary — radius difference signals action weight.
-- Use mono 10px uppercase with 0.04em letter-spacing for section labels above headings.
-- Separate sections with 60px vertical gaps; alternate `#fefefe`, `#f5f5f5`, `#f5f0e8`.
-- Keep all structural borders at 1px solid `#000000`.
-- Use `#767676` only for input borders — never text, buttons, or card edges.
-- Do not introduce any color outside `#fe3a3a`, `#000000`, `#fefefe`/`#ffffff`, `#767676` (plus the `#4a7fc5` badge accent and `#0a1628` dark hero and `#f5f0e8` cream).
-- Do not apply drop shadows to cards, panels, or neutral surfaces — elevation only on red CTA and hero illustrations.
-- Do not set body text above 18px or use display font for running prose.
-- Do not use 0px or 4px border-radius — only 10px, 20px, 35px.
-- Do not place red text on red background or white on white.
-- Do not use cream as full-page background — card surface only.
-- Do not use gradients — strictly flat color and photography.
-
-## 10. Deliverables
-- `index.html`, `style.css`, `script.js`.
-- Google Fonts `<link>`/`@import` for display, base, and mono fonts plus Material Symbols.
-- All copy in English (invent fictional brand/product/content).
-- No unrequested placeholders where real copy was supplied; placeholders only where content genuinely unspecified.
-
-## 11. Edit Mode (N/A — from-scratch build)
-This is a from-scratch build; edit-mode constraints do not apply. If any requested style change cannot be achieved without adding markup, stop and ask.
+## DO / DONT
+- do: Reserve `#fe3a3a` strictly for primary CTAs, brand logo, and emphasis text; signal action weight via 35px (primary) vs 10px (secondary) radius; keep structural borders 1px solid `#000000` and input borders `#767676`.
+- dont: Never use "LE CAMP" brand/marks; never use 0px or 4px border-radius; never use gradients or card drop shadows; never use `#f5f0e8` cream as full-page bg; never set body prose >18px or in display font; never place red text on red bg or white on white.

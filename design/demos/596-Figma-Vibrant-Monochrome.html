@@ -1,724 +1,1956 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Kern – Collaborative Design Tool</title>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kern | Collaborative Vector &amp; Design Systems Workspace</title>
+<meta name="description" content="Multiplayer vector editing, token variables, and live spec inspect in a strict monochrome workspace.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=JetBrains+Mono:wght@100..800&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    var theme = (saved === "dark" || saved === "light")
+      ? saved
+      : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.dataset.theme = theme;
+  } catch (e) {
+    document.documentElement.dataset.theme = "light";
+  }
+})();
+</script>
 <style>
-:root{
-  --primary:#000000;
-  --secondary:#ffffff;
-  --on-primary:#ffffff;
-  --bg-primary:#ffffff;
-  --bg-secondary:rgba(0,0,0,0.03);
-  --text-primary:#000000;
-  --text-secondary:rgba(0,0,0,0.62);
-  --glass-dark:rgba(0,0,0,0.08);
-  --glass-light:rgba(255,255,255,0.16);
-  --border-default:rgba(0,0,0,0.08);
-  --text-success:#0ACF83;
-  --text-error:#E5484D;
-  --border-success:#0ACF83;
-  --border-error:#E5484D;
-  --accent-green:#0ACF83;
-  --accent-yellow:#FFD60A;
-  --accent-purple:#A259FF;
-  --accent-pink:#FF2E88;
-  --hero-gradient:linear-gradient(115deg,#0ACF83,#FFD60A,#A259FF,#FF2E88);
-  --radius-pill:50px;
-  --radius-circle:50%;
-  --radius-sm:8px;
-  --radius-md:16px;
-  --radius-lg:24px;
-  --shadow-sm:0 1px 3px rgba(0,0,0,0.12);
-  --shadow-md:0 4px 6px rgba(0,0,0,0.15);
-  --spacing-gap:1.5rem;
-  --transition-fast:120ms;
-  --transition-normal:240ms;
-  --ease-standard:cubic-bezier(0.25,0,0.4,1);
-  --z-dropdown:100;
-  --z-modal:200;
-  --z-toast:300;
-  --font-base:'Inter',system-ui,sans-serif;
-  --font-mono:'JetBrains Mono',monospace;
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    --primary:#ffffff;
-    --secondary:#000000;
-    --on-primary:#000000;
-    --bg-primary:#000000;
-    --bg-secondary:rgba(255,255,255,0.04);
-    --text-primary:#ffffff;
-    --text-secondary:rgba(255,255,255,0.64);
-    --border-default:rgba(255,255,255,0.16);
-    --glass-dark:rgba(255,255,255,0.08);
-    --glass-light:rgba(0,0,0,0.16);
-    --shadow-sm:0 1px 3px rgba(255,255,255,0.12);
-    --shadow-md:0 4px 6px rgba(255,255,255,0.15);
+@layer tokens, base, layout, components, utilities;
+
+@layer tokens {
+  :root {
+    color-scheme: light;
+    --primary: #000000;
+    --secondary: #ffffff;
+    --on-primary: #ffffff;
+    --bg-primary: #ffffff;
+    --bg-secondary: rgba(0, 0, 0, 0.03);
+    --bg-elevated: #ffffff;
+    --bg-hover: rgba(0, 0, 0, 0.06);
+    --text-primary: #000000;
+    --text-secondary: rgba(0, 0, 0, 0.64);
+    --text-tertiary: rgba(0, 0, 0, 0.56);
+    --glass-dark: rgba(0, 0, 0, 0.08);
+    --glass-light: rgba(255, 255, 255, 0.24);
+    --glass-panel: rgba(255, 255, 255, 0.9);
+    --backdrop-header: rgba(255, 255, 255, 0.88);
+    --border-default: rgba(0, 0, 0, 0.1);
+    --border-strong: rgba(0, 0, 0, 0.24);
+    --inverted-bg: #000000;
+    --inverted-text: #ffffff;
+    --inverted-secondary: rgba(255, 255, 255, 0.72);
+    --inverted-border: rgba(255, 255, 255, 0.2);
+    --text-success: #057a4b;
+    --text-error: #c8232c;
+    --border-success: #0acf83;
+    --border-error: #e5484d;
+    --accent-green: #0acf83;
+    --accent-yellow: #ffd60a;
+    --accent-purple: #a259ff;
+    --accent-pink: #ff2e88;
+    --hero-gradient: linear-gradient(115deg, #0acf83 0%, #ffd60a 34%, #a259ff 68%, #ff2e88 100%);
+    --canvas-dot: rgba(0, 0, 0, 0.14);
+    --scrim-bg: rgba(0, 0, 0, 0.84);
+    --scrim-text: #ffffff;
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.09);
+    --font-base: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --radius-sm: 8px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+    --radius-pill: 50px;
+    --radius-circle: 50%;
+    --spacing-gap: 1.5rem;
+    --transition-fast: 140ms;
+    --transition-normal: 240ms;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --z-header: 50;
+    --z-dropdown: 100;
+    --z-modal: 200;
+    --z-toast: 300;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --primary: #ffffff;
+      --secondary: #000000;
+      --on-primary: #000000;
+      --bg-primary: #000000;
+      --bg-secondary: rgba(255, 255, 255, 0.05);
+      --bg-elevated: rgba(255, 255, 255, 0.09);
+      --bg-hover: rgba(255, 255, 255, 0.12);
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255, 255, 255, 0.68);
+      --text-tertiary: rgba(255, 255, 255, 0.56);
+      --glass-dark: rgba(255, 255, 255, 0.12);
+      --glass-light: rgba(255, 255, 255, 0.16);
+      --glass-panel: rgba(16, 16, 16, 0.88);
+      --backdrop-header: rgba(0, 0, 0, 0.86);
+      --border-default: rgba(255, 255, 255, 0.16);
+      --border-strong: rgba(255, 255, 255, 0.34);
+      --inverted-bg: #ffffff;
+      --inverted-text: #000000;
+      --inverted-secondary: rgba(0, 0, 0, 0.68);
+      --inverted-border: rgba(0, 0, 0, 0.16);
+      --text-success: #0acf83;
+      --text-error: #ff6b6e;
+      --border-success: #0acf83;
+      --border-error: #ff6b6e;
+      --canvas-dot: rgba(255, 255, 255, 0.22);
+      --shadow-sm: 0 2px 10px rgba(255, 255, 255, 0.04);
+      --shadow-md: 0 14px 36px rgba(255, 255, 255, 0.08);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --primary: #ffffff;
+    --secondary: #000000;
+    --on-primary: #000000;
+    --bg-primary: #000000;
+    --bg-secondary: rgba(255, 255, 255, 0.05);
+    --bg-elevated: rgba(255, 255, 255, 0.09);
+    --bg-hover: rgba(255, 255, 255, 0.12);
+    --text-primary: #ffffff;
+    --text-secondary: rgba(255, 255, 255, 0.68);
+    --text-tertiary: rgba(255, 255, 255, 0.56);
+    --glass-dark: rgba(255, 255, 255, 0.12);
+    --glass-light: rgba(255, 255, 255, 0.16);
+    --glass-panel: rgba(16, 16, 16, 0.88);
+    --backdrop-header: rgba(0, 0, 0, 0.86);
+    --border-default: rgba(255, 255, 255, 0.16);
+    --border-strong: rgba(255, 255, 255, 0.34);
+    --inverted-bg: #ffffff;
+    --inverted-text: #000000;
+    --inverted-secondary: rgba(0, 0, 0, 0.68);
+    --inverted-border: rgba(0, 0, 0, 0.16);
+    --text-success: #0acf83;
+    --text-error: #ff6b6e;
+    --border-success: #0acf83;
+    --border-error: #ff6b6e;
+    --canvas-dot: rgba(255, 255, 255, 0.22);
+    --shadow-sm: 0 2px 10px rgba(255, 255, 255, 0.04);
+    --shadow-md: 0 14px 36px rgba(255, 255, 255, 0.08);
   }
 }
-.dark{
-  --primary:#ffffff;
-  --secondary:#000000;
-  --on-primary:#000000;
-  --bg-primary:#000000;
-  --bg-secondary:rgba(255,255,255,0.04);
-  --text-primary:#ffffff;
-  --text-secondary:rgba(255,255,255,0.64);
-  --border-default:rgba(255,255,255,0.16);
-  --glass-dark:rgba(255,255,255,0.08);
-  --glass-light:rgba(0,0,0,0.16);
-  --shadow-sm:0 1px 3px rgba(255,255,255,0.12);
-  --shadow-md:0 4px 6px rgba(255,255,255,0.15);
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: hidden;
+    max-width: 100%;
+    min-height: 100dvh;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-base);
+    font-size: 1rem;
+    font-weight: 330;
+    line-height: 1.55;
+    letter-spacing: -0.01px;
+    font-feature-settings: "kern" 1;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, p, ul, ol, figure {
+    margin: 0;
+  }
+
+  ul, ol {
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button, input {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  img, svg, pre, code {
+    max-width: 100%;
+  }
+
+  :focus-visible {
+    outline: 2px dashed var(--text-primary);
+    outline-offset: 4px;
+  }
+
+  [id] {
+    scroll-margin-top: 5.5rem;
+  }
+
+  .material-symbols-outlined {
+    font-size: 20px;
+    line-height: 1;
+    user-select: none;
+  }
 }
-*,::before,::after{box-sizing:border-box;margin:0;padding:0}
-html{font-size:100%;scroll-behavior:smooth}
-body{
-  font-family:var(--font-base);
-  font-weight:330;
-  color:var(--text-primary);
-  background:var(--bg-primary);
-  line-height:1.5;
-  -webkit-font-smoothing:antialiased;
+
+@layer layout {
+  .container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  .section {
+    padding-block: clamp(3.5rem, 7vw, 6rem);
+  }
+
+  .section__header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+    max-width: 38rem;
+  }
+
+  .section__title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -1.1px;
+    text-wrap: balance;
+  }
+
+  .section__subtitle {
+    font-size: 1.0625rem;
+    font-weight: 330;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    max-width: 58ch;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-gap);
+  }
+
+  @media (min-width: 768px) {
+    .container {
+      padding-inline: 2rem;
+    }
+
+    .grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
 }
-a{color:inherit;text-decoration:none}
-button,cursor{font:inherit}
-button{background:none;border:none;cursor:pointer}
-img{max-width:100%;display:block}
-[hidden]{display:none!important}
-.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
-:focus-visible{outline:2px dashed var(--text-primary);outline-offset:4px}
-::selection{background:var(--primary);color:var(--on-primary)}
-/* layout */
-header{position:sticky;top:0;z-index:1000;background:var(--bg-primary);border-bottom:1px solid var(--border-default);padding:0 var(--spacing-gap);display:flex;align-items:center;justify-content:space-between;height:4.5rem}
-.nav{display:flex;gap:2rem;align-items:center}
-.nav__link{font-weight:450;letter-spacing:-0.1px}
-.nav__link:hover{opacity:.8}
-.theme-toggle{width:2.5rem;height:2.5rem;border-radius:var(--radius-circle);background:var(--bg-secondary);display:flex;align-items:center;justify-content:center}
-.theme-toggle .material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0}
-.mobile-menu-btn{display:none;width:2.5rem;height:2.5rem;border-radius:var(--radius-circle);background:var(--bg-secondary);align-items:center;justify-content:center}
-.mobile-menu{position:absolute;top:100%;left:0;right:0;background:var(--bg-primary);border-top:1px solid var(--border-default);padding:var(--spacing-gap);display:none;flex-direction:column;gap:1rem;z-index:var(--z-dropdown)}
-.mobile-menu.active{display:flex}
-.hero{padding:4rem var(--spacing-gap);text-align:center;position:relative;overflow:hidden}
-.hero::before{
-  content:"";
-  position:absolute;inset:0;
-  background:var(--hero-gradient);
-  opacity:.9;
-  pointer-events:none;
+
+@layer components {
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: var(--z-toast);
+    padding: 0.625rem 1rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--primary);
+    color: var(--on-primary);
+    font-size: 0.875rem;
+    font-weight: 450;
+  }
+
+  .skip-link:focus {
+    top: 0.75rem;
+  }
+
+  .mono-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.6875rem 1.375rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid transparent;
+    font-size: 0.9375rem;
+    font-weight: 450;
+    line-height: 1;
+    letter-spacing: -0.1px;
+    white-space: nowrap;
+    cursor: pointer;
+    background-color: transparent;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn--primary {
+    background-color: var(--primary);
+    color: var(--on-primary);
+  }
+
+  .btn--secondary {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+
+  .btn--inverted {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    border-color: var(--bg-primary);
+  }
+
+  .btn--icon {
+    padding: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-circle);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+  }
+
+  .btn--loading {
+    pointer-events: none;
+    opacity: 0.85;
+  }
+
+  .btn__spinner {
+    width: 16px;
+    height: 16px;
+    border-radius: var(--radius-circle);
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    animation: kern-spin 650ms linear infinite;
+  }
+
+  @keyframes kern-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Header & Navigation */
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    width: 100%;
+    height: 68px;
+    border-radius: 0;
+    background-color: var(--backdrop-header);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .header__inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 44px;
+    font-size: 1.25rem;
+    font-weight: 540;
+    letter-spacing: -0.6px;
+    flex-shrink: 0;
+  }
+
+  .brand__mark {
+    width: 18px;
+    height: 18px;
+    border-radius: var(--radius-circle);
+    background: var(--hero-gradient);
+    border: 1px solid var(--border-default);
+    flex-shrink: 0;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .nav__links {
+    display: none;
+    align-items: center;
+    gap: 0.25rem;
+    margin-right: 0.5rem;
+  }
+
+  .nav__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.875rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.9375rem;
+    font-weight: 450;
+    letter-spacing: -0.1px;
+    color: var(--text-secondary);
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .nav__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .nav__cta {
+    display: none;
+  }
+
+  .nav__menu-btn {
+    display: flex;
+  }
+
+  .mobile-nav {
+    position: fixed;
+    top: 68px;
+    left: 0;
+    right: 0;
+    z-index: var(--z-dropdown);
+    background-color: var(--bg-primary);
+    border-bottom: 1px solid var(--border-default);
+    box-shadow: var(--shadow-md);
+    padding: 1rem 1.25rem 1.5rem;
+  }
+
+  .mobile-nav__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .mobile-nav__link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    border-radius: var(--radius-sm);
+    font-size: 1rem;
+    font-weight: 450;
+  }
+
+  .mobile-nav__cta {
+    margin-top: 0.75rem;
+    width: 100%;
+  }
+
+  @media (min-width: 768px) {
+    .nav__links {
+      display: flex;
+    }
+
+    .nav__cta {
+      display: inline-flex;
+    }
+
+    .btn.nav__menu-btn,
+    .nav__menu-btn {
+      display: none;
+    }
+
+    .mobile-nav {
+      display: none;
+    }
+  }
+
+  /* Hero */
+  .hero {
+    padding-block: clamp(2rem, 4.5vw, 3.75rem) clamp(3rem, 6vw, 4.75rem);
+  }
+
+  .hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 3.25rem);
+    align-items: center;
+  }
+
+  @media (min-width: 960px) {
+    .hero__grid {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    }
+  }
+
+  .hero__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+
+  .hero__title {
+    font-size: clamp(2.5rem, 5vw, 4.75rem);
+    font-weight: 400;
+    line-height: 1.0;
+    letter-spacing: -1.72px;
+    text-wrap: balance;
+    max-width: 12ch;
+  }
+
+  .hero__subtitle {
+    font-size: clamp(1rem, 1.4vw, 1.1875rem);
+    font-weight: 320;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    max-width: 44ch;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    padding-top: 0.25rem;
+  }
+
+  /* Hero Canvas Mock */
+  .hero__mock {
+    min-width: 0;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-primary);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+
+  .mock-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+  }
+
+  .mock-bar__dots {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .mock-bar__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-circle);
+    border: 1px solid var(--border-strong);
+  }
+
+  .mock-bar__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .mock-stage {
+    position: relative;
+    min-height: 310px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    background: var(--hero-gradient);
+    overflow: hidden;
+  }
+
+  .mock-stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(var(--canvas-dot) 1px, transparent 1px);
+    background-size: 16px 16px;
+    pointer-events: none;
+  }
+
+  .mock-selection {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 280px;
+    padding: 1.25rem;
+    border: 2px dashed var(--scrim-text);
+    background-color: var(--scrim-bg);
+    color: var(--scrim-text);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .mock-handle {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background-color: var(--scrim-text);
+    border: 1px solid var(--scrim-bg);
+  }
+
+  .mock-handle--tl { top: -5px; left: -5px; }
+  .mock-handle--tr { top: -5px; right: -5px; }
+  .mock-handle--bl { bottom: -5px; left: -5px; }
+  .mock-handle--br { bottom: -5px; right: -5px; }
+
+  .mock-selection__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .mock-selection__title {
+    font-size: 1rem;
+    font-weight: 480;
+    letter-spacing: -0.3px;
+  }
+
+  .mock-selection__dims {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    opacity: 0.85;
+  }
+
+  .mock-swatches {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .mock-swatch {
+    height: 22px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--glass-light);
+  }
+
+  .mock-swatch--g { background-color: var(--accent-green); }
+  .mock-swatch--y { background-color: var(--accent-yellow); }
+  .mock-swatch--p { background-color: var(--accent-purple); }
+  .mock-swatch--k { background-color: var(--accent-pink); }
+
+  .mock-cursor {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .mock-cursor {
+      position: absolute;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.7rem;
+      border-radius: var(--radius-pill);
+      background-color: var(--glass-panel);
+      color: var(--text-primary);
+      border: 1px solid var(--border-default);
+      box-shadow: var(--shadow-sm);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+
+    .mock-cursor--a {
+      top: 1.125rem;
+      left: 1.125rem;
+    }
+
+    .mock-cursor--b {
+      bottom: 1.125rem;
+      right: 1.125rem;
+    }
+  }
+
+  .mock-cursor__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-circle);
+  }
+
+  .mock-cursor__dot--green { background-color: var(--accent-green); }
+  .mock-cursor__dot--pink { background-color: var(--accent-pink); }
+
+  .mock-dock {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--border-default);
+    background-color: var(--bg-primary);
+  }
+
+  .mock-dock__tools {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .mock-tool {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-circle);
+    border: 1px solid var(--border-default);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-primary);
+  }
+
+  .mock-tool--active {
+    background-color: var(--primary);
+    color: var(--on-primary);
+    border-color: var(--primary);
+  }
+
+  /* Cards */
+  .card {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--transition-normal) var(--ease-out), opacity var(--transition-normal) var(--ease-out);
+  }
+
+  .card__icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-circle);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-primary);
+  }
+
+  .card__title {
+    font-size: 1.25rem;
+    font-weight: 480;
+    line-height: 1.25;
+    letter-spacing: -0.5px;
+  }
+
+  .card__body {
+    font-size: 0.9375rem;
+    font-weight: 340;
+    line-height: 1.55;
+    color: var(--text-secondary);
+  }
+
+  /* Workflow Stepper */
+  .workflow-band {
+    border-top: 1px solid var(--border-default);
+    border-bottom: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+  }
+
+  .stepper {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .stepper__item {
+    min-width: 0;
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    position: relative;
+  }
+
+  .stepper__head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .stepper__num {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-circle);
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .stepper__line {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .stepper {
+      flex-direction: row;
+      gap: 2rem;
+    }
+
+    .stepper__line {
+      display: block;
+      flex: 1 1 auto;
+      height: 1px;
+      border-top: 1px dashed var(--border-strong);
+    }
+
+    .stepper__item:last-child .stepper__line {
+      display: none;
+    }
+  }
+
+  /* Testimonials */
+  .card--testimonial {
+    justify-content: space-between;
+    background-color: var(--bg-primary);
+  }
+
+  .quote__text {
+    font-size: 1rem;
+    font-weight: 340;
+    line-height: 1.55;
+    color: var(--text-primary);
+  }
+
+  .quote__author {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-default);
+  }
+
+  .avatar-monogram {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-circle);
+    background-color: var(--primary);
+    color: var(--on-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .quote__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+
+  .quote__name {
+    font-size: 0.9375rem;
+    font-weight: 480;
+    line-height: 1.3;
+  }
+
+  /* Pricing */
+  .pricing__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+
+  .segmented {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+    gap: 4px;
+  }
+
+  .segmented__btn {
+    min-height: 40px;
+    padding: 0 1.125rem;
+    border-radius: var(--radius-pill);
+    border: 0;
+    background-color: transparent;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    font-weight: 450;
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .segmented__btn[aria-pressed="true"] {
+    background-color: var(--primary);
+    color: var(--on-primary);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.375rem 0.75rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .card--pricing {
+    justify-content: space-between;
+    background-color: var(--bg-primary);
+  }
+
+  .card--pricing__top {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+
+  .card--pricing__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .price__amount {
+    font-size: 2.5rem;
+    font-weight: 540;
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+
+  .price__period {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  .tier-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding-block: 0.5rem;
+    border-top: 1px solid var(--border-default);
+  }
+
+  .tier-list__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 340;
+    color: var(--text-secondary);
+  }
+
+  .tier-list__icon {
+    font-size: 18px;
+    margin-top: 2px;
+    color: var(--text-primary);
+    flex-shrink: 0;
+  }
+
+  .card--pricing--featured {
+    background-color: var(--inverted-bg);
+    color: var(--inverted-text);
+    border-color: var(--inverted-bg);
+  }
+
+  .card--pricing--featured .card__body,
+  .card--pricing--featured .price__period,
+  .card--pricing--featured .tier-list__item {
+    color: var(--inverted-secondary);
+  }
+
+  .card--pricing--featured .tier-list {
+    border-top-color: var(--inverted-border);
+  }
+
+  .card--pricing--featured .tier-list__icon {
+    color: var(--inverted-text);
+  }
+
+  .card--pricing--featured .chip {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    border-color: var(--bg-primary);
+  }
+
+  /* FAQ */
+  .faq {
+    max-width: 780px;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--border-default);
+  }
+
+  .faq__item {
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .faq__trigger {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 56px;
+    padding-block: 1rem;
+    font-size: 1.0625rem;
+    font-weight: 450;
+    letter-spacing: -0.2px;
+    cursor: pointer;
+  }
+
+  .faq__trigger::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__chevron {
+    transition: transform var(--transition-normal) var(--ease-out);
+    flex-shrink: 0;
+  }
+
+  .faq__item[open] .faq__chevron {
+    transform: rotate(180deg);
+  }
+
+  .faq__panel {
+    padding-bottom: 1.25rem;
+    font-size: 0.9375rem;
+    font-weight: 340;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    max-width: 64ch;
+  }
+
+  /* Inverted CTA Band */
+  .cta-band {
+    background-color: var(--inverted-bg);
+    color: var(--inverted-text);
+  }
+
+  .cta-band__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
+    max-width: 660px;
+  }
+
+  .cta-band__title {
+    font-size: clamp(2rem, 4.2vw, 3.25rem);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -1.2px;
+    text-wrap: balance;
+  }
+
+  .cta-band__subtitle {
+    font-size: 1.0625rem;
+    font-weight: 330;
+    color: var(--inverted-secondary);
+    max-width: 48ch;
+  }
+
+  .waitlist-form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .input-group__label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--inverted-secondary);
+  }
+
+  .waitlist-form__row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    align-items: stretch;
+  }
+
+  .input-group__input {
+    min-width: 0;
+    flex: 1 1 auto;
+    min-height: 48px;
+    padding: 0 1.25rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--inverted-border);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-size: 1rem;
+  }
+
+  .input-group__input[aria-invalid="true"] {
+    border-color: var(--border-error);
+  }
+
+  .input-group__feedback {
+    min-height: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.875rem;
+    color: var(--inverted-secondary);
+  }
+
+  @media (min-width: 640px) {
+    .waitlist-form__row {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+
+  /* Footer */
+  .footer {
+    border-top: 1px solid var(--border-default);
+    padding-block: clamp(3rem, 6vw, 4.5rem) 2rem;
+    background-color: var(--bg-primary);
+  }
+
+  .footer__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+    margin-bottom: 3rem;
+  }
+
+  @media (min-width: 768px) {
+    .footer__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .footer__col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .footer__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .footer__link {
+    display: inline-block;
+    padding-block: 0.25rem;
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+  }
+
+  .footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-default);
+  }
+
+  .footer__copy {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  .footer__socials {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: var(--z-toast);
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.875rem 1.25rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--primary);
+    color: var(--on-primary);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-md);
+    font-size: 0.9375rem;
+    font-weight: 450;
+  }
+
+  /* Interactive hover gated for fine pointer */
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.9;
+    }
+
+    .nav__link:hover,
+    .footer__link:hover {
+      opacity: 0.72;
+    }
+
+    .card--feature:hover,
+    .card--testimonial:hover,
+    .card--pricing:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  /* Progressive reveal */
+  .js-ready .reveal {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+  }
+
+  .js-ready .reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *, *::before, *::after {
+      transition-duration: 120ms !important;
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+    }
+
+    .js-ready .reveal {
+      transform: none;
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .header,
+    .mock-selection {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+  }
 }
-.hero-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:1.5rem}
-.hero__eyebrow{
-  font-family:var(--font-mono);
-  text-transform:uppercase;
-  letter-spacing:.08em;
-  font-size:.875rem;
-  color:var(--text-secondary);
-}
-.hero__title{
-  font-weight:400;
-  font-size:clamp(3.5rem,8vw,8.5rem);
-  line-height:1;
-  letter-spacing:-1.72px;
-  color:var(--on-primary);
-  max-width:28ch;
-}
-.hero__desc{
-  font-weight:320;
-  font-size:1.125rem;
-  color:var(--text-secondary);
-  max-width:32ch;
-}
-.hero__btns{display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center}
-.btn{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:.5rem;
-  font-weight:450;
-  letter-spacing:-0.1px;
-  border-radius:var(--radius-pill);
-  padding:.75rem 1.5rem;
-  min-height:2.75rem;
-  transition:background var(--transition-normal),color var(--transition-normal),transform var(--transition-fast);
-}
-.btn--primary{background:var(--primary);color:var(--on-primary)}
-.btn--primary:hover{background:#111;color:#fff}
-.btn--secondary{background:var(--secondary);color:var(--text-primary);border:1px solid var(--border-default)}
-.btn--secondary:hover{background:#fafafa}
-.btn--icon{width:2.5rem;height:2.5rem;border-radius:var(--radius-circle);background:var(--bg-secondary);display:flex;align-items:center;justify-content:center}
-.btn--icon:hover{background:var(--glass-dark)}
-.features{padding:4rem var(--spacing-gap);display:grid;gap:var(--spacing-gap);grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-.card{
-  background:var(--bg-primary);
-  border:1px solid var(--border-default);
-  border-radius:var(--radius-lg);
-  padding:2rem;
-  display:flex;
-  flex-direction:column;
-  align-items:flex-start;
-  gap:1rem;
-  transition:transform var(--transition-normal),box-shadow var(--transition-normal);
-}
-.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
-.card__icon{
-  width:3rem;height:3rem;
-  border-radius:var(--radius-circle);
-  background:var(--bg-secondary);
-  display:flex;align-items:center;justify-content:center;
-}
-.card__title{font-weight:480;font-size:1.25rem;letter-spacing:-0.5px}
-.card__body{font-weight:340;font-size:1rem;letter-spacing:-0.1px;color:var(--text-secondary)}
-.steps{padding:4rem var(--spacing-gap);display:flex;gap:var(--spacing-gap);align-items:flex-start;flex-wrap:wrap}
-.step{
-  flex:1 1 200px;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:.75rem;
-}
-.step__num{
-  font-family:var(--font-mono);
-  text-transform:uppercase;
-  letter-spacing:.08em;
-  font-size:.875rem;
-  color:var(--text-secondary);
-}
-.step__title{font-weight:480;font-size:1.125rem;letter-spacing:-0.5px}
-.step__desc{font-weight:340;font-size:1rem;text-align:center;letter-spacing:-0.1px;color:var(--text-secondary);max-width:20ch}
-.testimonials{padding:4rem var(--spacing-gap);display:grid;gap:var(--spacing-gap);grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
-.testimonial{
-  background:var(--bg-primary);
-  border:1px solid var(--border-default);
-  border-radius:var(--radius-lg);
-  padding:2rem;
-  display:flex;
-  flex-direction:column;
-  gap:1rem;
-}
-.testimonial__quote{
-  font-weight:340;font-size:1rem;letter-spacing:-0.1px;color:var(--text-secondary);line-height:1.6
-}
-.testimonial__avatar{
-  width:2.5rem;height:2.5rem;border-radius:var(--radius-circle);background:var(--bg-secondary);display:flex;align-items:center;justify-content:center;color:var(--text-primary);font-weight:500
-}
-.testimonial__name{font-weight:480;font-size:1rem;letter-spacing:-0.5px}
-.testimonial__role{
-  font-family:var(--font-mono);
-  text-transform:uppercase;
-  letter-spacing:.08em;
-  font-size:.75rem;
-  color:var(--text-secondary);
-}
-.pricing{padding:4rem var(--spacing-gap);display:grid;gap:var(--spacing-gap);grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-.pricing__toggle{
-  display:flex;gap:.5rem;justify-content:center;margin-bottom:2rem;
-}
-.toggle-btn{
-  flex:1;
-  padding:.75rem;
-  border-radius:var(--radius-pill);
-  font-weight:450;
-  letter-spacing:-0.1px;
-  background:var(--bg-secondary);
-  color:var(--text-primary);
-  transition:background var(--transition-normal),color var(--transition-normal);
-}
-.toggle-btn[aria-pressed="true"]{background:var(--primary);color:var(--on-primary)}
-.card--pricing{
-  background:var(--bg-primary);
-  border:1px solid var(--border-default);
-  border-radius:var(--radius-lg);
-  padding:2.5rem;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:1.5rem;
-}
-.card--pricing--featured{
-  background:var(--primary);
-  color:var(--on-primary);
-}
-.card--pricing--featured .btn--primary{background:var(--secondary);color:var(--primary)}
-.card--pricing--featured .btn--primary:hover{background:#e6e6e6}
-.price{font-weight:540;font-size:2.25rem;letter-spacing:-0.1px}
-.price__period{font-size:1rem;font-weight:450;letter-spacing:-0.1px;opacity:.8}
-.popular-tag{
-  font-family:var(--font-mono);
-  text-transform:uppercase;
-  letter-spacing:.08em;
-  font-size:.75rem;
-  background:var(--accent-green);
-  color:#000;
-  padding:.25rem .75rem;
-  border-radius:var(--radius-sm);
-}
-.features-list{font-weight:340;font-size:1rem;letter-spacing:-0.1px;color:var(--text-secondary);margin-top:1rem}
-.features-list li{margin:.5rem 0;display:flex;align-items:center;gap:.5rem}
-.features-list .material-symbols-outlined{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0}
-.faq{padding:4rem var(--spacing-gap)}
-.faq__item{
-  border-top:1px solid var(--border-default);
-  padding:1.5rem 0;
-}
-.faq__trigger{
-  width:100%;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  font-weight:450;
-  letter-spacing:-0.1px;
-  background:none;
-  padding:0;
-}
-.faq__trigger[aria-expanded="true"] .faq__chevron{transform:rotate(180deg)}
-.faq__chevron{transition:transform var(--transition-normal);display:inline-block}
-.faq__panel{
-  max-height:0;
-  overflow:hidden;
-  transition:max-height var(--transition-normal) var(--ease-standard);
-  margin-top:1rem;
-}
-.faq__panel[hidden]{display:none}
-.faq__panel p{font-weight:340;font-size:1rem;letter-spacing:-0.1px;color:var(--text-secondary);line-height:1.6}
-.cta{
-  position:relative;
-  overflow:hidden;
-  padding:4rem var(--spacing-gap);
-  text-align:center;
-  background:var(--primary);
-  color:var(--on-primary);
-}
-.cta::before{
-  content:"";
-  position:absolute;inset:0;
-  background:var(--hero-gradient);
-  opacity:.2;
-  pointer-events:none;
-}
-.cta__title{
-  font-weight:400;
-  font-size:clamp(2.5rem,6vw,5rem);
-  line-height:1.1;
-  letter-spacing:-1.72px;
-  margin-bottom:1.5rem;
-}
-.input-group{
-  display:flex;
-  gap:.5rem;
-  justify-content:center;
-  max-width:480px;
-  margin:0 auto;
-}
-.input-group__label{
-  font-family:var(--font-mono);
-  text-transform:uppercase;
-  letter-spacing:.08em;
-  font-size:.75rem;
-  color:var(--on-primary);
-}
-.input-group__input{
-  flex:1;
-  padding:.75rem 1rem;
-  border-radius:var(--radius-pill);
-  border:1px solid var(--border-default);
-  background:var(--bg-primary);
-  color:var(--text-primary);
-  font:inherit;
-}
-.input-group__input:focus{outline:none;border-color:var(--text-primary);box-shadow:0 0 0 2px var(--glass-light)}
-.input-group__input::placeholder{color:var(--text-secondary)}
-.input-group__btn{
-  padding:.75rem 1.5rem;
-  background:var(--secondary);
-  color:var(--text-primary);
-  border-radius:var(--radius-pill);
-  font-weight:450;
-  letter-spacing:-0.1px;
-}
-.input-group__btn:hover{background:#e6e6e6}
-.toast{
-  position:fixed;
-  bottom:2rem;
-  right:2rem;
-  background:var(--bg-primary);
-  border:1px solid var(--border-default);
-  border-radius:var(--radius-lg);
-  padding:1rem 1.5rem;
-  display:flex;
-  align-items:center;
-  gap:.75rem;
-  font-weight:450;
-  letter-spacing:-0.1px;
-  color:var(--text-primary);
-  box-shadow:var(--shadow-md);
-  transform:translateY(120%);
-  opacity:0;
-  transition:transform var(--transition-normal),opacity var(--transition-normal);
-  z-index:var(--z-toast);
-}
-.toast.show{transform:translateY(0);opacity:1}
-.toast .material-symbols-outlined{font-variation-settings:'FILL' 1,'wght' 600,'GRAD' 0}
-footer{
-  padding:3rem var(--spacing-gap);
-  background:var(--bg-primary);
-  border-top:1px solid var(--border-default);
-  display:grid;
-  gap:2rem;
-  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
-}
-.footer__col{
-  display:flex;
-  flex-direction:column;
-  gap:.75rem;
-}
-.footer__label{
-  font-family:var(--font-mono);
-  text-transform:uppercase;
-  letter-spacing:.08em;
-  font-size:.75rem;
-  color:var(--text-secondary);
-}
-.footer__link{font-weight:450;letter-spacing:-0.1px}
-.footer__link:hover{opacity:.8}
-.footer__social{
-  display:flex;
-  gap:.75rem;
-  margin-top:.5rem;
-}
-.footer__social .material-symbols-outlined{font-size:1.25rem}
-.footer__bottom{
-  margin-top:2rem;
-  padding-top:1.5rem;
-  border-top:1px solid var(--border-default);
-  font-size:.875rem;
-  color:var(--text-secondary);
-  text-align:center;
-}
-@media (prefers-reduced-motion: reduce){
-  *{animation-duration:0s !important;transition-duration:0s !important;}
-  .faq__panel{transition:none}
-  .toast{transition:none}
+
+@layer utilities {
+  [hidden] {
+    display: none !important;
+  }
 }
 </style>
+<style id="pd-icon-fix">.material-symbols-outlined{font-family:'Material Symbols Outlined'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
-<a href="#main" class="visually-hidden-focusable">Skip to content</a>
-<header>
-  <div class="nav">
-    <a href="#" class="nav__link" style="font-weight:540;letter-spacing:-1.72px;font-size:1.5rem;">Kern</a>
-    <nav>
-      <a href="#features" class="nav__link">Features</a>
-      <a href="#how-it-works" class="nav__link">How it works</a>
-      <a href="#testimonials" class="nav__link">Testimonials</a>
-      <a href="#pricing" class="nav__link">Pricing</a>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="header">
+  <div class="container header__inner">
+    <a class="brand" href="#top" aria-label="Kern home">
+      <span class="brand__mark" aria-hidden="true"></span>
+      <span>Kern</span>
+    </a>
+
+    <nav class="nav" aria-label="Primary navigation">
+      <ul class="nav__links">
+        <li><a class="nav__link" href="#features">Features</a></li>
+        <li><a class="nav__link" href="#workflow">Workflow</a></li>
+        <li><a class="nav__link" href="#pricing">Pricing</a></li>
+        <li><a class="nav__link" href="#faq">FAQ</a></li>
+      </ul>
+
+      <div class="nav__actions">
+        <button
+          id="theme-toggle"
+          class="btn btn--icon"
+          type="button"
+          aria-pressed="false"
+          aria-label="Switch to dark mode"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+        </button>
+
+        <a class="btn btn--primary nav__cta" href="#cta">Get started</a>
+
+        <button
+          id="menu-toggle"
+          class="btn btn--icon nav__menu-btn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+          aria-label="Open navigation menu"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+        </button>
+      </div>
     </nav>
-    <button class="theme-toggle" id="theme-toggle" aria-pressed="false" aria-label="Toggle dark mode">
-      <span class="material-symbols-outlined">dark_mode</span>
-    </button>
-  </div>
-  <button class="mobile-menu-btn" id="mobile-menu-btn" aria-controls="mobile-menu" aria-expanded="false" aria-label="Open menu">
-    <span class="material-symbols-outlined">menu</span>
-  </button>
-  <div class="mobile-menu" id="mobile-menu">
-    <a href="#features" class="nav__link">Features</a>
-    <a href="#how-it-works" class="nav__link">How it works</a>
-    <a href="#testimonials" class="nav__link">Testimonials</a>
-    <a href="#pricing" class="nav__link">Pricing</a>
-    <a href="#faq" class="nav__link">FAQ</a>
-    <a href="#cta" class="nav__link">CTA</a>
   </div>
 </header>
 
+<div id="mobile-nav" class="mobile-nav" hidden>
+  <nav aria-label="Mobile navigation">
+    <ul class="mobile-nav__list">
+      <li><a class="mobile-nav__link" href="#features">Features</a></li>
+      <li><a class="mobile-nav__link" href="#workflow">Workflow</a></li>
+      <li><a class="mobile-nav__link" href="#pricing">Pricing</a></li>
+      <li><a class="mobile-nav__link" href="#faq">FAQ</a></li>
+    </ul>
+    <a class="btn btn--primary mobile-nav__cta" href="#cta">Get started</a>
+  </nav>
+</div>
+
 <main id="main">
-<section class="hero" id="hero">
-  <div class="hero-content">
-    <p class="hero__eyebrow">Design together</p>
-    <h1 class="hero__title">Real‑time collaboration that feels like Figma</h1>
-    <p class="hero__desc">Work on the same file, see cursors, and ship faster — all in a vibrant canvas.</p>
-    <div class="hero__btns">
-      <button class="btn btn--primary" id="get-started">Get started</button>
-      <button class="btn btn--secondary" id="learn-more">Learn more</button>
+  <section id="top" class="hero" aria-labelledby="hero-heading">
+    <div class="container hero__grid">
+      <div class="hero__content">
+        <span class="mono-label">Collaborative Vector Engine</span>
+        <h1 id="hero-heading" class="hero__title">Design systems at canvas speed.</h1>
+        <p class="hero__subtitle">Multiplayer vector editing, token variables, and live spec inspect in one monochrome workspace.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="#pricing">Start free</a>
+          <a class="btn btn--secondary" href="#workflow">Explore workflow</a>
+        </div>
+      </div>
+
+      <div class="hero__mock" aria-label="Kern collaborative editor preview">
+        <div class="mock-bar">
+          <div class="mock-bar__dots" aria-hidden="true">
+            <span class="mock-bar__dot"></span>
+            <span class="mock-bar__dot"></span>
+            <span class="mock-bar__dot"></span>
+          </div>
+          <span class="mono-label">tokens.kern</span>
+          <div class="mock-bar__meta">
+            <span class="mono-label tabular">100%</span>
+          </div>
+        </div>
+
+        <div class="mock-stage">
+          <div class="mock-cursor mock-cursor--a" aria-hidden="true">
+            <span class="mock-cursor__dot mock-cursor__dot--green"></span>
+            <span>Maya</span>
+          </div>
+
+          <div class="mock-selection">
+            <span class="mock-handle mock-handle--tl" aria-hidden="true"></span>
+            <span class="mock-handle mock-handle--tr" aria-hidden="true"></span>
+            <span class="mock-handle mock-handle--bl" aria-hidden="true"></span>
+            <span class="mock-handle mock-handle--br" aria-hidden="true"></span>
+            <div class="mock-selection__row">
+              <span class="mock-selection__title">Accent Surface</span>
+              <span class="mock-selection__dims tabular">360 x 240</span>
+            </div>
+            <div class="mock-swatches" aria-hidden="true">
+              <span class="mock-swatch mock-swatch--g"></span>
+              <span class="mock-swatch mock-swatch--y"></span>
+              <span class="mock-swatch mock-swatch--p"></span>
+              <span class="mock-swatch mock-swatch--k"></span>
+            </div>
+            <div class="mock-selection__row">
+              <span class="mock-selection__dims tabular">R: 24px</span>
+              <span class="mock-selection__dims tabular">GAP: 16px</span>
+            </div>
+          </div>
+
+          <div class="mock-cursor mock-cursor--b" aria-hidden="true">
+            <span class="mock-cursor__dot mock-cursor__dot--pink"></span>
+            <span>Devon</span>
+          </div>
+        </div>
+
+        <div class="mock-dock" aria-hidden="true">
+          <div class="mock-dock__tools">
+            <span class="mock-tool mock-tool--active"><span class="material-symbols-outlined">near_me</span></span>
+            <span class="mock-tool"><span class="material-symbols-outlined">crop_square</span></span>
+            <span class="mock-tool"><span class="material-symbols-outlined">polyline</span></span>
+            <span class="mock-tool"><span class="material-symbols-outlined">text_fields</span></span>
+          </div>
+          <span class="mono-label tabular">4 ACTIVE</span>
+        </div>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="features" id="features">
-  <div class="card">
-    <div class="card__icon"><span class="material-symbols-outlined">people</span></div>
-    <h3 class="card__title">Real‑time multiplayer</h3>
-    <p class="card__body">See teammates’ cursors, edit together, and chat without leaving the canvas.</p>
-  </div>
-  <div class="card">
-    <div class="card__icon"><span class="material-symbols-outlined">settings</span></div>
-    <h3 class="card__title">Design tokens & variables</h3>
-    <p class="card__body">Create reusable styles, colors, and spacing that update everywhere instantly.</p>
-  </div>
-  <div class="card">
-    <div class="card__icon"><span class="material-symbols-outlined">code</span></div>
-    <h3 class="card__title">Dev handoff</h3>
-    <p class="card__body">Export CSS, Swift, or Android code with one click; keep specs in sync.</p>
-  </div>
-</section>
+  <section id="features" class="section" aria-labelledby="features-heading">
+    <div class="container">
+      <div class="section__header">
+        <h2 id="features-heading" class="section__title">Quiet chrome around loud ideas.</h2>
+        <p class="section__subtitle">Keep every interface control neutral so product visuals carry all color weight.</p>
+      </div>
 
-<section class="steps" id="how-it-works">
-  <div class="step">
-    <div class="step__num">01</div>
-    <h3 class="step__title">Create a file</h3>
-    <p class="step__desc">Start from a blank canvas or import your existing designs.</p>
-  </div>
-  <div class="step">
-    <div class="step__num">02</div>
-    <h3 class="step__title">Invite teammates</h3>
-    <p class="step__desc">Share a link; everyone sees changes live with named cursors.</p>
-  </div>
-  <div class="step">
-    <div class="step__num">03</div>
-    <h3 class="step__title">Ship & iterate</h3>
-    <p class="step__desc">Export code, gather feedback, and publish updates instantly.</p>
-  </div>
-</section>
+      <div class="grid-3">
+        <article class="card card--feature reveal">
+          <span class="card__icon" aria-hidden="true">
+            <span class="material-symbols-outlined">grid_on</span>
+          </span>
+          <span class="mono-label">Precision</span>
+          <h3 class="card__title">Sub-pixel vector engine</h3>
+          <p class="card__body">Snap paths, boolean groups, and concentric radii to a shared grid without frame drops.</p>
+        </article>
 
-<section class="testimonials" id="testimonials">
-  <div class="testimonial">
-    <p class="testimonial__quote">“Kern cut our design review time in half. The live cursors feel magical.”</p>
-    <div class="testimonial__avatar">JS</div>
-    <p class="testimonial__name">Jordan Smith</p>
-    <p class="testimonial__role">Product Designer</p>
-  </div>
-  <div class="testimonial">
-    <p class="testimonial__quote">“The token system keeps our brand consistent across every file.”</p>
-    <div class="testimonial__avatar">AP</div>
-    <p class="testimonial__name">Alex Patel</p>
-    <p class="testimonial__role">Design Lead</p>
-  </div>
-</section>
+        <article class="card card--feature reveal">
+          <span class="card__icon" aria-hidden="true">
+            <span class="material-symbols-outlined">account_tree</span>
+          </span>
+          <span class="mono-label">Multiplayer</span>
+          <h3 class="card__title">Branching without conflicts</h3>
+          <p class="card__body">Compare component variants side by side, review pinned threads, and publish atomic updates.</p>
+        </article>
 
-<section class="pricing" id="pricing">
-  <div class="pricing__toggle">
-    <button class="toggle-btn" id="toggle-monthly" aria-pressed="true">Monthly</button>
-    <button class="toggle-btn" id="toggle-yearly" aria-pressed="false">Yearly</button>
-  </div>
-  <div class="card--pricing">
-    <h3>Free</h3>
-    <div class="price"><span>$0</span><span class="price__period">/mo</span></p>
-    <ul class="features-list">
-      <li><span class="material-symbols-outlined">check_circle</span>Unlimited files</li>
-      <li><span class="material-symbols-outlined">check_circle</span>Real‑time editing (2 editors)</li>
-      <li><span class="material-symbols-outlined">check_circle</span>Basic export</li>
-    </ul>
-    <button class="btn btn--primary">Get started</button>
-  </div>
-  <div class="card--pricing card--pricing--featured">
-    <div class="popular-tag">Most popular</div>
-    <h3>Pro</h3>
-    <div class="price"><span>$12</span><span class="price__period">/mo</span></div>
-    <ul class="features-list">
-      <li><span class="material-symbols-outlined">check_circle</span>Unlimited editors</li>
-      <li><span class="material-symbols-outlined">check_circle</span>Design tokens</li>
-      <li><span class="material-symbols-outlined">check_circle</span>Advanced export</li>
-      <li><span class="material-symbols-outlined">check_circle</span>Version history</li>
-    </ul>
-    <button class="btn btn--primary">Get started</button>
-  </div>
-  <div class="card--pricing">
-    <h3>Team</h3>
-    <div class="price"><span>$20</span><span class="price__period">/mo</span></div>
-    <ul class="features-list">
-      <li><span class="material-symbols-outlined">check_circle</span>Everything in Pro</li>
-      <li><span class="material-symbols-outlined">check_circle</span>Admin controls</li>
-      <li><span class="material-symbols-outlined">check_circle</span>SSO & SCIM</li>
-      <li><span class="material-symbols-outlined">check_circle</span>Dedicated support</li>
-    </ul>
-    <button class="btn btn--primary">Get started</button>
-  </div>
-</section>
-
-<section class="faq" id="faq">
-  <div class="faq__item">
-    <button class="faq__trigger" aria-controls="faq1" aria-expanded="false">
-      <span>How does real‑time collaboration work?</span>
-      <span class="faq__chevron material-symbols-outlined">expand_more</span>
-    </button>
-    <div class="faq__panel" id="faq1" hidden>
-      <p>Each user gets a named cursor. Changes are synced via operational transforms, so you see edits instantly.</p>
+        <article class="card card--feature reveal">
+          <span class="card__icon" aria-hidden="true">
+            <span class="material-symbols-outlined">tune</span>
+          </span>
+          <span class="mono-label">Tokens</span>
+          <h3 class="card__title">Variables synced to code</h3>
+          <p class="card__body">Map light and dark collections directly to CSS custom properties with zero translation.</p>
+        </article>
+      </div>
     </div>
-  </div>
-  <div class="faq__item">
-    <button class="faq__trigger" aria-controls="faq2" aria-expanded="false">
-      <span>Can I import my existing Figma files?</span>
-      <span class="faq__chevron material-symbols-outlined">expand_more</span>
-    </button>
-    <div class="faq__panel" id="faq2" hidden>
-      <p>Yes. Drag‑and‑drop a .fig file onto the canvas and all layers, styles, and components are preserved.</p>
-    </div>
-  </div>
-  <div class="faq__item">
-    <button class="faq__trigger" aria-controls="faq3" aria-expanded="false">
-      <span>Is there a free plan for students?</span>
-      <span class="faq__chevron material-symbols-outlined">expand_more</span>
-    </button>
-    <div class="faq__panel" id="faq3" hidden>
-      <p>Students with a verified .edu email get the Pro plan free for one year.</p>
-    </div>
-  </div>
-</section>
+  </section>
 
-<section class="cta" id="cta">
-  <h2 class="cta__title">Ready to try Kern?</h2>
-  <form class="input-group" id="email-form" novalidate>
-    <label class="input-group__label" for="email-input">Email address</label>
-    <input type="email" id="email-input" class="input-group__input" placeholder="you@example.com" required aria-required="true">
-    <button type="submit" class="input-group__btn" id="submit-btn">Subscribe</button>
-  </form>
-</section>
+  <section id="workflow" class="section workflow-band" aria-labelledby="workflow-heading">
+    <div class="container">
+      <div class="section__header">
+        <h2 id="workflow-heading" class="section__title">From first stroke to production spec.</h2>
+        <p class="section__subtitle">Three focused stages replace handoff decks and scattered asset folders.</p>
+      </div>
+
+      <ol class="stepper">
+        <li class="stepper__item reveal">
+          <div class="stepper__head">
+            <span class="stepper__num tabular">01</span>
+            <span class="stepper__line" aria-hidden="true"></span>
+          </div>
+          <h3 class="card__title">Draft on the infinite canvas</h3>
+          <p class="card__body">Build responsive frames, vector primitives, and layout constraints using keyboard-first commands.</p>
+        </li>
+
+        <li class="stepper__item reveal">
+          <div class="stepper__head">
+            <span class="stepper__num tabular">02</span>
+            <span class="stepper__line" aria-hidden="true"></span>
+          </div>
+          <h3 class="card__title">Bind tokens and modes</h3>
+          <p class="card__body">Attach spacing, typography, and surface tokens to reusable component variants across themes.</p>
+        </li>
+
+        <li class="stepper__item reveal">
+          <div class="stepper__head">
+            <span class="stepper__num tabular">03</span>
+            <span class="stepper__line" aria-hidden="true"></span>
+          </div>
+          <h3 class="card__title">Ship inspected CSS</h3>
+          <p class="card__body">Share one live workspace link where engineers copy exact measurements and token references.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="testimonials" class="section" aria-labelledby="testimonials-heading">
+    <div class="container">
+      <div class="section__header">
+        <h2 id="testimonials-heading" class="section__title">Trusted by focused product teams.</h2>
+        <p class="section__subtitle">Designers and frontend engineers ship faster when the canvas speaks the same language as CSS.</p>
+      </div>
+
+      <div class="grid-3">
+        <article class="card card--testimonial reveal">
+          <p class="quote__text">&ldquo;Moving our token library into Kern cut handoff drift across twelve product squads in two weeks.&rdquo;</p>
+          <div class="quote__author">
+            <span class="avatar-monogram" aria-hidden="true">NO</span>
+            <div class="quote__meta">
+              <span class="quote__name">Nadia Okafor</span>
+              <span class="mono-label">Design Systems, Vectra</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card card--testimonial reveal">
+          <p class="quote__text">&ldquo;Multiplayer branching feels like Git for layouts. We explore bold directions without risking master files.&rdquo;</p>
+          <div class="quote__author">
+            <span class="avatar-monogram" aria-hidden="true">TK</span>
+            <div class="quote__meta">
+              <span class="quote__name">Tomasz Kowalski</span>
+              <span class="mono-label">Principal Designer, Nordframe</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card card--testimonial reveal">
+          <p class="quote__text">&ldquo;Engineers inspect exact spacing and variable names directly on each frame instead of guessing values.&rdquo;</p>
+          <div class="quote__author">
+            <span class="avatar-monogram" aria-hidden="true">PS</span>
+            <div class="quote__meta">
+              <span class="quote__name">Priya Subramanian</span>
+              <span class="mono-label">Staff Engineer, Kinetic</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" class="section" aria-labelledby="pricing-heading">
+    <div class="container">
+      <div class="section__header">
+        <span class="mono-label">Pricing</span>
+        <h2 id="pricing-heading" class="section__title">Predictable seats for every studio.</h2>
+        <p class="section__subtitle">Start free with unlimited personal drafts and upgrade when your library grows.</p>
+      </div>
+
+      <div class="pricing__controls">
+        <div class="segmented" role="group" aria-label="Billing interval">
+          <button id="billing-monthly" class="segmented__btn" type="button" aria-pressed="true">Monthly</button>
+          <button id="billing-annual" class="segmented__btn" type="button" aria-pressed="false">Annual</button>
+        </div>
+        <span class="chip tabular">Save 20%</span>
+      </div>
+
+      <div class="grid-3">
+        <article class="card card--pricing reveal">
+          <div class="card--pricing__top">
+            <div class="card--pricing__head">
+              <h3 class="card__title">Starter</h3>
+              <span class="mono-label">Solo</span>
+            </div>
+            <div class="price">
+              <span class="price__amount tabular" data-monthly="$0" data-annual="$0">$0</span>
+              <span class="price__period">per seat / month</span>
+            </div>
+            <p class="card__body">Unlimited personal canvases and local CSS token exports.</p>
+            <ul class="tier-list">
+              <li class="tier-list__item"><span class="material-symbols-outlined tier-list__icon" aria-hidden="true">check</span><span>3 shared team files</span></li>
+              <li class="tier-list__item"><span class="material-symbols-outlined tier-list__icon" aria-hidden="true">check</span><span>30-day version history</span></li>
+              <li class="tier-list__item"><span class="material-symbols-outlined tier-list__icon" aria-hidden="true">check</span><span>Live spec inspect mode</span></li>
+            </ul>
+          </div>
+          <a class="btn btn--secondary" href="#cta">Start free</a>
+        </article>
+
+        <article class="card card--pricing card--pricing--featured reveal">
+          <div class="card--pricing__top">
+            <div class="card--pricing__head">
+              <h3 class="card__title">Pro</h3>
+              <span class="chip">Most popular</span>
+            </div>
+            <div class="price">
+              <span class="price__amount tabular" data-monthly="$18" data-annual="$14">$18</span>
+              <span class="price__period">per seat / month</span>
+            </div>
+            <p class="card__body">Shared component libraries, branching, and multi-mode tokens.</p>
+            <ul class="tier-list">
+              <li class="tier-list__item"><span class="material-symbols-outlined tier-list__icon" aria-hidden="true">check</span><span>Unlimited files and branches</span></li>
+              <li class="tier-list__item"><span class="material-symbols-outlined tier-list__icon" aria-hidden="true">check</span><span>Unlimited version history</span></li>
+              <li class="tier-list__item"><span class="material-symbols-outlined tier-list__icon" aria-hidden="true">check</span><span>4 token mode collections</span></li>
+            </ul>
+          </div>
+          <a class="btn btn--inverted" href="#cta">Choose Pro</a>
+        </article>
+
+        <article class="card card--pricing reveal">
+          <div class="card--pricing__top">
+            <div class="card--pricing__head">
+              <h3 class="card__title">Organization</h3>
+              <span class="mono-label">Enterprise</span>
+            </div>
+            <div class="price">
+              <span class="price__amount tabular" data-monthly="$42" data-annual="$34">$42</span>
+              <span class="price__period">per seat / month</span>
+            </div>
+            <p class="card__body">Cross-workspace governance, SAML SSO, and audit logs.</p>
+            <ul class="tier-list">
+              <li class="tier-list__item"><span class="material-symbols-outlined tier-list__icon" aria-hidden="true">check</span><span>Centralized token registries</span></li>
+              <li class="tier-list__item"><span class="material-symbols-outlined tier-list__icon" aria-hidden="true">check</span><span>SAML SSO and SCIM provisioning</span></li>
+              <li class="tier-list__item"><span class="material-symbols-outlined tier-list__icon" aria-hidden="true">check</span><span>Dedicated workspace support</span></li>
+            </ul>
+          </div>
+          <a class="btn btn--secondary" href="#cta">Request trial</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="section" aria-labelledby="faq-heading">
+    <div class="container">
+      <div class="section__header">
+        <h2 id="faq-heading" class="section__title">Common questions</h2>
+        <p class="section__subtitle">Clear answers on branching, token exports, and team billing.</p>
+      </div>
+
+      <div class="faq">
+        <details class="faq__item" open>
+          <summary class="faq__trigger">
+            <span>How does multiplayer branching work?</span>
+            <span class="material-symbols-outlined faq__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq__panel">Create an isolated branch from any component library file, test layout or token edits with teammates, and review visual diffs before merging back.</div>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__trigger">
+            <span>Can we import existing vector files and token JSON?</span>
+            <span class="material-symbols-outlined faq__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq__panel">Yes. Kern imports standard SVG layers, W3C design token JSON files, and multi-frame artboards while preserving auto-layout rules.</div>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__trigger">
+            <span>What is included in the Starter tier?</span>
+            <span class="material-symbols-outlined faq__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq__panel">Starter includes unlimited personal drafts, three collaborative team files, 30-day history, and full spec inspection with no time limit.</div>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__trigger">
+            <span>How do light and dark token modes export to CSS?</span>
+            <span class="material-symbols-outlined faq__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq__panel">Each collection compiles to clean CSS custom properties grouped under root and data-theme selectors ready to paste into your stylesheet.</div>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__trigger">
+            <span>Does Kern support offline editing and local backups?</span>
+            <span class="material-symbols-outlined faq__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq__panel">Edits save locally in the browser and sync automatically when connectivity returns, or you can export a portable archive anytime.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="cta" class="section cta-band" aria-labelledby="cta-heading">
+    <div class="container">
+      <div class="cta-band__inner">
+        <h2 id="cta-heading" class="cta-band__title">Bring your next release onto one canvas.</h2>
+        <p class="cta-band__subtitle">Enter your work email to create a workspace and invite collaborators in seconds.</p>
+
+        <form id="waitlist-form" class="waitlist-form" novalidate>
+          <label class="input-group__label" for="cta-email">Work email</label>
+          <div class="waitlist-form__row">
+            <input
+              id="cta-email"
+              class="input-group__input"
+              type="email"
+              name="email"
+              autocomplete="email"
+              placeholder="you@company.com"
+              aria-describedby="cta-email-feedback"
+              required
+            >
+            <button id="cta-submit" class="btn btn--inverted" type="submit">Request access</button>
+          </div>
+          <div id="cta-email-feedback" class="input-group__feedback" aria-live="polite"></div>
+        </form>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer>
-  <div class="footer__col">
-    <div class="footer__label">Product</div>
-    <a href="#" class="footer__link">Overview</a>
-    <a href="#" class="footer__link">Pricing</a>
-    <a href="#" class="footer__link">Changelog</a>
-    <a href="#" class="footer__link">Status</a>
-  </div>
-  <div class="footer__col">
-    <div class="footer__label">Resources</div>
-    <a href="#" class="footer__link">Blog</a>
-    <a href="#" class="footer__link">Templates</a>
-    <a href="#" class="footer__link">Guides</a>
-    <a href="#" class="footer__link">API</a>
-  </div>
-  <div class="footer__col">
-    <div class="footer__label">Company</div>
-    <a href="#" class="footer__link">About</a>
-    <a href="#" class="footer__link">Careers</a>
-    <a href="#" class="footer__link">Press</a>
-    <a href="#" class="footer__link">Contact</a>
-  </div>
-  <div class="footer__col">
-    <div class="footer__label">Legal</div>
-    <a href="#" class="footer__link">Terms</a>
-    <a href="#" class="footer__link">Privacy</a>
-    <a href="#" class="footer__link">Cookies</a>
-    <a href="#" class="footer__link">Security</a>
-  </div>
-  <div class="footer__social">
-    <span class="material-symbols-outlined">alternate_email</span>
-    <span class="material-symbols-outlined">rss_feed</span>
-    <span class="material-symbols-outlined">code</span>
-    <span class="material-symbols-outlined">public</span>
-  </div>
-  <div class="footer__bottom">
-    © 2026 Kern. All rights reserved.
+<footer class="footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div class="footer__col">
+        <span class="mono-label">Product</span>
+        <ul class="footer__list">
+          <li><a class="footer__link" href="#features">Vector Engine</a></li>
+          <li><a class="footer__link" href="#workflow">Token Sync</a></li>
+          <li><a class="footer__link" href="#pricing">Pricing</a></li>
+        </ul>
+      </div>
+
+      <div class="footer__col">
+        <span class="mono-label">Resources</span>
+        <ul class="footer__list">
+          <li><a class="footer__link" href="#faq">Documentation</a></li>
+          <li><a class="footer__link" href="#workflow">Spec Inspect</a></li>
+          <li><a class="footer__link" href="#testimonials">Case Studies</a></li>
+        </ul>
+      </div>
+
+      <div class="footer__col">
+        <span class="mono-label">Company</span>
+        <ul class="footer__list">
+          <li><a class="footer__link" href="#top">About Kern</a></li>
+          <li><a class="footer__link" href="#cta">Contact</a></li>
+          <li><a class="footer__link" href="#features">Changelog</a></li>
+        </ul>
+      </div>
+
+      <div class="footer__col">
+        <span class="mono-label">Legal</span>
+        <ul class="footer__list">
+          <li><a class="footer__link" href="#cta">Privacy</a></li>
+          <li><a class="footer__link" href="#cta">Terms</a></li>
+          <li><a class="footer__link" href="#cta">Security</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true"></span>
+        <span>Kern</span>
+      </div>
+      <p class="footer__copy">&copy; 2026 Kern Labs Inc. All rights reserved.</p>
+      <div class="footer__socials" aria-label="Social links">
+        <a class="btn btn--icon" href="#cta" aria-label="Email updates">
+          <span class="material-symbols-outlined" aria-hidden="true">alternate_email</span>
+        </a>
+        <a class="btn btn--icon" href="#cta" aria-label="Release feed">
+          <span class="material-symbols-outlined" aria-hidden="true">rss_feed</span>
+        </a>
+        <a class="btn btn--icon" href="#cta" aria-label="Developer tools">
+          <span class="material-symbols-outlined" aria-hidden="true">code</span>
+        </a>
+        <a class="btn btn--icon" href="#cta" aria-label="Community directory">
+          <span class="material-symbols-outlined" aria-hidden="true">public</span>
+        </a>
+      </div>
+    </div>
   </div>
 </footer>
 
-<div class="toast" id="toast" role="alert" aria-live="polite" aria-atomic="true">
-  <span class="material-symbols-outlined">check_circle</span>
-  <span id="toast-message">Thanks for subscribing!</span>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden>
+  <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+  <span id="toast-message">Workspace invite sent.</span>
 </div>
 
 <script>
-/* Theme toggle */
-const themeToggle = document.getElementById('theme-toggle');
-const root = document.documentElement;
-const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
-let isDark = localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && prefersDark.matches);
-if (isDark) root.classList.add('dark');
-themeToggle.setAttribute('aria-pressed', isDark);
-themeToggle.querySelector('.material-symbols-outlined').textContent = isDark ? 'light_mode' : 'dark_mode';
-themeToggle.addEventListener('click', () => {
-  isDark = !isDark;
-  root.classList.toggle('dark', isDark);
-  localStorage.setItem('theme', isDark ? 'dark' : 'light');
-  themeToggle.setAttribute('aria-pressed', isDark);
-  themeToggle.querySelector('.material-symbols-outlined').textContent = isDark ? 'light_mode' : 'dark_mode';
-});
-/* Mobile menu */
-const mobileBtn = document.getElementById('mobile-menu-btn');
-const mobileMenu = document.getElementById('mobile-menu');
-mobileBtn.addEventListener('click', () => {
-  const expanded = mobileBtn.getAttribute('aria-expanded') === 'true' || false;
-  mobileBtn.setAttribute('aria-expanded', !expanded);
-  mobileMenu.classList.toggle('active', !expanded);
-});
-/* Pricing toggle */
-const monthlyBtn = document.getElementById('toggle-monthly');
-const yearlyBtn = document.getElementById('toggle-yearly');
-const prices = document.querySelectorAll('.price');
-function setMonthly() {
-  monthlyBtn.setAttribute('aria-pressed', 'true');
-  yearlyBtn.setAttribute('aria-pressed', 'false');
-  prices[0].innerHTML = '<span>$0</span><span class="price__period">/mo</span>';
-  prices[1].innerHTML = '<span>$12</span><span class="price__period">/mo</span>';
-  prices[2].innerHTML = '<span>$20</span><span class="price__period">/mo</span>';
-}
-function setYearly() {
-  monthlyBtn.setAttribute('aria-pressed', 'false');
-  yearlyBtn.setAttribute('aria-pressed', 'true');
-  prices[0].innerHTML = '<span>$0</span><span class="price__period">/yr</span>';
-  prices[1].innerHTML = '<span>$115</span><span class="price__period">/yr</span>'; // 20% off
-  prices[2].innerHTML = '<span>$230</span><span class="price__period">/yr</span>';
-}
-monthlyBtn.addEventListener('click', setMonthly);
-yearlyBtn.addEventListener('click', setYearly);
-/* FAQ accordion */
-document.querySelectorAll('.faq__trigger').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const expanded = btn.getAttribute('aria-expanded') === 'true' || false;
-    btn.setAttribute('aria-expanded', !expanded);
-    const panel = document.getElementById(btn.getAttribute('aria-controls'));
-    panel.hidden = expanded;
-  });
-});
-/* Form submit */
-const form = document.getElementById('email-form');
-const submitBtn = document.getElementById('submit-btn');
-const toast = document.getElementById('toast');
-const toastMsg = document.getElementById('toast-message');
-form.addEventListener('submit', e => {
-  e.preventDefault();
-  const emailInput = document.getElementById('email-input');
-  if (!emailInput.value.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
-    emailInput.setAttribute('aria-invalid', 'true');
-    emailInput.nextElementSibling && (emailInput.nextElementSibling.textContent = 'Please enter a valid email');
-    return;
+(function () {
+  var root = document.documentElement;
+  root.classList.add("js-ready");
+
+  var themeBtn = document.getElementById("theme-toggle");
+  function syncThemeButton() {
+    if (!themeBtn) return;
+    var isDark = root.dataset.theme === "dark";
+    themeBtn.setAttribute("aria-pressed", String(isDark));
+    themeBtn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+    var icon = themeBtn.querySelector(".material-symbols-outlined");
+    if (icon) icon.textContent = isDark ? "light_mode" : "dark_mode";
   }
-  emailInput.removeAttribute('aria-invalid');
-  submitBtn.disabled = true;
-  submitBtn.textContent = 'Submitting…';
-  // Simulate async
-  setTimeout(() => {
-    submitBtn.textContent = 'Subscribe';
-    toastMsg.textContent = 'Thanks for subscribing!';
-    toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 3000);
-    form.reset();
-    submitBtn.disabled = false;
-  }, 1200);
-});
-/* Reveal on scroll (simple) */
-const revealElements = document.querySelectorAll('.hero, .features, .steps, .testimonials, .pricing, .faq, .cta');
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.style.opacity = 1;
-      entry.target.style.transform = 'translateY(0)';
-    }
-  });
-}, {threshold: .1});
-revealElements.forEach(el => {
-  el.style.opacity = 0;
-  el.style.transform = 'translateY(20px)';
-  el.style.transition = 'opacity .6s ease, transform .6s ease';
-  observer.observe(el);
-});
+  syncThemeButton();
+
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem("theme", next);
+      } catch (e) {}
+      syncThemeButton();
+    });
+  }
+
+  var menuBtn = document.getElementById("menu-toggle");
+  var mobileNav = document.getElementById("mobile-nav");
+  function setMenuOpen(open) {
+    if (!menuBtn || !mobileNav) return;
+    mobileNav.hidden = !open;
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+    var icon = menuBtn.querySelector(".material-symbols-outlined");
+    if (icon) icon.textContent = open ? "close" : "menu";
+  }
+
+  if (menuBtn && mobileNav) {
+    menuBtn.addEventListener("click", function () {
+      setMenuOpen(mobileNav.hidden);
+    });
+
+    mobileNav.addEventListener("click", function (event) {
+      if (event.target.closest("a")) setMenuOpen(false);
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !mobileNav.hidden) {
+        setMenuOpen(false);
+        menuBtn.focus();
+      }
+    });
+
+    document.addEventListener("click", function (event) {
+      if (!mobileNav.hidden && !mobileNav.contains(event.target) && !menuBtn.contains(event.target)) {
+        setMenuOpen(false);
+      }
+    });
+  }
+
+  var monthlyBtn = document.getElementById("billing-monthly");
+  var annualBtn = document.getElementById("billing-annual");
+  var priceNodes = document.querySelectorAll(".price__amount");
+  function setBilling(mode) {
+    if (!monthlyBtn || !annualBtn) return;
+    var annual = mode === "annual";
+    monthlyBtn.setAttribute("aria-pressed", String(!annual));
+    annualBtn.setAttribute("aria-pressed", String(annual));
+    priceNodes.forEach(function (node) {
+      var val = annual ? node.dataset.annual : node.dataset.monthly;
+      if (val) node.textContent = val;
+    });
+  }
+
+  if (monthlyBtn && annualBtn) {
+    monthlyBtn.addEventListener("click", function () { setBilling("monthly"); });
+    annualBtn.addEventListener("click", function () { setBilling("annual"); });
+  }
+
+  var form = document.getElementById("waitlist-form");
+  var emailInput = document.getElementById("cta-email");
+  var submitBtn = document.getElementById("cta-submit");
+  var feedback = document.getElementById("cta-email-feedback");
+  var toast = document.getElementById("toast");
+  var toastTimer = null;
+
+  function showToast(msg) {
+    if (!toast) return;
+    var text = document.getElementById("toast-message");
+    if (text) text.textContent = msg;
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toast.hidden = true;
+    }, 3600);
+  }
+
+  if (form && emailInput && submitBtn && feedback) {
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var value = emailInput.value.trim();
+      var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+      if (!valid) {
+        emailInput.setAttribute("aria-invalid", "true");
+        feedback.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">error</span><span>Enter a valid work email address.</span>';
+        emailInput.focus();
+        return;
+      }
+
+      emailInput.removeAttribute("aria-invalid");
+      feedback.textContent = "";
+      submitBtn.classList.add("btn--loading");
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="btn__spinner" aria-hidden="true"></span><span>Sending</span>';
+
+      setTimeout(function () {
+        submitBtn.classList.remove("btn--loading");
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">check</span><span>Invite sent</span>';
+        emailInput.value = "";
+        showToast("Invite sent to " + value);
+      }, 900);
+    });
+  }
+
+  var reveals = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry, idx) {
+        if (entry.isIntersecting) {
+          setTimeout(function () {
+            entry.target.classList.add("is-visible");
+          }, idx * 45);
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(function (el) { io.observe(el); });
+  } else {
+    reveals.forEach(function (el) { el.classList.add("is-visible"); });
+  }
+})();
 </script>
 </body>
 </html>

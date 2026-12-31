@@ -1,431 +1,1881 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cinder - Infrastructure at the edge</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
-<style>
-:root{
-  --color-ember-orange:#ff4f2b;
-  --color-void-black:#000000;
-  --color-carbon:#1a1a1a;
-  --color-graphite-border:#3c3c3c;
-  --color-steel-mid:#737373;
-  --color-fog-light:#bfbfbf;
-  --color-bone-white:#f5f5f5;
-  --primary:var(--color-ember-orange);
-  --secondary:var(--color-steel-mid);
-  --bg-primary:#fefefe;
-  --bg-secondary:#f2f2f2;
-  --text-primary:#1a1a1a;
-  --text-secondary:#3c3c3c;
-  --text-success:#1a7f37;
-  --text-error:#b42318;
-  --border-default:#d9d9d9;
-  --border-error:#b42318;
-  --border-success:#1a7f37;
-  --radius-sm:0px;--radius-md:0px;--radius-lg:0px;
-  --shadow-sm:0 1px 2px rgba(0,0,0,.06);
-  --shadow-md:0 4px 12px rgba(0,0,0,.08);
-  --spacing-gap:16px;
-  --transition-fast:150ms ease-out;
-  --transition-normal:250ms ease-out;
-  --ease-standard:cubic-bezier(.2,.8,.2,1);
-  --z-dropdown:100;--z-modal:200;--z-toast:300;
-  --font-base:'Inter',system-ui,sans-serif;
-  --font-mono:'JetBrains Mono',ui-monospace,monospace;
-  --text-caption:14px;--text-body:16px;--text-subheading:18px;
-  --text-heading-sm:24px;--text-heading:36px;--text-heading-lg:48px;
-  --text-display:72px;--text-display-lg:96px;
-}
-:root[data-theme="dark"]{
-  --bg-primary:#000000;
-  --bg-secondary:#1a1a1a;
-  --text-primary:#f5f5f5;
-  --text-secondary:#bfbfbf;
-  --border-default:#3c3c3c;
-  --text-success:#4ade80;
-  --text-error:#ff6b6b;
-  --border-success:#4ade80;
-  --border-error:#ff6b6b;
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg-primary:#000000;--bg-secondary:#1a1a1a;--text-primary:#f5f5f5;--text-secondary:#bfbfbf;--border-default:#3c3c3c;--text-success:#4ade80;--text-error:#ff6b6b;--border-success:#4ade80;--border-error:#ff6b6b;
-  }
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:var(--font-base);background:var(--bg-primary);color:var(--text-primary);line-height:1.4;-webkit-font-smoothing:antialiased}
-img{max-width:100%;display:block}
-a{color:inherit;text-decoration:none}
-button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
-.container{max-width:1280px;margin:0 auto;padding:0 2rem}
-@media(max-width:768px){.container{padding:0 1.25rem}}
-.section{padding:clamp(4rem,8vw,7rem) 0}
-.section--tight{padding:2rem 0}
-.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-secondary)}
-.mono{font-family:var(--font-mono)}
-.display{font-weight:300;font-size:clamp(2.25rem,6vw,6rem);line-height:1.0;letter-spacing:-.02em}
-.display em{font-style:italic;color:var(--primary);font-weight:300}
-.h2{font-weight:300;font-size:clamp(2rem,4vw,3rem);line-height:1.1;letter-spacing:-.02em}
-.h3{font-weight:400;font-size:24px;line-height:1.3;letter-spacing:-.01em}
-.body{font-size:16px;line-height:1.5;color:var(--text-secondary)}
-.caption{font-size:14px;line-height:1.4;color:var(--text-secondary)}
-/* announcement */
-.announcement{background:var(--bg-secondary);padding:6px 0;text-align:center;font-size:14px;font-family:var(--font-base);color:var(--text-primary)}
-.announcement a{color:var(--primary);font-family:var(--font-mono);font-size:13px}
-/* nav */
-.nav{position:sticky;top:0;z-index:var(--z-dropdown);background:var(--bg-primary);border-bottom:1px solid var(--border-default);height:64px;display:flex;align-items:center}
-.nav__inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%}
-.nav__brand{font-family:var(--font-mono);font-size:16px;letter-spacing:.04em}
-.nav__links{display:flex;align-items:center;gap:1.25rem}
-.nav__link{font-family:var(--font-mono);font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-secondary);transition:color var(--transition-fast)}
-.nav__link:hover{color:var(--text-primary)}
-.nav__actions{display:flex;align-items:center;gap:.75rem}
-.nav__toggle{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border-default);color:var(--text-primary)}
-.nav__menu-btn{display:none;width:44px;height:44px;align-items:center;justify-content:center;border:1px solid var(--border-default)}
-@media(max-width:768px){
-  .nav__links{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;background:var(--bg-primary);border-bottom:1px solid var(--border-default);padding:1rem 1.25rem;gap:.75rem;align-items:flex-start}
-  .nav__links.is-open{display:flex}
-  .nav__menu-btn{display:flex}
-  .nav__actions .btn--ghost{display:none}
-}
-/* buttons */
-.btn{display:inline-flex;align-items:center;gap:.5rem;padding:8px 16px;font-family:var(--font-mono);font-size:13px;text-transform:uppercase;letter-spacing:.08em;min-height:44px;transition:all var(--transition-fast);border:1px solid transparent}
-.btn--filled{background:var(--primary);color:#000000}
-.btn--filled:hover{filter:brightness(1.1)}
-.btn--ghost{background:transparent;border-color:var(--text-primary);color:var(--text-primary)}
-.btn--ghost:hover{background:var(--text-primary);color:var(--bg-primary)}
-.btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-.btn:active{transform:scale(.97)}
-.btn:disabled{opacity:.5;filter:grayscale(1);cursor:not-allowed}
-.btn .material-symbols-rounded{font-size:16px}
-/* hero */
-.hero{min-height:100dvh;display:flex;align-items:center;padding-top:4rem;padding-bottom:4rem;border-bottom:1px solid var(--border-default)}
-.hero__grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center}
-.hero__visual{aspect-ratio:4/3;background:var(--bg-secondary);border:1px solid var(--border-default);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.hero__visual::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 39px,var(--border-default) 39px 40px),repeating-linear-gradient(90deg,transparent 0 39px,var(--border-default) 39px 40px);opacity:.4}
-.hero__visual-tag{font-family:var(--font-mono);font-size:12px;color:var(--primary);z-index:1}
-.hero__cta-row{display:flex;gap:1rem;flex-wrap:wrap;margin-top:2rem}
-@media(max-width:768px){.hero__grid{grid-template-columns:1fr}.hero__visual{aspect-ratio:16/9}}
-/* features */
-.features__grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem}
-.feature-card{background:var(--bg-secondary);border:1px solid var(--border-default);padding:24px;display:flex;flex-direction:column;gap:1rem;transition:transform var(--transition-normal)}
-.feature-card:hover{transform:translateY(-2px)}
-.feature-card__icon{font-family:var(--font-mono);font-size:12px;color:var(--primary);letter-spacing:.1em}
-.feature-card__title{font-weight:400;font-size:20px;line-height:1.3}
-.feature-card__body{font-size:14px;line-height:1.5;color:var(--text-secondary)}
-@media(max-width:768px){.features__grid{grid-template-columns:1fr}}
-/* statement band */
-.statement{background:var(--primary);color:#000000;padding:clamp(4rem,8vw,7rem) 0;text-align:center}
-.statement .display{color:#000000;font-size:clamp(2rem,5vw,4rem)}
-/* steps */
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin-top:3rem}
-.step{border-top:1px solid var(--border-default);padding-top:1.5rem}
-.step__num{font-family:var(--font-mono);font-size:13px;color:var(--primary);margin-bottom:.75rem}
-.step__title{font-weight:400;font-size:20px;margin-bottom:.5rem}
-.step__body{font-size:14px;color:var(--text-secondary);line-height:1.5}
-@media(max-width:768px){.steps{grid-template-columns:1fr}}
-/* testimonials */
-.testimonials{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:3rem}
-.testimonial{border:1px solid var(--border-default);padding:24px;background:var(--bg-secondary)}
-.testimonial__quote{font-size:18px;line-height:1.4;font-weight:300;margin-bottom:1.5rem}
-.testimonial__attr{font-family:var(--font-mono);font-size:12px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.08em}
-@media(max-width:768px){.testimonials{grid-template-columns:1fr}}
-/* pricing */
-.pricing{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem}
-.tier{border:1px solid var(--border-default);padding:24px;display:flex;flex-direction:column;gap:1rem;background:var(--bg-primary)}
-.tier--featured{background:var(--bg-secondary);border-color:var(--primary)}
-.tier__name{font-family:var(--font-mono);font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-secondary)}
-.tier__price{font-weight:300;font-size:48px;line-height:1;letter-spacing:-.02em}
-.tier__price span{font-size:14px;color:var(--text-secondary);font-family:var(--font-mono)}
-.tier__features{list-style:none;display:flex;flex-direction:column;gap:.5rem;font-size:14px;color:var(--text-secondary)}
-.tier__features li::before{content:', ';color:var(--primary)}
-@media(max-width:768px){.pricing{grid-template-columns:1fr}}
-/* faq */
-.faq{margin-top:2rem;border-top:1px solid var(--border-default)}
-.faq details{border-bottom:1px solid var(--border-default);padding:1.25rem 0}
-.faq summary{cursor:pointer;font-size:18px;font-weight:400;list-style:none;display:flex;justify-content:space-between;align-items:center}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:'+';font-family:var(--font-mono);color:var(--primary)}
-.faq details[open] summary::after{content:', '}
-.faq__answer{margin-top:1rem;font-size:14px;color:var(--text-secondary);line-height:1.6;max-width:65ch}
-/* final cta */
-.final-cta{text-align:center;padding:clamp(5rem,10vw,9rem) 0;border-top:1px solid var(--border-default)}
-/* footer */
-.footer{border-top:1px solid var(--border-default);padding:3rem 0 2rem}
-.footer__grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:2rem}
-.footer__col h4{font-family:var(--font-mono);font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-secondary);margin-bottom:1rem}
-.footer__col a{display:block;font-size:14px;color:var(--text-primary);margin-bottom:.5rem;font-family:var(--font-mono)}
-.footer__bottom{margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--border-default);display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);font-family:var(--font-mono)}
-@media(max-width:768px){.footer__grid{grid-template-columns:1fr 1fr}}
-@media(max-width:480px){.footer__grid{grid-template-columns:1fr}}
-/* reveal */
-.reveal{opacity:0;transform:translateY(12px);transition:opacity .5s ease-out,transform .5s ease-out}
-.reveal.is-visible{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
-/* hidden */
-[hidden]{display:none!important}
-.material-symbols-rounded{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
-</style>
-<style id="pd-icon-fix">.material-symbols-rounded{font-family:'Material Symbols Rounded'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kalten | Bare-Metal Cluster Orchestration</title>
+  <meta name="description" content="Deterministic bare-metal scheduling, rack-level thermal telemetry, and zero-jitter isolation for dense compute clusters.">
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem('theme');
+        const theme = (saved === 'dark' || saved === 'light')
+          ? saved
+          : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+      } catch (_) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@24,400,0,0&display=swap">
+  <style>
+    :root {
+      color-scheme: light;
+      --color-ember-orange: #ff4f2b;
+      --color-ember-ink: #b8290b;
+      --color-void-black: #111111;
+      --color-carbon: #f2f2f2;
+      --color-elevated: #e6e6e6;
+      --color-graphite-border: #d0d0d0;
+      --color-steel-mid: #595959;
+      --color-fog-light: #444444;
+      --color-bone-white: #fefefe;
+
+      --primary: #ff4f2b;
+      --on-primary: #111111;
+      --accent-ink: #b8290b;
+      --secondary: #111111;
+      --bg-primary: #fefefe;
+      --bg-secondary: #f2f2f2;
+      --bg-elevated: #e6e6e6;
+      --bg-media: #141414;
+      --text-primary: #111111;
+      --text-secondary: #444444;
+      --text-muted: #595959;
+      --text-on-media: #f5f5f5;
+      --text-success: #146c38;
+      --text-error: #b8290b;
+      --border-default: #d0d0d0;
+      --border-strong: #111111;
+      --border-success: #146c38;
+      --border-error: #b8290b;
+      --border-image-inset: rgba(17, 17, 17, 0.12);
+      --scrim-media: rgba(17, 17, 17, 0.56);
+
+      --radius-sm: 0px;
+      --radius-md: 0px;
+      --radius-lg: 0px;
+      --shadow-sm: none;
+      --shadow-md: none;
+
+      --font-base: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'Chivo Mono', ui-monospace, monospace;
+      --text-caption: 0.875rem;
+      --text-body: 1rem;
+      --text-subheading: 1.125rem;
+      --text-heading-sm: 1.5rem;
+      --text-heading: 2.25rem;
+      --text-heading-lg: 3rem;
+      --text-display: 4.5rem;
+
+      --spacing-gap: 1rem;
+      --transition-fast: 150ms;
+      --transition-normal: 240ms;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-standard: cubic-bezier(0.23, 1, 0.32, 1);
+
+      --z-header: 40;
+      --z-dropdown: 50;
+      --z-modal: 60;
+      --z-toast: 70;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --color-ember-orange: #ff4f2b;
+      --color-ember-ink: #ff4f2b;
+      --color-void-black: #000000;
+      --color-carbon: #1a1a1a;
+      --color-elevated: #242424;
+      --color-graphite-border: #3c3c3c;
+      --color-steel-mid: #949494;
+      --color-fog-light: #bfbfbf;
+      --color-bone-white: #f5f5f5;
+
+      --primary: #ff4f2b;
+      --on-primary: #000000;
+      --accent-ink: #ff4f2b;
+      --secondary: #f5f5f5;
+      --bg-primary: #000000;
+      --bg-secondary: #1a1a1a;
+      --bg-elevated: #242424;
+      --bg-media: #0a0a0a;
+      --text-primary: #f5f5f5;
+      --text-secondary: #bfbfbf;
+      --text-muted: #949494;
+      --text-on-media: #f5f5f5;
+      --text-success: #4ade80;
+      --text-error: #ff6b52;
+      --border-default: #3c3c3c;
+      --border-strong: #bfbfbf;
+      --border-success: #4ade80;
+      --border-error: #ff6b52;
+      --border-image-inset: rgba(245, 245, 245, 0.14);
+      --scrim-media: rgba(0, 0, 0, 0.58);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --primary: #ff4f2b;
+        --on-primary: #000000;
+        --accent-ink: #ff4f2b;
+        --secondary: #f5f5f5;
+        --bg-primary: #000000;
+        --bg-secondary: #1a1a1a;
+        --bg-elevated: #242424;
+        --bg-media: #0a0a0a;
+        --text-primary: #f5f5f5;
+        --text-secondary: #bfbfbf;
+        --text-muted: #949494;
+        --text-on-media: #f5f5f5;
+        --text-success: #4ade80;
+        --text-error: #ff6b52;
+        --border-default: #3c3c3c;
+        --border-strong: #bfbfbf;
+        --border-success: #4ade80;
+        --border-error: #ff6b52;
+        --border-image-inset: rgba(245, 245, 245, 0.14);
+        --scrim-media: rgba(0, 0, 0, 0.58);
+      }
+    }
+
+    @layer reset, base, layout, components, utilities;
+
+    @layer reset {
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+      html, body {
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+        max-width: 100%;
+      }
+      h1, h2, h3, h4, p, ul, ol, figure, blockquote {
+        margin: 0;
+      }
+      ul, ol {
+        padding: 0;
+        list-style: none;
+      }
+      img, svg, pre, code {
+        max-width: 100%;
+      }
+      img {
+        display: block;
+        height: auto;
+      }
+      button, input {
+        font: inherit;
+        color: inherit;
+      }
+    }
+
+    @layer base {
+      html {
+        scroll-behavior: smooth;
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+        font-family: var(--font-base);
+        font-size: 16px;
+        line-height: 1.4;
+      }
+
+      body {
+        min-height: 100dvh;
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+        font-weight: 400;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent-ink);
+        outline-offset: 2px;
+      }
+
+      section[id] {
+        scroll-margin-top: 5rem;
+      }
+
+      .material-symbols-sharp {
+        font-family: 'Material Symbols Sharp';
+        font-weight: 400;
+        font-style: normal;
+        font-size: 20px;
+        line-height: 1;
+        display: inline-block;
+        white-space: nowrap;
+        direction: ltr;
+        user-select: none;
+        flex-shrink: 0;
+      }
+    }
+
+    @layer layout {
+      .container {
+        width: 100%;
+        max-width: 1280px;
+        margin-inline: auto;
+        padding-inline: 1.25rem;
+      }
+
+      .section {
+        padding-block: clamp(3.5rem, 6vw, 5.5rem);
+      }
+
+      .section--tinted {
+        background-color: var(--bg-secondary);
+        border-top: 1px solid var(--border-default);
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .section__header {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin-bottom: 2.5rem;
+        max-width: 40rem;
+      }
+
+      .section__header-row {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        margin-bottom: 2.5rem;
+      }
+
+      .eyebrow {
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        font-weight: 400;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--accent-ink);
+      }
+
+      .section__title {
+        font-size: clamp(2rem, 4vw, 3rem);
+        font-weight: 300;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+      }
+
+      .section__sub {
+        font-size: 1rem;
+        line-height: 1.5;
+        color: var(--text-secondary);
+        max-width: 56ch;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+      }
+
+      .bento-3 {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+      }
+
+      .grid-3 > *,
+      .bento-3 > *,
+      .hero__grid > *,
+      .step-row > * {
+        min-width: 0;
+      }
+    }
+
+    @layer components {
+      .skip-link {
+        position: absolute;
+        left: 1rem;
+        top: -4rem;
+        z-index: var(--z-toast);
+        background-color: var(--primary);
+        color: var(--on-primary);
+        font-family: var(--font-mono);
+        font-size: 0.875rem;
+        padding: 0.625rem 1rem;
+        border-radius: var(--radius-sm);
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .skip-link:focus {
+        top: 1rem;
+      }
+
+      /* Header */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: var(--z-header);
+        width: 100%;
+        background-color: var(--bg-primary);
+        border-bottom: 1px solid var(--border-default);
+        border-radius: var(--radius-sm);
+      }
+
+      .site-header__inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 4.25rem;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.625rem;
+        font-family: var(--font-mono);
+        font-size: 1rem;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--text-primary);
+        min-height: 44px;
+        white-space: nowrap;
+      }
+
+      .brand__mark {
+        color: var(--accent-ink);
+      }
+
+      .header-nav {
+        display: none;
+        align-items: center;
+        gap: 1.5rem;
+      }
+
+      .header-nav__link {
+        font-family: var(--font-mono);
+        font-size: 0.875rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+        padding-block: 0.5rem;
+        white-space: nowrap;
+        transition: opacity var(--transition-fast) var(--ease-out);
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .header-cta {
+        display: none;
+      }
+
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0;
+        background-color: transparent;
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-sm);
+        color: var(--text-primary);
+        cursor: pointer;
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .icon-btn:active {
+        transform: scale(0.98);
+      }
+
+      #menu-toggle {
+        display: inline-flex;
+      }
+
+      .mobile-nav {
+        border-top: 1px solid var(--border-default);
+        background-color: var(--bg-secondary);
+        padding: 1.25rem;
+      }
+
+      .mobile-nav__list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .mobile-nav__link {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        font-family: var(--font-mono);
+        font-size: 0.9375rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-primary);
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .mobile-nav__cta {
+        margin-top: 1rem;
+        width: 100%;
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0.625rem 1.25rem;
+        font-family: var(--font-mono);
+        font-size: 0.875rem;
+        font-weight: 400;
+        line-height: 1;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        border-radius: var(--radius-sm);
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+      }
+
+      .btn--primary {
+        background-color: var(--primary);
+        color: var(--on-primary);
+        border-color: var(--primary);
+      }
+
+      .btn--ghost {
+        background-color: transparent;
+        color: var(--text-primary);
+        border-color: var(--border-strong);
+      }
+
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn[disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      /* Hero */
+      .hero {
+        padding-block: clamp(2.5rem, 5vw, 4.5rem);
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .hero__grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2.5rem;
+        align-items: center;
+      }
+
+      .hero__copy {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.5rem;
+      }
+
+      .hero__title {
+        font-size: clamp(2.375rem, 5vw, 4.25rem);
+        font-weight: 300;
+        line-height: 1.02;
+        letter-spacing: -0.025em;
+        color: var(--text-primary);
+        max-width: 14ch;
+      }
+
+      .hero__accent {
+        color: var(--accent-ink);
+        font-style: normal;
+      }
+
+      .hero__sub {
+        font-size: clamp(1rem, 1.4vw, 1.125rem);
+        line-height: 1.45;
+        color: var(--text-secondary);
+        max-width: 48ch;
+      }
+
+      .hero__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding-top: 0.25rem;
+      }
+
+      /* Hero Visual: Architectural Rack Telemetry Frame */
+      .rack-frame {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+      }
+
+      .rack-frame__media {
+        position: relative;
+        aspect-ratio: 16 / 9;
+        background-color: var(--bg-media);
+        overflow: hidden;
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .rack-frame__img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: grayscale(100%) contrast(1.18) brightness(0.76);
+        outline: 1px solid var(--border-image-inset);
+        outline-offset: -1px;
+      }
+
+      .rack-frame__bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.75rem 1.25rem;
+        border-bottom: 1px solid var(--border-default);
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+      }
+
+      .rack-frame__tag {
+        color: var(--accent-ink);
+      }
+
+      .rack-metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .rack-metric {
+        padding: 1rem 1.25rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        border-right: 1px solid var(--border-default);
+      }
+
+      .rack-metric:last-child {
+        border-right: 0;
+      }
+
+      .rack-metric__label {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+
+      .rack-metric__value {
+        font-family: var(--font-mono);
+        font-size: 1.25rem;
+        font-weight: 500;
+        color: var(--text-primary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .rack-metric__delta {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Full-bleed Statement Band (Ori signature black -> orange -> black rhythm) */
+      .statement-band {
+        background-color: var(--primary);
+        color: var(--on-primary);
+        padding-block: clamp(3rem, 6vw, 4.75rem);
+      }
+
+      .statement-band__text {
+        font-size: clamp(1.75rem, 3.8vw, 3rem);
+        font-weight: 400;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        max-width: 28ch;
+        margin-inline: auto;
+        text-align: center;
+      }
+
+      /* Features Cards (Ori dark card layout) */
+      .feature-card {
+        display: flex;
+        flex-direction: column;
+        background-color: var(--bg-primary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+        transition: transform var(--transition-normal) var(--ease-out);
+      }
+
+      .feature-card__media {
+        aspect-ratio: 16 / 10;
+        background-color: var(--bg-media);
+        border-bottom: 1px solid var(--border-default);
+        overflow: hidden;
+      }
+
+      .feature-card__img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: grayscale(100%) contrast(1.15) brightness(0.74);
+        outline: 1px solid var(--border-image-inset);
+        outline-offset: -1px;
+        transition: transform var(--transition-normal) var(--ease-out);
+      }
+
+      .feature-card__body {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        padding: 1.5rem;
+        flex: 1;
+      }
+
+      .feature-card__meta {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+
+      .feature-card__title {
+        font-size: 1.5rem;
+        font-weight: 400;
+        line-height: 1.25;
+        letter-spacing: -0.011em;
+        color: var(--text-primary);
+      }
+
+      .feature-card__desc {
+        font-size: 0.9375rem;
+        line-height: 1.45;
+        color: var(--text-secondary);
+        flex: 1;
+      }
+
+      .feature-card__link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        margin-top: 0.5rem;
+        min-height: 44px;
+        font-family: var(--font-mono);
+        font-size: 0.875rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--accent-ink);
+      }
+
+      /* How It Works: Stacked Architectural Index */
+      .step-list {
+        border-top: 1px solid var(--border-default);
+      }
+
+      .step-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+        padding-block: 2rem;
+        border-bottom: 1px solid var(--border-default);
+        align-items: baseline;
+      }
+
+      .step-row__num {
+        font-family: var(--font-mono);
+        font-size: 1.125rem;
+        font-weight: 500;
+        color: var(--accent-ink);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .step-row__title {
+        font-size: 1.5rem;
+        font-weight: 400;
+        line-height: 1.25;
+        letter-spacing: -0.011em;
+        color: var(--text-primary);
+      }
+
+      .step-row__desc {
+        font-size: 1rem;
+        line-height: 1.5;
+        color: var(--text-secondary);
+        max-width: 52ch;
+      }
+
+      /* Testimonials Bento (3 cells, 0 empty) */
+      .quote-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.5rem;
+        padding: 1.5rem;
+        background-color: var(--bg-primary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+      }
+
+      .quote-card--lead {
+        background-color: var(--bg-elevated);
+      }
+
+      .quote-card__text {
+        font-size: 1.125rem;
+        font-weight: 400;
+        line-height: 1.45;
+        color: var(--text-primary);
+      }
+
+      .quote-card--lead .quote-card__text {
+        font-size: clamp(1.25rem, 2.2vw, 1.625rem);
+        font-weight: 300;
+        line-height: 1.32;
+      }
+
+      .quote-card__author {
+        display: flex;
+        align-items: center;
+        gap: 0.875rem;
+      }
+
+      .monogram {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        flex-shrink: 0;
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: var(--accent-ink);
+        border-radius: var(--radius-sm);
+      }
+
+      .quote-card__name {
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: var(--text-primary);
+      }
+
+      .quote-card__role {
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+      }
+
+      /* Pricing Controls (Filled Segmented Tabs) & Cards */
+      .billing-tabs {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px;
+        gap: 4px;
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-sm);
+        align-self: flex-start;
+      }
+
+      .billing-tab {
+        min-height: 44px;
+        padding: 0.5rem 1rem;
+        background-color: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .billing-tab[aria-selected="true"] {
+        background-color: var(--primary);
+        color: var(--on-primary);
+        border-color: var(--primary);
+      }
+
+      .pricing-card {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        padding: 1.5rem;
+        background-color: var(--bg-primary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+      }
+
+      .pricing-card--featured {
+        background-color: var(--bg-secondary);
+        border-color: var(--primary);
+      }
+
+      :root[data-theme="dark"] .pricing-card--featured {
+        background-color: var(--bg-secondary);
+        border-color: var(--primary);
+      }
+
+      .pricing-card__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .pricing-card__tier {
+        font-family: var(--font-mono);
+        font-size: 0.9375rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-primary);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.25rem 0.625rem;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        background-color: var(--primary);
+        color: var(--on-primary);
+        border-radius: var(--radius-sm);
+      }
+
+      .pricing-card__price-row {
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+      }
+
+      .pricing-card__price {
+        font-size: 2.5rem;
+        font-weight: 300;
+        line-height: 1;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-primary);
+      }
+
+      .pricing-card__cadence {
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+      }
+
+      .pricing-card__summary {
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+        line-height: 1.45;
+      }
+
+      .pricing-card__list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-default);
+        flex: 1;
+      }
+
+      .pricing-card__item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.625rem;
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+      }
+
+      .pricing-card__item .material-symbols-sharp {
+        color: var(--accent-ink);
+        font-size: 18px;
+        margin-top: 2px;
+      }
+
+      /* FAQ Accordion */
+      .faq-list {
+        border-top: 1px solid var(--border-default);
+      }
+
+      .faq-item {
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .faq-item__trigger {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+        min-height: 4rem;
+        padding-block: 1.25rem;
+        cursor: pointer;
+        list-style: none;
+        font-size: 1.125rem;
+        font-weight: 400;
+        line-height: 1.35;
+        color: var(--text-primary);
+      }
+
+      .faq-item__trigger::-webkit-details-marker {
+        display: none;
+      }
+
+      .faq-item__icon {
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .faq-item[open] .faq-item__icon {
+        transform: rotate(180deg);
+      }
+
+      .faq-item__body {
+        padding-bottom: 1.5rem;
+        font-size: 1rem;
+        line-height: 1.55;
+        color: var(--text-secondary);
+        max-width: 65ch;
+      }
+
+      /* Final CTA & Input Form */
+      .cta-panel {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+        padding: clamp(1.5rem, 4vw, 3rem);
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+        align-items: start;
+      }
+
+      .access-form {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .access-form__label {
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-primary);
+      }
+
+      .access-form__row {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        align-items: stretch;
+      }
+
+      .access-form__input {
+        width: 100%;
+        min-height: 44px;
+        padding: 0.625rem 0.875rem;
+        background-color: var(--bg-primary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-sm);
+        color: var(--text-primary);
+        font-size: 1rem;
+        line-height: 1.4;
+      }
+
+      .access-form__input::placeholder {
+        color: var(--text-muted);
+      }
+
+      .access-form__input:focus {
+        outline: none;
+        border-color: var(--primary);
+      }
+
+      .access-form__input[aria-invalid="true"] {
+        border-color: var(--border-error);
+      }
+
+      .access-form__feedback {
+        min-height: 1.5rem;
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        line-height: 1.4;
+        color: var(--text-muted);
+      }
+
+      .access-form__feedback--error {
+        color: var(--text-error);
+      }
+
+      .access-form__feedback--success {
+        color: var(--text-success);
+      }
+
+      /* Footer */
+      .site-footer {
+        padding-block: 3.5rem;
+        border-top: 1px solid var(--border-default);
+        background-color: var(--bg-primary);
+      }
+
+      .footer-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2.5rem;
+      }
+
+      .footer-col__title {
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-primary);
+        margin-bottom: 1rem;
+      }
+
+      .footer-col__list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+      }
+
+      .footer-col__link {
+        font-family: var(--font-mono);
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        transition: opacity var(--transition-fast) var(--ease-out);
+      }
+
+      .footer-bottom {
+        margin-top: 3rem;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 1rem;
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+      }
+
+      /* Scroll Reveal */
+      .reveal {
+        opacity: 0;
+        transform: translateY(14px);
+        transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+      }
+
+      .reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @layer utilities {
+      [hidden] {
+        display: none !important;
+      }
+    }
+
+    /* Responsive Breakpoints (after base rules so cascade wins) */
+    @media (min-width: 768px) {
+      .container {
+        padding-inline: 2.5rem;
+      }
+
+      #menu-toggle,
+      .mobile-nav {
+        display: none;
+      }
+
+      .header-nav {
+        display: flex;
+      }
+
+      .header-cta {
+        display: inline-flex;
+      }
+
+      .hero__grid {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: 3rem;
+      }
+
+      .section__header-row {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+
+      .grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .step-row {
+        grid-template-columns: 5rem minmax(0, 1fr) minmax(0, 1.35fr);
+        gap: 2rem;
+      }
+
+      .bento-3 {
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+        grid-template-rows: auto auto;
+      }
+
+      .quote-card--lead {
+        grid-row: 1 / 3;
+      }
+
+      .cta-panel {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 3rem;
+      }
+
+      .access-form__row {
+        flex-direction: row;
+        align-items: flex-start;
+      }
+
+      .access-form__input {
+        flex: 1;
+      }
+
+      .footer-grid {
+        grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 767px) {
+      .rack-metrics {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .rack-metric {
+        border-right: 0;
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .rack-metric:last-child {
+        border-bottom: 0;
+      }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .header-nav__link:hover {
+        color: var(--text-primary);
+      }
+
+      .btn--primary:hover {
+        opacity: 0.9;
+        transform: translateY(-1px);
+      }
+
+      .btn--ghost:hover {
+        background-color: var(--text-primary);
+        color: var(--bg-primary);
+      }
+
+      .icon-btn:hover {
+        border-color: var(--border-strong);
+      }
+
+      .feature-card:hover {
+        border-color: var(--border-strong);
+        transform: translateY(-2px);
+      }
+
+      .feature-card:hover .feature-card__img {
+        transform: scale(1.03);
+      }
+
+      .feature-card__link:hover {
+        opacity: 0.85;
+      }
+
+      .footer-col__link:hover {
+        color: var(--text-primary);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+<style id="pd-icon-fix">.material-symbols-sharp{font-family:'Material Symbols Sharp'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
-<div class="announcement">
-  System status: all regions operational. <a href="#status">View status</a>
-</div>
-<nav class="nav">
-  <div class="container nav__inner">
-    <a class="nav__brand" href="#">CINDER</a>
-    <button class="nav__menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links"><span class="material-symbols-rounded">menu</span></button>
-    <div class="nav__links" id="nav-links">
-      <a class="nav__link" href="#features">Features</a>
-      <a class="nav__link" href="#how">How it works</a>
-      <a class="nav__link" href="#pricing">Pricing</a>
-      <a class="nav__link" href="#faq">FAQ</a>
-    </div>
-    <div class="nav__actions">
-      <a class="btn btn--ghost" href="#login">Login</a>
-      <a class="btn btn--filled" href="#start">Start free</a>
-      <button class="nav__toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode"><span class="material-symbols-rounded" id="theme-icon">dark_mode</span></button>
-    </div>
-  </div>
-</nav>
+  <a class="skip-link" href="#main-content">Skip to content</a>
 
-<section class="hero">
-  <div class="container hero__grid">
-    <div>
-      <p class="eyebrow">Edge infrastructure platform</p>
-      <h1 class="display">Deploy closer to <em>users</em>, not data centers.</h1>
-      <p class="body" style="margin-top:1.5rem;max-width:540px">Cinder runs your workloads on a global edge network with sub-50ms cold starts and zero configuration. Ship faster, scale without thinking.</p>
-      <div class="hero__cta-row">
-        <a class="btn btn--filled" href="#start">Start free</a>
-        <a class="btn btn--ghost" href="#demo">View demo</a>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="#top" aria-label="Kalten home">
+        <span class="material-symbols-sharp brand__mark" aria-hidden="true">dns</span>
+        <span>KALTEN</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Primary navigation">
+        <a class="header-nav__link" href="#features">Architecture</a>
+        <a class="header-nav__link" href="#workflow">Workflow</a>
+        <a class="header-nav__link" href="#pricing">Pricing</a>
+        <a class="header-nav__link" href="#faq">FAQ</a>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          id="theme-toggle"
+          class="icon-btn"
+          type="button"
+          aria-pressed="false"
+          aria-label="Switch to dark mode"
+        >
+          <span class="material-symbols-sharp" aria-hidden="true" data-theme-icon>dark_mode</span>
+        </button>
+
+        <a class="btn btn--primary header-cta" href="#deploy">Deploy cluster</a>
+
+        <button
+          id="menu-toggle"
+          class="icon-btn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+          aria-label="Open navigation menu"
+        >
+          <span class="material-symbols-sharp" aria-hidden="true" data-menu-icon>menu</span>
+        </button>
       </div>
     </div>
-    <div class="hero__visual">
-      <span class="hero__visual-tag">region: eu-west-1 · 12ms</span>
-    </div>
-  </div>
-</section>
 
-<section class="section" id="features">
-  <div class="container">
-    <h2 class="h2">Built for the edge.</h2>
-    <p class="body" style="margin-top:1rem;max-width:65ch">Three primitives. One platform. No glue code.</p>
-    <div class="features__grid">
-      <article class="feature-card reveal">
-        <span class="feature-card__icon">01 / ROUTE</span>
-        <h3 class="feature-card__title">Smart routing</h3>
-        <p class="feature-card__body">Anycast DNS and latency-aware routing send every request to the nearest healthy node automatically.</p>
-      </article>
-      <article class="feature-card reveal">
-        <span class="feature-card__icon">02 / RUN</span>
-        <h3 class="feature-card__title">Isolate runtime</h3>
-        <p class="feature-card__body">V8 isolates spin up in under 5ms. No containers, no cold starts, no idle cost.</p>
-      </article>
-      <article class="feature-card reveal">
-        <span class="feature-card__icon">03 / STORE</span>
-        <h3 class="feature-card__title">Edge storage</h3>
-        <p class="feature-card__body">Key-value and object storage replicated to 200+ points of presence with strong consistency.</p>
-      </article>
-    </div>
-  </div>
-</section>
-
-<section class="statement">
-  <div class="container">
-    <p class="display">One region is never enough.</p>
-  </div>
-</section>
-
-<section class="section" id="how">
-  <div class="container">
-    <h2 class="h2">How it works.</h2>
-    <div class="steps">
-      <div class="step reveal">
-        <p class="step__num">STEP 01</p>
-        <h3 class="step__title">Connect</h3>
-        <p class="step__body">Point your DNS at Cinder. We provision certificates and routing in under a minute.</p>
-      </div>
-      <div class="step reveal">
-        <p class="step__num">STEP 02</p>
-        <h3 class="step__title">Deploy</h3>
-        <p class="step__body">Push with git or CLI. Code runs at every edge location within seconds.</p>
-      </div>
-      <div class="step reveal">
-        <p class="step__num">STEP 03</p>
-        <h3 class="step__title">Observe</h3>
-        <p class="step__body">Logs, metrics and traces stream in real time from every node.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="container">
-    <h2 class="h2">Trusted by teams shipping at the edge.</h2>
-    <div class="testimonials">
-      <blockquote class="testimonial reveal">
-        <p class="testimonial__quote">"Cinder cut our p99 latency from 340ms to 28ms. We stopped thinking about regions entirely."</p>
-        <footer class="testimonial__attr">Mira Chen · Head of Platform, Northwind</footer>
-      </blockquote>
-      <blockquote class="testimonial reveal">
-        <p class="testimonial__quote">"Deploys that used to take twenty minutes now finish in under ten seconds. Genuinely changed how we ship."</p>
-        <footer class="testimonial__attr">Tomás Reyes · Staff Engineer, Lattice</footer>
-      </blockquote>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="pricing">
-  <div class="container">
-    <h2 class="h2">Simple pricing.</h2>
-    <div class="pricing">
-      <div class="tier reveal">
-        <p class="tier__name">Hobby</p>
-        <p class="tier__price">$0<span>/mo</span></p>
-        <ul class="tier__features">
-          <li>100k requests / day</li>
-          <li>3 projects</li>
-          <li>Community support</li>
+    <div id="mobile-nav" class="mobile-nav" hidden>
+      <nav aria-label="Mobile navigation">
+        <ul class="mobile-nav__list">
+          <li><a class="mobile-nav__link" href="#features">Architecture</a></li>
+          <li><a class="mobile-nav__link" href="#workflow">Workflow</a></li>
+          <li><a class="mobile-nav__link" href="#pricing">Pricing</a></li>
+          <li><a class="mobile-nav__link" href="#faq">FAQ</a></li>
         </ul>
-        <a class="btn btn--ghost" href="#start">Start free</a>
+        <a class="btn btn--primary mobile-nav__cta" href="#deploy">Deploy cluster</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section id="top" class="hero" aria-labelledby="hero-heading">
+      <div class="container hero__grid">
+        <div class="hero__copy">
+          <p class="eyebrow">Bare-metal orchestration</p>
+          <h1 id="hero-heading" class="hero__title">Compute that answers at <span class="hero__accent">wire speed</span>.</h1>
+          <p class="hero__sub">Deterministic scheduling, rack-level thermal telemetry, and zero-jitter isolation for dense inference and training clusters.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#deploy">Deploy cluster</a>
+            <a class="btn btn--ghost" href="#features">Read specs</a>
+          </div>
+        </div>
+
+        <figure class="rack-frame">
+          <div class="rack-frame__media">
+            <img
+              class="rack-frame__img"
+              src="https://picsum.photos/seed/datacenter-corridor-dark/720/405"
+              alt="Dark server rack aisle inside a high-density colocation facility"
+              width="720"
+              height="405"
+              fetchpriority="high"
+            >
+          </div>
+          <div class="rack-frame__bar">
+            <span>Cluster Cage 04B</span>
+            <span class="rack-frame__tag">RDMA Fabric Active</span>
+          </div>
+          <div class="rack-metrics">
+            <div class="rack-metric">
+              <span class="rack-metric__label">Power Draw</span>
+              <span class="rack-metric__value">412.8 kW</span>
+              <span class="rack-metric__delta">480 kW breaker cap</span>
+            </div>
+            <div class="rack-metric">
+              <span class="rack-metric__label">P99 Jitter</span>
+              <span class="rack-metric__value">0.38 ms</span>
+              <span class="rack-metric__delta">vs 1.40 ms baseline</span>
+            </div>
+            <div class="rack-metric">
+              <span class="rack-metric__label">Uptime</span>
+              <span class="rack-metric__value">99.98%</span>
+              <span class="rack-metric__delta">Last 90 days</span>
+            </div>
+          </div>
+        </figure>
       </div>
-      <div class="tier tier--featured reveal">
-        <p class="tier__name">Pro</p>
-        <p class="tier__price">$29<span>/mo</span></p>
-        <ul class="tier__features">
-          <li>10M requests / month</li>
-          <li>Unlimited projects</li>
-          <li>Priority support</li>
-        </ul>
-        <a class="btn btn--filled" href="#start">Start free</a>
+    </section>
+
+    <section class="statement-band" aria-label="Operating principle">
+      <div class="container">
+        <p class="statement-band__text">Zero noisy neighbors. Zero scheduler drift. Every watt accounted for.</p>
       </div>
-      <div class="tier reveal">
-        <p class="tier__name">Enterprise</p>
-        <p class="tier__price">Custom</p>
-        <ul class="tier__features">
-          <li>Unlimited requests</li>
-          <li>Dedicated nodes</li>
-          <li>SLA + SSO</li>
-        </ul>
-        <a class="btn btn--ghost" href="#contact">Contact sales</a>
+    </section>
+
+    <section id="features" class="section" aria-labelledby="features-heading">
+      <div class="container">
+        <div class="section__header">
+          <h2 id="features-heading" class="section__title">Hardware-direct control without hypervisor drag.</h2>
+          <p class="section__sub">Built for operators managing dense accelerator racks where microseconds and breaker limits decide throughput.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="feature-card">
+            <div class="feature-card__media">
+              <img
+                class="feature-card__img"
+                src="https://picsum.photos/seed/fiber-patch-rack/640/400"
+                alt="High-density fiber optic patch panel inside a dark server cabinet"
+                width="640"
+                height="400"
+                loading="lazy"
+              >
+            </div>
+            <div class="feature-card__body">
+              <span class="feature-card__meta">Interconnect</span>
+              <h3 class="feature-card__title">Kernel-bypass fabric</h3>
+              <p class="feature-card__desc">Direct RDMA pathing cuts tail latency across multi-rack GPU interconnects without virtual switch overhead.</p>
+              <a class="feature-card__link" href="#workflow">
+                <span>Inspect topology</span>
+                <span class="material-symbols-sharp" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-card__media">
+              <img
+                class="feature-card__img"
+                src="https://picsum.photos/seed/cooling-manifold-steel/640/400"
+                alt="Industrial cooling manifold piping along server racks"
+                width="640"
+                height="400"
+                loading="lazy"
+              >
+            </div>
+            <div class="feature-card__body">
+              <span class="feature-card__meta">Telemetry</span>
+              <h3 class="feature-card__title">Thermal power capping</h3>
+              <p class="feature-card__desc">Per-socket telemetry balances clock frequency against rack breaker envelopes before throttling slows jobs.</p>
+              <a class="feature-card__link" href="#workflow">
+                <span>Review thresholds</span>
+                <span class="material-symbols-sharp" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-card__media">
+              <img
+                class="feature-card__img"
+                src="https://picsum.photos/seed/metal-chassis-blades/640/400"
+                alt="Row of brushed steel compute chassis blades in low light"
+                width="640"
+                height="400"
+                loading="lazy"
+              >
+            </div>
+            <div class="feature-card__body">
+              <span class="feature-card__meta">Security</span>
+              <h3 class="feature-card__title">Immutable host images</h3>
+              <p class="feature-card__desc">Cryptographic boot attestation and atomic root filesystem swaps keep every bare-metal node reproducible.</p>
+              <a class="feature-card__link" href="#workflow">
+                <span>Verify attestation</span>
+                <span class="material-symbols-sharp" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow" class="section section--tinted" aria-labelledby="workflow-heading">
+      <div class="container">
+        <div class="section__header">
+          <p class="eyebrow">Deployment sequence</p>
+          <h2 id="workflow-heading" class="section__title">From cold metal to verified jobs in three steps.</h2>
+        </div>
+
+        <ol class="step-list">
+          <li class="step-row">
+            <span class="step-row__num">01</span>
+            <h3 class="step-row__title">Register rack topology</h3>
+            <p class="step-row__desc">Import PDU circuits, spine-leaf switch uplinks, and chassis geometry directly from your existing inventory manifest.</p>
+          </li>
+          <li class="step-row">
+            <span class="step-row__num">02</span>
+            <h3 class="step-row__title">Enforce placement rules</h3>
+            <p class="step-row__desc">Bind workloads to NUMA boundaries, power budgets, and isolated NVLink domains through declarative allocation profiles.</p>
+          </li>
+          <li class="step-row">
+            <span class="step-row__num">03</span>
+            <h3 class="step-row__title">Verify every cycle</h3>
+            <p class="step-row__desc">Stream microsecond hardware counters to your telemetry store and catch thermal drift before queues back up.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="proof" class="section" aria-labelledby="proof-heading">
+      <div class="container">
+        <div class="section__header">
+          <h2 id="proof-heading" class="section__title">Proven in high-density cages.</h2>
+        </div>
+
+        <div class="bento-3">
+          <article class="quote-card quote-card--lead">
+            <blockquote class="quote-card__text">“Moving our 512-GPU training fabric onto Kalten cut p99 step jitter by 38 percent in the first week. We finally see what every breaker is doing.”</blockquote>
+            <div class="quote-card__author">
+              <span class="monogram" aria-hidden="true">HL</span>
+              <div>
+                <p class="quote-card__name">Hannah Lindstrom</p>
+                <p class="quote-card__role">VP of Infrastructure, Northbridge Labs</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="quote-card">
+            <blockquote class="quote-card__text">“Boot verification and atomic image swaps reduced our rack maintenance windows from four hours to six minutes.”</blockquote>
+            <div class="quote-card__author">
+              <span class="monogram" aria-hidden="true">DK</span>
+              <div>
+                <p class="quote-card__name">Devendra Kulkarni</p>
+                <p class="quote-card__role">Principal SRE, Veridian Compute</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="quote-card">
+            <blockquote class="quote-card__text">“Thermal capping stopped cascading breaker trips during peak inference bursts without dropping a single batch.”</blockquote>
+            <div class="quote-card__author">
+              <span class="monogram" aria-hidden="true">TK</span>
+              <div>
+                <p class="quote-card__name">Tomasz Kowalski</p>
+                <p class="quote-card__role">Datacenter Architect, Lattice Grid</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section section--tinted" aria-labelledby="pricing-heading">
+      <div class="container">
+        <div class="section__header-row">
+          <div class="section__header" style="margin-bottom: 0;">
+            <h2 id="pricing-heading" class="section__title">Predictable licensing per physical rack.</h2>
+            <p class="section__sub">No per-core tax or egress surcharges. Switch billing cadence anytime.</p>
+          </div>
+
+          <div class="billing-tabs" role="tablist" aria-label="Billing interval">
+            <button
+              id="tab-monthly"
+              class="billing-tab"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              data-billing="monthly"
+            >Monthly</button>
+            <button
+              id="tab-annual"
+              class="billing-tab"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-billing="annual"
+            >Annual (-20%)</button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <article class="pricing-card">
+            <div class="pricing-card__head">
+              <h3 class="pricing-card__tier">Rack</h3>
+            </div>
+            <div class="pricing-card__price-row">
+              <span class="pricing-card__price" data-price-monthly="$490" data-price-annual="$390">$490</span>
+              <span class="pricing-card__cadence">/ month</span>
+            </div>
+            <p class="pricing-card__summary">For dedicated engineering teams running single-cage bare-metal clusters.</p>
+            <ul class="pricing-card__list">
+              <li class="pricing-card__item">
+                <span class="material-symbols-sharp" aria-hidden="true">check</span>
+                <span>Up to 32 bare-metal nodes</span>
+              </li>
+              <li class="pricing-card__item">
+                <span class="material-symbols-sharp" aria-hidden="true">check</span>
+                <span>1-second PDU and thermal telemetry</span>
+              </li>
+              <li class="pricing-card__item">
+                <span class="material-symbols-sharp" aria-hidden="true">check</span>
+                <span>SAML SSO and audit log retention</span>
+              </li>
+            </ul>
+            <a class="btn btn--ghost" href="#deploy">Deploy cluster</a>
+          </article>
+
+          <article class="pricing-card pricing-card--featured">
+            <div class="pricing-card__head">
+              <h3 class="pricing-card__tier">Cluster</h3>
+              <span class="badge">Recommended</span>
+            </div>
+            <div class="pricing-card__price-row">
+              <span class="pricing-card__price" data-price-monthly="$1,850" data-price-annual="$1,480">$1,850</span>
+              <span class="pricing-card__cadence">/ month</span>
+            </div>
+            <p class="pricing-card__summary">Full fabric scheduling and automated thermal capping across multi-rack floors.</p>
+            <ul class="pricing-card__list">
+              <li class="pricing-card__item">
+                <span class="material-symbols-sharp" aria-hidden="true">check</span>
+                <span>Up to 256 bare-metal nodes</span>
+              </li>
+              <li class="pricing-card__item">
+                <span class="material-symbols-sharp" aria-hidden="true">check</span>
+                <span>Microsecond RDMA and NVLink counters</span>
+              </li>
+              <li class="pricing-card__item">
+                <span class="material-symbols-sharp" aria-hidden="true">check</span>
+                <span>Automated breaker-aware power capping</span>
+              </li>
+              <li class="pricing-card__item">
+                <span class="material-symbols-sharp" aria-hidden="true">check</span>
+                <span>24/7 systems engineering escalation</span>
+              </li>
+            </ul>
+            <a class="btn btn--primary" href="#deploy">Deploy cluster</a>
+          </article>
+
+          <article class="pricing-card">
+            <div class="pricing-card__head">
+              <h3 class="pricing-card__tier">Fabric</h3>
+            </div>
+            <div class="pricing-card__price-row">
+              <span class="pricing-card__price" data-price-monthly="Custom" data-price-annual="Custom">Custom</span>
+              <span class="pricing-card__cadence">annual contract</span>
+            </div>
+            <p class="pricing-card__summary">Air-gapped control planes and custom firmware attestation for sovereign deployments.</p>
+            <ul class="pricing-card__list">
+              <li class="pricing-card__item">
+                <span class="material-symbols-sharp" aria-hidden="true">check</span>
+                <span>Unlimited nodes across regions</span>
+              </li>
+              <li class="pricing-card__item">
+                <span class="material-symbols-sharp" aria-hidden="true">check</span>
+                <span>Disconnected air-gapped control plane</span>
+              </li>
+              <li class="pricing-card__item">
+                <span class="material-symbols-sharp" aria-hidden="true">check</span>
+                <span>Dedicated hardware validation lab</span>
+              </li>
+            </ul>
+            <a class="btn btn--ghost" href="#deploy">Request brief</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section" aria-labelledby="faq-heading">
+      <div class="container">
+        <div class="section__header">
+          <p class="eyebrow">Technical answers</p>
+          <h2 id="faq-heading" class="section__title">Common questions from infrastructure teams.</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary class="faq-item__trigger">
+              <span>How does Kalten operate without a hypervisor tax?</span>
+              <span class="material-symbols-sharp faq-item__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-item__body">
+              <p>Workloads execute directly on the host kernel with hardware-enforced cgroups, IOMMU isolation, and SR-IOV fabric partitioning. No guest VM layer sits between your compute kernels and physical PCIe lanes.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__trigger">
+              <span>Can we run the control plane inside an air-gapped cage?</span>
+              <span class="material-symbols-sharp faq-item__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-item__body">
+              <p>Yes. The entire Kalten scheduler, telemetry collector, and signed image registry ship as a single offline bundle with zero outbound internet dependencies.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__trigger">
+              <span>Which GPU and high-speed interconnects are supported?</span>
+              <span class="material-symbols-sharp faq-item__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-item__body">
+              <p>Kalten validates topology discovery across InfiniBand NDR, RoCEv2 Ethernet fabrics, and NVLink domains, with native drivers for modern datacenter accelerators and smart NICs.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__trigger">
+              <span>What happens to active jobs if a control plane node reboots?</span>
+              <span class="material-symbols-sharp faq-item__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-item__body">
+              <p>Running workloads remain undisturbed on their assigned nodes. Host agents buffer telemetry locally and reconcile state automatically once the Raft consensus quorum restores.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="deploy" class="section section--tinted" aria-labelledby="deploy-heading">
+      <div class="container">
+        <div class="cta-panel">
+          <div>
+            <h2 id="deploy-heading" class="section__title">Bring deterministic control to your racks.</h2>
+            <p class="section__sub" style="margin-top: 1rem;">Request a technical walkthrough and provisioning image for your staging cage.</p>
+          </div>
+
+          <form id="access-form" class="access-form" novalidate>
+            <label class="access-form__label" for="work-email">Work email</label>
+            <div class="access-form__row">
+              <input
+                id="work-email"
+                class="access-form__input"
+                type="email"
+                name="email"
+                autocomplete="email"
+                placeholder="ops@company.com"
+                aria-describedby="email-feedback"
+                required
+              >
+              <button class="btn btn--primary" type="submit">Deploy cluster</button>
+            </div>
+            <p id="email-feedback" class="access-form__feedback" aria-live="polite">Provisioning credentials are sent to verified organizational domains.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="#top" aria-label="Kalten home">
+            <span class="material-symbols-sharp brand__mark" aria-hidden="true">dns</span>
+            <span>KALTEN</span>
+          </a>
+        </div>
+
+        <div>
+          <h3 class="footer-col__title">Platform</h3>
+          <ul class="footer-col__list">
+            <li><a class="footer-col__link" href="#features">Architecture</a></li>
+            <li><a class="footer-col__link" href="#workflow">Workflow</a></li>
+            <li><a class="footer-col__link" href="#pricing">Pricing</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-col__title">Engineering</h3>
+          <ul class="footer-col__list">
+            <li><a class="footer-col__link" href="#proof">Case Benchmarks</a></li>
+            <li><a class="footer-col__link" href="#faq">Documentation</a></li>
+            <li><a class="footer-col__link" href="#deploy">Staging Access</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-col__title">Compliance</h3>
+          <ul class="footer-col__list">
+            <li><a class="footer-col__link" href="#faq">Security Attestation</a></li>
+            <li><a class="footer-col__link" href="#deploy">Status</a></li>
+            <li><a class="footer-col__link" href="#deploy">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Kalten Systems Inc.</span>
+        <span>Deterministic bare-metal infrastructure.</span>
       </div>
     </div>
-  </div>
-</section>
+  </footer>
 
-<section class="section" id="faq">
-  <div class="container">
-    <h2 class="h2">Questions.</h2>
-    <div class="faq">
-      <details>
-        <summary>How does billing work?</summary>
-        <p class="faq__answer">You pay for requests and compute time. No base fee on Hobby. Pro is a flat monthly rate with overage billed per million requests.</p>
-      </details>
-      <details>
-        <summary>Can I migrate from another provider?</summary>
-        <p class="faq__answer">Yes. Our CLI imports existing functions and storage buckets. Most migrations finish in under an hour.</p>
-      </details>
-      <details>
-        <summary>Is there a free tier for open source?</summary>
-        <p class="faq__answer">Open source projects get Pro free forever. Apply with a link to your repository.</p>
-      </details>
-    </div>
-  </div>
-</section>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const themeToggle = document.getElementById('theme-toggle');
+      const themeIcon = themeToggle ? themeToggle.querySelector('[data-theme-icon]') : null;
 
-<section class="final-cta">
-  <div class="container">
-    <h2 class="display" style="font-size:clamp(2rem,5vw,4rem)">Ship to the edge today.</h2>
-    <p class="body" style="margin:1.5rem auto 2rem;max-width:540px">Create a free account in thirty seconds. No credit card required.</p>
-    <a class="btn btn--filled" href="#start">Start free</a>
-  </div>
-</section>
+      function syncThemeButton(theme) {
+        if (!themeToggle || !themeIcon) return;
+        const isDark = theme === 'dark';
+        themeToggle.setAttribute('aria-pressed', String(isDark));
+        themeToggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+      }
 
-<footer class="footer">
-  <div class="container">
-    <div class="footer__grid">
-      <div>
-        <p class="nav__brand">CINDER</p>
-        <p class="caption" style="margin-top:.75rem">Infrastructure for the edge.</p>
-      </div>
-      <div class="footer__col">
-        <h4>Product</h4>
-        <a href="#features">Features</a>
-        <a href="#pricing">Pricing</a>
-        <a href="#status">Status</a>
-      </div>
-      <div class="footer__col">
-        <h4>Company</h4>
-        <a href="#about">About</a>
-        <a href="#blog">Blog</a>
-        <a href="#careers">Careers</a>
-      </div>
-      <div class="footer__col">
-        <h4>Legal</h4>
-        <a href="#terms">Terms</a>
-        <a href="#privacy">Privacy</a>
-        <a href="#security">Security</a>
-      </div>
-    </div>
-    <div class="footer__bottom">
-      <span>© 2026 Cinder Labs. All rights reserved.</span>
-      <span>Built on the edge.</span>
-    </div>
-  </div>
-</footer>
+      syncThemeButton(root.dataset.theme === 'dark' ? 'dark' : 'light');
 
-<script>
-(function(){
-  const root = document.documentElement;
-  const stored = localStorage.getItem('theme');
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const initial = stored === 'dark' || stored === 'light' ? stored : (prefersDark ? 'dark' : 'light');
-  root.dataset.theme = initial;
+      if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+          const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          root.dataset.theme = next;
+          try {
+            localStorage.setItem('theme', next);
+          } catch (_) {}
+          syncThemeButton(next);
+        });
+      }
 
-  const toggle = document.getElementById('theme-toggle');
-  const icon = document.getElementById('theme-icon');
-  function apply(theme){
-    root.dataset.theme = theme;
-    const isDark = theme === 'dark';
-    toggle.setAttribute('aria-pressed', String(isDark));
-    toggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
-    icon.textContent = isDark ? 'light_mode' : 'dark_mode';
-  }
-  apply(initial);
-  toggle.addEventListener('click', function(){
-    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    localStorage.setItem('theme', next);
-    apply(next);
-  });
+      /* Mobile Navigation */
+      const menuToggle = document.getElementById('menu-toggle');
+      const mobileNav = document.getElementById('mobile-nav');
+      const menuIcon = menuToggle ? menuToggle.querySelector('[data-menu-icon]') : null;
 
-  const menuBtn = document.getElementById('menu-btn');
-  const navLinks = document.getElementById('nav-links');
-  menuBtn.addEventListener('click', function(){
-    const open = navLinks.classList.toggle('is-open');
-    menuBtn.setAttribute('aria-expanded', String(open));
-  });
-  navLinks.querySelectorAll('a').forEach(function(a){
-    a.addEventListener('click', function(){ navLinks.classList.remove('is-open'); menuBtn.setAttribute('aria-expanded','false'); });
-  });
-  document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape'){ navLinks.classList.remove('is-open'); menuBtn.setAttribute('aria-expanded','false'); }
-  });
+      function setMenuOpen(open) {
+        if (!menuToggle || !mobileNav) return;
+        menuToggle.setAttribute('aria-expanded', String(open));
+        menuToggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+        mobileNav.hidden = !open;
+        if (menuIcon) menuIcon.textContent = open ? 'close' : 'menu';
+      }
 
-  const io = new IntersectionObserver(function(entries){
-    entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('is-visible'); io.unobserve(e.target); } });
-  }, {threshold:.15});
-  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+      if (menuToggle && mobileNav) {
+        menuToggle.addEventListener('click', () => {
+          const open = menuToggle.getAttribute('aria-expanded') === 'true';
+          setMenuOpen(!open);
+        });
 
-  // contact form demo not present; nothing else
-})();
-</script>
+        mobileNav.querySelectorAll('a').forEach((link) => {
+          link.addEventListener('click', () => setMenuOpen(false));
+        });
+
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {
+            setMenuOpen(false);
+            menuToggle.focus();
+          }
+        });
+
+        document.addEventListener('click', (event) => {
+          if (
+            menuToggle.getAttribute('aria-expanded') === 'true' &&
+            !mobileNav.contains(event.target) &&
+            !menuToggle.contains(event.target)
+          ) {
+            setMenuOpen(false);
+          }
+        });
+      }
+
+      /* Pricing Interval Switcher */
+      const billingTabs = document.querySelectorAll('.billing-tab');
+      const priceEls = document.querySelectorAll('[data-price-monthly]');
+
+      billingTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const mode = tab.getAttribute('data-billing');
+          billingTabs.forEach((item) => {
+            item.setAttribute('aria-selected', String(item === tab));
+          });
+          priceEls.forEach((el) => {
+            const nextVal = mode === 'annual'
+              ? el.getAttribute('data-price-annual')
+              : el.getAttribute('data-price-monthly');
+            if (nextVal) el.textContent = nextVal;
+          });
+        });
+      });
+
+      /* Access Form Validation */
+      const form = document.getElementById('access-form');
+      const emailInput = document.getElementById('work-email');
+      const feedbackEl = document.getElementById('email-feedback');
+
+      if (form && emailInput && feedbackEl) {
+        form.addEventListener('submit', (event) => {
+          event.preventDefault();
+          const val = emailInput.value.trim();
+          const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+
+          if (!valid) {
+            emailInput.setAttribute('aria-invalid', 'true');
+            feedbackEl.textContent = 'Enter a valid work email address to continue.';
+            feedbackEl.className = 'access-form__feedback access-form__feedback--error';
+            emailInput.focus();
+            return;
+          }
+
+          emailInput.removeAttribute('aria-invalid');
+          feedbackEl.textContent = 'Staging request logged for ' + val + '.';
+          feedbackEl.className = 'access-form__feedback access-form__feedback--success';
+          form.reset();
+        });
+      }
+
+      /* Subtle IntersectionObserver Reveal */
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const revealTargets = document.querySelectorAll('.feature-card, .step-row, .quote-card, .pricing-card');
+
+      if (!reducedMotion && 'IntersectionObserver' in window) {
+        revealTargets.forEach((el) => el.classList.add('reveal'));
+        const observer = new IntersectionObserver((entries, obs) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              obs.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+
+        revealTargets.forEach((el) => observer.observe(el));
+      }
+    })();
+  </script>
 </body>
 </html>

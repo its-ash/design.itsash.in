@@ -1,609 +1,2333 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nimbus - Spatial presentations with real depth</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
-<script>
-(function(){var t=localStorage.getItem("theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;})();
-</script>
-<style>
-@layer reset,tokens,base,layout,components,utilities;
-@layer reset{
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-[hidden]{display:none!important}
-img{max-width:100%;display:block}
-button{font:inherit;background:none;border:none;cursor:pointer}
-a{color:inherit}
-}
-@layer tokens{
-:root{
-color-scheme:light;
---font-base:'Inter',system-ui,sans-serif;
---font-display:'Space Grotesk','Inter',sans-serif;
---bg-primary:#fefefe;
---bg-secondary:#F5F5F5;
---bg-elevated:#fefefe;
---bg-glass:rgba(254,254,254,.72);
---text-primary:#14161F;
---text-secondary:#555B6E;
---text-success:#15803D;
---text-error:#B3261E;
---border-default:#E0E0E0;
---primary:#4F46E5;
---primary-hover:#4338CA;
---primary-contrast:#F7F7FF;
---secondary:#7C3AED;
---shadow-sm:0 1px 2px rgba(20,22,31,.06),0 1px 3px rgba(20,22,31,.08);
---shadow-md:0 2px 4px rgba(20,22,31,.06),0 6px 12px rgba(20,22,31,.08);
---shadow-lg:0 6px 12px rgba(20,22,31,.07),0 16px 32px rgba(20,22,31,.10);
---shadow-xl:0 12px 24px rgba(20,22,31,.10),0 32px 64px rgba(20,22,31,.16);
---radius-sm:8px;--radius-md:14px;--radius-lg:22px;
---spacing-gap:clamp(1rem,3vw,1.5rem);
---section-padding:clamp(4rem,10vw,7rem);
---transition-fast:150ms;--transition-normal:300ms;
---ease-standard:cubic-bezier(0.22,1,0.36,1);
---z-layer-1:1;--z-layer-2:2;--z-layer-3:3;--z-layer-4:4;
---z-header:40;--z-dropdown:100;--z-modal:200;--z-toast:300;
---focus-ring:0 0 0 2px var(--bg-primary),0 0 0 4px var(--primary);
-}
-:root[data-theme="dark"]{
-color-scheme:dark;
---bg-primary:#0B0D13;
---bg-secondary:#141826;
---bg-elevated:#1A1F30;
---bg-glass:rgba(26,31,48,.72);
---text-primary:#F1F3F9;
---text-secondary:#9AA1B5;
---text-success:#4ADE80;
---text-error:#F87171;
---border-default:#262B3D;
---primary:#9BA5FF;
---primary-hover:#B4BCFF;
---primary-contrast:#0E1030;
---secondary:#C4B5FD;
---shadow-sm:inset 0 1px 0 rgba(255,255,255,.05),0 1px 2px rgba(0,0,0,.4),0 1px 3px rgba(0,0,0,.5);
---shadow-md:inset 0 1px 0 rgba(255,255,255,.05),0 2px 4px rgba(0,0,0,.4),0 6px 12px rgba(0,0,0,.5);
---shadow-lg:inset 0 1px 0 rgba(255,255,255,.05),0 6px 12px rgba(0,0,0,.45),0 16px 32px rgba(0,0,0,.55);
---shadow-xl:inset 0 1px 0 rgba(255,255,255,.06),0 12px 24px rgba(0,0,0,.5),0 32px 64px rgba(0,0,0,.6);
-}
-}
-@layer base{
-html{scroll-behavior:smooth;background-color:var(--bg-primary)}
-body{font-family:var(--font-base);background:var(--bg-primary);color:var(--text-primary);line-height:1.6;font-size:1rem;overflow-x:hidden;transition:background-color var(--transition-normal) var(--ease-standard),color var(--transition-normal) var(--ease-standard)}
-h1,h2,h3{font-family:var(--font-display);letter-spacing:-0.02em;line-height:1.1;font-weight:700}
-h1{font-size:clamp(2.25rem,5vw,3.75rem);letter-spacing:-0.035em}
-h2{font-size:clamp(1.75rem,3.5vw,2.5rem);letter-spacing:-0.03em}
-h3{font-size:1.25rem}
-p{color:var(--text-secondary);max-width:65ch}
-section{padding-block:var(--section-padding);scroll-margin-top:5rem}
-:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--radius-sm)}
-.material-symbols-rounded{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;font-size:1.25rem;line-height:1}
-}
-@layer layout{
-.container{max-width:1200px;margin-inline:auto;padding-inline:clamp(1.25rem,4vw,2rem)}
-.section-head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.75rem;margin-bottom:clamp(2.5rem,6vw,4rem)}
-.section-head p{font-size:1.125rem}
-}
-@layer components{
-/* Skip link */
-.skip-link{position:absolute;left:1rem;top:-4rem;z-index:var(--z-toast);background:var(--primary);color:var(--primary-contrast);padding:.75rem 1.25rem;border-radius:var(--radius-md);font-weight:600;transition:top var(--transition-fast) var(--ease-standard)}
-.skip-link:focus{top:1rem}
-/* Header */
-.header{position:sticky;top:0;z-index:var(--z-header);background:var(--bg-glass);border-bottom:1px solid var(--border-default);transition:box-shadow var(--transition-fast) var(--ease-standard)}
-@supports(backdrop-filter:blur(1px)){.header{backdrop-filter:blur(14px)}}
-.header--scrolled{box-shadow:var(--shadow-sm)}
-.nav{display:flex;align-items:center;gap:1.5rem;height:68px;max-width:1200px;margin-inline:auto;padding-inline:clamp(1.25rem,4vw,2rem)}
-.nav__logo{display:flex;align-items:center;gap:.5rem;font-family:var(--font-display);font-weight:700;font-size:1.25rem;text-decoration:none;color:var(--text-primary)}
-.nav__logo .material-symbols-rounded{color:var(--primary);font-size:1.6rem}
-.nav__links{display:flex;align-items:center;gap:.25rem;list-style:none;margin-inline:auto}
-.nav__links a{display:flex;align-items:center;min-height:44px;padding:.5rem .875rem;border-radius:var(--radius-sm);text-decoration:none;color:var(--text-secondary);font-weight:500;font-size:.9375rem;transition:color var(--transition-fast),background var(--transition-fast)}
-.nav__actions{display:flex;align-items:center;gap:.75rem}
-.nav__toggle{display:none;align-items:center;justify-content:center;width:44px;height:44px;border-radius:var(--radius-sm);color:var(--text-primary)}
-/* Buttons */
-.btn{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.625rem 1.375rem;border-radius:var(--radius-md);font-family:var(--font-base);font-weight:600;font-size:.9375rem;text-decoration:none;border:1px solid transparent;transition:all var(--transition-fast) var(--ease-standard);position:relative}
-.btn:active{transform:scale(.97)}
-.btn[disabled]{opacity:.5;filter:grayscale(1);cursor:not-allowed}
-.btn--primary{background:var(--primary);color:var(--primary-contrast);box-shadow:var(--shadow-md)}
-.btn--outline{background:transparent;color:var(--primary);border-color:var(--primary)}
-.btn--ghost{background:transparent;color:var(--text-secondary)}
-.btn--danger{background:var(--text-error);color:#fff;box-shadow:var(--shadow-md)}
-.btn--success{background:var(--text-success);color:#fff}
-.btn--error{background:var(--text-error);color:#fff}
-.btn.is-loading{pointer-events:none}
-.btn.is-loading .btn__label{visibility:hidden}
-.btn.is-loading::after{content:"";position:absolute;width:1.1rem;height:1.1rem;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-/* Theme toggle */
-.theme-toggle{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:var(--radius-md);color:var(--text-primary);border:1px solid var(--border-default);background:var(--bg-elevated);transition:all var(--transition-fast) var(--ease-standard)}
-.theme-toggle .icon-sun,.theme-toggle .icon-moon{position:absolute;transition:opacity var(--transition-fast),transform var(--transition-fast)}
-.theme-toggle .icon-moon{opacity:0;transform:rotate(90deg) scale(.8)}
-:root[data-theme="dark"] .theme-toggle .icon-sun{opacity:0;transform:rotate(-90deg) scale(.8)}
-:root[data-theme="dark"] .theme-toggle .icon-moon{opacity:1;transform:none}
-/* Hero */
-.hero{position:relative;padding-top:clamp(3rem,6vw,5rem);padding-bottom:var(--section-padding);overflow:hidden}
-.hero__stage{position:relative;perspective:1100px;display:flex;align-items:center;gap:clamp(2rem,5vw,4rem)}
-.hero__content{flex:1 1 52%;display:flex;flex-direction:column;align-items:flex-start;gap:1.25rem;position:relative;z-index:var(--z-layer-4)}
-.hero__content p{font-size:1.125rem}
-.hero__ctas{display:flex;align-items:center;gap:.875rem;flex-wrap:wrap}
-.hero__visual{flex:1 1 48%;position:relative;min-height:340px}
-.hero__layer{position:absolute;border-radius:var(--radius-lg);pointer-events:none}
-.hero__layer--grid{inset:0;z-index:var(--z-layer-1);background-image:linear-gradient(var(--border-default) 1px,transparent 1px),linear-gradient(90deg,var(--border-default) 1px,transparent 1px);background-size:44px 44px;opacity:.5;border-radius:0}
-.hero__layer--orb1{width:220px;height:220px;top:-30px;right:8%;z-index:var(--z-layer-1);background:radial-gradient(circle at 35% 35%,var(--secondary),transparent 70%);opacity:.45;filter:blur(30px)}
-.hero__layer--orb2{width:180px;height:180px;bottom:-20px;left:0;z-index:var(--z-layer-2);background:radial-gradient(circle at 40% 40%,var(--primary),transparent 70%);opacity:.35;filter:blur(26px)}
-.hero__card{position:relative;z-index:var(--z-layer-4);background:var(--bg-elevated);border:1px solid var(--border-default);border-radius:var(--radius-lg);box-shadow:var(--shadow-xl);padding:1.5rem;display:flex;flex-direction:column;gap:1rem;transform:rotateY(-4deg) rotateX(2deg)}
-.hero__card-head{display:flex;align-items:center;gap:.75rem}
-.hero__card-icon{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:var(--radius-md);background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;box-shadow:var(--shadow-md)}
-.hero__card-title{font-family:var(--font-display);font-weight:600;font-size:1.05rem}
-.hero__card-sub{font-size:.8125rem;color:var(--text-secondary)}
-.hero__frame{border-radius:var(--radius-md);overflow:hidden;border:1px solid var(--border-default);box-shadow:var(--shadow-sm)}
-.hero__frame img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
-.hero__chips{display:flex;gap:.5rem;flex-wrap:wrap}
-.chip{display:inline-flex;align-items:center;gap:.375rem;padding:.375rem .75rem;border-radius:999px;background:var(--bg-secondary);border:1px solid var(--border-default);font-size:.8125rem;font-weight:500;color:var(--text-secondary)}
-.chip .material-symbols-rounded{font-size:1rem;color:var(--primary)}
-.hero__stat{position:absolute;z-index:var(--z-layer-4);display:flex;align-items:center;gap:.5rem;background:var(--bg-elevated);border:1px solid var(--border-default);border-radius:var(--radius-md);box-shadow:var(--shadow-lg);padding:.625rem .875rem;font-size:.8125rem;font-weight:600;transition:transform var(--transition-normal) var(--ease-standard)}
-.hero__stat .material-symbols-rounded{color:var(--primary)}
-.hero__stat--a{top:-16px;left:-16px}
-.hero__stat--b{bottom:-16px;right:-12px}
-/* Cards */
-.card{display:flex;flex-direction:column;background:var(--bg-elevated);border:1px solid var(--border-default);border-radius:var(--radius-lg);padding:1.75rem;transition:transform var(--transition-normal) var(--ease-standard),box-shadow var(--transition-normal) var(--ease-standard),border-color var(--transition-fast)}
-.card:focus-within{border-color:var(--primary)}
-.elev-1{box-shadow:var(--shadow-sm);z-index:var(--z-layer-1)}
-.elev-2{box-shadow:var(--shadow-md);z-index:var(--z-layer-2)}
-.elev-3{box-shadow:var(--shadow-lg);z-index:var(--z-layer-3)}
-.elev-4{box-shadow:var(--shadow-xl);z-index:var(--z-layer-4)}
-/* Features */
-.features__deck{display:flex;align-items:stretch;gap:var(--spacing-gap)}
-.feature{flex:1;gap:1rem;position:relative}
-.feature:nth-child(2){transform:translateY(-1.25rem)}
-.feature:nth-child(3){transform:translateY(.75rem)}
-.feature__icon{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:var(--radius-md);background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;box-shadow:var(--shadow-md)}
-.feature__link{display:inline-flex;align-items:center;gap:.375rem;margin-top:auto;padding-top:.5rem;color:var(--primary);font-weight:600;font-size:.9375rem;text-decoration:none;min-height:44px}
-.feature__link .material-symbols-rounded{transition:transform var(--transition-fast) var(--ease-standard)}
-/* Steps */
-.steps{display:flex;align-items:stretch;gap:var(--spacing-gap)}
-.step{flex:1;gap:.75rem;position:relative;padding-top:2.5rem}
-.step__badge{position:absolute;top:-1px;left:1.5rem;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;font-family:var(--font-display);font-weight:700;box-shadow:var(--shadow-md);z-index:var(--z-layer-4)}
-/* Testimonials */
-.quotes{display:flex;align-items:stretch;gap:var(--spacing-gap)}
-.quote{flex:1;gap:1rem;position:relative;padding-top:2.75rem}
-.quote:nth-child(2){transform:translateY(-1.25rem)}
-.quote--glass{background:var(--bg-glass)}
-@supports(backdrop-filter:blur(1px)){.quote--glass{backdrop-filter:blur(12px)}}
-.quote__avatar{position:absolute;top:0;left:1.75rem;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;font-family:var(--font-display);font-weight:700;box-shadow:var(--shadow-md);z-index:var(--z-layer-4)}
-.quote__icon{color:var(--secondary);font-size:1.75rem}
-.quote__text{color:var(--text-primary);font-size:1rem}
-.quote__who{font-size:.875rem;color:var(--text-secondary)}
-.quote__who strong{color:var(--text-primary);font-weight:600}
-/* Pricing */
-.pricing__tiers{display:flex;align-items:center;gap:var(--spacing-gap)}
-.tier{flex:1;gap:1.25rem;position:relative}
-.tier--featured{transform:scale(1.04)}
-.tier__badge{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:.375rem 1rem;border-radius:999px;box-shadow:var(--shadow-md);white-space:nowrap}
-.tier__price{font-family:var(--font-display);font-size:2.5rem;font-weight:700;letter-spacing:-0.03em}
-.tier__price span{font-size:1rem;font-weight:500;color:var(--text-secondary);letter-spacing:0}
-.tier__list{list-style:none;display:flex;flex-direction:column;gap:.625rem;flex:1}
-.tier__list li{display:flex;align-items:center;gap:.625rem;font-size:.9375rem;color:var(--text-primary)}
-.tier__list .material-symbols-rounded{color:var(--text-success);font-size:1.2rem}
-.tier__list li.is-excluded{color:var(--text-secondary)}
-.tier__list li.is-excluded .material-symbols-rounded{color:var(--text-secondary)}
-/* FAQ */
-.faq{max-width:760px;margin-inline:auto;display:flex;flex-direction:column;gap:1rem}
-.faq__item{padding:0}
-.faq__item summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:44px;padding:1.25rem 1.5rem;cursor:pointer;list-style:none;font-family:var(--font-display);font-weight:600;font-size:1.05rem;color:var(--text-primary)}
-.faq__item summary::-webkit-details-marker{display:none}
-.faq__item summary .material-symbols-rounded{transition:transform var(--transition-normal) var(--ease-standard);color:var(--primary)}
-.faq__item[open] summary .material-symbols-rounded{transform:rotate(180deg)}
-.faq__body{padding:0 1.5rem 1.5rem}
-/* Final CTA */
-.cta{position:relative}
-.cta__shape{position:absolute;top:8%;left:50%;transform:translateX(-50%);width:min(720px,90%);height:70%;border-radius:50%;background:radial-gradient(ellipse at center,var(--secondary),transparent 70%);opacity:.18;filter:blur(50px);z-index:var(--z-layer-1);pointer-events:none}
-.cta__panel{position:relative;z-index:var(--z-layer-3);max-width:720px;margin-inline:auto;background:var(--bg-glass);border:1px solid var(--border-default);border-radius:var(--radius-lg);box-shadow:var(--shadow-xl);padding:clamp(2rem,5vw,3.5rem);display:flex;flex-direction:column;align-items:center;text-align:center;gap:1.25rem}
-@supports(backdrop-filter:blur(1px)){.cta__panel{backdrop-filter:blur(16px)}}
-.cta__form{display:flex;flex-direction:column;gap:.5rem;width:100%;max-width:440px}
-.input-group{display:flex;flex-direction:column;gap:.375rem;text-align:left}
-.input-group__label{font-weight:600;font-size:.875rem;color:var(--text-primary)}
-.input-group__row{display:flex;gap:.625rem}
-.input-group__row input{flex:1;min-height:48px;padding:.625rem 1rem;border-radius:var(--radius-md);border:1px solid var(--border-default);background:var(--bg-elevated);color:var(--text-primary);font:inherit;transition:border-color var(--transition-fast),box-shadow var(--transition-fast)}
-.input-group__row input:focus{outline:none;border-color:var(--primary);box-shadow:var(--focus-ring)}
-.input-group__row input.is-valid{border-color:var(--text-success)}
-.input-group__row input.is-invalid{border-color:var(--text-error)}
-.input-group__error{font-size:.8125rem;color:var(--text-error);min-height:1.25rem;display:flex;align-items:center;gap:.375rem}
-.cta__privacy{font-size:.8125rem;color:var(--text-secondary)}
-.cta__success{display:flex;align-items:center;gap:.625rem;color:var(--text-success);font-weight:600;min-height:48px}
-/* Footer */
-.footer{position:relative;background:var(--bg-secondary);border-top:1px solid var(--border-default);margin-top:-2rem;padding-top:calc(var(--section-padding) + 2rem);z-index:var(--z-layer-1)}
-.footer__grid{display:flex;align-items:flex-start;gap:clamp(2rem,5vw,4rem);flex-wrap:wrap}
-.footer__brand{flex:1 1 260px;display:flex;flex-direction:column;align-items:flex-start;gap:1rem}
-.footer__col{flex:1 1 140px;display:flex;flex-direction:column;align-items:flex-start;gap:.625rem}
-.footer__col h4{font-family:var(--font-display);font-size:.9375rem;font-weight:600}
-.footer__col a{color:var(--text-secondary);text-decoration:none;font-size:.9375rem;padding:.25rem 0;transition:color var(--transition-fast)}
-.footer__social{display:flex;gap:.625rem}
-.footer__social a{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:var(--radius-md);border:1px solid var(--border-default);background:var(--bg-elevated);color:var(--text-secondary);transition:all var(--transition-fast) var(--ease-standard)}
-.footer__bottom{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:3rem;padding-block:1.5rem;border-top:1px solid var(--border-default);font-size:.875rem;color:var(--text-secondary)}
-}
-@layer utilities{
-.reveal{opacity:0;transform:translateY(20px);transition:opacity var(--transition-normal) var(--ease-standard),transform var(--transition-normal) var(--ease-standard)}
-.reveal.is-visible{opacity:1;transform:none}
-@media(hover:hover) and (pointer:fine){
-.btn--primary:hover{background:var(--primary-hover);box-shadow:var(--shadow-lg)}
-.btn--outline:hover{background:var(--primary);color:var(--primary-contrast)}
-.btn--ghost:hover{background:var(--bg-secondary);color:var(--text-primary)}
-.btn--danger:hover{filter:brightness(1.1);box-shadow:var(--shadow-lg)}
-.nav__links a:hover{color:var(--text-primary);background:var(--bg-secondary)}
-.theme-toggle:hover{box-shadow:var(--shadow-md)}
-.feature:hover,.quote:hover,.step:hover{transform:translateY(-2px)}
-.feature:nth-child(2):hover{transform:translateY(calc(-1.25rem - 2px))}
-.feature:nth-child(3):hover{transform:translateY(calc(.75rem - 2px))}
-.quote:nth-child(2):hover{transform:translateY(calc(-1.25rem - 2px))}
-.feature:hover{box-shadow:var(--shadow-lg)}
-.quote:hover,.step:hover{box-shadow:var(--shadow-md)}
-.feature__link:hover .material-symbols-rounded{transform:translateX(4px)}
-.hero__stat:hover{transform:translateZ(24px)}
-.footer__social a:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);color:var(--primary)}
-.footer__col a:hover{color:var(--primary)}
-}
-@media(max-width:1023px){
-.hero__stage{flex-direction:column;align-items:stretch}
-.hero__visual{min-height:0}
-.hero__card{transform:none}
-}
-@media(max-width:767px){
-.nav__links{position:fixed;top:68px;left:0;right:0;flex-direction:column;align-items:stretch;background:var(--bg-elevated);border-bottom:1px solid var(--border-default);box-shadow:var(--shadow-lg);padding:1rem;z-index:var(--z-dropdown);display:none}
-.nav__links.is-open{display:flex}
-.nav__links a{justify-content:center}
-.nav__toggle{display:flex}
-.nav__cta{display:none}
-.features__deck,.steps,.quotes,.pricing__tiers{flex-direction:column;align-items:stretch}
-.feature:nth-child(2),.feature:nth-child(3),.quote:nth-child(2){transform:none}
-.tier--featured{transform:none}
-.hero__stat--a{left:0}
-.hero__stat--b{right:0}
-.input-group__row{flex-direction:column}
-}
-@media(prefers-reduced-motion:reduce){
-html{scroll-behavior:auto}
-*,*::before,*::after{animation-duration:.01ms!important;transition-duration:200ms!important}
-.reveal{opacity:1;transform:none}
-.hero__card{transform:none}
-}
-@media(prefers-reduced-transparency:reduce){
-.header,.cta__panel,.quote--glass{background:var(--bg-elevated);backdrop-filter:none}
-}
-@media(prefers-contrast:more){
-.card,.header,.cta__panel{border-width:2px}
-}
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nimbus | Spatial Presentation and Depth Storytelling</title>
+  <meta name="description" content="Build multi-layered interactive presentations with real z-depth, spatial transitions, and team collaboration in Nimbus.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,-50..200&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("theme"); } catch (e) {}
+      var dark = saved === "dark" || (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      var root = document.documentElement;
+      root.dataset.theme = dark ? "dark" : "light";
+      root.classList.toggle("dark", dark);
+      root.classList.add("has-js");
+    })();
+  </script>
+  <style>
+    @layer reset, tokens, base, layout, components, utilities;
+
+    @layer reset {
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body { max-width: 100%; overflow-x: hidden; margin: 0; padding: 0; }
+      h1, h2, h3, h4, p, ul, ol, figure, blockquote { margin: 0; }
+      ul, ol { padding: 0; list-style: none; }
+      img, svg, picture, video { display: block; max-width: 100%; height: auto; }
+      button, input { font: inherit; color: inherit; }
+      a { color: inherit; text-decoration: none; }
+    }
+
+    @layer tokens {
+      :root {
+        color-scheme: light;
+        --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+        --font-base: 'Inter', system-ui, sans-serif;
+
+        --bg-primary: #fefefe;
+        --bg-secondary: #F5F5F5;
+        --bg-elevated: #fefefe;
+        --bg-elevated-high: #fefefe;
+        --bg-glass: rgba(254, 254, 254, 0.80);
+        --bg-glass-strong: rgba(254, 254, 254, 0.90);
+        --bg-chip-tint: rgba(79, 70, 229, 0.08);
+        --bg-success-tint: rgba(21, 128, 61, 0.10);
+        --bg-error-tint: rgba(179, 38, 30, 0.10);
+        --bg-danger-tint: rgba(179, 38, 30, 0.08);
+
+        --text-primary: #14161F;
+        --text-secondary: #555B6E;
+        --text-success: #15803D;
+        --text-error: #B3261E;
+
+        --border-default: #E0E0E0;
+        --border-subtle: rgba(20, 22, 31, 0.08);
+        --border-success: #15803D;
+        --border-error: #B3261E;
+
+        --primary: #4F46E5;
+        --primary-hover: #4338CA;
+        --primary-contrast: #F7F7FF;
+        --secondary: #7C3AED;
+        --secondary-contrast: #F8F5FF;
+
+        --danger: #B3261E;
+        --danger-hover: #961E18;
+        --danger-contrast: #FEF7F7;
+
+        --grid-line: rgba(79, 70, 229, 0.07);
+        --orb-primary: rgba(79, 70, 229, 0.14);
+        --orb-secondary: rgba(124, 58, 237, 0.12);
+        --plane-tint: rgba(79, 70, 229, 0.06);
+        --inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+
+        --shadow-sm: 0 1px 2px rgba(20, 22, 31, 0.06), 0 1px 3px rgba(20, 22, 31, 0.08);
+        --shadow-md: 0 2px 4px rgba(20, 22, 31, 0.06), 0 6px 12px rgba(20, 22, 31, 0.08);
+        --shadow-lg: 0 6px 12px rgba(20, 22, 31, 0.07), 0 16px 32px rgba(20, 22, 31, 0.10);
+        --shadow-xl: 0 12px 24px rgba(20, 22, 31, 0.10), 0 32px 64px rgba(20, 22, 31, 0.16);
+        --focus-ring: 0 0 0 2px var(--bg-primary), 0 0 0 4px var(--primary);
+
+        --radius-sm: 8px;
+        --radius-md: 14px;
+        --radius-lg: 22px;
+        --radius-pill: 9999px;
+
+        --spacing-gap: clamp(1rem, 3vw, 1.5rem);
+        --section-padding: clamp(3.5rem, 7vw, 6rem);
+
+        --z-layer-1: 1;
+        --z-layer-2: 2;
+        --z-layer-3: 3;
+        --z-layer-4: 4;
+        --z-header: 40;
+        --z-dropdown: 100;
+        --z-modal: 200;
+        --z-toast: 300;
+
+        --transition-fast: 150ms;
+        --transition-normal: 260ms;
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+        --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      :root[data-theme="dark"],
+      :root.dark {
+        color-scheme: dark;
+        --bg-primary: #0B0D13;
+        --bg-secondary: #141826;
+        --bg-elevated: #1A1F30;
+        --bg-elevated-high: #21273B;
+        --bg-glass: rgba(26, 31, 48, 0.78);
+        --bg-glass-strong: rgba(26, 31, 48, 0.90);
+        --bg-chip-tint: rgba(155, 165, 255, 0.14);
+        --bg-success-tint: rgba(74, 222, 128, 0.14);
+        --bg-error-tint: rgba(248, 113, 113, 0.14);
+        --bg-danger-tint: rgba(248, 113, 113, 0.14);
+
+        --text-primary: #F1F3F9;
+        --text-secondary: #9AA1B5;
+        --text-success: #4ADE80;
+        --text-error: #F87171;
+
+        --border-default: #262B3D;
+        --border-subtle: rgba(241, 243, 249, 0.08);
+        --border-success: #4ADE80;
+        --border-error: #F87171;
+
+        --primary: #9BA5FF;
+        --primary-hover: #B0B8FF;
+        --primary-contrast: #0E1030;
+        --secondary: #C4B5FD;
+        --secondary-contrast: #160E35;
+
+        --danger: #F87171;
+        --danger-hover: #FCA5A5;
+        --danger-contrast: #2A0909;
+
+        --grid-line: rgba(155, 165, 255, 0.08);
+        --orb-primary: rgba(155, 165, 255, 0.16);
+        --orb-secondary: rgba(196, 181, 253, 0.13);
+        --plane-tint: rgba(155, 165, 255, 0.08);
+        --inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.28), var(--inset-highlight);
+        --shadow-md: 0 4px 10px rgba(0, 0, 0, 0.38), 0 10px 24px rgba(0, 0, 0, 0.32), var(--inset-highlight);
+        --shadow-lg: 0 8px 18px rgba(0, 0, 0, 0.44), 0 20px 40px rgba(0, 0, 0, 0.40), var(--inset-highlight);
+        --shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.52), 0 36px 72px rgba(0, 0, 0, 0.54), var(--inset-highlight);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          color-scheme: dark;
+          --bg-primary: #0B0D13;
+          --bg-secondary: #141826;
+          --bg-elevated: #1A1F30;
+          --bg-elevated-high: #21273B;
+          --bg-glass: rgba(26, 31, 48, 0.78);
+          --bg-glass-strong: rgba(26, 31, 48, 0.90);
+          --bg-chip-tint: rgba(155, 165, 255, 0.14);
+          --bg-success-tint: rgba(74, 222, 128, 0.14);
+          --bg-error-tint: rgba(248, 113, 113, 0.14);
+          --bg-danger-tint: rgba(248, 113, 113, 0.14);
+
+          --text-primary: #F1F3F9;
+          --text-secondary: #9AA1B5;
+          --text-success: #4ADE80;
+          --text-error: #F87171;
+
+          --border-default: #262B3D;
+          --border-subtle: rgba(241, 243, 249, 0.08);
+          --border-success: #4ADE80;
+          --border-error: #F87171;
+
+          --primary: #9BA5FF;
+          --primary-hover: #B0B8FF;
+          --primary-contrast: #0E1030;
+          --secondary: #C4B5FD;
+          --secondary-contrast: #160E35;
+
+          --danger: #F87171;
+          --danger-hover: #FCA5A5;
+          --danger-contrast: #2A0909;
+
+          --grid-line: rgba(155, 165, 255, 0.08);
+          --orb-primary: rgba(155, 165, 255, 0.16);
+          --orb-secondary: rgba(196, 181, 253, 0.13);
+          --plane-tint: rgba(155, 165, 255, 0.08);
+          --inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+          --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.28), var(--inset-highlight);
+          --shadow-md: 0 4px 10px rgba(0, 0, 0, 0.38), 0 10px 24px rgba(0, 0, 0, 0.32), var(--inset-highlight);
+          --shadow-lg: 0 8px 18px rgba(0, 0, 0, 0.44), 0 20px 40px rgba(0, 0, 0, 0.40), var(--inset-highlight);
+          --shadow-xl: 0 16px 32px rgba(0, 0, 0, 0.52), 0 36px 72px rgba(0, 0, 0, 0.54), var(--inset-highlight);
+        }
+      }
+    }
+
+    @layer base {
+      html {
+        scroll-behavior: smooth;
+        font-family: var(--font-base);
+        font-size: 16px;
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+      }
+
+      body {
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+        font-family: var(--font-base);
+        font-size: 1rem;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      h1, h2, h3, h4 {
+        font-family: var(--font-display);
+        color: var(--text-primary);
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+        font-weight: 700;
+        text-wrap: balance;
+      }
+
+      h1 { font-size: clamp(2.125rem, 4.2vw, 3.375rem); }
+      h2 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); }
+      h3 { font-size: clamp(1.125rem, 1.8vw, 1.375rem); line-height: 1.25; letter-spacing: -0.02em; }
+
+      p {
+        color: var(--text-secondary);
+        max-width: 65ch;
+      }
+
+      section[aria-labelledby] {
+        scroll-margin-top: 5rem;
+      }
+
+      :focus-visible {
+        outline: none;
+        box-shadow: var(--focus-ring);
+      }
+
+      .material-symbols-rounded {
+        font-family: 'Material Symbols Rounded';
+        font-weight: 500;
+        font-style: normal;
+        font-size: 1.25rem;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        user-select: none;
+        flex-shrink: 0;
+      }
+    }
+
+    @layer layout {
+      .container {
+        width: 100%;
+        max-width: 1200px;
+        margin-inline: auto;
+        padding-inline: 1.25rem;
+      }
+
+      .section {
+        position: relative;
+        padding-block: var(--section-padding);
+      }
+
+      .section--tinted {
+        background-color: var(--bg-secondary);
+        border-top: 1px solid var(--border-default);
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .section__header {
+        max-width: 38rem;
+        margin-bottom: clamp(2rem, 4vw, 3.25rem);
+      }
+
+      .section__header--centered {
+        margin-inline: auto;
+        text-align: center;
+      }
+
+      .section__header--centered p {
+        margin-inline: auto;
+      }
+
+      .section__eyebrow {
+        display: inline-block;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--primary);
+        margin-bottom: 0.75rem;
+      }
+
+      .section__sub {
+        margin-top: 0.875rem;
+        font-size: clamp(1rem, 1.3vw, 1.125rem);
+        line-height: 1.55;
+      }
+
+      @media (min-width: 768px) {
+        .container { padding-inline: 2rem; }
+      }
+    }
+
+    @layer components {
+      .skip-link {
+        position: fixed;
+        top: 0.75rem;
+        left: 0.75rem;
+        z-index: var(--z-toast);
+        padding: 0.625rem 1rem;
+        background-color: var(--primary);
+        color: var(--primary-contrast);
+        border-radius: var(--radius-sm);
+        font-weight: 600;
+        font-size: 0.875rem;
+        transform: translateY(-200%);
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+      .skip-link:focus { transform: translateY(0); }
+
+      /* Header */
+      .header {
+        position: sticky;
+        top: 0;
+        z-index: var(--z-header);
+        width: 100%;
+        height: 68px;
+        border-radius: 0;
+        border-bottom: 1px solid var(--border-default);
+        background-color: var(--bg-elevated);
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      @supports (backdrop-filter: blur(14px)) {
+        .header {
+          background-color: var(--bg-glass);
+          backdrop-filter: blur(14px);
+          -webkit-backdrop-filter: blur(14px);
+        }
+      }
+
+      .header--scrolled {
+        box-shadow: var(--shadow-sm);
+      }
+
+      .header__inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        height: 100%;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.625rem;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 1.1875rem;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+        min-height: 44px;
+        flex-shrink: 0;
+      }
+
+      .brand__mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2rem;
+        height: 2rem;
+        border-radius: var(--radius-sm);
+        background-color: var(--primary);
+        color: var(--primary-contrast);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-width: 0;
+      }
+
+      .nav__list {
+        display: none;
+        align-items: center;
+        gap: 0.25rem;
+      }
+
+      .nav__link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding-inline: 0.875rem;
+        border-radius: var(--radius-sm);
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+      }
+
+      .nav__link:focus-visible {
+        color: var(--text-primary);
+        background-color: var(--bg-chip-tint);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .nav__link:hover {
+          color: var(--text-primary);
+          background-color: var(--bg-chip-tint);
+        }
+      }
+
+      .header__actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-shrink: 0;
+      }
+
+      .header__cta {
+        display: none;
+      }
+
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0;
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-sm);
+        background-color: var(--bg-elevated);
+        color: var(--text-primary);
+        cursor: pointer;
+        box-shadow: var(--shadow-sm);
+        transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+      }
+
+      .icon-btn:active {
+        transform: scale(0.97);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .icon-btn:hover {
+          transform: translateY(-1px);
+          border-color: var(--primary);
+        }
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .nav-panel {
+        position: fixed;
+        top: 68px;
+        left: 0;
+        right: 0;
+        z-index: var(--z-dropdown);
+        background-color: var(--bg-elevated);
+        border-bottom: 1px solid var(--border-default);
+        box-shadow: var(--shadow-lg);
+        padding: 1rem 1.25rem 1.5rem;
+      }
+
+      @supports (backdrop-filter: blur(16px)) {
+        .nav-panel {
+          background-color: var(--bg-glass-strong);
+          backdrop-filter: blur(16px);
+          -webkit-backdrop-filter: blur(16px);
+        }
+      }
+
+      .nav-panel__list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        margin-bottom: 1rem;
+      }
+
+      .nav-panel__link {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0.625rem 0.875rem;
+        border-radius: var(--radius-sm);
+        font-weight: 500;
+        color: var(--text-primary);
+      }
+
+      @media (min-width: 768px) {
+        .nav__list { display: flex; }
+        .header__cta { display: inline-flex; }
+        .menu-toggle { display: none; }
+        .nav-panel { display: none !important; }
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0.625rem 1.25rem;
+        border-radius: var(--radius-md);
+        border: 1px solid transparent;
+        font-family: var(--font-base);
+        font-size: 0.9375rem;
+        font-weight: 600;
+        line-height: 1.2;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+      }
+
+      .btn:active { transform: scale(0.97); }
+
+      .btn[disabled] {
+        opacity: 0.5;
+        filter: grayscale(1);
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .btn--primary {
+        background-color: var(--primary);
+        color: var(--primary-contrast);
+        box-shadow: var(--shadow-sm);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .btn--primary:hover:not([disabled]) {
+          background-color: var(--primary-hover);
+          transform: translateY(-2px);
+          box-shadow: var(--shadow-md);
+        }
+      }
+
+      .btn--outline {
+        background-color: var(--bg-elevated);
+        color: var(--text-primary);
+        border-color: var(--border-default);
+        box-shadow: var(--shadow-sm);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .btn--outline:hover:not([disabled]) {
+          border-color: var(--primary);
+          transform: translateY(-2px);
+          box-shadow: var(--shadow-md);
+        }
+      }
+
+      .btn--ghost {
+        background-color: transparent;
+        color: var(--primary);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .btn--ghost:hover:not([disabled]) {
+          background-color: var(--bg-chip-tint);
+        }
+      }
+
+      .btn--danger {
+        background-color: var(--danger);
+        color: var(--danger-contrast);
+        box-shadow: var(--shadow-sm);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .btn--danger:hover:not([disabled]) {
+          background-color: var(--danger-hover);
+          transform: translateY(-2px);
+        }
+      }
+
+      .btn--success {
+        background-color: var(--bg-success-tint);
+        color: var(--text-success);
+        border-color: var(--border-success);
+      }
+
+      .btn--error {
+        background-color: var(--bg-error-tint);
+        color: var(--text-error);
+        border-color: var(--border-error);
+      }
+
+      .btn--full { width: 100%; }
+
+      .btn.is-loading {
+        pointer-events: none;
+        opacity: 0.85;
+      }
+
+      .btn__spinner {
+        display: none;
+        width: 1rem;
+        height: 1rem;
+        border: 2px solid currentColor;
+        border-right-color: transparent;
+        border-radius: var(--radius-pill);
+        animation: spin 650ms linear infinite;
+      }
+
+      .btn.is-loading .btn__spinner {
+        display: inline-block;
+      }
+
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+
+      /* Elevation & Cards */
+      .card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        background-color: var(--bg-elevated);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        min-width: 0;
+        transition: transform var(--transition-normal) var(--ease-out), opacity var(--transition-normal) var(--ease-out);
+      }
+
+      .card:focus-within {
+        border-color: var(--primary);
+      }
+
+      .elev-1 { z-index: var(--z-layer-1); box-shadow: var(--shadow-sm); }
+      .elev-2 { z-index: var(--z-layer-2); box-shadow: var(--shadow-md); }
+      .elev-3 { z-index: var(--z-layer-3); box-shadow: var(--shadow-lg); background-color: var(--bg-elevated-high); }
+      .elev-4 { z-index: var(--z-layer-4); box-shadow: var(--shadow-xl); background-color: var(--bg-elevated-high); }
+
+      @media (hover: hover) and (pointer: fine) {
+        .card--interactive:hover { transform: translateY(-2px); }
+        .elev-1.card--interactive:hover { box-shadow: var(--shadow-md); }
+        .elev-2.card--interactive:hover { box-shadow: var(--shadow-lg); }
+        .elev-3.card--interactive:hover { box-shadow: var(--shadow-xl); }
+      }
+
+      .card--glass {
+        background-color: var(--bg-elevated);
+      }
+
+      @supports (backdrop-filter: blur(16px)) {
+        .card--glass {
+          background-color: var(--bg-glass);
+          backdrop-filter: blur(16px);
+          -webkit-backdrop-filter: blur(16px);
+        }
+      }
+
+      .card--skeleton {
+        min-height: 8rem;
+        background-image: linear-gradient(90deg, var(--bg-secondary) 25%, var(--bg-elevated) 50%, var(--bg-secondary) 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.4s infinite linear;
+      }
+
+      @keyframes shimmer {
+        from { background-position: 200% 0; }
+        to { background-position: -200% 0; }
+      }
+
+      .card--empty {
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 0.75rem;
+        color: var(--text-secondary);
+        padding: 2.5rem 1.5rem;
+      }
+
+      .card__title {
+        margin-bottom: 0.5rem;
+      }
+
+      /* Hero Stage */
+      .hero {
+        position: relative;
+        overflow: hidden;
+        padding-block: clamp(2.5rem, 5vw, 4.25rem);
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .hero__stage {
+        position: relative;
+        perspective: 1100px;
+      }
+
+      .hero__layers {
+        position: absolute;
+        inset: -2rem;
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      .hero__layer {
+        position: absolute;
+        will-change: transform;
+      }
+
+      .hero__layer--grid {
+        inset: 0;
+        z-index: var(--z-layer-1);
+        background-image:
+          linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+          linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+        background-size: 48px 48px;
+        opacity: 0.85;
+      }
+
+      .hero__layer--plane {
+        top: 8%;
+        right: 4%;
+        width: 52%;
+        height: 78%;
+        z-index: var(--z-layer-1);
+        border-radius: var(--radius-lg);
+        background-color: var(--plane-tint);
+        border: 1px solid var(--border-subtle);
+      }
+
+      .hero__layer--orb-a {
+        top: -6rem;
+        left: -4rem;
+        width: 24rem;
+        height: 24rem;
+        z-index: var(--z-layer-2);
+        border-radius: var(--radius-pill);
+        background: radial-gradient(circle, var(--orb-primary) 0%, transparent 70%);
+      }
+
+      .hero__layer--orb-b {
+        bottom: -8rem;
+        right: 10%;
+        width: 28rem;
+        height: 28rem;
+        z-index: var(--z-layer-2);
+        border-radius: var(--radius-pill);
+        background: radial-gradient(circle, var(--orb-secondary) 0%, transparent 70%);
+      }
+
+      .hero__grid {
+        position: relative;
+        z-index: var(--z-layer-3);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+        align-items: center;
+      }
+
+      .hero__card {
+        gap: 1.25rem;
+        padding: clamp(1.5rem, 3vw, 2.5rem);
+      }
+
+      .hero__sub {
+        font-size: clamp(1rem, 1.3vw, 1.125rem);
+        line-height: 1.55;
+      }
+
+      .hero__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 0.25rem;
+      }
+
+      /* Spatial Preview Composition */
+      .hero__visual {
+        position: relative;
+        z-index: var(--z-layer-3);
+        min-height: 330px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transform-style: preserve-3d;
+        min-width: 0;
+      }
+
+      .scene {
+        position: relative;
+        width: 100%;
+        max-width: 480px;
+        aspect-ratio: 4 / 3;
+        transform-style: preserve-3d;
+      }
+
+      .scene__plane {
+        position: absolute;
+        inset: 0;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-default);
+        background-color: var(--bg-elevated);
+        transition: transform var(--transition-normal) var(--ease-out);
+      }
+
+      .scene__plane--back {
+        z-index: var(--z-layer-1);
+        background-color: var(--bg-secondary);
+        box-shadow: var(--shadow-md);
+        transform: translate3d(-18px, -18px, 0);
+      }
+
+      .scene__plane--mid {
+        z-index: var(--z-layer-2);
+        box-shadow: var(--shadow-lg);
+        transform: translate3d(-8px, -8px, 0);
+      }
+
+      .scene__plane--front {
+        z-index: var(--z-layer-3);
+        background-color: var(--bg-elevated-high);
+        box-shadow: var(--shadow-xl);
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 0.875rem;
+      }
+
+      .scene__bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .scene__label {
+        font-family: var(--font-display);
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .scene__badge {
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.25rem 0.625rem;
+        border-radius: var(--radius-pill);
+        background-color: var(--bg-chip-tint);
+        color: var(--primary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .scene__canvas {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.75rem;
+        flex: 1;
+        align-items: stretch;
+      }
+
+      .scene__block {
+        border-radius: calc(var(--radius-lg) - 10px);
+        border: 1px solid var(--border-default);
+        background-color: var(--bg-secondary);
+        padding: 0.75rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-width: 0;
+      }
+
+      .scene__block--accent {
+        background-color: var(--bg-chip-tint);
+        border-color: var(--primary);
+      }
+
+      .scene__metric {
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .scene__caption {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+      }
+
+      .scene__timeline {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding-top: 0.5rem;
+        border-top: 1px solid var(--border-default);
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .scene__track {
+        flex: 1;
+        height: 6px;
+        border-radius: var(--radius-pill);
+        background-color: var(--bg-secondary);
+        overflow: hidden;
+      }
+
+      .scene__fill {
+        width: 68%;
+        height: 100%;
+        border-radius: var(--radius-pill);
+        background-color: var(--primary);
+      }
+
+      .hero__chip {
+        position: absolute;
+        z-index: var(--z-layer-4);
+        display: none;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 0.875rem;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-default);
+        background-color: var(--bg-elevated-high);
+        box-shadow: var(--shadow-lg);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        font-variant-numeric: tabular-nums;
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .hero__chip--top {
+        top: -1rem;
+        right: -0.75rem;
+      }
+
+      .hero__chip--bottom {
+        bottom: -1rem;
+        left: -0.75rem;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .hero__visual:hover .hero__chip--top {
+          transform: translate3d(0, -4px, 28px);
+        }
+        .hero__visual:hover .hero__chip--bottom {
+          transform: translate3d(0, -4px, 32px);
+        }
+      }
+
+      @media (min-width: 768px) {
+        .hero__grid {
+          grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+          gap: 3rem;
+        }
+        .hero__chip { display: inline-flex; }
+      }
+
+      @media (max-width: 767px) {
+        .hero__layers { display: none; }
+        .scene__plane--back,
+        .scene__plane--mid { display: none; }
+        .scene { aspect-ratio: auto; }
+      }
+
+      /* Features Deck */
+      .features__deck {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--spacing-gap);
+        align-items: stretch;
+      }
+
+      .feature-card {
+        gap: 1rem;
+      }
+
+      .feature-card__icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 3rem;
+        height: 3rem;
+        border-radius: var(--radius-md);
+        background-color: var(--bg-chip-tint);
+        color: var(--primary);
+        border: 1px solid var(--border-default);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .feature-card__link {
+        margin-top: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        min-height: 44px;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--primary);
+        width: fit-content;
+      }
+
+      @media (min-width: 768px) {
+        .features__deck {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 0;
+          padding-bottom: 2rem;
+        }
+        .feature-card { padding: 1.75rem; }
+        .feature-card--1 { transform: translateY(0); }
+        .feature-card--2 { margin-left: -1rem; transform: translateY(1.25rem); }
+        .feature-card--3 { margin-left: -1rem; transform: translateY(2.5rem); }
+        @media (hover: hover) and (pointer: fine) {
+          .feature-card--1:hover { transform: translateY(-4px); }
+          .feature-card--2:hover { transform: translateY(calc(1.25rem - 4px)); }
+          .feature-card--3:hover { transform: translateY(calc(2.5rem - 4px)); }
+        }
+      }
+
+      /* How It Works */
+      .steps__wrap {
+        position: relative;
+      }
+
+      .steps__connector {
+        display: none;
+      }
+
+      .steps__grid {
+        position: relative;
+        z-index: var(--z-layer-2);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+      }
+
+      .step-card {
+        padding-top: 2.25rem;
+        gap: 0.75rem;
+      }
+
+      .step-card__badge {
+        position: absolute;
+        top: -1rem;
+        left: 1.5rem;
+        z-index: var(--z-layer-4);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 2.5rem;
+        height: 2.25rem;
+        padding-inline: 0.75rem;
+        border-radius: var(--radius-sm);
+        background-color: var(--primary);
+        color: var(--primary-contrast);
+        font-family: var(--font-display);
+        font-size: 0.875rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        box-shadow: var(--shadow-md);
+      }
+
+      @media (min-width: 768px) {
+        .steps__grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 1.75rem;
+        }
+        .steps__connector {
+          display: block;
+          position: absolute;
+          top: 50%;
+          left: 10%;
+          right: 10%;
+          height: 2px;
+          background-color: var(--border-default);
+          z-index: var(--z-layer-1);
+        }
+      }
+
+      /* Testimonials */
+      .testimonials__grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2.5rem;
+        padding-top: 1.5rem;
+      }
+
+      .quote-card {
+        padding-top: 2.5rem;
+        gap: 1rem;
+      }
+
+      .quote-card__avatar {
+        position: absolute;
+        top: -1.375rem;
+        left: 1.5rem;
+        z-index: var(--z-layer-4);
+        width: 2.75rem;
+        height: 2.75rem;
+        border-radius: var(--radius-md);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 0.875rem;
+        color: var(--primary-contrast);
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        box-shadow: var(--shadow-md);
+        border: 2px solid var(--bg-primary);
+      }
+
+      .quote-card__icon {
+        color: var(--primary);
+      }
+
+      .quote-card__text {
+        color: var(--text-primary);
+        font-size: 1rem;
+        line-height: 1.55;
+      }
+
+      .quote-card__meta {
+        margin-top: auto;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--border-default);
+        font-size: 0.875rem;
+      }
+
+      .quote-card__author {
+        display: block;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .quote-card__role {
+        display: block;
+        color: var(--text-secondary);
+      }
+
+      @media (min-width: 768px) {
+        .testimonials__grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 1.5rem;
+          align-items: start;
+        }
+        .quote-card--offset { transform: translateY(1.25rem); }
+        @media (hover: hover) and (pointer: fine) {
+          .quote-card--offset:hover { transform: translateY(calc(1.25rem - 2px)); }
+        }
+      }
+
+      /* Pricing */
+      .pricing__grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--spacing-gap);
+        align-items: center;
+      }
+
+      .tier-card {
+        gap: 1.25rem;
+        padding: 1.75rem;
+      }
+
+      .tier-card--featured {
+        border-color: var(--primary);
+      }
+
+      .tier-card__badge {
+        position: absolute;
+        top: -0.875rem;
+        right: 1.5rem;
+        z-index: var(--z-layer-4);
+        padding: 0.25rem 0.75rem;
+        border-radius: var(--radius-pill);
+        background-color: var(--primary);
+        color: var(--primary-contrast);
+        font-size: 0.75rem;
+        font-weight: 600;
+        box-shadow: var(--shadow-md);
+      }
+
+      .tier-card__price {
+        display: flex;
+        align-items: baseline;
+        gap: 0.375rem;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .tier-card__amount {
+        font-family: var(--font-display);
+        font-size: 2.5rem;
+        font-weight: 700;
+        line-height: 1;
+        color: var(--text-primary);
+      }
+
+      .tier-card__period {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      .tier-card__features {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        padding-block: 1rem;
+        border-top: 1px solid var(--border-default);
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .tier-card__item {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        font-size: 0.9375rem;
+        color: var(--text-primary);
+      }
+
+      .tier-card__item--excluded {
+        color: var(--text-secondary);
+      }
+
+      .tier-card__item--included .material-symbols-rounded {
+        color: var(--text-success);
+      }
+
+      .tier-card__item--excluded .material-symbols-rounded {
+        color: var(--text-secondary);
+      }
+
+      @media (min-width: 768px) {
+        .pricing__grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 0;
+        }
+        .tier-card--featured {
+          margin-inline: -0.5rem;
+          padding-block: 2.25rem;
+        }
+      }
+
+      /* FAQ */
+      .faq__list {
+        max-width: 48rem;
+        margin-inline: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+      }
+
+      .faq__item {
+        padding: 0;
+        overflow: hidden;
+      }
+
+      .faq__trigger {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        width: 100%;
+        min-height: 56px;
+        padding: 1.125rem 1.5rem;
+        cursor: pointer;
+        list-style: none;
+      }
+
+      .faq__trigger::-webkit-details-marker { display: none; }
+
+      .faq__question {
+        font-family: var(--font-display);
+        font-size: 1.0625rem;
+        font-weight: 600;
+        line-height: 1.35;
+        color: var(--text-primary);
+      }
+
+      .faq__icon {
+        color: var(--text-secondary);
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .faq__item[open] .faq__icon {
+        transform: rotate(180deg);
+        color: var(--primary);
+      }
+
+      .faq__panel {
+        padding: 0 1.5rem 1.25rem;
+        border-top: 1px solid var(--border-default);
+        padding-top: 1rem;
+        color: var(--text-secondary);
+        font-size: 0.9375rem;
+      }
+
+      /* Final CTA Band */
+      .cta-section {
+        position: relative;
+        padding-block: clamp(3.5rem, 7vw, 5.5rem);
+      }
+
+      .cta-section__backdrop {
+        position: absolute;
+        inset: 1.5rem 5% 0;
+        z-index: var(--z-layer-1);
+        border-radius: var(--radius-lg);
+        background-color: var(--plane-tint);
+        border: 1px solid var(--border-subtle);
+        pointer-events: none;
+      }
+
+      .cta-panel {
+        position: relative;
+        z-index: var(--z-layer-3);
+        padding: clamp(1.75rem, 4vw, 3rem);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+        align-items: center;
+      }
+
+      .cta-form {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        min-width: 0;
+      }
+
+      .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        min-width: 0;
+      }
+
+      .input-group__label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .input-group__row {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        align-items: stretch;
+      }
+
+      .input-group__field {
+        flex: 1;
+        min-width: 0;
+        min-height: 44px;
+        padding: 0.625rem 0.875rem;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-default);
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+        font-size: 1rem;
+      }
+
+      .input-group__field::placeholder {
+        color: var(--text-secondary);
+      }
+
+      .input-group__field.is-valid {
+        border-color: var(--border-success);
+      }
+
+      .input-group__field.is-invalid {
+        border-color: var(--border-error);
+      }
+
+      .input-group__error {
+        min-height: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      .input-group__error.is-invalid {
+        color: var(--text-error);
+      }
+
+      .input-group__error.is-valid {
+        color: var(--text-success);
+      }
+
+      .cta-form__privacy {
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+      }
+
+      @media (min-width: 768px) {
+        .cta-panel {
+          grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+          margin-bottom: -2rem;
+        }
+        .input-group__row {
+          flex-direction: row;
+          align-items: flex-start;
+        }
+      }
+
+      @media (max-width: 767px) {
+        .cta-section__backdrop { display: none; }
+      }
+
+      /* Footer */
+      .footer {
+        position: relative;
+        z-index: var(--z-layer-1);
+        background-color: var(--bg-secondary);
+        border-top: 1px solid var(--border-default);
+        padding-top: clamp(3rem, 6vw, 4.5rem);
+        padding-bottom: 2.5rem;
+      }
+
+      .footer__grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2.5rem;
+        padding-bottom: 2.5rem;
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .footer__brand {
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+        min-width: 0;
+      }
+
+      .footer__nav-groups {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2rem;
+        min-width: 0;
+      }
+
+      .footer__heading {
+        font-family: var(--font-display);
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.875rem;
+      }
+
+      .footer__links {
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+      }
+
+      .footer__link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .footer__link:hover { color: var(--text-primary); }
+      }
+
+      .footer__bottom {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        padding-top: 1.5rem;
+        align-items: flex-start;
+        justify-content: space-between;
+      }
+
+      .footer__copy {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      .footer__social {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      @media (min-width: 768px) {
+        .footer {
+          padding-top: 5.5rem;
+        }
+        .footer__grid {
+          grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.8fr);
+        }
+        .footer__nav-groups {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .footer__bottom {
+          flex-direction: row;
+          align-items: center;
+        }
+      }
+    }
+
+    @layer utilities {
+      [hidden] { display: none !important; }
+
+      .has-js [data-reveal] {
+        opacity: 0;
+        transform: translate3d(0, 16px, 0);
+        transition: transform var(--transition-normal) var(--ease-out), opacity var(--transition-normal) var(--ease-out);
+        transition-delay: var(--reveal-delay, 0ms);
+      }
+
+      .has-js [data-reveal].is-visible {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .has-js [data-reveal] {
+          transform: none;
+          transition: opacity var(--transition-fast) var(--ease-out);
+          transition-delay: 0ms;
+        }
+        .hero__layer,
+        .card,
+        .btn,
+        .icon-btn,
+        .faq__icon {
+          transition: opacity var(--transition-fast) var(--ease-out);
+          transform: none !important;
+        }
+        .btn__spinner,
+        .card--skeleton {
+          animation: none;
+        }
+      }
+
+      @media (prefers-reduced-transparency: reduce) {
+        .header,
+        .nav-panel,
+        .card--glass {
+          background-color: var(--bg-elevated);
+          backdrop-filter: none;
+          -webkit-backdrop-filter: none;
+        }
+      }
+    }
+  </style>
+<style id="pd-icon-fix">.material-symbols-rounded{font-family:'Material Symbols Rounded'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-<header class="header" id="header">
-<nav class="nav" aria-label="Primary">
-<a class="nav__logo" href="#top"><span class="material-symbols-rounded" aria-hidden="true">layers</span>Nimbus</a>
-<button class="nav__toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu"><span class="material-symbols-rounded" aria-hidden="true">menu</span></button>
-<ul class="nav__links" id="nav-links">
-<li><a href="#features">Features</a></li>
-<li><a href="#how">How It Works</a></li>
-<li><a href="#pricing">Pricing</a></li>
-<li><a href="#faq">FAQ</a></li>
-</ul>
-<div class="nav__actions">
-<button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
-<span class="material-symbols-rounded icon-sun" aria-hidden="true">light_mode</span>
-<span class="material-symbols-rounded icon-moon" aria-hidden="true">dark_mode</span>
-</button>
-<a class="btn btn--primary nav__cta" href="#pricing"><span class="btn__label">Start free</span></a>
-</div>
-</nav>
-</header>
+  <header class="header" id="site-header">
+    <div class="container header__inner">
+      <a class="brand" href="#top" aria-label="Nimbus home">
+        <span class="brand__mark" aria-hidden="true">
+          <span class="material-symbols-rounded">layers</span>
+        </span>
+        <span>Nimbus</span>
+      </a>
 
-<main id="main">
-<section class="hero" id="top" aria-labelledby="hero-title">
-<div class="container hero__stage" id="hero-stage">
-<div class="hero__content">
-<h1 id="hero-title">Presentations with real depth</h1>
-<p>Nimbus turns flat slides into layered spatial stories your audience can explore, not just watch.</p>
-<div class="hero__ctas">
-<a class="btn btn--primary" href="#pricing"><span class="btn__label">Start free</span></a>
-<a class="btn btn--outline" href="#how"><span class="btn__label">See how it works</span></a>
-</div>
-</div>
-<div class="hero__visual">
-<div class="hero__layer hero__layer--grid" aria-hidden="true" data-parallax data-speed="0.15"></div>
-<div class="hero__layer hero__layer--orb1" aria-hidden="true" data-parallax data-speed="0.3"></div>
-<div class="hero__layer hero__layer--orb2" aria-hidden="true" data-parallax data-speed="0.45"></div>
-<article class="hero__card elev-4">
-<div class="hero__card-head">
-<span class="hero__card-icon"><span class="material-symbols-rounded" aria-hidden="true">view_in_ar</span></span>
-<div>
-<div class="hero__card-title">Q3 Product Story</div>
-<div class="hero__card-sub">4 depth layers, live data</div>
-</div>
-</div>
-<div class="hero__frame"><img src="https://picsum.photos/seed/nimbus-spatial-deck/800/450" alt="A layered Nimbus presentation canvas with floating content planes" width="800" height="450"></div>
-<div class="hero__chips">
-<span class="chip"><span class="material-symbols-rounded" aria-hidden="true">stack</span>Layered scenes</span>
-<span class="chip"><span class="material-symbols-rounded" aria-hidden="true">bolt</span>Live charts</span>
-</div>
-<span class="hero__stat hero__stat--a"><span class="material-symbols-rounded" aria-hidden="true">timer</span>Built in 12 min</span>
-<span class="hero__stat hero__stat--b"><span class="material-symbols-rounded" aria-hidden="true">groups</span>3 presenters live</span>
-</article>
-</div>
-</div>
-</section>
+      <nav class="nav" aria-label="Primary">
+        <ul class="nav__list">
+          <li><a class="nav__link" href="#features">Features</a></li>
+          <li><a class="nav__link" href="#how-it-works">How It Works</a></li>
+          <li><a class="nav__link" href="#pricing">Pricing</a></li>
+          <li><a class="nav__link" href="#faq">FAQ</a></li>
+        </ul>
 
-<section id="features" aria-labelledby="features-title">
-<div class="container">
-<div class="section-head">
-<h2 id="features-title">Depth that works for you</h2>
-<p>Everything in Nimbus exists to make complex ideas feel physical and easy to follow.</p>
-</div>
-<div class="features__deck">
-<article class="card feature elev-2 reveal">
-<span class="feature__icon"><span class="material-symbols-rounded" aria-hidden="true">stacks</span></span>
-<h3>Spatial scenes</h3>
-<p>Arrange content on stacked planes instead of a slide rail. Zoom between layers to reveal detail only when it matters.</p>
-<a class="feature__link" href="#how">Learn more<span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
-</article>
-<article class="card feature elev-3 reveal">
-<span class="feature__icon"><span class="material-symbols-rounded" aria-hidden="true">monitoring</span></span>
-<h3>Live data planes</h3>
-<p>Pin charts and metrics to any layer. They stay connected to your sources and update while you present.</p>
-<a class="feature__link" href="#how">Learn more<span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
-</article>
-<article class="card feature elev-4 reveal">
-<span class="feature__icon"><span class="material-symbols-rounded" aria-hidden="true">co_present</span></span>
-<h3>Guided presenting</h3>
-<p>Lead viewers through your space with a scripted camera path, or hand over control and let them explore freely.</p>
-<a class="feature__link" href="#how">Learn more<span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
-</article>
-</div>
-</div>
-</section>
+        <div class="header__actions">
+          <button
+            class="icon-btn"
+            id="theme-toggle"
+            type="button"
+            aria-pressed="false"
+            aria-label="Switch to dark mode"
+          >
+            <span class="material-symbols-rounded" id="theme-icon" aria-hidden="true">dark_mode</span>
+          </button>
 
-<section id="how" aria-labelledby="how-title">
-<div class="container">
-<div class="section-head">
-<h2 id="how-title">From outline to orbit in three steps</h2>
-<p>No design degree required. If you can write an agenda, you can build a spatial story.</p>
-</div>
-<div class="steps">
-<article class="card step elev-1 reveal">
-<span class="step__badge" aria-hidden="true">1</span>
-<h3>Import your story</h3>
-<p>Drop in an outline, a doc, or old slides. Nimbus maps each section onto its own depth layer automatically.</p>
-</article>
-<article class="card step elev-2 reveal">
-<span class="step__badge" aria-hidden="true">2</span>
-<h3>Shape the space</h3>
-<p>Drag planes closer or further apart, attach live data, and set the camera path your audience will follow.</p>
-</article>
-<article class="card step elev-3 reveal">
-<span class="step__badge" aria-hidden="true">3</span>
-<h3>Present anywhere</h3>
-<p>Share a link and present live, or record a flythrough. Viewers on any device get the full dimensional experience.</p>
-</article>
-</div>
-</div>
-</section>
+          <a class="btn btn--primary header__cta" href="#pricing">Start free</a>
 
-<section id="testimonials" aria-labelledby="testimonials-title">
-<div class="container">
-<div class="section-head">
-<h2 id="testimonials-title">Teams present differently now</h2>
-<p>From boardrooms to classrooms, spatial stories hold attention longer than slides ever did.</p>
-</div>
-<div class="quotes">
-<article class="card quote elev-2 reveal">
-<span class="quote__avatar" aria-hidden="true">MR</span>
-<span class="material-symbols-rounded quote__icon" aria-hidden="true">format_quote</span>
-<p class="quote__text">"Our quarterly review used to be forty slides. Now it is one space the leadership team walks through together, and questions come faster."</p>
-<p class="quote__who"><strong>Marta Reyes</strong>, VP of Product at Fieldstone Analytics</p>
-</article>
-<article class="card quote quote--glass elev-3 reveal">
-<span class="quote__avatar" aria-hidden="true">DK</span>
-<span class="material-symbols-rounded quote__icon" aria-hidden="true">format_quote</span>
-<p class="quote__text">"Clients stop us mid-pitch to ask how the presentation itself works. The depth metaphor makes our architecture story click in minutes."</p>
-<p class="quote__who"><strong>Dev Kapoor</strong>, Solutions Lead at Northwind Systems</p>
-</article>
-<article class="card quote elev-2 reveal">
-<span class="quote__avatar" aria-hidden="true">AS</span>
-<span class="material-symbols-rounded quote__icon" aria-hidden="true">format_quote</span>
-<p class="quote__text">"I record flythroughs for my lectures and students rewatch them at twice the rate of my old slide decks. Retention scores are up across the board."</p>
-<p class="quote__who"><strong>Dr. Amara Sy</strong>, Lecturer at Kestrel University</p>
-</article>
-</div>
-</div>
-</section>
+          <button
+            class="icon-btn menu-toggle"
+            id="menu-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="nav-panel"
+            aria-label="Open navigation menu"
+          >
+            <span class="material-symbols-rounded" id="menu-icon" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
 
-<section id="pricing" aria-labelledby="pricing-title">
-<div class="container">
-<div class="section-head">
-<h2 id="pricing-title">Pick your altitude</h2>
-<p>Start free, upgrade when your stories need more room. Every plan includes unlimited viewers.</p>
-</div>
-<div class="pricing__tiers">
-<article class="card tier elev-1 reveal">
-<h3>Solo</h3>
-<p class="tier__price">$0<span> /month</span></p>
-<ul class="tier__list">
-<li><span class="material-symbols-rounded" aria-hidden="true">check</span>3 active spaces</li>
-<li><span class="material-symbols-rounded" aria-hidden="true">check</span>Core depth layers</li>
-<li><span class="material-symbols-rounded" aria-hidden="true">check</span>Recorded flythroughs</li>
-<li class="is-excluded"><span class="material-symbols-rounded" aria-hidden="true">close</span>Live data planes (not included)</li>
-</ul>
-<button class="btn btn--outline" type="button"><span class="btn__label">Start free</span></button>
-</article>
-<article class="card tier tier--featured elev-4 reveal">
-<span class="tier__badge">Most popular</span>
-<h3>Studio</h3>
-<p class="tier__price">$24<span> /month</span></p>
-<ul class="tier__list">
-<li><span class="material-symbols-rounded" aria-hidden="true">check</span>Unlimited spaces</li>
-<li><span class="material-symbols-rounded" aria-hidden="true">check</span>Live data planes</li>
-<li><span class="material-symbols-rounded" aria-hidden="true">check</span>Guided camera paths</li>
-<li><span class="material-symbols-rounded" aria-hidden="true">check</span>Custom branding</li>
-</ul>
-<button class="btn btn--primary" type="button"><span class="btn__label">Start free</span></button>
-</article>
-<article class="card tier elev-1 reveal">
-<h3>Team</h3>
-<p class="tier__price">$59<span> /month</span></p>
-<ul class="tier__list">
-<li><span class="material-symbols-rounded" aria-hidden="true">check</span>Everything in Studio</li>
-<li><span class="material-symbols-rounded" aria-hidden="true">check</span>10 presenter seats</li>
-<li><span class="material-symbols-rounded" aria-hidden="true">check</span>Shared scene library</li>
-<li><span class="material-symbols-rounded" aria-hidden="true">check</span>Priority support</li>
-</ul>
-<button class="btn btn--outline" type="button"><span class="btn__label">Start free</span></button>
-</article>
-</div>
-</div>
-</section>
+  <div class="nav-panel" id="nav-panel" hidden>
+    <ul class="nav-panel__list">
+      <li><a class="nav-panel__link" href="#features">Features</a></li>
+      <li><a class="nav-panel__link" href="#how-it-works">How It Works</a></li>
+      <li><a class="nav-panel__link" href="#pricing">Pricing</a></li>
+      <li><a class="nav-panel__link" href="#faq">FAQ</a></li>
+    </ul>
+    <a class="btn btn--primary btn--full" href="#pricing">Start free</a>
+  </div>
 
-<section id="faq" aria-labelledby="faq-title">
-<div class="container">
-<div class="section-head">
-<h2 id="faq-title">Common questions</h2>
-<p>Everything else you might want to know before your first flight.</p>
-</div>
-<div class="faq">
-<details class="card faq__item elev-1">
-<summary>Do viewers need to install anything?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-<div class="faq__body"><p>No. Nimbus spaces run in any modern browser. Share a link and your audience joins instantly, on desktop or mobile, with the full layered experience intact.</p></div>
-</details>
-<details class="card faq__item elev-1">
-<summary>Can I import my existing slide decks?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-<div class="faq__body"><p>Yes. Nimbus reads PowerPoint, Keynote, and PDF files, then distributes each section across depth layers. You keep your content and gain the spatial structure on top of it.</p></div>
-</details>
-<details class="card faq__item elev-1">
-<summary>What happens when my free trial ends?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-<div class="faq__body"><p>Your spaces stay viewable forever. You keep editing on the Solo plan limits, and nothing is deleted. Upgrade any time and pick up exactly where you left off.</p></div>
-</details>
-</div>
-</div>
-</section>
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-heading">
+      <div class="hero__stage">
+        <div class="hero__layers" aria-hidden="true">
+          <div class="hero__layer hero__layer--grid" data-parallax data-speed="0.08"></div>
+          <div class="hero__layer hero__layer--plane" data-parallax data-speed="0.16"></div>
+          <div class="hero__layer hero__layer--orb-a" data-parallax data-speed="0.22"></div>
+          <div class="hero__layer hero__layer--orb-b" data-parallax data-speed="0.14"></div>
+        </div>
 
-<section class="cta" aria-labelledby="cta-title">
-<div class="container">
-<div class="cta__shape" aria-hidden="true"></div>
-<div class="cta__panel">
-<h2 id="cta-title">Give your next story some depth</h2>
-<p>Join the early access list and get your first spatial presentation template free.</p>
-<form class="cta__form" id="cta-form" novalidate>
-<div class="input-group">
-<label class="input-group__label" for="cta-email">Work email</label>
-<div class="input-group__row">
-<input type="email" id="cta-email" name="email" autocomplete="email" required aria-describedby="cta-error">
-<button class="btn btn--primary" type="submit" id="cta-submit"><span class="btn__label">Get access</span></button>
-</div>
-<p class="input-group__error" id="cta-error" aria-live="polite"></p>
-</div>
-<p class="cta__success" id="cta-success" aria-live="polite" hidden><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>You're on the list. Check your inbox.</p>
-</form>
-<p class="cta__privacy">We send one welcome email and occasional product news. Unsubscribe any time.</p>
-</div>
-</div>
-</section>
-</main>
+        <div class="container hero__grid">
+          <div class="card elev-4 hero__card">
+            <h1 id="hero-heading">Present ideas across real spatial depth</h1>
+            <p class="hero__sub">
+              Arrange slides, interactive components, and speaker notes on true z-layers that move together cleanly.
+            </p>
+            <div class="hero__actions">
+              <a class="btn btn--primary" href="#pricing">Start free</a>
+              <a class="btn btn--outline" href="#how-it-works">See how it works</a>
+            </div>
+          </div>
 
-<footer class="footer">
-<div class="container">
-<div class="footer__grid">
-<div class="footer__brand">
-<a class="nav__logo" href="#top"><span class="material-symbols-rounded" aria-hidden="true">layers</span>Nimbus</a>
-<p>Spatial presentations that turn flat ideas into stories your audience can move through.</p>
-<div class="footer__social">
-<a href="#" aria-label="Nimbus on X"><span class="material-symbols-rounded" aria-hidden="true">public</span></a>
-<a href="#" aria-label="Nimbus on LinkedIn"><span class="material-symbols-rounded" aria-hidden="true">work</span></a>
-<a href="#" aria-label="Nimbus on YouTube"><span class="material-symbols-rounded" aria-hidden="true">play_circle</span></a>
-</div>
-</div>
-<div class="footer__col">
-<h4>Product</h4>
-<a href="#features">Features</a>
-<a href="#how">How It Works</a>
-<a href="#pricing">Pricing</a>
-</div>
-<div class="footer__col">
-<h4>Company</h4>
-<a href="#">About</a>
-<a href="#">Careers</a>
-<a href="#">Press kit</a>
-</div>
-<div class="footer__col">
-<h4>Support</h4>
-<a href="#faq">FAQ</a>
-<a href="#">Help center</a>
-<a href="#">Privacy</a>
-</div>
-</div>
-<div class="footer__bottom">
-<span>© 2026 Nimbus Labs, Inc. All rights reserved.</span>
-<span>Made with depth in Portland, Oregon.</span>
-</div>
-</div>
-</footer>
+          <div class="hero__visual" aria-label="Layered spatial presentation canvas preview">
+            <div class="scene">
+              <div class="scene__plane scene__plane--back" aria-hidden="true"></div>
+              <div class="scene__plane scene__plane--mid" aria-hidden="true"></div>
+              <div class="scene__plane scene__plane--front">
+                <div class="scene__bar">
+                  <span class="scene__label">Q4 Launch Narrative</span>
+                  <span class="scene__badge">4 Layers</span>
+                </div>
+                <div class="scene__canvas">
+                  <div class="scene__block">
+                    <span class="scene__caption">Z-Plane 01</span>
+                    <span class="scene__metric">120 fps</span>
+                  </div>
+                  <div class="scene__block scene__block--accent">
+                    <span class="scene__caption">Z-Plane 02</span>
+                    <span class="scene__metric">48 ms</span>
+                  </div>
+                  <div class="scene__block">
+                    <span class="scene__caption">Z-Plane 03</span>
+                    <span class="scene__metric">18 slides</span>
+                  </div>
+                </div>
+                <div class="scene__timeline">
+                  <span>Scene 03</span>
+                  <div class="scene__track" aria-hidden="true">
+                    <div class="scene__fill"></div>
+                  </div>
+                  <span>01:24</span>
+                </div>
+              </div>
+            </div>
 
-<script>
-(function(){
-const root=document.documentElement;
-const toggle=document.getElementById("theme-toggle");
-function syncToggle(){const dark=root.dataset.theme==="dark";toggle.setAttribute("aria-pressed",String(dark));toggle.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode");}
-syncToggle();
-toggle.addEventListener("click",function(){const next=root.dataset.theme==="dark"?"light":"dark";root.dataset.theme=next;localStorage.setItem("theme",next);syncToggle();});
+            <div class="hero__chip hero__chip--top" aria-hidden="true">
+              <span class="material-symbols-rounded">view_in_ar</span>
+              <span>Depth +24px</span>
+            </div>
+            <div class="hero__chip hero__chip--bottom" aria-hidden="true">
+              <span class="material-symbols-rounded">animation</span>
+              <span>Live sync</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-const header=document.getElementById("header");
-let ticking=false;
-window.addEventListener("scroll",function(){if(!ticking){requestAnimationFrame(function(){header.classList.toggle("header--scrolled",window.scrollY>8);ticking=false;});ticking=true;}},{passive:true});
+    <section class="section" id="features" aria-labelledby="features-heading">
+      <div class="container">
+        <div class="section__header">
+          <span class="section__eyebrow">Spatial Engine</span>
+          <h2 id="features-heading">Built for stacked visual storytelling</h2>
+          <p class="section__sub">
+            Organize complex product narratives into distinct planes so viewers stay oriented at every transition.
+          </p>
+        </div>
 
-const navToggle=document.getElementById("nav-toggle");
-const navLinks=document.getElementById("nav-links");
-navToggle.addEventListener("click",function(){const open=navLinks.classList.toggle("is-open");navToggle.setAttribute("aria-expanded",String(open));navToggle.setAttribute("aria-label",open?"Close menu":"Open menu");});
-navLinks.addEventListener("click",function(e){if(e.target.closest("a")){navLinks.classList.remove("is-open");navToggle.setAttribute("aria-expanded","false");}});
-document.addEventListener("keydown",function(e){if(e.key==="Escape"&&navLinks.classList.contains("is-open")){navLinks.classList.remove("is-open");navToggle.setAttribute("aria-expanded","false");navToggle.focus();}});
+        <div class="features__deck">
+          <article class="card elev-2 card--interactive feature-card feature-card--1" data-reveal style="--reveal-delay: 0ms;">
+            <span class="feature-card__icon" aria-hidden="true">
+              <span class="material-symbols-rounded">layers</span>
+            </span>
+            <h3 class="card__title">Four-Plane Z-Stacking</h3>
+            <p>
+              Pin backdrop geometry, interactive embeds, and callout cards to dedicated depth layers without manual keyframe math.
+            </p>
+            <a class="feature-card__link" href="#how-it-works">
+              <span>Learn more</span>
+              <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+            </a>
+          </article>
 
-const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-if(!reduced){
-const layers=document.querySelectorAll("[data-parallax]");
-let raf=false;
-window.addEventListener("scroll",function(){if(!raf){requestAnimationFrame(function(){const y=window.scrollY;layers.forEach(function(l){const s=parseFloat(l.dataset.speed)||0.2;l.style.transform="translate3d(0,"+(y*s)+"px,0)";});raf=false;});raf=true;}},{passive:true});
-}
+          <article class="card elev-3 card--interactive feature-card feature-card--2" data-reveal style="--reveal-delay: 60ms;">
+            <span class="feature-card__icon" aria-hidden="true">
+              <span class="material-symbols-rounded">animation</span>
+            </span>
+            <h3 class="card__title">GPU Depth Transitions</h3>
+            <p>
+              Move cameras across frames using hardware-composited transforms that stay responsive on desktop and tablet screens.
+            </p>
+            <a class="feature-card__link" href="#how-it-works">
+              <span>Learn more</span>
+              <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+            </a>
+          </article>
 
-const observer=new IntersectionObserver(function(entries){entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add("is-visible");observer.unobserve(en.target);}});},{threshold:0.15});
-document.querySelectorAll(".reveal").forEach(function(el,i){el.style.transitionDelay=(i%3)*60+"ms";observer.observe(el);});
+          <article class="card elev-4 card--interactive feature-card feature-card--3" data-reveal style="--reveal-delay: 120ms;">
+            <span class="feature-card__icon" aria-hidden="true">
+              <span class="material-symbols-rounded">share</span>
+            </span>
+            <h3 class="card__title">Multiplayer Deck Review</h3>
+            <p>
+              Share a single browser link where reviewers inspect layered frames, leave spatial comments, and export crisp PDFs.
+            </p>
+            <a class="feature-card__link" href="#how-it-works">
+              <span>Learn more</span>
+              <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
 
-const form=document.getElementById("cta-form");
-const email=document.getElementById("cta-email");
-const error=document.getElementById("cta-error");
-const submit=document.getElementById("cta-submit");
-const success=document.getElementById("cta-success");
-form.addEventListener("submit",function(e){
-e.preventDefault();
-error.textContent="";
-email.classList.remove("is-valid","is-invalid");
-if(!email.value||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)){
-email.classList.add("is-invalid");
-error.innerHTML='<span class="material-symbols-rounded" aria-hidden="true">error</span>Enter a valid email address.';
-email.focus();
-return;
-}
-email.classList.add("is-valid");
-submit.classList.add("is-loading");
-submit.disabled=true;
-setTimeout(function(){
-submit.classList.remove("is-loading");
-form.querySelector(".input-group").hidden=true;
-success.hidden=false;
-},800);
-});
-})();
-</script>
+    <section class="section section--tinted" id="how-it-works" aria-labelledby="how-heading">
+      <div class="container">
+        <div class="section__header section__header--centered">
+          <h2 id="how-heading">Three steps from outline to stage</h2>
+          <p class="section__sub">
+            Start with plain notes and ship an interactive layered presentation in under ten minutes.
+          </p>
+        </div>
+
+        <div class="steps__wrap">
+          <div class="steps__connector" aria-hidden="true"></div>
+          <div class="steps__grid">
+            <article class="card elev-1 card--interactive step-card" data-reveal style="--reveal-delay: 0ms;">
+              <span class="step-card__badge" aria-hidden="true">01</span>
+              <h3 class="card__title">Import your outline</h3>
+              <p>
+                Paste markdown notes or import existing slide decks to generate balanced spatial frames automatically.
+              </p>
+            </article>
+
+            <article class="card elev-2 card--interactive step-card" data-reveal style="--reveal-delay: 60ms;">
+              <span class="step-card__badge" aria-hidden="true">02</span>
+              <h3 class="card__title">Assign depth planes</h3>
+              <p>
+                Place charts, live prototypes, and speaker cues on foreground or background layers with one click.
+              </p>
+            </article>
+
+            <article class="card elev-3 card--interactive step-card" data-reveal style="--reveal-delay: 120ms;">
+              <span class="step-card__badge" aria-hidden="true">03</span>
+              <h3 class="card__title">Present anywhere</h3>
+              <p>
+                Run full-screen sessions from any browser with synchronized speaker notes and instant mobile fallback layouts.
+              </p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="testimonials" aria-labelledby="testimonials-heading">
+      <div class="container">
+        <div class="section__header">
+          <h2 id="testimonials-heading">Trusted by product and design teams</h2>
+          <p class="section__sub">
+            Teams replace flat slide decks with layered stories that make technical roadmaps clear.
+          </p>
+        </div>
+
+        <div class="testimonials__grid">
+          <article class="card elev-2 card--interactive quote-card" data-reveal style="--reveal-delay: 0ms;">
+            <span class="quote-card__avatar" aria-hidden="true">MK</span>
+            <span class="material-symbols-rounded quote-card__icon" aria-hidden="true">format_quote</span>
+            <blockquote class="quote-card__text">
+              &ldquo;Our quarterly roadmap reviews cut meeting time in half because every architecture layer sits in context.&rdquo;
+            </blockquote>
+            <div class="quote-card__meta">
+              <span class="quote-card__author">Maya Krishnan</span>
+              <span class="quote-card__role">Head of Product, Relay Systems</span>
+            </div>
+          </article>
+
+          <article class="card elev-4 card--glass card--interactive quote-card quote-card--offset" data-reveal style="--reveal-delay: 60ms;">
+            <span class="quote-card__avatar" aria-hidden="true">SR</span>
+            <span class="material-symbols-rounded quote-card__icon" aria-hidden="true">format_quote</span>
+            <blockquote class="quote-card__text">
+              &ldquo;Clients grasp our system diagrams immediately when the foreground spec stays visible above the flow.&rdquo;
+            </blockquote>
+            <div class="quote-card__meta">
+              <span class="quote-card__author">Samuel Rivera</span>
+              <span class="quote-card__role">Design Director, Northwind Studio</span>
+            </div>
+          </article>
+
+          <article class="card elev-2 card--interactive quote-card" data-reveal style="--reveal-delay: 120ms;">
+            <span class="quote-card__avatar" aria-hidden="true">EN</span>
+            <span class="material-symbols-rounded quote-card__icon" aria-hidden="true">format_quote</span>
+            <blockquote class="quote-card__text">
+              &ldquo;Zero broken layouts when sharing decks on phones. Every z-layer collapses into clean cards automatically.&rdquo;
+            </blockquote>
+            <div class="quote-card__meta">
+              <span class="quote-card__author">Elena Novak</span>
+              <span class="quote-card__role">Principal Architect, Kestrel Cloud</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tinted" id="pricing" aria-labelledby="pricing-heading">
+      <div class="container">
+        <div class="section__header section__header--centered">
+          <span class="section__eyebrow">Simple Plans</span>
+          <h2 id="pricing-heading">Predictable pricing for every team</h2>
+          <p class="section__sub">
+            Start building layered presentations for free, then expand when your team needs shared libraries.
+          </p>
+        </div>
+
+        <div class="pricing__grid">
+          <article class="card elev-1 tier-card" data-reveal style="--reveal-delay: 0ms;">
+            <div>
+              <h3 class="card__title">Starter</h3>
+              <p>For solo creators and prototypes</p>
+            </div>
+            <div class="tier-card__price">
+              <span class="tier-card__amount">$0</span>
+              <span class="tier-card__period">per month</span>
+            </div>
+            <ul class="tier-card__features">
+              <li class="tier-card__item tier-card__item--included">
+                <span class="material-symbols-rounded" aria-hidden="true">check</span>
+                <span>Up to 5 layered decks</span>
+              </li>
+              <li class="tier-card__item tier-card__item--included">
+                <span class="material-symbols-rounded" aria-hidden="true">check</span>
+                <span>4-plane spatial canvas</span>
+              </li>
+              <li class="tier-card__item tier-card__item--excluded">
+                <span class="material-symbols-rounded" aria-hidden="true">close</span>
+                <span>Shared team templates</span>
+              </li>
+              <li class="tier-card__item tier-card__item--excluded">
+                <span class="material-symbols-rounded" aria-hidden="true">close</span>
+                <span>Custom domain links</span>
+              </li>
+            </ul>
+            <button class="btn btn--outline btn--full" type="button" data-plan-cta="Starter">
+              <span class="btn__spinner" aria-hidden="true"></span>
+              <span class="btn__label">Choose Starter</span>
+            </button>
+          </article>
+
+          <article class="card elev-4 tier-card tier-card--featured" data-reveal style="--reveal-delay: 60ms;">
+            <span class="tier-card__badge">Most popular</span>
+            <div>
+              <h3 class="card__title">Studio</h3>
+              <p>For product and design teams</p>
+            </div>
+            <div class="tier-card__price">
+              <span class="tier-card__amount">$29</span>
+              <span class="tier-card__period">per seat / month</span>
+            </div>
+            <ul class="tier-card__features">
+              <li class="tier-card__item tier-card__item--included">
+                <span class="material-symbols-rounded" aria-hidden="true">check</span>
+                <span>Unlimited layered decks</span>
+              </li>
+              <li class="tier-card__item tier-card__item--included">
+                <span class="material-symbols-rounded" aria-hidden="true">check</span>
+                <span>Shared team templates</span>
+              </li>
+              <li class="tier-card__item tier-card__item--included">
+                <span class="material-symbols-rounded" aria-hidden="true">check</span>
+                <span>Live multiplayer comments</span>
+              </li>
+              <li class="tier-card__item tier-card__item--excluded">
+                <span class="material-symbols-rounded" aria-hidden="true">close</span>
+                <span>SAML single sign-on</span>
+              </li>
+            </ul>
+            <button class="btn btn--primary btn--full" type="button" data-plan-cta="Studio">
+              <span class="btn__spinner" aria-hidden="true"></span>
+              <span class="btn__label">Start Studio trial</span>
+            </button>
+          </article>
+
+          <article class="card elev-1 tier-card" data-reveal style="--reveal-delay: 120ms;">
+            <div>
+              <h3 class="card__title">Enterprise</h3>
+              <p>For multi-org governance</p>
+            </div>
+            <div class="tier-card__price">
+              <span class="tier-card__amount">$89</span>
+              <span class="tier-card__period">per seat / month</span>
+            </div>
+            <ul class="tier-card__features">
+              <li class="tier-card__item tier-card__item--included">
+                <span class="material-symbols-rounded" aria-hidden="true">check</span>
+                <span>Everything in Studio</span>
+              </li>
+              <li class="tier-card__item tier-card__item--included">
+                <span class="material-symbols-rounded" aria-hidden="true">check</span>
+                <span>Custom domain links</span>
+              </li>
+              <li class="tier-card__item tier-card__item--included">
+                <span class="material-symbols-rounded" aria-hidden="true">check</span>
+                <span>SAML single sign-on</span>
+              </li>
+              <li class="tier-card__item tier-card__item--included">
+                <span class="material-symbols-rounded" aria-hidden="true">check</span>
+                <span>Audit logs and retention</span>
+              </li>
+            </ul>
+            <button class="btn btn--outline btn--full" type="button" data-plan-cta="Enterprise">
+              <span class="btn__spinner" aria-hidden="true"></span>
+              <span class="btn__label">Contact sales</span>
+            </button>
+          </article>
+        </div>
+        <p class="sr-only" id="pricing-status" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);"></p>
+      </div>
+    </section>
+
+    <section class="section" id="faq" aria-labelledby="faq-heading">
+      <div class="container">
+        <div class="section__header section__header--centered">
+          <h2 id="faq-heading">Frequently asked questions</h2>
+          <p class="section__sub">
+            Clear answers about spatial exports, offline playback, and team permissions.
+          </p>
+        </div>
+
+        <div class="faq__list">
+          <details class="card elev-1 faq__item" open>
+            <summary class="faq__trigger">
+              <h3 class="faq__question">How does Nimbus handle mobile screens and narrow viewports?</h3>
+              <span class="material-symbols-rounded faq__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq__panel">
+              Every spatial scene automatically flattens overlapping z-layers into a clean single-column sequence below 768px, preserving reading order and interactive controls.
+            </div>
+          </details>
+
+          <details class="card elev-1 faq__item">
+            <summary class="faq__trigger">
+              <h3 class="faq__question">Can I export layered presentations for offline meetings?</h3>
+              <span class="faq__panel">
+                Yes. Export any deck as a self-contained HTML bundle that runs locally in any browser, or generate a multi-page PDF with speaker notes attached.
+              </span>
+            </summary>
+          </details>
+
+          <details class="card elev-1 faq__item">
+            <summary class="faq__trigger">
+              <h3 class="faq__question">What happens if a viewer prefers reduced motion?</h3>
+              <span class="faq__panel">
+                Nimbus respects the operating system reduced-motion setting, replacing parallax depth shifts with instant opacity transitions while keeping every layer readable.
+              </span>
+            </summary>
+          </details>
+
+          <details class="card elev-1 faq__item">
+            <summary class="faq__trigger">
+              <h3 class="faq__question">Can we import slides from Figma or Markdown?</h3>
+              <span class="faq__panel">
+                Yes. Paste structured Markdown or import frames directly from Figma to preserve layer hierarchy, typography tokens, and color palettes.
+              </span>
+            </summary>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-section" id="get-started" aria-labelledby="cta-heading">
+      <div class="cta-section__backdrop" aria-hidden="true"></div>
+      <div class="container">
+        <div class="card elev-4 card--glass cta-panel">
+          <div>
+            <h2 id="cta-heading">Ship your first layered deck today</h2>
+            <p class="section__sub">
+              Join product teams presenting interactive stories with real depth and zero slide clutter.
+            </p>
+          </div>
+
+          <form class="cta-form" id="cta-form" novalidate>
+            <div class="input-group">
+              <label class="input-group__label" for="cta-email">Work email</label>
+              <div class="input-group__row">
+                <input
+                  class="input-group__field"
+                  id="cta-email"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  placeholder="maya@company.com"
+                  required
+                >
+                <button class="btn btn--primary" id="cta-submit" type="submit">
+                  <span class="btn__spinner" aria-hidden="true"></span>
+                  <span class="btn__label">Get early access</span>
+                </button>
+              </div>
+              <div class="input-group__error" id="cta-feedback" aria-live="polite">
+                <span>No credit card required. Instant workspace setup.</span>
+              </div>
+            </div>
+            <p class="cta-form__privacy">
+              We send only your workspace invite link and never share your address.
+            </p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div class="footer__brand">
+          <a class="brand" href="#top" aria-label="Nimbus home">
+            <span class="brand__mark" aria-hidden="true">
+              <span class="material-symbols-rounded">layers</span>
+            </span>
+            <span>Nimbus</span>
+          </a>
+          <p>
+            Spatial presentation software built for clear multi-layered storytelling across every screen size.
+          </p>
+        </div>
+
+        <div class="footer__nav-groups">
+          <div>
+            <h3 class="footer__heading">Product</h3>
+            <ul class="footer__links">
+              <li><a class="footer__link" href="#features">Spatial Engine</a></li>
+              <li><a class="footer__link" href="#how-it-works">Workflow</a></li>
+              <li><a class="footer__link" href="#pricing">Pricing</a></li>
+              <li><a class="footer__link" href="#faq">FAQ</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="footer__heading">Company</h3>
+            <ul class="footer__links">
+              <li><a class="footer__link" href="#testimonials">Customers</a></li>
+              <li><a class="footer__link" href="#get-started">Early Access</a></li>
+              <li><a class="footer__link" href="#top">Changelog</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="footer__heading">Support</h3>
+            <ul class="footer__links">
+              <li><a class="footer__link" href="#faq">Documentation</a></li>
+              <li><a class="footer__link" href="#get-started">Security</a></li>
+              <li><a class="footer__link" href="#get-started">Privacy Policy</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer__bottom">
+        <p class="footer__copy">&copy; 2026 Nimbus Spatial Labs Inc. All rights reserved.</p>
+        <div class="footer__social">
+          <a class="icon-btn" href="#get-started" aria-label="Nimbus on GitHub">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-1.05-.01-1.91-2.78.62-3.37-1.21-3.37-1.21-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.38-2.22-.26-4.55-1.14-4.55-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05A9.4 9.4 0 0 1 12 6.96c.85 0 1.71.12 2.51.35 1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.6.69.49A10.24 10.24 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z"/>
+            </svg>
+          </a>
+          <a class="icon-btn" href="#get-started" aria-label="Nimbus on X">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23Zm-1.16 17.52h1.83L7.08 4.13H5.11l11.97 15.64Z"/>
+            </svg>
+          </a>
+          <a class="icon-btn" href="#get-started" aria-label="Nimbus on LinkedIn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var root = document.documentElement;
+      var header = document.getElementById("site-header");
+      var themeBtn = document.getElementById("theme-toggle");
+      var themeIcon = document.getElementById("theme-icon");
+      var menuBtn = document.getElementById("menu-toggle");
+      var menuIcon = document.getElementById("menu-icon");
+      var navPanel = document.getElementById("nav-panel");
+      var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      function syncThemeUI(isDark) {
+        if (!themeBtn || !themeIcon) return;
+        themeBtn.setAttribute("aria-pressed", String(isDark));
+        themeBtn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+        themeIcon.textContent = isDark ? "light_mode" : "dark_mode";
+      }
+
+      syncThemeUI(root.dataset.theme === "dark");
+
+      if (themeBtn) {
+        themeBtn.addEventListener("click", function () {
+          var nextDark = root.dataset.theme !== "dark";
+          root.dataset.theme = nextDark ? "dark" : "light";
+          root.classList.toggle("dark", nextDark);
+          try { localStorage.setItem("theme", nextDark ? "dark" : "light"); } catch (e) {}
+          syncThemeUI(nextDark);
+        });
+      }
+
+      function setMenuOpen(open, restoreFocus) {
+        if (!menuBtn || !navPanel || !menuIcon) return;
+        menuBtn.setAttribute("aria-expanded", String(open));
+        menuBtn.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+        menuIcon.textContent = open ? "close" : "menu";
+        navPanel.hidden = !open;
+        if (!open && restoreFocus) {
+          menuBtn.focus();
+        }
+      }
+
+      if (menuBtn && navPanel) {
+        menuBtn.addEventListener("click", function () {
+          var expanded = menuBtn.getAttribute("aria-expanded") === "true";
+          setMenuOpen(!expanded, false);
+        });
+
+        navPanel.addEventListener("click", function (event) {
+          if (event.target.closest("a")) {
+            setMenuOpen(false, false);
+          }
+        });
+
+        document.addEventListener("keydown", function (event) {
+          if (event.key === "Escape" && !navPanel.hidden) {
+            setMenuOpen(false, true);
+          }
+        });
+
+        document.addEventListener("click", function (event) {
+          if (!navPanel.hidden && !navPanel.contains(event.target) && !menuBtn.contains(event.target)) {
+            setMenuOpen(false, false);
+          }
+        });
+
+        window.addEventListener("resize", function () {
+          if (window.innerWidth >= 768 && !navPanel.hidden) {
+            setMenuOpen(false, false);
+          }
+        });
+      }
+
+      /* Header elevation + rAF parallax */
+      var parallaxNodes = Array.prototype.slice.call(document.querySelectorAll("[data-parallax][data-speed]"));
+      var ticking = false;
+
+      function updateScrollEffects() {
+        ticking = false;
+        var y = window.scrollY || 0;
+        if (header) {
+          header.classList.toggle("header--scrolled", y > 8);
+        }
+        if (reducedMotion.matches || window.innerWidth < 768) {
+          for (var i = 0; i < parallaxNodes.length; i++) {
+            parallaxNodes[i].style.transform = "";
+          }
+          return;
+        }
+        for (var j = 0; j < parallaxNodes.length; j++) {
+          var el = parallaxNodes[j];
+          var speed = parseFloat(el.getAttribute("data-speed")) || 0;
+          var offset = Math.round(y * speed * 100) / 100;
+          el.style.transform = "translate3d(0, " + offset + "px, 0)";
+        }
+      }
+
+      window.addEventListener("scroll", function () {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(updateScrollEffects);
+        }
+      }, { passive: true });
+      updateScrollEffects();
+
+      /* Reveal observer */
+      var revealNodes = Array.prototype.slice.call(document.querySelectorAll("[data-reveal]"));
+      if ("IntersectionObserver" in window && !reducedMotion.matches) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.14 });
+        revealNodes.forEach(function (node) { io.observe(node); });
+      } else {
+        revealNodes.forEach(function (node) { node.classList.add("is-visible"); });
+      }
+
+      /* Pricing interactive submit state */
+      var planButtons = Array.prototype.slice.call(document.querySelectorAll("[data-plan-cta]"));
+      var pricingStatus = document.getElementById("pricing-status");
+
+      planButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          if (btn.classList.contains("is-loading")) return;
+          var plan = btn.getAttribute("data-plan-cta");
+          var label = btn.querySelector(".btn__label");
+          btn.classList.add("is-loading");
+          btn.setAttribute("aria-busy", "true");
+          if (label) label.textContent = "Preparing " + plan;
+
+          window.setTimeout(function () {
+            btn.classList.remove("is-loading");
+            btn.removeAttribute("aria-busy");
+            btn.classList.remove("btn--outline", "btn--primary");
+            btn.classList.add("btn--success");
+            btn.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">check</span><span>' + plan + " selected</span>";
+            if (pricingStatus) {
+              pricingStatus.textContent = plan + " plan selected. Continue below to create your workspace.";
+            }
+          }, 800);
+        });
+      });
+
+      /* CTA Form validation */
+      var ctaForm = document.getElementById("cta-form");
+      var ctaEmail = document.getElementById("cta-email");
+      var ctaFeedback = document.getElementById("cta-feedback");
+      var ctaSubmit = document.getElementById("cta-submit");
+
+      function setFormMessage(state, text) {
+        if (!ctaFeedback || !ctaEmail) return;
+        ctaEmail.classList.remove("is-valid", "is-invalid");
+        ctaFeedback.classList.remove("is-valid", "is-invalid");
+        if (state === "invalid") {
+          ctaEmail.classList.add("is-invalid");
+          ctaEmail.setAttribute("aria-invalid", "true");
+          ctaFeedback.classList.add("is-invalid");
+          ctaFeedback.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">error</span><span>' + text + "</span>";
+        } else if (state === "valid") {
+          ctaEmail.classList.add("is-valid");
+          ctaEmail.removeAttribute("aria-invalid");
+          ctaFeedback.classList.add("is-valid");
+          ctaFeedback.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">check_circle</span><span>' + text + "</span>";
+        } else {
+          ctaEmail.removeAttribute("aria-invalid");
+          ctaFeedback.innerHTML = "<span>" + text + "</span>";
+        }
+      }
+
+      if (ctaForm && ctaEmail && ctaSubmit) {
+        ctaEmail.addEventListener("input", function () {
+          if (ctaEmail.classList.contains("is-invalid")) {
+            setFormMessage("idle", "No credit card required. Instant workspace setup.");
+          }
+        });
+
+        ctaForm.addEventListener("submit", function (event) {
+          event.preventDefault();
+          var val = ctaEmail.value.trim();
+          var validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+
+          if (!validEmail) {
+            setFormMessage("invalid", "Enter a valid work email address.");
+            ctaEmail.focus();
+            return;
+          }
+
+          var submitLabel = ctaSubmit.querySelector(".btn__label");
+          ctaSubmit.classList.add("is-loading");
+          ctaSubmit.disabled = true;
+          if (submitLabel) submitLabel.textContent = "Sending";
+
+          window.setTimeout(function () {
+            ctaSubmit.classList.remove("is-loading");
+            ctaSubmit.disabled = false;
+            ctaSubmit.classList.remove("btn--primary");
+            ctaSubmit.classList.add("btn--success");
+            ctaSubmit.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">check</span><span>Invite sent</span>';
+            setFormMessage("valid", "Workspace invite sent to " + val + ".");
+          }, 800);
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

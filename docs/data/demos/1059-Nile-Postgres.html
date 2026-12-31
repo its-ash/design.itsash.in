@@ -1,437 +1,2124 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Aether Postgres Landing Page</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kestrel - Serverless Multi-Tenant Postgres</title>
+<script>
+(function(){
+  try {
+    var saved = localStorage.getItem("theme");
+    var t = (saved === "dark" || saved === "light")
+      ? saved
+      : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.dataset.theme = t;
+  } catch (e) {
+    document.documentElement.dataset.theme = "dark";
+  }
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0">
 <style>
-:root {
-  --primary: #6fe2ff;
-  --secondary: #ffba6a;
-  --bg-primary: #fefefe;
-  --bg-secondary: #f4f4f5;
-  --bg-tertiary: #e4e4e7;
-  --text-primary: #18181b;
-  --text-secondary: #3f3f46;
-  --text-muted: #71717a;
-  --text-success: #166534;
-  --text-error: #b91c1c;
-  --border-default: #d4d4d8;
-  --border-emphasis: #a1a1aa;
-  --border-error: #fca5a5;
-  --border-success: #86efac;
-  --tile-amber: #ffba6a;
-  --tile-lavender: #d8d3ff;
-  --tile-cyan: #6fe2ff;
-  --sunset-gradient: linear-gradient(90deg, #f4c587 9%, #d6d3e9 52%, #99d2ec 94%);
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
-  --radius-pill: 9999px;
-  --shadow-sm: none;
-  --shadow-md: none;
-  --spacing-gap: 8px;
-  --space-8: 8px;
-  --space-16: 16px;
-  --space-24: 24px;
-  --space-32: 32px;
-  --space-40: 40px;
-  --space-48: 48px;
-  --space-64: 64px;
-  --space-80: 80px;
-  --space-96: 96px;
-  --space-128: 128px;
-  --space-192: 192px;
-  --transition-fast: 150ms ease;
-  --transition-normal: 250ms ease;
-  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
-  --z-dropdown: 100;
-  --z-modal: 200;
-  --z-toast: 300;
-  --font-base: 'Inter', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
-  --text-caption: 12px;
-  --text-body-sm: 14px;
-  --text-body: 16px;
-  --text-subheading: 18px;
-  --text-heading-sm: 20px;
-  --text-heading-lg: 32px;
-  --text-heading-xl: 40px;
-  --text-heading-2xl: 48px;
-  --text-display: 64px;
-  --text-display-lg: 96px;
-}
-:root[data-theme="dark"] {
-  --bg-primary: #0e0e0e;
-  --bg-secondary: #1c1c1c;
-  --bg-tertiary: #2b2b2b;
-  --text-primary: #ffffff;
-  --text-secondary: #d3d3d3;
-  --text-muted: #a1a1aa;
-  --text-success: #b5cea8;
-  --text-error: #f48771;
-  --border-default: #2f3336;
-  --border-emphasis: #3f3f3f;
-  --border-error: #f48771;
-  --border-success: #b5cea8;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+@layer tokens, base, layout, components, utilities;
+
+@layer tokens {
+  :root {
+    color-scheme: light;
+    --bg-primary: #fefefe;
+    --bg-secondary: #f3f5f7;
+    --bg-tertiary: #e7ebef;
+    --text-primary: #111315;
+    --text-secondary: #3f454d;
+    --text-muted: #586069;
+    --border-default: #d3d9e0;
+    --border-emphasis: #9aa3ae;
+    --primary: #6fe2ff;
+    --on-primary: #0e0e0e;
+    --primary-ink: #075970;
+    --primary-border: #0e7490;
+    --primary-tint: #e3f7fd;
+    --secondary: #ffba6a;
+    --tile-amber: #ffba6a;
+    --tile-lavender: #d8d3ff;
+    --tile-cyan: #6fe2ff;
+    --on-tile: #0e0e0e;
+    --tile-border: rgba(14, 14, 14, 0.16);
+    --sunset-gradient: linear-gradient(90deg, #f4c587 9%, #d6d3e9 52%, #99d2ec 94%);
+    --on-sunset: #0e0e0e;
+    --text-success: #166534;
+    --border-success: #16a34a;
+    --text-error: #b91c1c;
+    --border-error: #dc2626;
+    --focus-ring: #0e7490;
+    --header-scrim: rgba(254, 254, 254, 0.9);
+    --code-bg: #15171b;
+    --code-surface: #1e2127;
+    --code-border: #2f3336;
+    --code-text: #e2e8f0;
+    --code-muted: #94a3b8;
+    --code-kw: #9cdcfe;
+    --code-fn: #dcdcaa;
+    --code-num: #b5cea8;
+    --code-type: #4fc1ff;
+    --shadow-sm: none;
+    --shadow-md: none;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --radius-tile: 24px;
+    --radius-pill: 9999px;
+    --space-8: 8px;
+    --space-16: 16px;
+    --space-24: 24px;
+    --space-32: 32px;
+    --space-48: 48px;
+    --space-64: 64px;
+    --space-80: 80px;
+    --space-96: 96px;
+    --spacing-gap: 8px;
+    --font-base: "Inter", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-fast: 150ms;
+    --transition-normal: 220ms;
+    --z-header: 50;
+    --z-dropdown: 100;
+    --z-modal: 200;
+    --z-toast: 300;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg-primary: #0e0e0e;
+      --bg-secondary: #1c1c1c;
+      --bg-tertiary: #2b2b2b;
+      --text-primary: #ffffff;
+      --text-secondary: #d3d3d3;
+      --text-muted: #a1a1aa;
+      --border-default: #2f3336;
+      --border-emphasis: #3f3f3f;
+      --primary: #6fe2ff;
+      --on-primary: #0e0e0e;
+      --primary-ink: #6fe2ff;
+      --primary-border: #6fe2ff;
+      --primary-tint: #132930;
+      --text-success: #b5cea8;
+      --border-success: #6a9955;
+      --text-error: #f48771;
+      --border-error: #f48771;
+      --focus-ring: #6fe2ff;
+      --header-scrim: rgba(14, 14, 14, 0.9);
+      --code-bg: #141414;
+      --code-surface: #1c1c1c;
+      --code-border: #2f3336;
+      --code-text: #d4d4d4;
+      --code-muted: #a1a1aa;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
     --bg-primary: #0e0e0e;
     --bg-secondary: #1c1c1c;
     --bg-tertiary: #2b2b2b;
     --text-primary: #ffffff;
     --text-secondary: #d3d3d3;
     --text-muted: #a1a1aa;
-    --text-success: #b5cea8;
-    --text-error: #f48771;
     --border-default: #2f3336;
     --border-emphasis: #3f3f3f;
+    --primary: #6fe2ff;
+    --on-primary: #0e0e0e;
+    --primary-ink: #6fe2ff;
+    --primary-border: #6fe2ff;
+    --primary-tint: #132930;
+    --text-success: #b5cea8;
+    --border-success: #6a9955;
+    --text-error: #f48771;
     --border-error: #f48771;
-    --border-success: #b5cea8;
+    --focus-ring: #6fe2ff;
+    --header-scrim: rgba(14, 14, 14, 0.9);
+    --code-bg: #141414;
+    --code-surface: #1c1c1c;
+    --code-border: #2f3336;
+    --code-text: #d4d4d4;
+    --code-muted: #a1a1aa;
   }
 }
-* { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; overflow-x: hidden; }
-body {
-  font-family: var(--font-base);
-  font-size: var(--text-body);
-  line-height: 1.6;
-  color: var(--text-primary);
-  background: var(--bg-primary);
-  transition: background var(--transition-normal), color var(--transition-normal);
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-base);
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--text-primary);
+    background-color: var(--bg-primary);
+    overflow-x: hidden;
+    max-width: 100%;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  img, svg, pre, code {
+    max-width: 100%;
+  }
+
+  h1, h2, h3, p, ul, ol {
+    margin: 0;
+  }
+
+  ul, ol {
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button, input {
+    font-family: inherit;
+    font-size: 1rem;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  section[id] {
+    scroll-margin-top: 80px;
+  }
 }
-.container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; width: 100%; }
-@media (max-width: 768px) { .container { padding: 0 1.25rem; } }
-.section { padding: var(--space-80) 0; }
-@media (max-width: 768px) { .section { padding: var(--space-64) 0; } }
-.navbar { position: sticky; top: 0; z-index: var(--z-dropdown); background: var(--bg-primary); border-bottom: 1px solid var(--border-default); height: 72px; display: flex; align-items: center; }
-.navbar__inner { display: flex; align-items: center; justify-content: space-between; width: 100%; }
-.navbar__brand { font-weight: 700; font-size: var(--text-heading-sm); color: var(--text-primary); text-decoration: none; }
-.navbar__links { display: flex; gap: var(--space-24); align-items: center; }
-.navbar__link { color: var(--text-secondary); text-decoration: none; font-weight: 500; }
-.navbar__link:hover { color: var(--primary); }
-.navbar__actions { display: flex; gap: var(--space-16); align-items: center; }
-.btn { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; min-width: 44px; padding: 0 1.25rem; border-radius: var(--radius-pill); border: 1px solid transparent; font-family: var(--font-base); font-weight: 600; cursor: pointer; transition: all var(--transition-fast); }
-.btn-primary { background: var(--primary); color: #0e0e0e; }
-.btn-primary:hover { filter: brightness(1.05); }
-.btn-ghost { background: transparent; color: var(--text-primary); border: 1px solid var(--border-emphasis); }
-.btn-ghost:hover { background: var(--bg-secondary); }
-.btn:active { transform: scale(0.97); }
-.btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.btn:disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; }
-.theme-toggle { background: transparent; border: 1px solid var(--border-emphasis); color: var(--text-primary); border-radius: var(--radius-pill); width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-.theme-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.hero { padding: var(--space-96) 0; }
-.hero__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-48); align-items: center; }
-@media (max-width: 768px) { .hero__grid { grid-template-columns: 1fr; } }
-.hero__eyebrow { display: inline-flex; align-items: center; gap: var(--space-8); padding: var(--space-8) var(--space-16); border-radius: var(--radius-pill); background: var(--bg-secondary); border: 1px solid var(--border-default); color: var(--text-secondary); font-size: var(--text-body-sm); }
-.hero__title { font-size: clamp(2.25rem, 5vw, 4rem); line-height: 1.05; letter-spacing: -0.02em; font-weight: 700; margin: var(--space-24) 0; }
-.hero__title .highlight { border: 2px dashed transparent; border-image: var(--sunset-gradient) 1; padding: 0 var(--space-8); }
-.hero__sub { color: var(--text-secondary); max-width: 65ch; margin-bottom: var(--space-32); }
-.hero__actions { display: flex; gap: var(--space-16); flex-wrap: wrap; }
-.product-tile { width: 200px; height: 200px; border-radius: 24px; border: 1px solid var(--border-emphasis); background: var(--bg-secondary); display: flex; align-items: center; justify-content: center; color: var(--text-primary); }
-.product-tile .material-symbols-rounded { font-size: 64px; }
-.code-card { background: var(--bg-secondary); border: 1px solid var(--border-default); border-radius: var(--radius-xl); padding: var(--space-24); font-family: var(--font-mono); font-size: 14px; overflow-x: auto; }
-.code-card .kw { color: #9cdcfe; }
-.code-card .str { color: #dcdcaa; }
-.code-card .num { color: #b5cea8; }
-.code-card .type { color: #4fc1ff; }
-.code-card .def { color: #d4d4d4; }
-.features__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-24); }
-@media (max-width: 768px) { .features__grid { grid-template-columns: 1fr; } }
-.feature-tile { padding: var(--space-24); border-radius: var(--radius-xl); color: #0e0e0e; }
-.feature-tile--amber { background: var(--tile-amber); }
-.feature-tile--lavender { background: var(--tile-lavender); }
-.feature-tile--cyan { background: var(--tile-cyan); }
-.feature-tile h3 { font-size: var(--text-subheading); font-weight: 600; margin-bottom: var(--space-8); }
-.feature-tile p { font-size: 15px; font-weight: 400; margin-bottom: var(--space-16); }
-.feature-tile a { color: #0e0e0e; font-weight: 600; text-decoration: none; }
-.steps { display: flex; gap: var(--space-24); }
-@media (max-width: 768px) { .steps { flex-direction: column; } }
-.step { flex: 1; background: var(--bg-secondary); border: 1px solid var(--border-default); border-radius: var(--radius-xl); padding: var(--space-24); }
-.step__badge { width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--primary); color: #0e0e0e; display: flex; align-items: center; justify-content: center; font-weight: 700; margin-bottom: var(--space-16); }
-.testimonials__row { display: flex; gap: var(--space-24); overflow-x: auto; padding-bottom: var(--space-16); max-width: 100%; }
-.testimonial-card { min-width: 320px; background: var(--bg-secondary); border: 1px solid var(--border-default); border-radius: var(--radius-xl); padding: var(--space-20); }
-.testimonial-card__header { display: flex; gap: var(--space-16); align-items: center; margin-bottom: var(--space-16); }
-.avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--bg-tertiary); display: flex; align-items: center; justify-content: center; font-weight: 600; }
-.pricing__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-24); }
-@media (max-width: 768px) { .pricing__grid { grid-template-columns: 1fr; } }
-.pricing-card { background: var(--bg-secondary); border: 1px solid var(--border-default); border-radius: var(--radius-xl); padding: var(--space-24); display: flex; flex-direction: column; gap: var(--space-16); }
-.pricing-card--featured { border-color: var(--primary); }
-.pricing-card__price { font-size: var(--text-heading-xl); font-weight: 700; }
-.faq details { background: var(--bg-secondary); border: 1px solid var(--border-default); border-radius: var(--radius-xl); padding: var(--space-24); margin-bottom: var(--space-16); }
-.faq summary { cursor: pointer; font-weight: 600; list-style: none; }
-.faq summary::-webkit-details-marker { display: none; }
-.final-cta { text-align: center; background: var(--sunset-gradient); border-radius: var(--radius-xl); padding: var(--space-48); color: #0e0e0e; }
-.footer { border-top: 1px solid var(--border-default); padding: var(--space-48) 0; }
-.footer__grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: var(--space-24); }
-@media (max-width: 768px) { .footer__grid { grid-template-columns: 1fr; } }
-.social-link { color: var(--text-secondary); text-decoration: none; }
-.banner { background: var(--sunset-gradient); border-radius: var(--radius-xl); padding: var(--space-40); color: #0e0e0e; display: flex; align-items: center; gap: var(--space-24); flex-wrap: wrap; }
-@media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
+
+@layer layout {
+  .container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .container {
+      padding-inline: 2rem;
+    }
+  }
+
+  .section {
+    padding-block: 5rem;
+  }
+
+  @media (min-width: 1024px) {
+    .section {
+      padding-block: 6rem;
+    }
+  }
+
+  .section-head {
+    max-width: 40rem;
+    margin-bottom: var(--space-48);
+  }
+
+  .section-title {
+    font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+
+  .section-sub {
+    margin-top: var(--space-16);
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    max-width: 58ch;
+  }
 }
-[hidden] { display: none !important; }
+
+@layer components {
+  .skip-link {
+    position: absolute;
+    left: var(--space-16);
+    top: -120px;
+    z-index: var(--z-toast);
+    padding: 0.625rem 1rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--primary);
+    color: var(--on-primary);
+    font-weight: 600;
+    font-size: 0.875rem;
+  }
+
+  .skip-link:focus {
+    top: var(--space-16);
+  }
+
+  .material-symbols-rounded {
+    font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+    font-size: 1.25rem;
+    line-height: 1;
+    user-select: none;
+    flex-shrink: 0;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    width: 100%;
+    border-radius: 0;
+    background-color: var(--header-scrim);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-16);
+    min-height: 68px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-emphasis);
+    color: var(--primary-ink);
+  }
+
+  .nav-desktop {
+    display: none;
+    align-items: center;
+    gap: var(--space-8);
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 0.875rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    flex-shrink: 0;
+  }
+
+  .header-cta {
+    display: none;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+
+  .mobile-nav {
+    border-top: 1px solid var(--border-default);
+    background-color: var(--bg-primary);
+    padding: var(--space-16) 1.25rem var(--space-24);
+  }
+
+  .mobile-nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  .mobile-nav-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.625rem 1rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  @media (min-width: 768px) {
+    .nav-desktop {
+      display: flex;
+    }
+
+    .header-cta {
+      display: inline-flex;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    .mobile-nav {
+      display: none !important;
+    }
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 1.25rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn--primary {
+    background-color: var(--primary);
+    color: var(--on-primary);
+    border-color: var(--primary);
+  }
+
+  .btn--ghost {
+    background-color: transparent;
+    color: var(--text-primary);
+    border-color: var(--border-emphasis);
+  }
+
+  .btn--secondary {
+    background-color: var(--bg-tertiary);
+    color: var(--text-primary);
+    border-color: var(--border-default);
+  }
+
+  .btn--sm {
+    min-height: 44px;
+    padding: 0 1rem;
+    font-size: 0.875rem;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nav-link:hover {
+      background-color: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+
+    .icon-btn:hover,
+    .btn--ghost:hover,
+    .btn--secondary:hover {
+      background-color: var(--bg-tertiary);
+      border-color: var(--border-emphasis);
+    }
+
+    .btn--primary:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+  }
+
+  /* Hero */
+  .hero {
+    padding-top: clamp(2.5rem, 5vw, 4.5rem);
+    padding-bottom: var(--space-80);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-32);
+    align-items: center;
+  }
+
+  @media (min-width: 960px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: var(--space-48);
+    }
+  }
+
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-24);
+    min-width: 0;
+  }
+
+  .pill-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.875rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .hero-title {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+    max-width: 14ch;
+  }
+
+  .hero-highlight {
+    display: inline-block;
+    padding: 0.04rem 0.55rem;
+    border-radius: var(--radius-md);
+    border: 1px dashed var(--border-emphasis);
+    background: var(--sunset-gradient);
+    color: var(--on-sunset);
+  }
+
+  .hero-sub {
+    font-size: 1.0625rem;
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    max-width: 48ch;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-16);
+  }
+
+  /* Hero visual panel (single flat container, internal hairline rows, zero nested cards) */
+  .hero-panel {
+    min-width: 0;
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+    padding: var(--space-24);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-16);
+    padding-bottom: var(--space-16);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .panel-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .panel-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--primary-tint);
+    border: 1px solid var(--primary-border);
+    color: var(--primary-ink);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-16);
+    padding-bottom: var(--space-16);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  @media (max-width: 480px) {
+    .kpi-strip {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .kpi-item {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .kpi-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .kpi-value {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .kpi-meta {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+  }
+
+  .tenant-rows {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tenant-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-16);
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--border-default);
+    font-size: 0.875rem;
+  }
+
+  .tenant-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .tenant-name {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tenant-region {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+  }
+
+  .tenant-latency {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--primary-ink);
+    text-align: right;
+  }
+
+  /* Features: 3 pastel tiles + workbench */
+  .features-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-24);
+  }
+
+  @media (min-width: 768px) {
+    .features-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .card-feature {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-24);
+    padding: var(--space-24);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--tile-border);
+    color: var(--on-tile);
+    transition: transform var(--transition-normal) var(--ease-out), opacity var(--transition-normal) var(--ease-out);
+  }
+
+  .card-feature--amber {
+    background-color: var(--tile-amber);
+  }
+
+  .card-feature--lavender {
+    background-color: var(--tile-lavender);
+  }
+
+  .card-feature--cyan {
+    background-color: var(--tile-cyan);
+  }
+
+  .feature-top {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+  }
+
+  .feature-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--tile-border);
+    color: var(--on-tile);
+  }
+
+  .feature-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--on-tile);
+  }
+
+  .feature-body {
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1.55;
+    color: var(--on-tile);
+  }
+
+  .feature-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 44px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--on-tile);
+    align-self: flex-start;
+  }
+
+  /* Workbench: 200x200 icon tile + .card-code */
+  .workbench {
+    margin-top: var(--space-24);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-24);
+    align-items: stretch;
+  }
+
+  @media (min-width: 768px) {
+    .workbench {
+      grid-template-columns: 200px minmax(0, 1fr);
+    }
+  }
+
+  .product-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-8);
+    min-height: 200px;
+    border-radius: var(--radius-tile);
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-emphasis);
+    padding: var(--space-24);
+    text-align: center;
+  }
+
+  .product-tile-icon {
+    font-size: 3rem;
+    color: var(--text-primary);
+  }
+
+  .product-tile-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .card-code {
+    min-width: 0;
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--code-border);
+    background-color: var(--code-bg);
+    color: var(--code-text);
+    padding: var(--space-24);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+  }
+
+  .code-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-16);
+  }
+
+  .seg-track {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-tertiary);
+    border: 1px solid var(--border-default);
+  }
+
+  .code-bar .seg-track {
+    background-color: var(--code-surface);
+    border-color: var(--code-border);
+  }
+
+  .seg-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0 1rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .code-bar .seg-tab {
+    color: var(--code-muted);
+  }
+
+  .seg-tab[aria-selected="true"],
+  .seg-tab[aria-pressed="true"] {
+    background-color: var(--primary);
+    color: var(--on-primary);
+    font-weight: 600;
+  }
+
+  .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 36px;
+    padding: 0 0.875rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--code-border);
+    background-color: var(--code-surface);
+    color: var(--code-text);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .code-pre {
+    margin: 0;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.65;
+    color: var(--code-text);
+  }
+
+  .tok-kw { color: var(--code-kw); }
+  .tok-fn { color: var(--code-fn); }
+  .tok-num { color: var(--code-num); }
+  .tok-type { color: var(--code-type); }
+
+  .sr-status {
+    font-size: 0.875rem;
+    color: var(--text-success);
+    min-height: 1.25rem;
+  }
+
+  /* How it works */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-24);
+  }
+
+  @media (min-width: 768px) {
+    .steps-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .step-item {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    padding: var(--space-24);
+    border-radius: var(--radius-xl);
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+  }
+
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-pill);
+    background-color: var(--primary-tint);
+    border: 1px solid var(--primary-border);
+    color: var(--primary-ink);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .step-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .step-desc {
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  /* Testimonials */
+  .testimonials-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(290px, 1fr);
+    gap: var(--space-24);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: var(--space-8);
+  }
+
+  @media (min-width: 960px) {
+    .testimonials-track {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      overflow-x: visible;
+    }
+  }
+
+  .card-testimonial {
+    min-width: 0;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-24);
+    padding: var(--space-24);
+    border-radius: var(--radius-xl);
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+  }
+
+  .testimonial-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .avatar-monogram {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-tertiary);
+    border: 1px solid var(--border-emphasis);
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .author-meta {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .author-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .author-role {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  .testimonial-quote {
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1.55;
+    color: var(--text-primary);
+  }
+
+  .testimonial-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+  }
+
+  .post-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 44px;
+    padding: 0 0.875rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-default);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  /* Pricing */
+  .pricing-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-16);
+    margin-bottom: var(--space-32);
+  }
+
+  .save-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.375rem 0.75rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--primary-tint);
+    border: 1px solid var(--primary-border);
+    color: var(--primary-ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-24);
+  }
+
+  @media (min-width: 768px) {
+    .pricing-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: stretch;
+    }
+  }
+
+  .tier-card {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-24);
+    padding: var(--space-24);
+    border-radius: var(--radius-xl);
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+  }
+
+  .tier-card--featured {
+    background-color: var(--bg-tertiary);
+    border-color: var(--primary-border);
+  }
+
+  .tier-top {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+  }
+
+  .tier-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+  }
+
+  .tier-name {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .tier-price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.375rem;
+  }
+
+  .tier-price {
+    font-size: 2.5rem;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+  }
+
+  .tier-unit {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .tier-desc {
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+
+  .tier-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: var(--space-16);
+    border-top: 1px solid var(--border-default);
+  }
+
+  .tier-list-item {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+  }
+
+  .tier-check {
+    color: var(--primary-ink);
+  }
+
+  /* FAQ */
+  .faq-list {
+    max-width: 48rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+  }
+
+  .faq-item {
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+  }
+
+  .faq-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-16);
+    padding: var(--space-24);
+    min-height: 44px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-chevron {
+    color: var(--text-secondary);
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .faq-item[open] .faq-chevron {
+    transform: rotate(180deg);
+  }
+
+  .faq-answer {
+    padding: 0 var(--space-24) var(--space-24);
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  /* Sunset Banner & Final CTA */
+  .sunset-banner {
+    border-radius: var(--radius-xl);
+    background: var(--sunset-gradient);
+    color: var(--on-sunset);
+    padding: clamp(2rem, 4vw, 3rem);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-24);
+    margin-bottom: var(--space-64);
+  }
+
+  .sunset-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--on-sunset);
+  }
+
+  .sunset-copy {
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.55;
+    max-width: 52ch;
+    color: var(--on-sunset);
+  }
+
+  .cta-box {
+    border-radius: var(--radius-xl);
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    padding: clamp(2rem, 5vw, 4rem);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--space-24);
+  }
+
+  .cta-title {
+    font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    max-width: 22ch;
+    color: var(--text-primary);
+  }
+
+  .cta-sub {
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.6;
+    max-width: 48ch;
+    color: var(--text-secondary);
+  }
+
+  .waitlist-form {
+    width: 100%;
+    max-width: 30rem;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    text-align: left;
+    gap: var(--space-8);
+  }
+
+  .form-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .form-row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  @media (min-width: 520px) {
+    .form-row {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+
+  .form-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 1rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-emphasis);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-size: 1rem;
+  }
+
+  .form-input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .form-input[aria-invalid="true"] {
+    border-color: var(--border-error);
+  }
+
+  .form-feedback {
+    min-height: 1.375rem;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  .form-feedback--error {
+    color: var(--text-error);
+  }
+
+  .form-feedback--success {
+    color: var(--text-success);
+  }
+
+  /* Footer */
+  .site-footer {
+    border-top: 1px solid var(--border-default);
+    background-color: var(--bg-primary);
+    padding-block: var(--space-64) var(--space-48);
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-32);
+  }
+
+  @media (min-width: 768px) {
+    .footer-grid {
+      grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .footer-brand-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-16);
+  }
+
+  .footer-tagline {
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    max-width: 30ch;
+  }
+
+  .footer-col-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--space-16);
+  }
+
+  .footer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  .footer-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .footer-link:hover,
+    .post-link:hover {
+      color: var(--text-primary);
+    }
+  }
+
+  .footer-bottom {
+    margin-top: var(--space-48);
+    padding-top: var(--space-24);
+    border-top: 1px solid var(--border-default);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-16);
+  }
+
+  .copyright {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .social-links {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+  }
+
+  .social-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-default);
+    color: var(--text-secondary);
+  }
+
+  .reveal-target {
+    opacity: 1;
+    transform: translateY(0);
+    transition: transform var(--transition-normal) var(--ease-out), opacity var(--transition-normal) var(--ease-out);
+  }
+
+  .reveal-pending {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@layer utilities {
+  [hidden] {
+    display: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *, *::before, *::after {
+      transition-duration: 1ms !important;
+      animation-duration: 1ms !important;
+    }
+
+    .reveal-pending {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .site-header {
+      backdrop-filter: none;
+      background-color: var(--bg-primary);
+    }
+  }
+}
 </style>
-<script>
-(function() {
-  const stored = localStorage.getItem('theme');
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const theme = stored === 'dark' || stored === 'light' ? stored : (prefersDark ? 'dark' : 'light');
-  document.documentElement.dataset.theme = theme;
-})();
-</script>
 <style id="pd-icon-fix">.material-symbols-rounded{font-family:'Material Symbols Rounded'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
-<header class="navbar">
-  <div class="container navbar__inner">
-    <a href="#" class="navbar__brand">Aether</a>
-    <nav class="navbar__links" aria-label="Primary">
-      <a href="#features" class="navbar__link">Features</a>
-      <a href="#how" class="navbar__link">How it works</a>
-      <a href="#pricing" class="navbar__link">Pricing</a>
-      <a href="#faq" class="navbar__link">FAQ</a>
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="#top" aria-label="Kestrel home">
+      <span class="brand-mark" aria-hidden="true">
+        <span class="material-symbols-rounded">database</span>
+      </span>
+      <span>Kestrel</span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="Primary navigation">
+      <a class="nav-link" href="#features">Features</a>
+      <a class="nav-link" href="#how-it-works">Workflow</a>
+      <a class="nav-link" href="#pricing">Pricing</a>
+      <a class="nav-link" href="#faq">FAQ</a>
     </nav>
-    <div class="navbar__actions">
-      <button class="btn btn-ghost">Sign in</button>
-      <button class="btn btn-primary">Start free</button>
-      <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
-        <span class="material-symbols-rounded">dark_mode</span>
+
+    <div class="header-actions">
+      <a class="btn btn--primary header-cta" href="#cta">Start free</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="true" aria-label="Switch to light mode">
+        <span id="theme-icon" class="material-symbols-rounded" aria-hidden="true">light_mode</span>
+      </button>
+      <button id="menu-toggle" class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+        <span id="menu-icon" class="material-symbols-rounded" aria-hidden="true">menu</span>
       </button>
     </div>
   </div>
+
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+    <div class="mobile-nav-list">
+      <a class="mobile-nav-link" href="#features">Features</a>
+      <a class="mobile-nav-link" href="#how-it-works">Workflow</a>
+      <a class="mobile-nav-link" href="#pricing">Pricing</a>
+      <a class="mobile-nav-link" href="#faq">FAQ</a>
+      <a class="btn btn--primary" href="#cta">Start free</a>
+    </div>
+  </nav>
 </header>
 
-<main>
-<section class="hero">
-  <div class="container hero__grid">
-    <div>
-      <span class="hero__eyebrow">New release</span>
-      <h1 class="hero__title">Postgres for teams that ship <span class="highlight">faster</span></h1>
-      <p class="hero__sub">Aether gives your product a managed Postgres layer with instant branching, safe migrations, and zero downtime deploys.</p>
-      <div class="hero__actions">
-        <button class="btn btn-primary">Start free</button>
-        <button class="btn btn-ghost">Read docs</button>
+<main id="main-content">
+  <section id="top" class="hero" aria-labelledby="hero-heading">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="pill-tag">Postgres 17 tenant branching</span>
+        <h1 id="hero-heading" class="hero-title">
+          Postgres built for <span class="hero-highlight">isolated</span> tenants
+        </h1>
+        <p class="hero-sub">
+          Provision per-customer databases in milliseconds with hardware-enforced isolation, schema branching, and autoscaling compute.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn--primary" href="#cta">Start free</a>
+          <a class="btn btn--ghost" href="#features">Explore architecture</a>
+        </div>
       </div>
-    </div>
-    <div style="display:flex;justify-content:center;align-items:center;gap:24px;flex-wrap:wrap;">
-      <div class="product-tile"><span class="material-symbols-rounded">database</span></div>
-      <div class="code-card">
-        <div><span class="kw">CREATE TABLE</span> users (</div>
-        <div>&nbsp;&nbsp;id <span class="type">uuid</span> <span class="kw">PRIMARY KEY</span>,</div>
-        <div>&nbsp;&nbsp;email <span class="type">text</span> <span class="kw">NOT NULL</span></div>
-        <div>);</div>
-      </div>
-    </div>
-  </div>
-</section>
 
-<section id="features" class="section">
-  <div class="container">
-    <h2 class="text-heading-xl" style="margin-bottom:24px;">Built for modern data teams</h2>
-    <div class="features__grid">
-      <article class="feature-tile feature-tile--amber">
-        <h3>Instant branching</h3>
-        <p>Clone production data in seconds for safe testing and review.</p>
-        <a href="#">Learn more →</a>
-      </article>
-      <article class="feature-tile feature-tile--lavender">
-        <h3>Safe migrations</h3>
-        <p>Run schema changes with automatic rollback and audit trails.</p>
-        <a href="#">Learn more →</a>
-      </article>
-      <article class="feature-tile feature-tile--cyan">
-        <h3>Zero downtime</h3>
-        <p>Deploy changes without interrupting active connections.</p>
-        <a href="#">Learn more →</a>
-      </article>
-    </div>
-    <div class="banner" style="margin-top:48px;">
-      <span class="material-symbols-rounded">info</span>
-      <div><strong>Aether</strong> keeps your data fast, safe, and observable from day one.</div>
-    </div>
-  </div>
-</section>
+      <div class="hero-panel" aria-label="Live tenant isolation control plane preview">
+        <div class="panel-header">
+          <span class="panel-title">
+            <span class="material-symbols-rounded" aria-hidden="true">hub</span>
+            <span>Control Plane</span>
+          </span>
+          <span class="panel-badge tabular">99.99% uptime</span>
+        </div>
 
-<section id="how" class="section">
-  <div class="container">
-    <h2 class="text-heading-xl" style="margin-bottom:24px;">How it works</h2>
-    <div class="steps">
-      <div class="step">
-        <div class="step__badge">1</div>
-        <h3>Connect</h3>
-        <p>Point Aether at your existing Postgres database.</p>
-      </div>
-      <div class="step">
-        <div class="step__badge">2</div>
-        <h3>Branch</h3>
-        <p>Create isolated environments for every pull request.</p>
-      </div>
-      <div class="step">
-        <div class="step__badge">3</div>
-        <h3>Deploy</h3>
-        <p>Promote changes with confidence and rollback safety.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="container">
-    <h2 class="text-heading-xl" style="margin-bottom:24px;">What people are saying</h2>
-    <div class="testimonials__row">
-      <article class="testimonial-card">
-        <div class="testimonial-card__header">
-          <div class="avatar">AK</div>
-          <div>
-            <div style="font-weight:600;">Avery Kim</div>
-            <div style="color:var(--text-secondary);font-size:13px;">Engineering Lead, Northwind</div>
+        <div class="kpi-strip">
+          <div class="kpi-item">
+            <span class="kpi-label">Active tenants</span>
+            <span class="kpi-value tabular">1,284</span>
+            <span class="kpi-meta">Per-tenant vaults</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-label">Cold wake p95</span>
+            <span class="kpi-value tabular">118 ms</span>
+            <span class="kpi-meta">us-east-1 region</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-label">Branch copy</span>
+            <span class="kpi-value tabular">42 ms</span>
+            <span class="kpi-meta">Copy-on-write page</span>
           </div>
         </div>
-        <p style="color:var(--text-primary);">Aether made our database workflow predictable and fast.</p>
-        <a href="#" class="btn btn-ghost" style="margin-top:12px;">View on X</a>
-      </article>
-      <article class="testimonial-card">
-        <div class="testimonial-card__header">
-          <div class="avatar">MR</div>
-          <div>
-            <div style="font-weight:600;">Morgan Reed</div>
-            <div style="color:var(--text-secondary);font-size:13px;">CTO, Brightfield</div>
+
+        <div class="tenant-rows">
+          <div class="tenant-row">
+            <span class="tenant-name">tn_northstar_eu</span>
+            <span class="tenant-region">eu-central-1</span>
+            <span class="tenant-latency tabular">2.4 ms</span>
+          </div>
+          <div class="tenant-row">
+            <span class="tenant-name">tn_fieldwork_us</span>
+            <span class="tenant-region">us-east-1</span>
+            <span class="tenant-latency tabular">1.8 ms</span>
+          </div>
+          <div class="tenant-row">
+            <span class="tenant-name">tn_harbor_apac</span>
+            <span class="tenant-region">ap-south-1</span>
+            <span class="tenant-latency tabular">3.1 ms</span>
           </div>
         </div>
-        <p style="color:var(--text-primary);">Branching production data used to be scary. Now it is routine.</p>
-        <a href="#" class="btn btn-ghost" style="margin-top:12px;">View on X</a>
-      </article>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="pricing" class="section">
-  <div class="container">
-    <h2 class="text-heading-xl" style="margin-bottom:24px;">Simple pricing</h2>
-    <div class="pricing__grid">
-      <article class="pricing-card">
-        <h3>Starter</h3>
-        <div class="pricing-card__price">$0</div>
-        <ul>
-          <li>1 database</li>
-          <li>Basic branching</li>
-          <li>Community support</li>
-        </ul>
-        <button class="btn btn-ghost">Choose Starter</button>
-      </article>
-      <article class="pricing-card pricing-card--featured">
-        <h3>Pro</h3>
-        <div class="pricing-card__price">$49</div>
-        <ul>
-          <li>Unlimited branches</li>
-          <li>Safe migrations</li>
-          <li>Priority support</li>
-        </ul>
-        <button class="btn btn-primary">Choose Pro</button>
-      </article>
-      <article class="pricing-card">
-        <h3>Enterprise</h3>
-        <div class="pricing-card__price">Custom</div>
-        <ul>
-          <li>Dedicated support</li>
-          <li>SSO and audit logs</li>
-          <li>Custom SLA</li>
-        </ul>
-        <button class="btn btn-ghost">Contact sales</button>
-      </article>
+  <section id="features" class="section" aria-labelledby="features-heading">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="features-heading" class="section-title">One cluster for every customer boundary</h2>
+        <p class="section-sub">Keep data physically separated by tenant while running a single schema pipeline across regions.</p>
+      </div>
+
+      <div class="features-grid">
+        <article class="card-feature card-feature--amber reveal-target">
+          <div class="feature-top">
+            <span class="feature-icon" aria-hidden="true">
+              <span class="material-symbols-rounded">security</span>
+            </span>
+            <h3 class="feature-title">Tenant Isolation</h3>
+            <p class="feature-body">Route every query through scoped credentials and dedicated encryption keys without writing custom row filters.</p>
+          </div>
+          <a class="feature-link" href="#how-it-works">
+            <span>Learn more</span>
+            <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+          </a>
+        </article>
+
+        <article class="card-feature card-feature--lavender reveal-target">
+          <div class="feature-top">
+            <span class="feature-icon" aria-hidden="true">
+              <span class="material-symbols-rounded">layers</span>
+            </span>
+            <h3 class="feature-title">Instant Branching</h3>
+            <p class="feature-body">Clone production schema and seed records for every pull request using copy-on-write storage pages.</p>
+          </div>
+          <a class="feature-link" href="#how-it-works">
+            <span>Learn more</span>
+            <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+          </a>
+        </article>
+
+        <article class="card-feature card-feature--cyan reveal-target">
+          <div class="feature-top">
+            <span class="feature-icon" aria-hidden="true">
+              <span class="material-symbols-rounded">bolt</span>
+            </span>
+            <h3 class="feature-title">Autoscale Compute</h3>
+            <p class="feature-body">Scale vCPUs up during tenant traffic bursts and pause idle workspaces to zero automatically.</p>
+          </div>
+          <a class="feature-link" href="#how-it-works">
+            <span>Learn more</span>
+            <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+          </a>
+        </article>
+      </div>
+
+      <div class="workbench">
+        <div class="product-tile">
+          <span class="material-symbols-rounded product-tile-icon" aria-hidden="true">terminal</span>
+          <span class="product-tile-label">Kestrel SQL Router</span>
+        </div>
+
+        <div class="card-code">
+          <div class="code-bar">
+            <div class="seg-track" role="tablist" aria-label="Code examples">
+              <button id="tab-sql" class="seg-tab" type="button" role="tab" aria-selected="true" aria-controls="panel-sql">SQL</button>
+              <button id="tab-ts" class="seg-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-ts">TypeScript</button>
+            </div>
+            <button id="copy-code-btn" class="copy-btn" type="button">
+              <span id="copy-icon" class="material-symbols-rounded" aria-hidden="true">content_copy</span>
+              <span id="copy-label">Copy</span>
+            </button>
+          </div>
+
+          <div id="panel-sql" role="tabpanel" aria-labelledby="tab-sql">
+            <pre class="code-pre"><code id="code-sql"><span class="tok-kw">CREATE TENANT</span> <span class="tok-fn">northstar_eu</span> <span class="tok-kw">WITH</span> (region = <span class="tok-fn">'eu-central-1'</span>);
+<span class="tok-kw">SET</span> kestrel.tenant_id = <span class="tok-fn">'northstar_eu'</span>;
+<span class="tok-kw">SELECT</span> id, total_cents <span class="tok-kw">FROM</span> <span class="tok-type">invoices</span> <span class="tok-kw">LIMIT</span> <span class="tok-num">25</span>;</code></pre>
+          </div>
+
+          <div id="panel-ts" role="tabpanel" aria-labelledby="tab-ts" hidden>
+            <pre class="code-pre"><code id="code-ts"><span class="tok-kw">const</span> db = <span class="tok-fn">kestrel</span>.<span class="tok-fn">connect</span>({ tenant: <span class="tok-fn">'northstar_eu'</span> });
+<span class="tok-kw">const</span> rows = <span class="tok-kw">await</span> db.<span class="tok-fn">query</span>&lt;<span class="tok-type">Invoice</span>&gt;(
+  <span class="tok-fn">'SELECT id, total_cents FROM invoices LIMIT $1'</span>, [<span class="tok-num">25</span>]
+);</code></pre>
+          </div>
+
+          <div id="copy-status" class="sr-status" aria-live="polite"></div>
+        </div>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="faq" class="section">
-  <div class="container faq">
-    <h2 class="text-heading-xl" style="margin-bottom:24px;">Frequently asked questions</h2>
-    <details>
-      <summary>Can I use my existing database?</summary>
-      <p>Yes. Aether connects to your current Postgres instance without migration.</p>
-    </details>
-    <details>
-      <summary>Is branching safe?</summary>
-      <p>Branches are isolated and can be discarded without affecting production.</p>
-    </details>
-    <details>
-      <summary>Do you support rollbacks?</summary>
-      <p>Yes. Every migration includes a reversible plan and audit history.</p>
-    </details>
-    <details>
-      <summary>What about uptime?</summary>
-      <p>Deployments avoid downtime by routing traffic gracefully.</p>
-    </details>
-    <details>
-      <summary>Can I cancel anytime?</summary>
-      <p>Yes. There are no long term contracts on Starter or Pro.</p>
-    </details>
-  </div>
-</section>
+  <section id="how-it-works" class="section" aria-labelledby="workflow-heading">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="workflow-heading" class="section-title">Ship tenant databases in three steps</h2>
+        <p class="section-sub">Keep standard Postgres drivers and migrations while delegating tenant routing to the control plane.</p>
+      </div>
 
-<section class="section">
-  <div class="container">
-    <div class="final-cta">
-      <h2 class="text-heading-xl">Ready to ship faster?</h2>
-      <p style="margin:16px 0 24px;">Start with a free database branch today.</p>
-      <button class="btn btn-primary">Start free</button>
+      <ol class="steps-grid">
+        <li class="step-item reveal-target">
+          <span class="step-num tabular">01</span>
+          <h3 class="step-title">Connect your schema</h3>
+          <p class="step-desc">Apply existing Drizzle, Prisma, or SQL migrations directly to your primary branch in under a minute.</p>
+        </li>
+        <li class="step-item reveal-target">
+          <span class="step-num tabular">02</span>
+          <h3 class="step-title">Scope tenant connections</h3>
+          <p class="step-desc">Pass a tenant token at connect time so every pooled query resolves to an isolated storage namespace.</p>
+        </li>
+        <li class="step-item reveal-target">
+          <span class="step-num tabular">03</span>
+          <h3 class="step-title">Branch and autoscale</h3>
+          <p class="step-desc">Spin up isolated staging previews per commit and scale compute pods dynamically with active queries.</p>
+        </li>
+      </ol>
     </div>
-  </div>
-</section>
+  </section>
+
+  <section id="testimonials" class="section" aria-labelledby="testimonials-heading">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="testimonials-heading" class="section-title">What People Are Saying</h2>
+        <p class="section-sub">Engineering teams running multi-tenant B2B workloads on Kestrel in production.</p>
+      </div>
+
+      <div class="testimonials-track">
+        <article class="card-testimonial reveal-target">
+          <div class="testimonial-head">
+            <span class="avatar-monogram" aria-hidden="true">EM</span>
+            <div class="author-meta">
+              <span class="author-name">Elena Maren</span>
+              <span class="author-role">Staff Engineer, Northstar</span>
+            </div>
+          </div>
+          <p class="testimonial-quote">&ldquo;Moving enterprise tenants onto isolated namespaces removed four thousand lines of manual row-security boilerplate.&rdquo;</p>
+          <div class="testimonial-foot">
+            <a class="post-link" href="#cta">
+              <span>Read case note</span>
+              <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
+            </a>
+          </div>
+        </article>
+
+        <article class="card-testimonial reveal-target">
+          <div class="testimonial-head">
+            <span class="avatar-monogram" aria-hidden="true">DT</span>
+            <div class="author-meta">
+              <span class="author-name">Devon Takahashi</span>
+              <span class="author-role">CTO, Fieldwork</span>
+            </div>
+          </div>
+          <p class="testimonial-quote">&ldquo;Every pull request gets an ephemeral Postgres branch with realistic data in seconds, cutting CI waits in half.&rdquo;</p>
+          <div class="testimonial-foot">
+            <a class="post-link" href="#cta">
+              <span>Read case note</span>
+              <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
+            </a>
+          </div>
+        </article>
+
+        <article class="card-testimonial reveal-target">
+          <div class="testimonial-head">
+            <span class="avatar-monogram" aria-hidden="true">SP</span>
+            <div class="author-meta">
+              <span class="author-name">Sonia Patel</span>
+              <span class="author-role">Principal Architect, Harbor</span>
+            </div>
+          </div>
+          <p class="testimonial-quote">&ldquo;Pinning regulated customers to EU storage regions while sharing one deployment pipeline simplified our SOC 2 audit.&rdquo;</p>
+          <div class="testimonial-foot">
+            <a class="post-link" href="#cta">
+              <span>Read case note</span>
+              <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
+            </a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" class="section" aria-labelledby="pricing-heading">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="pricing-heading" class="section-title">Predictable pricing at any tenant count</h2>
+        <p class="section-sub">Start with free tenant isolation and add dedicated regional clusters as your customers grow.</p>
+      </div>
+
+      <div class="pricing-controls">
+        <div class="seg-track" role="group" aria-label="Billing interval">
+          <button id="bill-monthly" class="seg-tab" type="button" aria-pressed="true">Monthly</button>
+          <button id="bill-annual" class="seg-tab" type="button" aria-pressed="false">Annual</button>
+        </div>
+        <span class="save-badge">Save 20% annually</span>
+      </div>
+
+      <div class="pricing-grid">
+        <article class="tier-card reveal-target">
+          <div class="tier-top">
+            <div class="tier-head">
+              <h3 class="tier-name">Starter</h3>
+            </div>
+            <div class="tier-price-row">
+              <span class="tier-price tabular" data-monthly="$0" data-annual="$0">$0</span>
+              <span class="tier-unit">per month</span>
+            </div>
+            <p class="tier-desc">For side projects and early multi-tenant prototypes.</p>
+            <ul class="tier-list">
+              <li class="tier-list-item"><span class="material-symbols-rounded tier-check" aria-hidden="true">check</span><span>Up to 25 isolated tenants</span></li>
+              <li class="tier-list-item"><span class="material-symbols-rounded tier-check" aria-hidden="true">check</span><span>10 GB copy-on-write storage</span></li>
+              <li class="tier-list-item"><span class="material-symbols-rounded tier-check" aria-hidden="true">check</span><span>7-day point-in-time recovery</span></li>
+            </ul>
+          </div>
+          <a class="btn btn--secondary" href="#cta">Get started</a>
+        </article>
+
+        <article class="tier-card tier-card--featured reveal-target">
+          <div class="tier-top">
+            <div class="tier-head">
+              <h3 class="tier-name">Growth</h3>
+              <span class="panel-badge">Recommended</span>
+            </div>
+            <div class="tier-price-row">
+              <span class="tier-price tabular" data-monthly="$49" data-annual="$39">$49</span>
+              <span class="tier-unit">per month</span>
+            </div>
+            <p class="tier-desc">For SaaS teams scaling production tenants and CI branches.</p>
+            <ul class="tier-list">
+              <li class="tier-list-item"><span class="material-symbols-rounded tier-check" aria-hidden="true">check</span><span>Unlimited tenant namespaces</span></li>
+              <li class="tier-list-item"><span class="material-symbols-rounded tier-check" aria-hidden="true">check</span><span>250 GB NVMe storage included</span></li>
+              <li class="tier-list-item"><span class="material-symbols-rounded tier-check" aria-hidden="true">check</span><span>Autoscaling up to 8 vCPU</span></li>
+              <li class="tier-list-item"><span class="material-symbols-rounded tier-check" aria-hidden="true">check</span><span>30-day point-in-time recovery</span></li>
+            </ul>
+          </div>
+          <a class="btn btn--primary" href="#cta">Start free</a>
+        </article>
+
+        <article class="tier-card reveal-target">
+          <div class="tier-top">
+            <div class="tier-head">
+              <h3 class="tier-name">Enterprise</h3>
+            </div>
+            <div class="tier-price-row">
+              <span class="tier-price tabular" data-monthly="$249" data-annual="$199">$249</span>
+              <span class="tier-unit">per month</span>
+            </div>
+            <p class="tier-desc">For regulated workloads needing private links and SLAs.</p>
+            <ul class="tier-list">
+              <li class="tier-list-item"><span class="material-symbols-rounded tier-check" aria-hidden="true">check</span><span>Dedicated regional data residency</span></li>
+              <li class="tier-list-item"><span class="material-symbols-rounded tier-check" aria-hidden="true">check</span><span>Customer-managed KMS keys</span></li>
+              <li class="tier-list-item"><span class="material-symbols-rounded tier-check" aria-hidden="true">check</span><span>AWS PrivateLink and SOC 2 reports</span></li>
+            </ul>
+          </div>
+          <a class="btn btn--ghost" href="#cta">Contact sales</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="section" aria-labelledby="faq-heading">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="faq-heading" class="section-title">Frequently asked questions</h2>
+        <p class="section-sub">Technical details on isolation, driver compatibility, and migration paths.</p>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary class="faq-summary">
+            <span>Does Kestrel work with standard Postgres drivers?</span>
+            <span class="material-symbols-rounded faq-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-answer">Yes. Connect with node-postgres, psycopg, pgx, Prisma, or Drizzle over standard TLS wire protocol without custom proxies.</div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>How is tenant data isolated across customers?</span>
+            <span class="material-symbols-rounded faq-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-answer">Each tenant owns separate storage blocks, scoped connection credentials, and optional per-tenant encryption keys enforced at the storage layer.</div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Can we migrate an existing single-database schema?</span>
+            <span class="material-symbols-rounded faq-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-answer">Yes. Our CLI splits existing rows by tenant key into isolated Kestrel namespaces with zero-downtime logical replication.</div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>What happens when an idle tenant scales to zero?</span>
+            <span class="material-symbols-rounded faq-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-answer">Inactive compute workers suspend cleanly after five minutes of zero traffic and resume within 120 milliseconds on the next query.</div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>How does branching handle large datasets?</span>
+            <span class="material-symbols-rounded faq-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-answer">Branches share immutable base pages via copy-on-write, so creating a preview branch consumes storage only for newly modified pages.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="cta" class="section" aria-labelledby="cta-heading">
+    <div class="container">
+      <div class="sunset-banner">
+        <div class="sunset-brand">
+          <span class="material-symbols-rounded" aria-hidden="true">database</span>
+          <span>Kestrel Cloud</span>
+        </div>
+        <p class="sunset-copy">One Postgres engine engineered for thousands of isolated tenant databases, instant preview branches, and predictable spend.</p>
+      </div>
+
+      <div class="cta-box">
+        <h2 id="cta-heading" class="cta-title">Launch your first isolated tenant cluster today</h2>
+        <p class="cta-sub">Create a free workspace with 25 isolated tenants and instant SQL branching.</p>
+
+        <form id="waitlist-form" class="waitlist-form" novalidate>
+          <label class="form-label" for="work-email">Work email</label>
+          <div class="form-row">
+            <input id="work-email" class="form-input" name="email" type="email" autocomplete="email" placeholder="you@company.com" required>
+            <button class="btn btn--primary" type="submit">Start free</button>
+          </div>
+          <div id="form-feedback" class="form-feedback" aria-live="polite">No credit card required.</div>
+        </form>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer class="footer">
-  <div class="container footer__grid">
-    <div>
-      <div class="navbar__brand">Aether</div>
-      <p style="color:var(--text-secondary);margin-top:12px;">Managed Postgres for modern teams.</p>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand-col">
+        <a class="brand" href="#top" aria-label="Kestrel home">
+          <span class="brand-mark" aria-hidden="true">
+            <span class="material-symbols-rounded">database</span>
+          </span>
+          <span>Kestrel</span>
+        </a>
+        <p class="footer-tagline">Serverless multi-tenant Postgres with copy-on-write branching and regional isolation.</p>
+      </div>
+
+      <div>
+        <h3 class="footer-col-title">Product</h3>
+        <ul class="footer-links">
+          <li><a class="footer-link" href="#features">Tenant Isolation</a></li>
+          <li><a class="footer-link" href="#features">Branching</a></li>
+          <li><a class="footer-link" href="#pricing">Pricing</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-col-title">Developers</h3>
+        <ul class="footer-links">
+          <li><a class="footer-link" href="#how-it-works">Quickstart</a></li>
+          <li><a class="footer-link" href="#features">SQL Reference</a></li>
+          <li><a class="footer-link" href="#faq">Architecture FAQ</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-col-title">Company</h3>
+        <ul class="footer-links">
+          <li><a class="footer-link" href="#testimonials">Customers</a></li>
+          <li><a class="footer-link" href="#cta">Security</a></li>
+          <li><a class="footer-link" href="#cta">Contact</a></li>
+        </ul>
+      </div>
     </div>
-    <div>
-      <h4>Product</h4>
-      <a href="#" class="navbar__link">Features</a><br>
-      <a href="#" class="navbar__link">Pricing</a>
+
+    <div class="footer-bottom">
+      <p class="copyright">&copy; 2026 Kestrel Systems Inc. All rights reserved.</p>
+      <div class="social-links">
+        <a class="social-link" href="#top" aria-label="Kestrel on GitHub">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.09.68-.22.68-.49 0-.24-.01-1.04-.01-1.88-2.78.62-3.37-1.21-3.37-1.21-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.9 1.57 2.35 1.12 2.92.85.09-.66.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05A9.3 9.3 0 0 1 12 6.9c.85 0 1.71.12 2.51.35 1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.22 10.22 0 0 0 22 12.23C22 6.58 17.52 2 12 2z"/></svg>
+        </a>
+        <a class="social-link" href="#top" aria-label="Kestrel on X">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </a>
+      </div>
     </div>
-    <div>
-      <h4>Resources</h4>
-      <a href="#" class="navbar__link">Docs</a><br>
-      <a href="#" class="navbar__link">Support</a>
-    </div>
-    <div>
-      <h4>Social</h4>
-      <a href="#" class="social-link"><span class="material-symbols-rounded">share</span></a>
-    </div>
-  </div>
-  <div class="container" style="margin-top:32px;color:var(--text-muted);font-size:14px;">
-    © 2026 Aether. All rights reserved.
   </div>
 </footer>
 
 <script>
-(function() {
-  const toggle = document.getElementById('theme-toggle');
-  const icon = toggle.querySelector('.material-symbols-rounded');
-  function sync() {
-    const dark = document.documentElement.dataset.theme === 'dark';
-    toggle.setAttribute('aria-pressed', String(dark));
-    toggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-    icon.textContent = dark ? 'light_mode' : 'dark_mode';
+(function(){
+  var root = document.documentElement;
+  var themeBtn = document.getElementById("theme-toggle");
+  var themeIcon = document.getElementById("theme-icon");
+
+  function syncThemeUI(theme) {
+    var isDark = theme === "dark";
+    themeBtn.setAttribute("aria-pressed", String(isDark));
+    themeBtn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+    themeIcon.textContent = isDark ? "light_mode" : "dark_mode";
   }
-  sync();
-  toggle.addEventListener('click', function() {
-    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
-    localStorage.setItem('theme', next);
-    sync();
+
+  syncThemeUI(root.dataset.theme === "dark" ? "dark" : "light");
+
+  themeBtn.addEventListener("click", function () {
+    var next = root.dataset.theme === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch (e) {}
+    syncThemeUI(next);
   });
+
+  var menuBtn = document.getElementById("menu-toggle");
+  var menuIcon = document.getElementById("menu-icon");
+  var mobileNav = document.getElementById("mobile-nav");
+
+  function setMenuOpen(open) {
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    menuIcon.textContent = open ? "close" : "menu";
+    mobileNav.hidden = !open;
+  }
+
+  menuBtn.addEventListener("click", function () {
+    setMenuOpen(menuBtn.getAttribute("aria-expanded") !== "true");
+  });
+
+  mobileNav.addEventListener("click", function (ev) {
+    if (ev.target.closest("a")) { setMenuOpen(false); }
+  });
+
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && !mobileNav.hidden) {
+      setMenuOpen(false);
+      menuBtn.focus();
+    }
+  });
+
+  document.addEventListener("click", function (ev) {
+    if (!mobileNav.hidden && !ev.target.closest(".site-header")) {
+      setMenuOpen(false);
+    }
+  });
+
+  var tabs = [
+    { btn: document.getElementById("tab-sql"), panel: document.getElementById("panel-sql"), code: document.getElementById("code-sql") },
+    { btn: document.getElementById("tab-ts"), panel: document.getElementById("panel-ts"), code: document.getElementById("code-ts") }
+  ];
+  var activeTabIdx = 0;
+
+  tabs.forEach(function (item, idx) {
+    item.btn.addEventListener("click", function () {
+      activeTabIdx = idx;
+      tabs.forEach(function (t, j) {
+        var sel = j === idx;
+        t.btn.setAttribute("aria-selected", String(sel));
+        t.panel.hidden = !sel;
+      });
+    });
+  });
+
+  var copyBtn = document.getElementById("copy-code-btn");
+  var copyIcon = document.getElementById("copy-icon");
+  var copyLabel = document.getElementById("copy-label");
+  var copyStatus = document.getElementById("copy-status");
+  var copyTimer = null;
+
+  copyBtn.addEventListener("click", function () {
+    var text = tabs[activeTabIdx].code.textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(function () {});
+    }
+    copyIcon.textContent = "check";
+    copyLabel.textContent = "Copied";
+    copyStatus.textContent = "Snippet copied to clipboard.";
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(function () {
+      copyIcon.textContent = "content_copy";
+      copyLabel.textContent = "Copy";
+      copyStatus.textContent = "";
+    }, 1800);
+  });
+
+  var billMonthly = document.getElementById("bill-monthly");
+  var billAnnual = document.getElementById("bill-annual");
+  var prices = document.querySelectorAll(".tier-price");
+
+  function setBilling(mode) {
+    var annual = mode === "annual";
+    billMonthly.setAttribute("aria-pressed", String(!annual));
+    billAnnual.setAttribute("aria-pressed", String(annual));
+    prices.forEach(function (el) {
+      el.textContent = annual ? el.dataset.annual : el.dataset.monthly;
+    });
+  }
+
+  billMonthly.addEventListener("click", function () { setBilling("monthly"); });
+  billAnnual.addEventListener("click", function () { setBilling("annual"); });
+
+  var form = document.getElementById("waitlist-form");
+  var emailInput = document.getElementById("work-email");
+  var feedback = document.getElementById("form-feedback");
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var val = emailInput.value.trim();
+    var ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+    feedback.classList.remove("form-feedback--error", "form-feedback--success");
+    if (!ok) {
+      emailInput.setAttribute("aria-invalid", "true");
+      feedback.classList.add("form-feedback--error");
+      feedback.textContent = "Enter a valid work email address.";
+      emailInput.focus();
+      return;
+    }
+    emailInput.removeAttribute("aria-invalid");
+    feedback.classList.add("form-feedback--success");
+    feedback.textContent = "Workspace invite queued for " + val + ".";
+    form.reset();
+  });
+
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduced && "IntersectionObserver" in window) {
+    var targets = document.querySelectorAll(".reveal-target");
+    targets.forEach(function (el) { el.classList.add("reveal-pending"); });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.remove("reveal-pending");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    targets.forEach(function (el) { io.observe(el); });
+  }
 })();
 </script>
 </body>

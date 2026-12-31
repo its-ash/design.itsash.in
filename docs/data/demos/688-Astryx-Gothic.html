@@ -1,788 +1,1937 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Astryx - Ship Software After Dark</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@400;500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
-<script>
-(function(){var t=localStorage.getItem("theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;})();
-</script>
-<style>
-@layer tokens, base, layout, components, utilities;
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Astryx - Spatial Acoustic Synthesis &amp; Room Modeling</title>
+  <meta name="description" content="Astryx models vaulted stone chambers, iron ducts, and orchestral stages with sample-accurate impulse synthesis for film scoring and sound design.">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        var mode = (saved === "dark" || saved === "light")
+          ? saved
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.dataset.theme = mode;
+      } catch (err) {
+        document.documentElement.dataset.theme = "dark";
+      }
+      document.documentElement.classList.add("js-ready");
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0">
+  <style>
+    @layer tokens, base, layout, components, utilities;
 
-@layer tokens {
-  :root {
-    --bg-primary: #F2F4F6;
-    --bg-secondary: #FFFFFF;
-    --surface: #FFFFFF;
-    --primary: #4A6A8C;
-    --secondary: #C7D2DD;
-    --accent-strong: #4A6A8C;
-    --accent-bright: #33506E;
-    --on-accent: #FFFFFF;
-    --text-primary: #1C2229;
-    --text-secondary: #4E5B6A;
-    --text-success: #2E6B4E;
-    --text-error: #A83A3A;
-    --border-default: #D8DFE6;
-    --border-success: #4E7A63;
-    --border-error: #A85A5A;
-    --radius-sm: 8px;
-    --radius-md: 12px;
-    --radius-lg: 18px;
-    --shadow-sm: 0 2px 10px rgba(28, 34, 41, 0.08);
-    --shadow-md: 0 10px 32px rgba(28, 34, 41, 0.14);
-    --glow-accent: 0 0 24px rgba(74, 106, 140, 0.18);
-    --spacing-gap: 1.5rem;
-    --transition-fast: 175ms;
-    --transition-normal: 410ms;
-    --ease-standard: cubic-bezier(0.24, 1, 0.4, 1);
-    --z-dropdown: 1000;
-    --z-modal: 1100;
-    --z-toast: 1200;
-    --font-display: 'Grenze Gotisch', serif;
-    --font-base: 'Inter', sans-serif;
-    --font-mono: 'JetBrains Mono', monospace;
-    --hero-grad-1: rgba(74, 106, 140, 0.10);
-    --hero-grad-2: rgba(199, 210, 221, 0.22);
-    --chip-bg: rgba(74, 106, 140, 0.12);
-    --nav-bg: rgba(242, 244, 246, 0.85);
-  }
-  :root[data-theme="dark"] {
-    --bg-primary: #0A0E14;
-    --bg-secondary: #141A22;
-    --surface: #141A22;
-    --primary: #5A7A9A;
-    --secondary: #3A4A5C;
-    --accent-strong: #6B8BAD;
-    --accent-bright: #7E9CBB;
-    --on-accent: #0A0E14;
-    --text-primary: #C8CDD3;
-    --text-secondary: #8B98A8;
-    --text-success: #8FB5A3;
-    --text-error: #E08585;
-    --border-default: #1E2830;
-    --border-success: #4E7A63;
-    --border-error: #A85A5A;
-    --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.45);
-    --shadow-md: 0 10px 32px rgba(0, 0, 0, 0.55);
-    --glow-accent: 0 0 24px rgba(90, 122, 154, 0.15);
-    --hero-grad-1: rgba(90, 122, 154, 0.12);
-    --hero-grad-2: rgba(58, 74, 92, 0.18);
-    --chip-bg: rgba(90, 122, 154, 0.14);
-    --nav-bg: rgba(10, 14, 20, 0.85);
-  }
-}
+    @layer tokens {
+      :root {
+        color-scheme: light;
+        --bg-primary: #EEF2F6;
+        --bg-secondary: #E3E9F0;
+        --bg-header: rgba(238, 242, 246, 0.92);
+        --surface: #F7F9FC;
+        --surface-elevated: #FCFDFE;
+        --primary: #3A5674;
+        --secondary: #687B90;
+        --accent-strong: #2C4663;
+        --accent-bright: #243E5C;
+        --on-accent: #F4F7FA;
+        --accent-tint: rgba(58, 86, 116, 0.10);
+        --accent-tint-strong: rgba(58, 86, 116, 0.16);
+        --text-primary: #121923;
+        --text-secondary: #435061;
+        --text-success: #1D5C40;
+        --text-error: #9A2B2B;
+        --border-default: #C8D2DE;
+        --border-strong: #94A3B5;
+        --border-success: #3E7B5F;
+        --border-error: #B44848;
+        --success-tint: rgba(29, 92, 64, 0.10);
+        --error-tint: rgba(154, 43, 43, 0.10);
+        --glow-primary: rgba(58, 86, 116, 0.12);
+        --glow-secondary: rgba(104, 123, 144, 0.16);
+        --texture-stripe: rgba(18, 25, 35, 0.025);
+        --shadow-sm: 0 2px 10px rgba(18, 25, 35, 0.07);
+        --shadow-md: 0 12px 30px rgba(18, 25, 35, 0.11);
+        --glow-accent: 0 0 24px rgba(58, 86, 116, 0.14);
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --radius-lg: 18px;
+        --spacing-gap: 1.5rem;
+        --z-header: 900;
+        --z-dropdown: 1000;
+        --z-modal: 1100;
+        --z-toast: 1200;
+        --font-display: "Grenze Gotisch", Georgia, serif;
+        --font-base: "Inter", system-ui, -apple-system, sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, monospace;
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+        --duration-fast: 160ms;
+        --duration-normal: 240ms;
+      }
 
-@layer base {
-  *, *::before, *::after { box-sizing: border-box; }
-  [hidden] { display: none !important; }
-  html { scroll-behavior: smooth; }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-  body {
-    margin: 0;
-    background: var(--bg-primary);
-    color: var(--text-primary);
-    font-family: var(--font-base);
-    font-size: 1.0625rem;
-    line-height: 1.6;
-    overflow-x: clip;
-    transition: background-color var(--transition-normal) var(--ease-standard), color var(--transition-normal) var(--ease-standard);
-  }
-  h1, h2, h3 { font-family: var(--font-display); font-weight: 500; line-height: 1.1; letter-spacing: -0.01em; margin: 0 0 0.75rem; color: var(--text-primary); }
-  h1 { font-size: clamp(2.5rem, 5.5vw, 4rem); }
-  h2 { font-size: clamp(2rem, 4vw, 3rem); }
-  h3 { font-size: 1.5rem; }
-  p { margin: 0 0 1rem; }
-  a { color: var(--accent-bright); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  :focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 2px; border-radius: var(--radius-sm); }
-  .material-symbols-outlined {
-    font-family: 'Material Symbols Outlined';
-    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-    font-size: 24px; line-height: 1; user-select: none;
-  }
-  .skip-link {
-    position: absolute; top: -100%; left: 1rem; z-index: var(--z-toast);
-    background: var(--accent-strong); color: var(--on-accent);
-    padding: 0.75rem 1.25rem; border-radius: var(--radius-md); font-weight: 600;
-    transition: top var(--transition-fast) var(--ease-standard);
-  }
-  .skip-link:focus { top: 1rem; text-decoration: none; }
-}
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          color-scheme: dark;
+          --bg-primary: #0A0E14;
+          --bg-secondary: #141A22;
+          --bg-header: rgba(10, 14, 20, 0.90);
+          --surface: #141A22;
+          --surface-elevated: #1A222C;
+          --primary: #5A7A9A;
+          --secondary: #3A4A5C;
+          --accent-strong: #6B8BAD;
+          --accent-bright: #7E9CBB;
+          --on-accent: #0A0E14;
+          --accent-tint: rgba(90, 122, 154, 0.14);
+          --accent-tint-strong: rgba(90, 122, 154, 0.22);
+          --text-primary: #C8CDD3;
+          --text-secondary: #8B98A8;
+          --text-success: #8FB5A3;
+          --text-error: #E08585;
+          --border-default: #1E2830;
+          --border-strong: #2E3C49;
+          --border-success: #4E7A63;
+          --border-error: #A85A5A;
+          --success-tint: rgba(143, 181, 163, 0.12);
+          --error-tint: rgba(224, 133, 133, 0.12);
+          --glow-primary: rgba(90, 122, 154, 0.12);
+          --glow-secondary: rgba(58, 74, 92, 0.18);
+          --texture-stripe: rgba(200, 205, 211, 0.025);
+          --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.45);
+          --shadow-md: 0 10px 32px rgba(0, 0, 0, 0.55);
+          --glow-accent: 0 0 24px rgba(90, 122, 154, 0.15);
+        }
+      }
 
-@layer layout {
-  .container { max-width: 1160px; margin-inline: auto; padding-inline: 1.25rem; }
-  @media (min-width: 768px) { .container { padding-inline: 2rem; } }
-  .section { padding-block: clamp(4rem, 8vw, 7rem); }
-  .section-head { max-width: 65ch; margin-bottom: 3rem; }
-  .section-head p { color: var(--text-secondary); max-width: 60ch; }
-  .eyebrow {
-    font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500;
-    text-transform: uppercase; letter-spacing: 0.2em; color: var(--text-secondary);
-    display: block; margin-bottom: 0.875rem;
-  }
-  /* Nav */
-  .nav {
-    position: sticky; top: 0; z-index: var(--z-dropdown);
-    background: var(--nav-bg);
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border-default);
-  }
-  @media (prefers-reduced-transparency: reduce) { .nav { background: var(--bg-primary); backdrop-filter: none; } }
-  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 1rem; }
-  .brand { display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; color: var(--text-primary); letter-spacing: 0.04em; }
-  .brand:hover { text-decoration: none; }
-  .brand .material-symbols-outlined { color: var(--primary); }
-  .nav-links { display: flex; align-items: center; gap: 0.25rem; list-style: none; margin: 0; padding: 0; }
-  .nav-links a {
-    display: flex; align-items: center; min-height: 44px; padding: 0 0.875rem;
-    color: var(--text-secondary); font-size: 0.9375rem; font-weight: 500; border-radius: var(--radius-sm);
-    transition: color var(--transition-fast) var(--ease-standard), background-color var(--transition-fast) var(--ease-standard);
-  }
-  .nav-links a:hover { color: var(--text-primary); background: var(--chip-bg); text-decoration: none; }
-  .nav-actions { display: flex; align-items: center; gap: 0.5rem; }
-  .menu-btn { display: none; }
-  @media (max-width: 767px) {
-    .menu-btn { display: flex; }
-    .nav-links {
-      position: absolute; top: 64px; left: 0; right: 0;
-      flex-direction: column; align-items: stretch; gap: 0.25rem;
-      background: var(--bg-secondary); border-bottom: 1px solid var(--border-default);
-      padding: 0.75rem 1.25rem 1rem; box-shadow: var(--shadow-md);
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg-primary: #0A0E14;
+        --bg-secondary: #141A22;
+        --bg-header: rgba(10, 14, 20, 0.90);
+        --surface: #141A22;
+        --surface-elevated: #1A222C;
+        --primary: #5A7A9A;
+        --secondary: #3A4A5C;
+        --accent-strong: #6B8BAD;
+        --accent-bright: #7E9CBB;
+        --on-accent: #0A0E14;
+        --accent-tint: rgba(90, 122, 154, 0.14);
+        --accent-tint-strong: rgba(90, 122, 154, 0.22);
+        --text-primary: #C8CDD3;
+        --text-secondary: #8B98A8;
+        --text-success: #8FB5A3;
+        --text-error: #E08585;
+        --border-default: #1E2830;
+        --border-strong: #2E3C49;
+        --border-success: #4E7A63;
+        --border-error: #A85A5A;
+        --success-tint: rgba(143, 181, 163, 0.12);
+        --error-tint: rgba(224, 133, 133, 0.12);
+        --glow-primary: rgba(90, 122, 154, 0.12);
+        --glow-secondary: rgba(58, 74, 92, 0.18);
+        --texture-stripe: rgba(200, 205, 211, 0.025);
+        --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.45);
+        --shadow-md: 0 10px 32px rgba(0, 0, 0, 0.55);
+        --glow-accent: 0 0 24px rgba(90, 122, 154, 0.15);
+      }
     }
-    .nav-links[hidden] { display: none !important; }
-    .nav-links a { justify-content: center; }
-  }
-  /* Hero */
-  .hero {
-    min-height: 88vh;
-    display: flex; align-items: center;
-    background:
-      radial-gradient(60% 55% at 78% 22%, var(--hero-grad-1), transparent 70%),
-      radial-gradient(50% 45% at 12% 85%, var(--hero-grad-2), transparent 70%),
-      var(--bg-primary);
-    padding-block: clamp(3rem, 6vw, 5rem);
-  }
-  .hero-grid { display: flex; align-items: center; gap: clamp(2rem, 5vw, 4.5rem); flex-wrap: wrap; width: 100%; }
-  .hero-copy { flex: 1 1 26rem; }
-  .hero-copy p { color: var(--text-secondary); max-width: 56ch; font-size: 1.125rem; }
-  .hero h1 {
-    background: linear-gradient(115deg, var(--text-primary) 45%, var(--accent-bright));
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    text-shadow: none;
-  }
-  :root[data-theme="dark"] .hero h1 { filter: drop-shadow(0 0 18px rgba(90, 122, 154, 0.18)); }
-  .hero-ctas { display: flex; gap: 0.875rem; flex-wrap: wrap; margin-top: 1.75rem; }
-  .hero-visual { flex: 1 1 20rem; display: flex; justify-content: center; }
-  .sigil {
-    position: relative; width: min(100%, 26rem); aspect-ratio: 1;
-    border-radius: var(--radius-lg);
-    background:
-      radial-gradient(70% 60% at 50% 38%, var(--hero-grad-1), transparent 75%),
-      var(--bg-secondary);
-    border: 1px solid var(--border-default);
-    box-shadow: var(--shadow-md), var(--glow-accent);
-    display: flex; align-items: center; justify-content: center;
-    overflow: hidden;
-  }
-  .sigil::before {
-    content: ""; position: absolute; inset: 0;
-    background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(128, 140, 155, 0.035) 3px 4px);
-    pointer-events: none;
-  }
-  .sigil::after {
-    content: ""; position: absolute; inset: 12%;
-    border: 1px solid var(--secondary); border-radius: 50%;
-    opacity: 0.55;
-  }
-  .sigil .material-symbols-outlined { font-size: clamp(6rem, 14vw, 9rem); color: var(--primary); }
-  .sigil-ring {
-    position: absolute; inset: 22%; border: 1px dashed var(--secondary);
-    border-radius: 50%; opacity: 0.5;
-    animation: sigil-spin 40s linear infinite;
-  }
-  @keyframes sigil-spin { to { transform: rotate(360deg); } }
-  /* Grids */
-  .card-row { display: flex; gap: var(--spacing-gap); flex-wrap: wrap; align-items: stretch; }
-  .card-row > * { flex: 1 1 16rem; }
-  .steps-row { display: flex; gap: var(--spacing-gap); flex-wrap: wrap; align-items: stretch; }
-  .steps-row > * { flex: 1 1 15rem; }
-  .footer-grid { display: flex; flex-wrap: wrap; gap: 2.5rem; align-items: flex-start; }
-  .footer-grid > .footer-brand { flex: 2 1 16rem; }
-  .footer-grid > nav { flex: 1 1 9rem; }
-}
 
-@layer components {
-  /* Buttons */
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-    min-height: 44px; min-width: 44px; padding: 0.625rem 1.5rem;
-    font-family: var(--font-base); font-size: 1rem; font-weight: 600;
-    border-radius: var(--radius-md); border: 1px solid transparent; cursor: pointer;
-    transition: color var(--transition-fast) var(--ease-standard), background-color var(--transition-fast) var(--ease-standard), border-color var(--transition-fast) var(--ease-standard), box-shadow var(--transition-fast) var(--ease-standard), transform var(--transition-fast) var(--ease-standard), opacity var(--transition-fast) var(--ease-standard);
-  }
-  .btn:active { transform: scale(0.97); }
-  .btn-primary { background: var(--accent-strong); color: var(--on-accent); }
-  .btn-primary:hover { filter: brightness(1.12); box-shadow: var(--glow-accent); text-decoration: none; }
-  .btn-ghost { background: transparent; border-color: var(--border-default); color: var(--text-primary); }
-  .btn-ghost:hover { border-color: var(--primary); background: var(--chip-bg); text-decoration: none; }
-  .btn[disabled] { opacity: 0.5; filter: grayscale(0.6); cursor: not-allowed; }
-  .icon-btn {
-    display: flex; align-items: center; justify-content: center;
-    width: 44px; height: 44px; border-radius: var(--radius-md);
-    background: transparent; border: 1px solid var(--border-default);
-    color: var(--text-primary); cursor: pointer;
-    transition: border-color var(--transition-fast) var(--ease-standard), background-color var(--transition-fast) var(--ease-standard), transform var(--transition-fast) var(--ease-standard);
-  }
-  .icon-btn:hover { border-color: var(--primary); background: var(--chip-bg); }
-  .icon-btn:active { transform: scale(0.97); }
-  /* Cards */
-  .card {
-    display: flex; flex-direction: column; align-items: flex-start; /* left-aligned text blocks */
-    background: var(--bg-secondary); border: 1px solid var(--border-default);
-    border-radius: var(--radius-md); box-shadow: var(--shadow-sm); padding: 1.75rem;
-    transition: border-color var(--transition-fast) var(--ease-standard), box-shadow var(--transition-fast) var(--ease-standard), transform var(--transition-fast) var(--ease-standard);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); border-color: var(--primary); }
-  }
-  .card:focus-within { border-color: var(--primary); }
-  .card p { color: var(--text-secondary); margin: 0; }
-  .icon-chip {
-    display: flex; align-items: center; justify-content: center;
-    width: 48px; height: 48px; border-radius: var(--radius-sm);
-    background: var(--chip-bg); color: var(--primary); margin-bottom: 1.25rem;
-  }
-  /* Steps */
-  .step { position: relative; padding-top: 0.5rem; }
-  .step-num {
-    font-family: var(--font-display); font-size: 3.5rem; font-weight: 700; line-height: 1;
-    color: var(--primary); display: block; margin-bottom: 0.75rem;
-  }
-  :root[data-theme="dark"] .step-num { text-shadow: 0 0 22px rgba(90, 122, 154, 0.3); }
-  .step p { color: var(--text-secondary); margin: 0; }
-  @media (min-width: 768px) {
-    .step:not(:last-child)::after {
-      content: ""; position: absolute; top: 2.2rem; right: calc(-1 * var(--spacing-gap));
-      width: var(--spacing-gap); height: 1px; background: var(--border-default);
+    @layer base {
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        max-width: 100%;
+        overflow-x: hidden;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: var(--font-base);
+        font-size: 1rem;
+        line-height: 1.6;
+        color: var(--text-primary);
+        background-color: var(--bg-primary);
+        background-image: repeating-linear-gradient(
+          -45deg,
+          transparent,
+          transparent 14px,
+          var(--texture-stripe) 14px,
+          var(--texture-stripe) 15px
+        );
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      h1, h2, h3, h4 {
+        margin: 0;
+        font-family: var(--font-display);
+        color: var(--text-primary);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+      }
+
+      p {
+        margin: 0;
+        color: var(--text-secondary);
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button,
+      input {
+        font-family: inherit;
+      }
+
+      svg,
+      img,
+      pre,
+      code {
+        max-width: 100%;
+        height: auto;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent-bright);
+        outline-offset: 2px;
+      }
+
+      .material-symbols-outlined {
+        font-family: "Material Symbols Outlined";
+        font-weight: normal;
+        font-style: normal;
+        font-size: 1.25rem;
+        line-height: 1;
+        letter-spacing: normal;
+        text-transform: none;
+        display: inline-block;
+        white-space: nowrap;
+        word-wrap: normal;
+        direction: ltr;
+        font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+        user-select: none;
+      }
     }
-  }
-  /* Testimonials */
-  .quote-card .material-symbols-outlined { color: var(--primary); margin-bottom: 1rem; }
-  .quote-card blockquote { margin: 0 0 1.5rem; font-size: 1.0625rem; color: var(--text-primary); }
-  .quote-attr { display: flex; align-items: center; gap: 0.875rem; margin-top: auto; }
-  .monogram {
-    display: flex; align-items: center; justify-content: center;
-    width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
-    background: var(--chip-bg); border: 1px solid var(--border-default);
-    font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 500; color: var(--primary);
-  }
-  .quote-attr strong { display: block; font-size: 0.9375rem; }
-  .quote-attr span { font-size: 0.8125rem; color: var(--text-secondary); }
-  /* Pricing */
-  .tier { position: relative; }
-  .tier-name { font-family: var(--font-display); font-size: 1.625rem; margin-bottom: 0.25rem; }
-  .tier-price { font-family: var(--font-display); font-size: 3rem; font-weight: 700; line-height: 1; margin: 0.5rem 0 0.25rem; }
-  .tier-price small { font-family: var(--font-base); font-size: 0.875rem; font-weight: 400; color: var(--text-secondary); }
-  .tier-list { list-style: none; margin: 1.25rem 0 1.75rem; padding: 0; display: flex; flex-direction: column; gap: 0.625rem; }
-  .tier-list li { display: flex; align-items: flex-start; gap: 0.625rem; color: var(--text-secondary); font-size: 0.9375rem; }
-  .tier-list .material-symbols-outlined { font-size: 20px; color: var(--text-success); flex-shrink: 0; margin-top: 2px; }
-  .tier .btn { margin-top: auto; width: 100%; }
-  .tier-featured {
-    border-color: var(--primary); box-shadow: var(--shadow-md), var(--glow-accent);
-    background: linear-gradient(180deg, var(--chip-bg), var(--bg-secondary) 40%);
-  }
-  :root[data-theme="dark"] .tier-featured { background: linear-gradient(180deg, var(--chip-bg), var(--bg-secondary) 40%); border-color: var(--primary); }
-  .tier-badge {
-    position: absolute; top: -0.875rem; left: 50%; transform: translateX(-50%);
-    background: var(--accent-strong); color: var(--on-accent);
-    font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 500;
-    text-transform: uppercase; letter-spacing: 0.18em;
-    padding: 0.375rem 0.875rem; border-radius: var(--radius-sm); white-space: nowrap;
-  }
-  /* FAQ */
-  .faq-list { display: flex; flex-direction: column; gap: 0.875rem; max-width: 48rem; }
-  .faq-item {
-    background: var(--bg-secondary); border: 1px solid var(--border-default);
-    border-radius: var(--radius-md);
-    transition: border-color var(--transition-fast) var(--ease-standard), box-shadow var(--transition-fast) var(--ease-standard);
-  }
-  .faq-item[open] { border-color: var(--primary); box-shadow: var(--shadow-sm); }
-  .faq-item summary {
-    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-    min-height: 44px; padding: 1.125rem 1.375rem; cursor: pointer; list-style: none;
-  }
-  .faq-item summary::-webkit-details-marker { display: none; }
-  .faq-item summary h3 { font-size: 1.25rem; margin: 0; }
-  .faq-item summary .material-symbols-outlined { color: var(--primary); transition: transform var(--transition-fast) var(--ease-standard); flex-shrink: 0; }
-  .faq-item[open] summary .material-symbols-outlined { transform: rotate(180deg); }
-  .faq-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--transition-normal) var(--ease-standard); }
-  .faq-item[open] .faq-body { grid-template-rows: 1fr; }
-  .faq-body-inner { overflow: hidden; }
-  .faq-body-inner p { padding: 0 1.375rem 1.25rem; margin: 0; color: var(--text-secondary); }
-  /* CTA band */
-  .cta-band {
-    border-radius: var(--radius-lg);
-    background:
-      radial-gradient(55% 70% at 80% 20%, var(--hero-grad-1), transparent 70%),
-      radial-gradient(45% 60% at 15% 90%, var(--hero-grad-2), transparent 70%),
-      var(--bg-secondary);
-    border: 1px solid var(--border-default);
-    box-shadow: var(--shadow-md);
-    padding: clamp(2.5rem, 6vw, 4.5rem);
-    text-align: center;
-  }
-  .cta-band p { color: var(--text-secondary); max-width: 52ch; margin-inline: auto; }
-  .cta-form { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-top: 1.75rem; }
-  .input-group { display: flex; flex-direction: column; align-items: stretch; text-align: left; flex: 1 1 16rem; max-width: 24rem; }
-  .input-group label { font-size: 0.875rem; font-weight: 600; margin-bottom: 0.375rem; }
-  .input-group input {
-    min-height: 44px; padding: 0.625rem 1rem;
-    font-family: var(--font-base); font-size: 1rem; color: var(--text-primary);
-    background: var(--bg-primary); border: 1px solid var(--border-default); border-radius: var(--radius-md);
-    transition: border-color var(--transition-fast) var(--ease-standard), box-shadow var(--transition-fast) var(--ease-standard);
-  }
-  .input-group input::placeholder { color: var(--text-secondary); }
-  .input-group input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--chip-bg); }
-  .input-group.is-error input { border-color: var(--border-error); }
-  .input-group.is-success input { border-color: var(--border-success); }
-  .field-msg { font-size: 0.8125rem; margin-top: 0.375rem; min-height: 1.25rem; color: var(--text-secondary); }
-  .input-group.is-error .field-msg { color: var(--text-error); }
-  .input-group.is-success .field-msg { color: var(--text-success); }
-  .form-status { margin-top: 1rem; font-weight: 600; min-height: 1.5rem; }
-  .form-status.is-success { color: var(--text-success); }
-  /* Footer */
-  footer { border-top: 1px solid var(--border-default); padding-block: 3.5rem 2rem; }
-  .footer-brand p { color: var(--text-secondary); max-width: 34ch; font-size: 0.9375rem; }
-  .footer-word { font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; letter-spacing: 0.06em; margin-bottom: 0.5rem; }
-  footer nav h4 { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.2em; color: var(--text-secondary); margin: 0 0 0.875rem; }
-  footer nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
-  footer nav a { color: var(--text-secondary); font-size: 0.9375rem; }
-  footer nav a:hover { color: var(--text-primary); }
-  .social-row { display: flex; gap: 0.625rem; margin-top: 1.25rem; }
-  .footer-bottom {
-    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
-    margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border-default);
-    font-size: 0.875rem; color: var(--text-secondary);
-  }
-  /* Reveal */
-  .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity var(--transition-normal) var(--ease-standard), transform var(--transition-normal) var(--ease-standard); }
-  .js .reveal.is-visible { opacity: 1; transform: none; }
-}
 
-@layer utilities {
-  .flex { display: flex; }
-  .items-center { align-items: center; }
-  .justify-between { justify-content: space-between; }
-  .gap-md { gap: var(--spacing-gap); }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
-    .js .reveal { opacity: 1; transform: none; }
-    .faq-body { transition: none; }
-  }
-}
-</style>
+    @layer layout {
+      .container {
+        width: 100%;
+        max-width: 1180px;
+        margin-inline: auto;
+        padding-inline: 1.25rem;
+      }
+
+      .section {
+        padding-block: clamp(3.5rem, 6vw, 5.5rem);
+        scroll-margin-top: 5rem;
+      }
+
+      .section-head {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        max-width: 40rem;
+        margin-bottom: 2.5rem;
+      }
+
+      .section-title {
+        font-size: clamp(2rem, 3.6vw, 2.75rem);
+      }
+
+      .section-sub {
+        font-size: 1.0625rem;
+        line-height: 1.55;
+        max-width: 58ch;
+      }
+
+      .eyebrow {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        color: var(--accent-bright);
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--spacing-gap);
+      }
+
+      .grid-2-asym {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--spacing-gap);
+      }
+
+      .grid-3 > *,
+      .grid-2-asym > *,
+      .hero-grid > *,
+      .steps-row > *,
+      .footer-grid > * {
+        min-width: 0;
+      }
+
+      @media (min-width: 768px) {
+        .container {
+          padding-inline: 2rem;
+        }
+
+        .grid-3 {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .grid-2-asym {
+          grid-template-columns: 1.25fr 1fr;
+        }
+      }
+    }
+
+    @layer components {
+      .skip-link {
+        position: fixed;
+        top: 0.5rem;
+        left: 0.5rem;
+        z-index: var(--z-modal);
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius-md);
+        background-color: var(--accent-strong);
+        color: var(--on-accent);
+        font-weight: 600;
+        font-size: 0.875rem;
+        transform: translateY(-200%);
+        transition: transform var(--duration-fast) var(--ease-out);
+      }
+
+      .skip-link:focus {
+        transform: translateY(0);
+      }
+
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: var(--z-header);
+        width: 100%;
+        border-radius: 0;
+        background-color: var(--bg-header);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .header-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        height: 68px;
+      }
+
+      .brand-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.625rem;
+        min-height: 44px;
+        font-family: var(--font-display);
+        font-size: 1.625rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: var(--text-primary);
+        flex-shrink: 0;
+      }
+
+      .brand-mark {
+        width: 28px;
+        height: 28px;
+        color: var(--accent-bright);
+        flex-shrink: 0;
+      }
+
+      .nav-desktop {
+        display: none;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .nav-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 0.875rem;
+        border-radius: var(--radius-sm);
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        transition: transform var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out);
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-shrink: 0;
+      }
+
+      .nav-cta-desktop {
+        display: none;
+      }
+
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0;
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+        background-color: var(--surface);
+        color: var(--text-primary);
+        cursor: pointer;
+        transition: transform var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out);
+      }
+
+      .icon-btn:active {
+        transform: scale(0.97);
+      }
+
+      #menu-toggle {
+        display: inline-flex;
+      }
+
+      .mobile-nav {
+        border-top: 1px solid var(--border-default);
+        background-color: var(--surface);
+        padding: 1rem 1.25rem 1.25rem;
+      }
+
+      .mobile-nav-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        list-style: none;
+        margin: 0 0 1rem;
+        padding: 0;
+      }
+
+      .mobile-nav-link {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0.5rem 0.75rem;
+        border-radius: var(--radius-sm);
+        font-size: 1rem;
+        font-weight: 500;
+        color: var(--text-primary);
+      }
+
+      @media (min-width: 768px) {
+        .nav-desktop {
+          display: flex;
+        }
+
+        .nav-cta-desktop {
+          display: inline-flex;
+        }
+
+        #menu-toggle {
+          display: none;
+        }
+
+        .mobile-nav {
+          display: none !important;
+        }
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0.625rem 1.25rem;
+        border-radius: var(--radius-md);
+        border: 1px solid transparent;
+        font-family: var(--font-base);
+        font-size: 0.9375rem;
+        font-weight: 600;
+        line-height: 1.2;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: transform var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out);
+      }
+
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn[disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        background-color: var(--accent-strong);
+        color: var(--on-accent);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .btn-ghost {
+        background-color: transparent;
+        border-color: var(--border-strong);
+        color: var(--text-primary);
+      }
+
+      .btn-danger {
+        background-color: var(--error-tint);
+        border-color: var(--border-error);
+        color: var(--text-error);
+      }
+
+      .btn.is-loading {
+        pointer-events: none;
+        opacity: 0.85;
+      }
+
+      .btn-spinner {
+        display: none;
+        width: 16px;
+        height: 16px;
+        border: 2px solid var(--on-accent);
+        border-top-color: transparent;
+        border-radius: 999px;
+      }
+
+      .btn.is-loading .btn-spinner {
+        display: inline-block;
+        animation: spin 700ms linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .hero-section {
+        position: relative;
+        padding-block: clamp(2.25rem, 4.5vh, 4rem);
+        border-bottom: 1px solid var(--border-default);
+        background:
+          radial-gradient(ellipse 65% 55% at 80% 35%, var(--glow-secondary), transparent 72%),
+          radial-gradient(ellipse 50% 45% at 18% 20%, var(--glow-primary), transparent 70%);
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+        align-items: center;
+      }
+
+      .hero-copy {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.25rem;
+      }
+
+      .hero-title {
+        font-size: clamp(2.375rem, 4.5vw, 3.875rem);
+        line-height: 1.06;
+        letter-spacing: -0.025em;
+        max-width: 16ch;
+        text-shadow: 0 4px 24px var(--glow-primary);
+      }
+
+      .hero-sub {
+        font-size: 1.0625rem;
+        line-height: 1.6;
+        max-width: 52ch;
+        color: var(--text-secondary);
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.875rem;
+      }
+
+      .hero-console {
+        background-color: var(--surface);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-md), var(--glow-accent);
+        overflow: hidden;
+      }
+
+      .console-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--border-default);
+        background-color: var(--bg-secondary);
+      }
+
+      .console-label {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+      }
+
+      .seg-tabs {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 4px;
+        border-radius: var(--radius-md);
+        background-color: var(--bg-primary);
+        border: 1px solid var(--border-default);
+      }
+
+      .seg-tab {
+        min-height: 36px;
+        padding: 0.375rem 0.75rem;
+        border: 0;
+        border-radius: var(--radius-sm);
+        background-color: transparent;
+        color: var(--text-secondary);
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: transform var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out);
+      }
+
+      .seg-tab.is-active {
+        background-color: var(--accent-strong);
+        color: var(--on-accent);
+      }
+
+      .console-canvas {
+        padding: 1.25rem;
+        background-color: var(--surface);
+      }
+
+      .console-svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .console-metrics {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        border-top: 1px solid var(--border-default);
+        background-color: var(--surface-elevated);
+      }
+
+      .console-metric {
+        padding: 0.875rem 1.25rem;
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .console-metric:nth-child(odd) {
+        border-right: 1px solid var(--border-default);
+      }
+
+      .console-metric:nth-last-child(-n+2) {
+        border-bottom: 0;
+      }
+
+      .metric-key {
+        display: block;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--text-secondary);
+        margin-bottom: 0.25rem;
+      }
+
+      .metric-val {
+        font-family: var(--font-mono);
+        font-size: 1.125rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-primary);
+      }
+
+      @media (min-width: 960px) {
+        .hero-grid {
+          grid-template-columns: 1.05fr 0.95fr;
+          gap: 3rem;
+        }
+      }
+
+      @media (min-width: 640px) {
+        .console-metrics {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .console-metric {
+          border-bottom: 0;
+          border-right: 1px solid var(--border-default);
+        }
+
+        .console-metric:last-child {
+          border-right: 0;
+        }
+      }
+
+      .card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+        padding: 1.5rem;
+        background-color: var(--surface);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-sm);
+        transition: transform var(--duration-normal) var(--ease-out), opacity var(--duration-normal) var(--ease-out);
+      }
+
+      .icon-chip {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: var(--radius-sm);
+        background-color: var(--accent-tint);
+        color: var(--accent-bright);
+      }
+
+      .card-title {
+        font-size: 1.5rem;
+        line-height: 1.15;
+      }
+
+      .card-body {
+        font-size: 0.9375rem;
+        line-height: 1.6;
+        color: var(--text-secondary);
+      }
+
+      .steps-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+      }
+
+      .step-item {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--border-default);
+      }
+
+      .step-num {
+        font-family: var(--font-display);
+        font-size: 3rem;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        color: var(--primary);
+        text-shadow: 0 2px 18px var(--glow-primary);
+      }
+
+      .step-title {
+        font-size: 1.5rem;
+      }
+
+      @media (min-width: 768px) {
+        .steps-row {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 2.5rem;
+        }
+
+        .step-item {
+          border-top: 0;
+          padding-top: 0;
+        }
+
+        .step-item:not(:last-child)::after {
+          content: "";
+          position: absolute;
+          top: 1.5rem;
+          left: 4rem;
+          right: -1.5rem;
+          height: 1px;
+          background-color: var(--border-default);
+        }
+      }
+
+      .testimonial-stack {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-gap);
+      }
+
+      .testimonial-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.25rem;
+        padding: 1.5rem;
+        background-color: var(--surface);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .testimonial-featured {
+        background-color: var(--surface-elevated);
+        border-color: var(--border-strong);
+      }
+
+      .quote-icon {
+        color: var(--primary);
+        font-size: 1.75rem;
+      }
+
+      .quote-text {
+        font-size: 1.0625rem;
+        line-height: 1.55;
+        color: var(--text-primary);
+      }
+
+      .quote-author {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .monogram {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 999px;
+        background-color: var(--accent-tint);
+        border: 1px solid var(--border-strong);
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--accent-bright);
+        flex-shrink: 0;
+      }
+
+      .author-name {
+        display: block;
+        font-weight: 600;
+        font-size: 0.9375rem;
+        color: var(--text-primary);
+      }
+
+      .author-role {
+        display: block;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      .pricing-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1.5rem;
+        margin-bottom: 2.5rem;
+      }
+
+      .pricing-header .section-head {
+        margin-bottom: 0;
+      }
+
+      .pricing-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.5rem;
+        padding: 1.75rem;
+        background-color: var(--surface);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-sm);
+        transition: transform var(--duration-normal) var(--ease-out), opacity var(--duration-normal) var(--ease-out);
+      }
+
+      .pricing-card.is-featured,
+      :root[data-theme="dark"] .pricing-card.is-featured {
+        background-color: var(--surface-elevated);
+        border-color: var(--primary);
+        box-shadow: var(--shadow-md), var(--glow-accent);
+      }
+
+      .tier-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .tier-name {
+        font-size: 1.625rem;
+      }
+
+      .tier-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.25rem 0.625rem;
+        border-radius: var(--radius-sm);
+        background-color: var(--accent-tint);
+        border: 1px solid var(--border-strong);
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--accent-bright);
+      }
+
+      .price-row {
+        display: flex;
+        align-items: baseline;
+        gap: 0.375rem;
+      }
+
+      .price-amount {
+        font-family: var(--font-display);
+        font-size: 2.75rem;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-primary);
+      }
+
+      .price-unit {
+        font-family: var(--font-mono);
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      .tier-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+      }
+
+      .tier-list li {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+      }
+
+      .tier-check {
+        font-size: 1.125rem;
+        color: var(--accent-bright);
+        flex-shrink: 0;
+      }
+
+      .faq-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+        max-width: 48rem;
+      }
+
+      .faq-item {
+        background-color: var(--surface);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+      }
+
+      .faq-item[open] {
+        border-color: var(--border-strong);
+        background-color: var(--surface-elevated);
+      }
+
+      .faq-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 56px;
+        padding: 1rem 1.25rem;
+        cursor: pointer;
+        list-style: none;
+      }
+
+      .faq-summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .faq-q {
+        font-family: var(--font-base);
+        font-size: 1.0625rem;
+        font-weight: 600;
+        line-height: 1.35;
+        color: var(--text-primary);
+      }
+
+      .faq-chevron {
+        color: var(--text-secondary);
+        flex-shrink: 0;
+        transition: transform var(--duration-normal) var(--ease-out);
+      }
+
+      .faq-item[open] .faq-chevron {
+        transform: rotate(180deg);
+      }
+
+      .faq-panel {
+        padding: 0 1.25rem 1.25rem;
+        color: var(--text-secondary);
+        font-size: 0.9375rem;
+        line-height: 1.6;
+      }
+
+      .cta-band {
+        padding: clamp(2.5rem, 5vw, 4rem);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-strong);
+        background:
+          radial-gradient(ellipse 65% 75% at 85% 20%, var(--glow-secondary), transparent 70%),
+          radial-gradient(ellipse 55% 65% at 15% 80%, var(--glow-primary), transparent 70%),
+          var(--surface);
+        box-shadow: var(--shadow-md), var(--glow-accent);
+      }
+
+      .cta-inner {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        max-width: 38rem;
+      }
+
+      .cta-form {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .input-label {
+        display: block;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+        margin-bottom: 0.5rem;
+      }
+
+      .input-row {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
+      }
+
+      .text-input {
+        width: 100%;
+        min-height: 44px;
+        padding: 0.625rem 0.875rem;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-strong);
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+        font-size: 1rem;
+      }
+
+      .text-input::placeholder {
+        color: var(--text-secondary);
+        opacity: 0.85;
+      }
+
+      .text-input.is-error {
+        border-color: var(--border-error);
+      }
+
+      .text-input.is-success {
+        border-color: var(--border-success);
+      }
+
+      .form-feedback {
+        min-height: 1.5rem;
+        font-size: 0.875rem;
+        line-height: 1.4;
+        color: var(--text-secondary);
+      }
+
+      .form-feedback.is-error {
+        color: var(--text-error);
+      }
+
+      .form-feedback.is-success {
+        color: var(--text-success);
+      }
+
+      @media (min-width: 640px) {
+        .input-row {
+          flex-direction: row;
+          align-items: flex-start;
+        }
+
+        .input-row .text-input {
+          flex: 1 1 auto;
+        }
+      }
+
+      .site-footer {
+        border-top: 1px solid var(--border-default);
+        background-color: var(--bg-secondary);
+        padding-block: 3.5rem 2.25rem;
+      }
+
+      .footer-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 2.5rem;
+        padding-bottom: 2.5rem;
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .footer-brand {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        max-width: 20rem;
+      }
+
+      .footer-links {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.5rem;
+      }
+
+      .footer-col-title {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: var(--text-primary);
+        margin-bottom: 0.875rem;
+      }
+
+      .footer-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .footer-list a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 32px;
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+      }
+
+      .footer-bottom {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-top: 1.5rem;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      .social-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .social-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-default);
+        background-color: var(--surface);
+        color: var(--text-secondary);
+        transition: transform var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out);
+      }
+
+      @media (min-width: 768px) {
+        .footer-grid {
+          flex-direction: row;
+          justify-content: space-between;
+        }
+
+        .footer-links {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 3rem;
+        }
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .nav-link:hover,
+        .mobile-nav-link:hover {
+          background-color: var(--accent-tint);
+          color: var(--text-primary);
+        }
+
+        .btn-primary:hover,
+        .btn-ghost:hover,
+        .icon-btn:hover,
+        .social-link:hover {
+          transform: translateY(-1px);
+        }
+
+        .card:hover,
+        .pricing-card:hover {
+          transform: translateY(-2px);
+        }
+
+        .footer-list a:hover {
+          color: var(--text-primary);
+        }
+      }
+
+      .js-ready .reveal {
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity var(--duration-normal) var(--ease-out), transform var(--duration-normal) var(--ease-out);
+      }
+
+      .js-ready .reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        .js-ready .reveal {
+          transform: none;
+          transition: opacity var(--duration-fast) var(--ease-out);
+        }
+
+        .btn,
+        .card,
+        .pricing-card,
+        .faq-chevron,
+        .icon-btn {
+          transition: opacity var(--duration-fast) var(--ease-out);
+        }
+
+        .btn:active,
+        .icon-btn:active {
+          transform: none;
+        }
+
+        .btn.is-loading .btn-spinner {
+          animation: none;
+        }
+      }
+
+      @media (prefers-reduced-transparency: reduce) {
+        .site-header {
+          backdrop-filter: none;
+          -webkit-backdrop-filter: none;
+          background-color: var(--bg-primary);
+        }
+      }
+    }
+
+    @layer utilities {
+      [hidden] {
+        display: none !important;
+      }
+
+      .tabular {
+        font-variant-numeric: tabular-nums;
+      }
+    }
+  </style>
+<style id="pd-icon-fix">.material-symbols-outlined{font-family:'Material Symbols Outlined'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main-content">Skip to content</a>
 
-<nav class="nav" aria-label="Primary">
-  <div class="container nav-inner">
-    <a class="brand" href="#top" aria-label="Astryx home">
-      <span class="material-symbols-outlined" aria-hidden="true">castle</span>ASTRYX
-    </a>
-    <ul class="nav-links" id="nav-links" hidden>
-      <li><a href="#features">Features</a></li>
-      <li><a href="#how">How It Works</a></li>
-      <li><a href="#pricing">Pricing</a></li>
-      <li><a href="#faq">FAQ</a></li>
-    </ul>
-    <div class="nav-actions">
-      <button class="icon-btn" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
-        <span class="material-symbols-outlined" id="theme-icon" aria-hidden="true">dark_mode</span>
-      </button>
-      <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
-        <span class="material-symbols-outlined" aria-hidden="true">menu</span>
-      </button>
-    </div>
-  </div>
-</nav>
+  <header class="site-header">
+    <div class="container header-bar">
+      <a class="brand-link" href="#top" aria-label="Astryx Home">
+        <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M14 3L23 11V24H17.5V16.5C17.5 14.5 16 13 14 13C12 13 10.5 14.5 10.5 16.5V24H5V11L14 3Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+          <path d="M14 7.5V10.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+        </svg>
+        <span>ASTRYX</span>
+      </a>
 
-<main id="main">
-  <!-- Hero -->
-  <section class="hero" id="top" aria-labelledby="hero-title">
-    <div class="container hero-grid">
-      <div class="hero-copy">
-        <span class="eyebrow reveal">Build systems for the night shift</span>
-        <h1 id="hero-title" class="reveal">Ship software after dark, without fear.</h1>
-        <p class="reveal">Astryx is a deployment citadel for teams who release at all hours. Cold observability, iron rollbacks, and quiet confidence in every push.</p>
-        <div class="hero-ctas reveal">
-          <a class="btn btn-primary" href="#cta">Start Free</a>
-          <a class="btn btn-ghost" href="#how">See How It Works</a>
-        </div>
-      </div>
-      <div class="hero-visual reveal" aria-hidden="true">
-        <div class="sigil">
-          <span class="sigil-ring"></span>
-          <span class="material-symbols-outlined">deployed_code</span>
-        </div>
+      <nav class="nav-desktop" aria-label="Primary navigation">
+        <a class="nav-link" href="#features">Features</a>
+        <a class="nav-link" href="#workflow">Workflow</a>
+        <a class="nav-link" href="#pricing">Pricing</a>
+        <a class="nav-link" href="#faq">FAQ</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+          <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+        </button>
+        <a class="btn btn-primary nav-cta-desktop" href="#cta">Start Free</a>
+        <button id="menu-toggle" class="icon-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+          <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+        </button>
       </div>
     </div>
-  </section>
 
-  <!-- Features -->
-  <section class="section" id="features" aria-labelledby="features-title">
-    <div class="container">
-      <div class="section-head reveal">
-        <h2 id="features-title">Forged for the graveyard deploy</h2>
-        <p>Three pillars hold the keep. Each one exists because a 3 a.m. incident taught us something the hard way.</p>
-      </div>
-      <div class="card-row">
-        <article class="card reveal">
-          <span class="icon-chip"><span class="material-symbols-outlined" aria-hidden="true">visibility</span></span>
-          <h3>Watchtower Metrics</h3>
-          <p>Latency, error rates, and saturation traced across every service in one dark-paneled view. Anomalies surface before your pager does.</p>
-        </article>
-        <article class="card reveal">
-          <span class="icon-chip"><span class="material-symbols-outlined" aria-hidden="true">history</span></span>
-          <h3>Iron Rollbacks</h3>
-          <p>Every release is sealed and reversible. One command restores the last known-good state in under thirty seconds, no archaeology required.</p>
-        </article>
-        <article class="card reveal">
-          <span class="icon-chip"><span class="material-symbols-outlined" aria-hidden="true">shield</span></span>
-          <h3>Gatekeeper Policies</h3>
-          <p>Declare which changes may pass and when. Astryx holds the gate on risky deploys until the right eyes have reviewed them.</p>
-        </article>
-      </div>
-    </div>
-  </section>
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+      <ul class="mobile-nav-list">
+        <li><a class="mobile-nav-link" href="#features">Features</a></li>
+        <li><a class="mobile-nav-link" href="#workflow">Workflow</a></li>
+        <li><a class="mobile-nav-link" href="#pricing">Pricing</a></li>
+        <li><a class="mobile-nav-link" href="#faq">FAQ</a></li>
+      </ul>
+      <a class="btn btn-primary" href="#cta">Start Free</a>
+    </nav>
+  </header>
 
-  <!-- How It Works -->
-  <section class="section" id="how" aria-labelledby="how-title">
-    <div class="container">
-      <div class="section-head reveal">
-        <h2 id="how-title">Three rites to a calm release</h2>
-        <p>No ceremony for its own sake. Connect, seal, and release, then go back to sleep.</p>
-      </div>
-      <div class="steps-row">
-        <div class="step reveal">
-          <span class="step-num" aria-hidden="true">01</span>
-          <h3>Bind your keep</h3>
-          <p>Point Astryx at your repositories and clusters. Service maps and baselines assemble themselves within minutes.</p>
-        </div>
-        <div class="step reveal">
-          <span class="step-num" aria-hidden="true">02</span>
-          <h3>Seal each release</h3>
-          <p>Every build is versioned, signed, and staged behind the gate. Policies check it before production ever sees it.</p>
-        </div>
-        <div class="step reveal">
-          <span class="step-num" aria-hidden="true">03</span>
-          <h3>Release and watch</h3>
-          <p>Roll out gradually while the watchtower tracks health. If anything stirs, the rollback is already armed.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Pricing -->
-  <section class="section" id="pricing" aria-labelledby="pricing-title">
-    <div class="container">
-      <div class="section-head reveal">
-        <h2 id="pricing-title">Choose your watch</h2>
-        <p>Every tier includes unlimited rollbacks and the full watchtower. Scale only when your walls do.</p>
-      </div>
-      <div class="card-row">
-        <article class="card tier reveal">
-          <h3 class="tier-name">Sentry</h3>
-          <p class="tier-price">$0<small> / month</small></p>
-          <ul class="tier-list">
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>Up to 3 services</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>Core metrics and alerts</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>Manual rollbacks</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>Community support</li>
-          </ul>
-          <a class="btn btn-ghost" href="#cta">Start Free</a>
-        </article>
-        <article class="card tier tier-featured reveal">
-          <span class="tier-badge">Most Chosen</span>
-          <h3 class="tier-name">Warden</h3>
-          <p class="tier-price">$49<small> / month</small></p>
-          <ul class="tier-list">
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>Unlimited services</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>Anomaly detection</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>Automatic rollbacks</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>Gatekeeper policies</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>Priority support</li>
-          </ul>
-          <a class="btn btn-primary" href="#cta">Start Free</a>
-        </article>
-        <article class="card tier reveal">
-          <h3 class="tier-name">Citadel</h3>
-          <p class="tier-price">$199<small> / month</small></p>
-          <ul class="tier-list">
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>Everything in Warden</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>Multi-region failover</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>SSO and audit ledger</li>
-            <li><span class="material-symbols-outlined" aria-hidden="true">check</span>Dedicated engineer</li>
-          </ul>
-          <a class="btn btn-ghost" href="#cta">Start Free</a>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- Testimonials -->
-  <section class="section" id="voices" aria-labelledby="voices-title">
-    <div class="container">
-      <div class="section-head reveal">
-        <h2 id="voices-title">Voices from the night watch</h2>
-        <p>Teams that once dreaded Friday deploys now ship without a second thought.</p>
-      </div>
-      <div class="card-row">
-        <article class="card quote-card reveal">
-          <span class="material-symbols-outlined" aria-hidden="true">format_quote</span>
-          <blockquote>&ldquo;We rolled back a bad payment release at 2 a.m. in twenty seconds. Nobody outside the team ever knew it happened.&rdquo;</blockquote>
-          <div class="quote-attr">
-            <span class="monogram" aria-hidden="true">MK</span>
-            <div><strong>Mara Kessler</strong><span>Staff Engineer, Holloway Systems</span></div>
+  <main id="main-content">
+    <section id="top" class="hero-section" aria-labelledby="hero-heading">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">Acoustic Forge 4.2</span>
+          <h1 id="hero-heading" class="hero-title">Cathedral Acoustics Forged In Iron</h1>
+          <p class="hero-sub">Model vaulted halls, brass chambers, and industrial ducts with sample-accurate impulse synthesis built for modern film scoring.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#cta">Start Free Trial</a>
+            <a class="btn btn-ghost" href="#features">Explore Engine</a>
           </div>
-        </article>
-        <article class="card quote-card reveal">
-          <span class="material-symbols-outlined" aria-hidden="true">format_quote</span>
-          <blockquote>&ldquo;The gatekeeper policies ended our deploy-freeze arguments. The rules hold the line so the team does not have to.&rdquo;</blockquote>
-          <div class="quote-attr">
-            <span class="monogram" aria-hidden="true">DR</span>
-            <div><strong>Devon Rojas</strong><span>Platform Lead, Cairnwright Labs</span></div>
+        </div>
+
+        <div class="hero-console" aria-label="Acoustic resonance telemetry preview">
+          <div class="console-top">
+            <span class="console-label">Chamber Solver</span>
+            <div class="seg-tabs" role="tablist" aria-label="Acoustic chamber presets">
+              <button class="seg-tab is-active" type="button" role="tab" aria-selected="true" data-preset="vault">Vault</button>
+              <button class="seg-tab" type="button" role="tab" aria-selected="false" data-preset="foundry">Foundry</button>
+              <button class="seg-tab" type="button" role="tab" aria-selected="false" data-preset="crypt">Crypt</button>
+            </div>
           </div>
-        </article>
-      </div>
-    </div>
-  </section>
 
-  <!-- FAQ -->
-  <section class="section" id="faq" aria-labelledby="faq-title">
-    <div class="container">
-      <div class="section-head reveal">
-        <h2 id="faq-title">Questions from the gate</h2>
-        <p>Straight answers, no riddles.</p>
-      </div>
-      <div class="faq-list">
-        <details class="faq-item reveal">
-          <summary><h3>How long does setup take?</h3><span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary>
-          <div class="faq-body"><div class="faq-body-inner"><p>Most teams connect their first cluster and see live metrics within fifteen minutes. Full policy setup typically takes an afternoon.</p></div></div>
-        </details>
-        <details class="faq-item reveal">
-          <summary><h3>Does Astryx work with our existing CI pipeline?</h3><span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary>
-          <div class="faq-body"><div class="faq-body-inner"><p>Yes. Astryx sits after your CI and accepts builds from GitHub Actions, GitLab CI, Buildkite, and any system that can call a webhook.</p></div></div>
-        </details>
-        <details class="faq-item reveal">
-          <summary><h3>What happens if a rollback fails?</h3><span class="material-symbols-outlined" aria-hidden="true">expand_more</span></summary>
-          <div class="faq-body"><div class="faq-body-inner"><p>Rollbacks are sealed snapshots, not re-deploys, so they cannot fail the way a rebuild can. If infrastructure itself is down, Astryx pages your on-call with the exact state of every service.</p></div></div>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <!-- Final CTA -->
-  <section class="section" id="cta" aria-labelledby="cta-title">
-    <div class="container">
-      <div class="cta-band reveal">
-        <h2 id="cta-title">Take the night watch</h2>
-        <p>Join the teams who deploy at midnight and sleep through it. Leave your email and we will send your invitation.</p>
-        <form class="cta-form" id="cta-form" novalidate>
-          <div class="input-group" id="email-group">
-            <label for="cta-email">Work email</label>
-            <input type="email" id="cta-email" name="email" autocomplete="email" placeholder="you@company.com" required>
-            <span class="field-msg" id="email-msg" aria-live="polite">We send one invitation, never spam.</span>
+          <div class="console-canvas">
+            <svg class="console-svg" viewBox="0 0 460 190" fill="none" role="img" aria-label="Impulse decay frequency spectrum">
+              <line x1="20" y1="30" x2="440" y2="30" stroke="var(--border-default)" stroke-width="1"/>
+              <line x1="20" y1="75" x2="440" y2="75" stroke="var(--border-default)" stroke-width="1"/>
+              <line x1="20" y1="120" x2="440" y2="120" stroke="var(--border-default)" stroke-width="1"/>
+              <line x1="20" y1="165" x2="440" y2="165" stroke="var(--border-strong)" stroke-width="1"/>
+              <line x1="120" y1="20" x2="120" y2="165" stroke="var(--border-default)" stroke-width="1"/>
+              <line x1="230" y1="20" x2="230" y2="165" stroke="var(--border-default)" stroke-width="1"/>
+              <line x1="340" y1="20" x2="340" y2="165" stroke="var(--border-default)" stroke-width="1"/>
+              <path id="console-area" d="M20 165 L20 120 Q85 40 160 88 T300 72 T440 148 L440 165 Z" fill="var(--accent-tint)"/>
+              <path id="console-curve" d="M20 120 Q85 40 160 88 T300 72 T440 148" stroke="var(--accent-bright)" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="98" cy="68" r="4" fill="var(--surface)" stroke="var(--accent-bright)" stroke-width="2"/>
+              <circle cx="230" cy="79" r="4" fill="var(--surface)" stroke="var(--accent-bright)" stroke-width="2"/>
+              <circle cx="348" cy="108" r="4" fill="var(--surface)" stroke="var(--accent-bright)" stroke-width="2"/>
+            </svg>
           </div>
-          <button class="btn btn-primary" id="cta-submit" type="submit">
-            <span class="material-symbols-outlined" id="submit-icon" aria-hidden="true" hidden>progress_activity</span>
-            <span id="submit-label">Request Invite</span>
-          </button>
-        </form>
-        <p class="form-status" id="form-status" aria-live="polite"></p>
-      </div>
-    </div>
-  </section>
-</main>
 
-<footer>
-  <div class="container">
-    <div class="footer-grid">
-      <div class="footer-brand">
-        <p class="footer-word">ASTRYX</p>
-        <p>The deployment citadel for teams who ship after dark.</p>
+          <div class="console-metrics">
+            <div class="console-metric">
+              <span class="metric-key">RT60 Decay</span>
+              <span id="metric-rt60" class="metric-val">4.82 s</span>
+            </div>
+            <div class="console-metric">
+              <span class="metric-key">Pre-Delay</span>
+              <span id="metric-delay" class="metric-val">18.4 ms</span>
+            </div>
+            <div class="console-metric">
+              <span class="metric-key">Density</span>
+              <span id="metric-density" class="metric-val">94.2%</span>
+            </div>
+            <div class="console-metric">
+              <span class="metric-key">Noise Floor</span>
+              <span id="metric-floor" class="metric-val">-112 dB</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section" aria-labelledby="features-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Core Architecture</span>
+          <h2 id="features-heading" class="section-title">Precision Acoustic Control Without Clutter</h2>
+          <p class="section-sub">Every resonator models stone absorption, air humidity, and structural reflections in real time.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card reveal">
+            <div class="icon-chip">
+              <span class="material-symbols-outlined" aria-hidden="true">graphic_eq</span>
+            </div>
+            <h3 class="card-title">Modal Ray Tracing</h3>
+            <p class="card-body">Compute early reflections across custom polygonal vaults with zero metallic ringing or phase smear.</p>
+          </article>
+
+          <article class="card reveal">
+            <div class="icon-chip">
+              <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+            </div>
+            <h3 class="card-title">Material Damping</h3>
+            <p class="card-body">Blend limestone, cast iron, and velvet drapery absorption curves across twelve octave bands.</p>
+          </article>
+
+          <article class="card reveal">
+            <div class="icon-chip">
+              <span class="material-symbols-outlined" aria-hidden="true">surround_sound</span>
+            </div>
+            <h3 class="card-title">7.1.4 Spatial Bus</h3>
+            <p class="card-body">Route mono dialogue or full orchestral stems into calibrated multichannel beds with low CPU draw.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow" class="section" aria-labelledby="workflow-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="workflow-heading" class="section-title">From Dry Signal To Vaulted Space</h2>
+          <p class="section-sub">Three deterministic stages lock room geometry to your mix tempo and pitch center.</p>
+        </div>
+
+        <div class="steps-row">
+          <div class="step-item reveal">
+            <span class="step-num">01</span>
+            <h3 class="step-title">Measure Geometry</h3>
+            <p class="card-body">Select an architectural chamber or drop your own impulse capture directly onto the solver grid.</p>
+          </div>
+
+          <div class="step-item reveal">
+            <span class="step-num">02</span>
+            <h3 class="step-title">Shape Surface Mass</h3>
+            <p class="card-body">Dial air distance, wall density, and low-end decay tilt while watching modal energy settle.</p>
+          </div>
+
+          <div class="step-item reveal">
+            <span class="step-num">03</span>
+            <h3 class="step-title">Print Master Stems</h3>
+            <p class="card-body">Render zero-latency stems at up to 192 kHz with deterministic automation recall across sessions.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="testimonials" class="section" aria-labelledby="testimonials-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="testimonials-heading" class="section-title">Trusted On Scoring Stages</h2>
+          <p class="section-sub">Engineers and composers rely on Astryx when space must sound physical rather than synthetic.</p>
+        </div>
+
+        <div class="grid-2-asym">
+          <article class="testimonial-card testimonial-featured reveal">
+            <span class="material-symbols-outlined quote-icon" aria-hidden="true">format_quote</span>
+            <blockquote class="quote-text" style="margin:0;">"Astryx replaced four convolution chains on our winter drama score. Brass swells sit inside stone without muddying the dialogue center channel."</blockquote>
+            <div class="quote-author">
+              <span class="monogram" aria-hidden="true">MK</span>
+              <div>
+                <span class="author-name">Maren Kjeldsen</span>
+                <span class="author-role">Re-Recording Mixer, Nordkapp Sound</span>
+              </div>
+            </div>
+          </article>
+
+          <div class="testimonial-stack">
+            <article class="testimonial-card reveal">
+              <span class="material-symbols-outlined quote-icon" aria-hidden="true">format_quote</span>
+              <blockquote class="quote-text" style="margin:0;">"The iron duct preset gave our industrial horror stems real metallic air pressure in seconds."</blockquote>
+              <div class="quote-author">
+                <span class="monogram" aria-hidden="true">DT</span>
+                <div>
+                  <span class="author-name">Darius Thorne</span>
+                  <span class="author-role">Audio Director, Blackgate Interactive</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="testimonial-card reveal">
+              <span class="material-symbols-outlined quote-icon" aria-hidden="true">format_quote</span>
+              <blockquote class="quote-text" style="margin:0;">"Clean CPU load even with fourteen active Dolby Atmos instances running at 96 kHz."</blockquote>
+              <div class="quote-author">
+                <span class="monogram" aria-hidden="true">SL</span>
+                <div>
+                  <span class="author-name">Sora Lindholm</span>
+                  <span class="author-role">Mastering Engineer, Foundry One</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section" aria-labelledby="pricing-heading">
+      <div class="container">
+        <div class="pricing-header">
+          <div class="section-head">
+            <span class="eyebrow">Licensing</span>
+            <h2 id="pricing-heading" class="section-title">Perpetual Clarity, Zero Lock-In</h2>
+            <p class="section-sub">Offline iLok-free authorization across macOS, Windows, and Linux workstations.</p>
+          </div>
+
+          <div class="seg-tabs" role="tablist" aria-label="Billing interval">
+            <button id="bill-monthly" class="seg-tab is-active" type="button" role="tab" aria-selected="true" data-billing="monthly">Monthly</button>
+            <button id="bill-annual" class="seg-tab" type="button" role="tab" aria-selected="false" data-billing="annual">Annual</button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <article class="pricing-card reveal">
+            <div>
+              <div class="tier-top">
+                <h3 class="tier-name">Chamber</h3>
+              </div>
+              <div class="price-row" style="margin-top:0.75rem;">
+                <span class="price-amount" data-monthly="$14" data-annual="$11">$14</span>
+                <span class="price-unit">/ month</span>
+              </div>
+              <ul class="tier-list" style="margin-top:1.25rem;">
+                <li><span class="material-symbols-outlined tier-check" aria-hidden="true">check</span>Stereo &amp; Mid-Side Engine</li>
+                <li><span class="material-symbols-outlined tier-check" aria-hidden="true">check</span>48 Architectural Presets</li>
+                <li><span class="material-symbols-outlined tier-check" aria-hidden="true">check</span>2 Machine Activations</li>
+              </ul>
+            </div>
+            <a class="btn btn-ghost" href="#cta">Choose Chamber</a>
+          </article>
+
+          <article class="pricing-card is-featured reveal">
+            <div>
+              <div class="tier-top">
+                <h3 class="tier-name">Cathedral</h3>
+                <span class="tier-badge">Most chosen</span>
+              </div>
+              <div class="price-row" style="margin-top:0.75rem;">
+                <span class="price-amount" data-monthly="$29" data-annual="$24">$29</span>
+                <span class="price-unit">/ month</span>
+              </div>
+              <ul class="tier-list" style="margin-top:1.25rem;">
+                <li><span class="material-symbols-outlined tier-check" aria-hidden="true">check</span>7.1.4 Spatial &amp; Ambisonics</li>
+                <li><span class="material-symbols-outlined tier-check" aria-hidden="true">check</span>Custom IR Ray Tracer</li>
+                <li><span class="material-symbols-outlined tier-check" aria-hidden="true">check</span>5 Machine Activations</li>
+              </ul>
+            </div>
+            <a class="btn btn-primary" href="#cta">Start Free Trial</a>
+          </article>
+
+          <article class="pricing-card reveal">
+            <div>
+              <div class="tier-top">
+                <h3 class="tier-name">Foundry</h3>
+              </div>
+              <div class="price-row" style="margin-top:0.75rem;">
+                <span class="price-amount" data-monthly="$68" data-annual="$54">$68</span>
+                <span class="price-unit">/ month</span>
+              </div>
+              <ul class="tier-list" style="margin-top:1.25rem;">
+                <li><span class="material-symbols-outlined tier-check" aria-hidden="true">check</span>Site-Wide Floating Seats</li>
+                <li><span class="material-symbols-outlined tier-check" aria-hidden="true">check</span>CLI Batch IR Compiler</li>
+                <li><span class="material-symbols-outlined tier-check" aria-hidden="true">check</span>Priority Stage Support</li>
+              </ul>
+            </div>
+            <a class="btn btn-ghost" href="#cta">Contact Sales</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section" aria-labelledby="faq-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="faq-heading" class="section-title">Technical Questions</h2>
+          <p class="section-sub">Answers on plugin formats, offline licensing, and multichannel stage routing.</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary class="faq-summary">
+              <span class="faq-q">Which plugin formats and host DAWs are supported?</span>
+              <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-panel">
+              Astryx ships natively as VST3, Audio Unit v2, AAX Native, and CLAP for Apple Silicon, x86-64 Windows, and Linux workstations.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-summary">
+              <span class="faq-q">Does Astryx require an internet connection or hardware dongle?</span>
+              <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-panel">
+              No. Once activated with an offline license key file, your studio machines run indefinitely without cloud check-ins or USB dongles.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-summary">
+              <span class="faq-q">Can I import custom room impulse responses from field recordings?</span>
+              <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-panel">
+              Yes. Drop any mono, stereo, or B-format WAV file up to 192 kHz into the Chamber Solver to extract surface absorption and modal peaks.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-summary">
+              <span class="faq-q">How much latency does the ray-traced solver add to live tracking?</span>
+              <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-panel">
+              In Zero-Lookahead mode, Astryx processes early reflections and modal tails with zero samples of added host latency.
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="cta" class="section" aria-labelledby="cta-heading">
+      <div class="container">
+        <div class="cta-band">
+          <div class="cta-inner">
+            <span class="eyebrow">14-Day Studio Trial</span>
+            <h2 id="cta-heading" class="section-title">Audition Astryx Inside Your Mix</h2>
+            <p class="section-sub">Receive an instant installer link and the 48-chamber acoustic library with no credit card required.</p>
+
+            <form id="trial-form" class="cta-form" novalidate>
+              <label class="input-label" for="trial-email">Studio Email Address</label>
+              <div class="input-row">
+                <input id="trial-email" class="text-input" type="email" name="email" autocomplete="email" placeholder="engineer@studio.org" required>
+                <button id="trial-submit" class="btn btn-primary" type="submit">
+                  <span class="btn-spinner" aria-hidden="true"></span>
+                  <span>Send Installer</span>
+                </button>
+              </div>
+              <p id="trial-feedback" class="form-feedback" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand-link" href="#top">
+            <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <path d="M14 3L23 11V24H17.5V16.5C17.5 14.5 16 13 14 13C12 13 10.5 14.5 10.5 16.5V24H5V11L14 3Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+            </svg>
+            <span>ASTRYX</span>
+          </a>
+          <p class="card-body">Physical acoustic modeling and dark-room spatial synthesis for cinema, stage, and interactive sound.</p>
+        </div>
+
+        <div class="footer-links">
+          <div>
+            <p class="footer-col-title">Product</p>
+            <ul class="footer-list">
+              <li><a href="#features">Features</a></li>
+              <li><a href="#workflow">Workflow</a></li>
+              <li><a href="#pricing">Pricing</a></li>
+              <li><a href="#faq">Documentation</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <p class="footer-col-title">Company</p>
+            <ul class="footer-list">
+              <li><a href="#testimonials">Scoring Stages</a></li>
+              <li><a href="#cta">Press Kit</a></li>
+              <li><a href="#cta">Support</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <p class="footer-col-title">Legal</p>
+            <ul class="footer-list">
+              <li><a href="#cta">EULA</a></li>
+              <li><a href="#cta">Privacy Policy</a></li>
+              <li><a href="#cta">Security</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Astryx Audio Labs. All rights reserved.</span>
         <div class="social-row">
-          <a class="icon-btn" href="#" aria-label="Astryx on GitHub"><span class="material-symbols-outlined" aria-hidden="true">code</span></a>
-          <a class="icon-btn" href="#" aria-label="Astryx on Mastodon"><span class="material-symbols-outlined" aria-hidden="true">forum</span></a>
-          <a class="icon-btn" href="#" aria-label="Astryx blog feed"><span class="material-symbols-outlined" aria-hidden="true">rss_feed</span></a>
+          <a class="social-link" href="#" aria-label="Astryx on GitHub">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C6.48 2 2 6.58 2 12.24c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49v-1.72c-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.86.09-.67.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.31.1-2.72 0 0 .84-.27 2.75 1.05A9.3 9.3 0 0 1 12 6.9c.85 0 1.7.12 2.5.35 1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.46.1 2.72.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9v2.82c0 .27.18.6.69.49A10.27 10.27 0 0 0 22 12.24C22 6.58 17.52 2 12 2Z"/>
+            </svg>
+          </a>
+          <a class="social-link" href="#" aria-label="Astryx on X">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M18.24 2.25h3.31l-7.23 8.26L22.83 21.75h-6.67l-5.22-6.83-5.98 6.83H1.65l7.73-8.84L1.25 2.25h6.84l4.72 6.24 5.43-6.24Zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64Z"/>
+            </svg>
+          </a>
+          <a class="btn btn-ghost" href="#top">Back to top</a>
         </div>
       </div>
-      <nav aria-label="Product">
-        <h4>Product</h4>
-        <ul>
-          <li><a href="#features">Features</a></li>
-          <li><a href="#pricing">Pricing</a></li>
-          <li><a href="#how">How It Works</a></li>
-        </ul>
-      </nav>
-      <nav aria-label="Company">
-        <h4>Company</h4>
-        <ul>
-          <li><a href="#">About</a></li>
-          <li><a href="#">Careers</a></li>
-          <li><a href="#">Contact</a></li>
-        </ul>
-      </nav>
-      <nav aria-label="Legal">
-        <h4>Legal</h4>
-        <ul>
-          <li><a href="#">Privacy</a></li>
-          <li><a href="#">Terms</a></li>
-        </ul>
-      </nav>
     </div>
-    <div class="footer-bottom">
-      <span>&copy; <span id="year">2026</span> Astryx Systems. All rights reserved.</span>
-      <a href="#top">Back to top</a>
-    </div>
-  </div>
-</footer>
+  </footer>
 
-<script>
-(function () {
-  "use strict";
-  document.documentElement.classList.add("js");
+  <script>
+    (function () {
+      "use strict";
 
-  /* Theme toggle */
-  var toggle = document.getElementById("theme-toggle");
-  var icon = document.getElementById("theme-icon");
-  function applyTheme(t) {
-    document.documentElement.dataset.theme = t;
-    var dark = t === "dark";
-    toggle.setAttribute("aria-pressed", String(dark));
-    toggle.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
-    icon.textContent = dark ? "light_mode" : "dark_mode";
-  }
-  applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
-  toggle.addEventListener("click", function () {
-    var next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    localStorage.setItem("theme", next);
-    applyTheme(next);
-  });
+      var toggleBtn = document.getElementById("theme-toggle");
+      var rootEl = document.documentElement;
 
-  /* Mobile menu */
-  var menuBtn = document.getElementById("menu-btn");
-  var navLinks = document.getElementById("nav-links");
-  function setMenu(open) {
-    menuBtn.setAttribute("aria-expanded", String(open));
-    menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-    navLinks.hidden = !open;
-  }
-  function syncMenu() {
-    if (window.innerWidth >= 768) { navLinks.hidden = false; menuBtn.setAttribute("aria-expanded", "false"); }
-    else { navLinks.hidden = true; menuBtn.setAttribute("aria-expanded", "false"); }
-  }
-  syncMenu();
-  window.addEventListener("resize", syncMenu);
-  menuBtn.addEventListener("click", function () {
-    setMenu(menuBtn.getAttribute("aria-expanded") !== "true");
-  });
-  navLinks.addEventListener("click", function (e) {
-    if (e.target.closest("a") && window.innerWidth < 768) setMenu(false);
-  });
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && menuBtn.getAttribute("aria-expanded") === "true") { setMenu(false); menuBtn.focus(); }
-  });
-
-  /* Scroll reveal */
-  var revealEls = document.querySelectorAll(".reveal");
-  if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          var el = entry.target;
-          var siblings = Array.prototype.slice.call(el.parentElement.querySelectorAll(".reveal"));
-          var idx = siblings.indexOf(el);
-          el.style.transitionDelay = (Math.max(0, idx) * 70) + "ms";
-          el.classList.add("is-visible");
-          io.unobserve(el);
+      function syncThemeButton(theme) {
+        if (!toggleBtn) return;
+        var isDark = theme === "dark";
+        toggleBtn.setAttribute("aria-pressed", isDark ? "true" : "false");
+        toggleBtn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+        var icon = toggleBtn.querySelector(".material-symbols-outlined");
+        if (icon) {
+          icon.textContent = isDark ? "light_mode" : "dark_mode";
         }
-      });
-    }, { threshold: 0.12 });
-    revealEls.forEach(function (el) { io.observe(el); });
-  } else {
-    revealEls.forEach(function (el) { el.classList.add("is-visible"); });
-  }
-
-  /* FAQ single-open enhancement */
-  var faqItems = document.querySelectorAll(".faq-item");
-  faqItems.forEach(function (item) {
-    item.addEventListener("toggle", function () {
-      if (item.open) {
-        faqItems.forEach(function (other) { if (other !== item) other.open = false; });
       }
-    });
-  });
 
-  /* Email capture form */
-  var form = document.getElementById("cta-form");
-  var group = document.getElementById("email-group");
-  var input = document.getElementById("cta-email");
-  var msg = document.getElementById("email-msg");
-  var status = document.getElementById("form-status");
-  var submitBtn = document.getElementById("cta-submit");
-  var submitIcon = document.getElementById("submit-icon");
-  var submitLabel = document.getElementById("submit-label");
-  var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  var spinning = false;
+      syncThemeButton(rootEl.dataset.theme || "dark");
 
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
-    if (spinning) return;
-    var value = input.value.trim();
-    group.classList.remove("is-error", "is-success");
-    status.textContent = "";
-    status.classList.remove("is-success");
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", function () {
+          var nextTheme = rootEl.dataset.theme === "dark" ? "light" : "dark";
+          rootEl.dataset.theme = nextTheme;
+          try {
+            localStorage.setItem("theme", nextTheme);
+          } catch (err) {}
+          syncThemeButton(nextTheme);
+        });
+      }
 
-    if (!emailRe.test(value)) {
-      group.classList.add("is-error");
-      msg.textContent = "Enter a valid work email, for example you@company.com.";
-      input.focus();
-      return;
-    }
-    group.classList.add("is-success");
-    msg.textContent = "Looks good.";
-    spinning = true;
-    submitBtn.disabled = true;
-    submitBtn.setAttribute("aria-busy", "true");
-    submitIcon.hidden = false;
-    submitIcon.style.animation = "sigil-spin 1s linear infinite";
-    submitLabel.textContent = "Sending";
+      var menuBtn = document.getElementById("menu-toggle");
+      var mobileNav = document.getElementById("mobile-nav");
 
-    window.setTimeout(function () {
-      spinning = false;
-      submitBtn.disabled = false;
-      submitBtn.removeAttribute("aria-busy");
-      submitIcon.hidden = true;
-      submitIcon.style.animation = "";
-      submitLabel.textContent = "Request Invite";
-      status.textContent = "Your invitation is on its way. Watch your inbox.";
-      status.classList.add("is-success");
-      form.reset();
-      group.classList.remove("is-success");
-      msg.textContent = "We send one invitation, never spam.";
-    }, 900);
-  });
+      function setMenuOpen(open) {
+        if (!menuBtn || !mobileNav) return;
+        menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+        mobileNav.hidden = !open;
+        var icon = menuBtn.querySelector(".material-symbols-outlined");
+        if (icon) {
+          icon.textContent = open ? "close" : "menu";
+        }
+      }
 
-  /* Footer year */
-  document.getElementById("year").textContent = String(new Date().getFullYear());
-})();
-</script>
+      if (menuBtn && mobileNav) {
+        menuBtn.addEventListener("click", function () {
+          var isOpen = menuBtn.getAttribute("aria-expanded") === "true";
+          setMenuOpen(!isOpen);
+        });
+
+        mobileNav.addEventListener("click", function (event) {
+          if (event.target.closest("a")) {
+            setMenuOpen(false);
+          }
+        });
+
+        document.addEventListener("keydown", function (event) {
+          if (event.key === "Escape" && menuBtn.getAttribute("aria-expanded") === "true") {
+            setMenuOpen(false);
+            menuBtn.focus();
+          }
+        });
+
+        document.addEventListener("click", function (event) {
+          if (
+            menuBtn.getAttribute("aria-expanded") === "true" &&
+            !mobileNav.contains(event.target) &&
+            !menuBtn.contains(event.target)
+          ) {
+            setMenuOpen(false);
+          }
+        });
+      }
+
+      var presets = {
+        vault: {
+          curve: "M20 120 Q85 40 160 88 T300 72 T440 148",
+          area: "M20 165 L20 120 Q85 40 160 88 T300 72 T440 148 L440 165 Z",
+          rt60: "4.82 s",
+          delay: "18.4 ms",
+          density: "94.2%",
+          floor: "-112 dB"
+        },
+        foundry: {
+          curve: "M20 132 Q95 62 175 56 T310 104 T440 138",
+          area: "M20 165 L20 132 Q95 62 175 56 T310 104 T440 138 L440 165 Z",
+          rt60: "2.15 s",
+          delay: "9.2 ms",
+          density: "88.7%",
+          floor: "-108 dB"
+        },
+        crypt: {
+          curve: "M20 110 Q90 34 170 76 T320 52 T440 136",
+          area: "M20 165 L20 110 Q90 34 170 76 T320 52 T440 136 L440 165 Z",
+          rt60: "6.40 s",
+          delay: "26.0 ms",
+          density: "97.6%",
+          floor: "-116 dB"
+        }
+      };
+
+      var presetTabs = document.querySelectorAll("[data-preset]");
+      var curveEl = document.getElementById("console-curve");
+      var areaEl = document.getElementById("console-area");
+      var rt60El = document.getElementById("metric-rt60");
+      var delayEl = document.getElementById("metric-delay");
+      var densityEl = document.getElementById("metric-density");
+      var floorEl = document.getElementById("metric-floor");
+
+      presetTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          var key = tab.getAttribute("data-preset");
+          var data = presets[key];
+          if (!data) return;
+
+          presetTabs.forEach(function (item) {
+            var active = item === tab;
+            item.classList.toggle("is-active", active);
+            item.setAttribute("aria-selected", active ? "true" : "false");
+          });
+
+          if (curveEl) curveEl.setAttribute("d", data.curve);
+          if (areaEl) areaEl.setAttribute("d", data.area);
+          if (rt60El) rt60El.textContent = data.rt60;
+          if (delayEl) delayEl.textContent = data.delay;
+          if (densityEl) densityEl.textContent = data.density;
+          if (floorEl) floorEl.textContent = data.floor;
+        });
+      });
+
+      var billingTabs = document.querySelectorAll("[data-billing]");
+      var priceEls = document.querySelectorAll(".price-amount");
+
+      billingTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          var cycle = tab.getAttribute("data-billing");
+          billingTabs.forEach(function (item) {
+            var active = item === tab;
+            item.classList.toggle("is-active", active);
+            item.setAttribute("aria-selected", active ? "true" : "false");
+          });
+
+          priceEls.forEach(function (el) {
+            var nextVal = el.getAttribute("data-" + cycle);
+            if (nextVal) el.textContent = nextVal;
+          });
+        });
+      });
+
+      var form = document.getElementById("trial-form");
+      var emailInput = document.getElementById("trial-email");
+      var submitBtn = document.getElementById("trial-submit");
+      var feedback = document.getElementById("trial-feedback");
+
+      if (form && emailInput && submitBtn && feedback) {
+        form.addEventListener("submit", function (event) {
+          event.preventDefault();
+          var val = emailInput.value.trim();
+          var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+
+          emailInput.classList.remove("is-error", "is-success");
+          feedback.classList.remove("is-error", "is-success");
+
+          if (!valid) {
+            emailInput.classList.add("is-error");
+            feedback.classList.add("is-error");
+            feedback.textContent = "Enter a valid studio email address to receive the installer.";
+            emailInput.focus();
+            return;
+          }
+
+          submitBtn.classList.add("is-loading");
+          submitBtn.setAttribute("aria-busy", "true");
+          submitBtn.disabled = true;
+          feedback.textContent = "Preparing offline trial license...";
+
+          window.setTimeout(function () {
+            submitBtn.classList.remove("is-loading");
+            submitBtn.removeAttribute("aria-busy");
+            submitBtn.disabled = false;
+            emailInput.classList.add("is-success");
+            feedback.classList.add("is-success");
+            feedback.textContent = "Trial installer and license key queued for " + val + ".";
+          }, 650);
+        });
+      }
+
+      var revealItems = document.querySelectorAll(".reveal");
+      if ("IntersectionObserver" in window && revealItems.length) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+
+        revealItems.forEach(function (el, idx) {
+          el.style.transitionDelay = ((idx % 3) * 50) + "ms";
+          io.observe(el);
+        });
+      } else {
+        revealItems.forEach(function (el) {
+          el.classList.add("is-visible");
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

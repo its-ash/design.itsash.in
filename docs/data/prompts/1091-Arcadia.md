@@ -1,118 +1,38 @@
-# UI/UX Coding Prompt — Arcadia-Themed Landing Page
+# THEME: Arcadia
+> Extends `common.md`. Theme rules override `common.md` on conflict.
 
-## 1. Strict Architecture Rules
+## IDENTITY
+- vibe: botanical enterprise SaaS, deep forest Canopy + Cream Paper palette, Mint Pulse + Orb Violet accents, diagrammatic/isometric visual language
+- brand: fictional product; invent brand name, product, English copy; forbid "Arcadia", real logo, trademarks, or product names
 
-**1.1 CSS-First & Zero Inline CSS**
-- All styling lives in `style.css`. No `style="..."` attributes in HTML.
-- Target all design via class/ID selectors only. Keep HTML semantic, clean, and styling-agnostic.
-- Changing the look must require editing only `style.css`.
+## TOKENS
+- light: `--primary`/`--color-canopy:#104336`; `--secondary`/`--color-mint-pulse:#0fff87`; `--bg-primary:#f3f1ec` (Cream Paper canvas, never `#ffffff`; `#fefefe` where near-white needed); `--bg-secondary:#ffffff` (Sheet White cards/nav); `--text-primary:#101f1e` (Bark); `--text-secondary:#535e5d` (Slate); `--border-default:#afc4bf` (Sage Mist); `--color-pale-sage:#c2cec8`; `--color-orb-violet:#7c18d3`; `--color-ink:#000000`; `--color-charcoal:#333333`; `--color-muted-slate:#798281`; `--color-hero-wash:linear-gradient(212.12deg, #afc4bf 14.83%, #e8e7f5 52.99%, #f1eee9 79.47%)`; isometric bg `#e8f0ec` to `#f1eee9`; semantic `--text-success`, `--text-error`, `--border-error`, `--border-success`
+- dark: `@media (prefers-color-scheme: dark)` + `.dark`; canvas `#0d1a17`, cards `#162420`, light cream text, muted sage borders; retain `#0fff87` Mint Pulse and `#7c18d3` Orb Violet accents with verified legibility
+- shape: `--radius-sm:4px` (inputs); `--radius-md:8px` (buttons); `--radius-lg:16px` (cards; 3D orbs 16-24px); `9999px` (network-diagram pill labels only); `--shadow-sm`/`--shadow-md` minimal/unused (no shadows on cards or buttons); max-w 1200px centered (hero & announcement full-bleed); section gap 80-120px; card pad 24-40px; logo gap 40-80px; `--spacing-gap`
+- motion: `--transition-fast`, `--transition-normal`, `--ease-standard`, `--z-dropdown`, `--z-modal`, `--z-toast`
 
-**1.2 CSS Variables & Theme Tokens**
-Store every token in `:root` (and dark-mode overrides) using CSS variables. Required tokens:
-- Colors: `--primary` (#104336 Canopy), `--secondary` (#0fff87 Mint Pulse), `--bg-primary` (#f3f1ec Cream Paper), `--bg-secondary` (#ffffff Sheet White), `--text-primary` (#101f1e Bark), `--text-secondary` (#535e5d Slate), `--text-success`, `--text-error`, `--border-default` (#afc4bf Sage Mist), `--border-error`, `--border-success`, plus `--color-canopy`, `--color-mint-pulse`, `--color-orb-violet` (#7c18d3), `--color-ink` (#000000), `--color-charcoal` (#333333), `--color-muted-slate` (#798281), `--color-pale-sage` (#c2cec8), `--color-hero-wash` (linear-gradient(212.12deg, #afc4bf 14.83%, #e8e7f5 52.99%, #f1eee9 79.47%)).
-- Contrast pairing enforced in every theme.
-- Light-mode background uses #f3f1ec (not pure white); where near-white is needed use #fefefe.
-- Radius/shadows: `--radius-sm` (4px), `--radius-md` (8px), `--radius-lg` (16px), `--shadow-sm`, `--shadow-md` (keep shadows minimal/unused per theme).
-- Spacing/transitions: `--spacing-gap`, `--transition-fast`, `--transition-normal`, `--ease-standard`.
-- Elevation: `--z-dropdown`, `--z-modal`, `--z-toast`.
+## TYPOGRAPHY & ICONS
+- fonts: `--font-dm-sans:'DM Sans'` (Google Fonts, 300/400/500/700, OpenType `"ss01" on`; fallback Inter)
+- scale: display 48-56px 300 `-0.02em` `#000000`; pricing price 36px 500; sub-headlines 18-24px 500 `0.01em`; body 16px 400 lh 1.5 Bark/Slate; hero copy 16-18px 400 Slate; nav/btn 14-15px 400/500; announcement 13-14px 400; eyebrows & network labels 13px 700 uppercase `0.07em` in Mint Pulse / Canopy / Orb Violet
+- icons: Google Material Symbols/Icons only (no inline SVGs/local files)
 
-**1.3 Mandatory Dark Mode**
-- Provide dark-mode tokens under `@media (prefers-color-scheme: dark)` and a `.dark` class selector.
-- Background/text variables switch seamlessly without HTML restructuring.
-- Persist user choice via `localStorage`, falling back to `prefers-color-scheme` on first visit; include a visible toggle with correct `aria-pressed`/`aria-label`.
+## COMPONENT OVERRIDES
+- btn: 8px radius, `15-16px 24px` pad, DM Sans 14-15px 500, no gradient/shadow; Primary CTA (`#104336` Canopy fill, `#ffffff` text); Mint Accent Button (`#0fff87` Mint Pulse fill, `#101f1e` Bark text; reserved for single most important action per screen); Ghost/Outlined (transparent, 1px Canopy or Sheet White border, brand text)
+- card: `#ffffff` Sheet White, 16px radius, 1px `#afc4bf` Sage Mist border, no shadow, 24-40px padding
+- other: inputs 4px radius; network pill labels `#ffffff` bg, 13px 700 uppercase `0.07em`, `4px 12px` pad, `9999px` radius
 
-**1.4 Flexbox & Mobile-First**
-- Use Flexbox for all layouts. Every flex container defaults to `align-items: center` unless explicitly justified.
-- Mobile-responsive out of the box (rows → columns on small viewports). No horizontal scrolling.
+## SECTIONS
+- header: Announcement Bar (full-bleed `#104336`, 8-12px v-pad, centered white 13-14px 400, optional right-arrow link) + sticky Top Nav (`#ffffff`, 64-72px h, Canopy wordmark left, 14-15px 400 items with caret dropdowns, ghost "Sign in", filled Canopy "Request demo")
+- hero: full-bleed `#f3f1ec` with `--color-hero-wash`, centered 48-56px 300 `#000000` headline, 16-18px `#535e5d` copy, Canopy CTA, optional centered ~80%-width dashboard mockup
+- features: 3 Sheet White cards (eyebrow, heading, body, Material icon)
+- how_it_works: centered headline + 3 numbered steps (icons, titles, descriptions; flex row -> col on mobile)
+- testimonials: 3 Sheet White cards (quote, name, role, Material Symbols avatar placeholder; no shadows)
+- pricing: 3 Sheet White cards (tier name, 36px 500 price, check-icon features, CTA); middle tier highlighted with Mint Accent Button CTA
+- faq: accordion (questions `#101f1e`, answers `#535e5d`, CSS transitions)
+- cta: centered headline + copy + Mint Accent Button (`#0fff87`) on Cream Paper or gradient bg
+- footer: `#104336` Canopy bg, white 13-15px text, 80-120px v-pad, multi-col links, white wordmark, white-outline Material Symbols social icons
+- extra: Logo Strip (6-8 monochrome `#101f1e` partner logos, 40-80px col gap, no captions); Network Diagram (Cream Paper bg, eyebrow + 48px 300 headline, floating 16-24px-radius 3D orbs in `#7c18d3`/`#0fff87`/pale lavender, 1px dotted `#afc4bf` connectors + white 9999px pill labels); Isometric Feature (2-col split: 3D illustration left on `#e8f0ec`->`#f1eee9` gradient, text right, no card borders)
 
-**1.5 Framework**
-- Use Tailwind CSS (or clean custom CSS via `@layer`/`@apply`). Utility classes map to CSS variables or reusable class names (`.btn`, `.card`, `.input-group`).
-
-**1.6 Typography & Icons (Google Fonts Mandatory)**
-- Text: DM Sans via Google Fonts (`--font-dm-sans`), weights 300/400/500/700, OpenType `"ss01" on`. Substitute Inter if unavailable.
-- Icons: Google Material Symbols/Icons only. No inline SVGs or local icon files.
-
-## 2. Component Specifications
-
-**2.1 Buttons**
-- Default: flex, align-items center, justify-content center, gap 0.5rem, min touch target 44x44px.
-- Hover: brightness/shadow shift, cursor pointer.
-- Focus: distinct focus ring via CSS variables.
-- Active: `transform: scale(0.97)`.
-- Loading: disables interactions, CSS spinner/animated Google Icon, no dimension distortion.
-- Disabled: opacity 0.5, greyscale, cursor not-allowed.
-- Success/Error: temporary styles via `--text-success`/`--text-error`.
-- Variants: Primary CTA (Canopy fill, white text, 8px radius, 15-16px vertical / 24px horizontal padding, DM Sans 14-15px weight 500, no gradient/shadow); Mint Accent Button (Mint Pulse fill, Bark text, same padding — reserved for single most important action per screen); Ghost/Outlined (transparent, 1px Canopy or Sheet White border, brand text, 8px radius).
-
-**2.2 Cards**
-- Default: flex layout, subtle borders, elevation via `--bg-secondary` + CSS variables, 16px radius, 1px Sage Mist border (no shadow), padding 24-40px.
-- Hover: elevation/shadow shift or `transform: translateY(-2px)`.
-- Focus-within: highlight border when child link/button focused.
-- Loading (Skeleton): shimmer animation in CSS, no layout jumps.
-- Empty State: Google Icon + guidance text.
-
-**2.3 Forms & Inputs**
-- States: Empty, Focused (outline ring), Filled, Valid (success border/icon), Invalid (error border, red text, error icon), Disabled, Read-only.
-- Structure: flex container wrapping label, input, dedicated error feedback container. Input radius 4px.
-
-**2.4 Modal/Popup**
-- States: Opening, Open, Loading, Success/Error, Closing (CSS transitions).
-- UX: centered flex container, backdrop overlay, Google Icon close button, focus trapping, close via Esc or overlay click.
-
-## 3. Core UX & Micro-Interactions
-- Responsive by default, fluid sizing, no horizontal overflow.
-- Smooth CSS transitions on state changes (`transition: var(--transition-normal)`), respect `prefers-reduced-motion`.
-- Accessibility: sufficient contrast in both themes; never rely solely on color for state; semantic HTML5; correct ARIA roles/labels; logical DOM/focus order; full keyboard operability; `aria-live` regions for dynamic feedback.
-- Mandatory visual feedback on every click/hover/submission.
-- Destructive actions visually distinct in both themes.
-
-## 4. Deliverables
-- Separate `index.html`, `style.css`, `script.js`. No inline `<script>` beyond a single deferred entry-point reference.
-- One consistent class-naming convention (BEM or fixed utility set) throughout.
-- No lorem-ipsum where real copy is supplied; placeholders only where content genuinely unspecified.
-- Invent a fictional brand name, product, and copy. Never use the real brand name "Arcadia", its logo, trademarks, or product names anywhere in the page.
-
-## 5. Landing Page Sections Required
-Build a complete landing page with these sections in order:
-
-1. **Announcement Bar** — full-bleed Canopy band, 8-12px vertical padding, centered white DM Sans 13-14px weight 400, optional right-arrow link.
-2. **Top Navigation** — Sheet White, 64-72px height, fictional wordmark left in Canopy, DM Sans 14-15px weight 400 nav items with caret dropdowns, ghost "Sign in" button, filled Canopy "Request demo" CTA (8px radius). Sticky on scroll.
-3. **Hero** — Cream Paper base with diagonal gradient wash (212deg, #afc4bf → #e8e7f5 → #f1eee9). Centered headline 48-56px DM Sans weight 300, -0.02em tracking, in Ink. Supporting copy 16-18px weight 400 in Slate. Primary CTA below (Canopy fill). Optional product dashboard mockup centered ~80% width.
-4. **Logo Strip** — 6-8 monochrome dark partner logos (Bark), evenly distributed, 40-80px column gap, no captions.
-5. **Features** — 3 cards. Sheet White, 16px radius, 1px Sage Mist border, no shadow. Each: eyebrow label (13px DM Sans weight 700 uppercase 0.07em), heading, body copy, icon (Material Symbols). Internal padding 24-40px.
-6. **How It Works** — 3 steps. Centered headline + 3 numbered steps with icons, titles, descriptions. Flex row → column on mobile.
-7. **Network Diagram Section** — Cream Paper background. Centered eyebrow + 48px weight 300 headline. Floating 3D-style orbs (16-24px radius) in Orb Violet, Mint Pulse, pale lavender, connected by thin 1px dotted Sage Mist lines. Each orb pairs with a white pill label (DM Sans 13px weight 700 uppercase 0.07em, 4px 12px padding, 9999px radius).
-8. **Isometric Feature Section** — 2-column split: 3D illustration left (mint-tinted gradient #e8f0ec → #f1eee9 background), text block right. No card borders.
-9. **Testimonials** — 3 testimonial cards. Sheet White, 16px radius, 1px Sage Mist border. Quote, author name, role, avatar placeholder (Material Symbols). No shadows.
-10. **Pricing** — 3 tiers. Sheet White cards, 16px radius, 1px Sage Mist border. Tier name, price (36px weight 500), feature list with check icons, CTA button. Middle tier highlighted with Mint Accent Button for its CTA.
-11. **FAQ** — Accordion-style. Questions in Bark, answers in Slate. Expand/collapse via CSS transitions. Keyboard accessible.
-12. **Final CTA** — Centered headline + supporting copy + Mint Accent Button (single most important action). Cream Paper or gradient background.
-13. **Footer** — Canopy background, white DM Sans 13-15px text, multi-column link lists, fictional wordmark in white, social icons (Material Symbols) in white outline. 80-120px vertical padding.
-
-## 6. Theme-Specific Styling Rules
-- Display headlines: 48-56px DM Sans weight 300, -0.02em tracking, in Ink (#000000).
-- Eyebrow labels: 13px DM Sans weight 700, 0.07em tracking, uppercase, in Mint Pulse / Canopy / Orb Violet.
-- Sub-headlines: 18-24px DM Sans weight 500, 0.01em tracking.
-- Body: 16px DM Sans weight 400, line-height 1.5, in Bark/Slate.
-- Section vertical gaps: 80-120px.
-- Card radius 16px; button radius 8px; input radius 4px; pill radius 9999px only for network-diagram labels.
-- No drop shadows on cards or buttons. Separation via color step + 1px Sage Mist borders.
-- Hero gradient: linear-gradient(212.12deg, #afc4bf 14.83%, #e8e7f5 52.99%, #f1eee9 79.47%).
-- Isometric section gradient: #e8f0ec → #f1eee9.
-- Page max-width 1200px centered; hero and announcement bar full-bleed.
-- Decorative gradients only on hero/isometric sections — never on buttons, cards, or text backgrounds.
-- No photography; visual language is diagrammatic/illustrative with violet orb accents.
-
-## 7. Dark Mode Overrides
-- Dark canvas: shift Cream Paper to a deep forest-adjacent dark (e.g., #0d1a17), cards to #162420, text to light cream, borders to muted sage.
-- Maintain contrast pairing for every token.
-- Mint Pulse and Orb Violet remain accent colors; ensure legibility on dark surfaces.
-
-## 8. Accessibility & Motion
-- Respect `prefers-reduced-motion`: disable shimmer, transforms, and transitions.
-- Focus rings visible in both themes.
-- All interactive elements keyboard-operable.
-- `aria-live` regions for FAQ expand, form errors, loading states.
-- Semantic HTML5: `<header>`, `<nav>`, `<main>`, `<section>`, `<footer>`, `<article>`.
-
-Output only the three files: `index.html`, `style.css`, `script.js`. No preamble.
+## DO / DONT
+- do: DM Sans 300 display `-0.02em`; uppercase 13px 700 `0.07em` eyebrows; Mint Accent Button once per screen; separation via color step + 1px `#afc4bf` borders; diagrammatic/violet-orb illustrations
+- dont: no drop shadows on cards/buttons; no gradients on buttons, cards, or text backgrounds (hero/isometric sections only); no photography; no pure white page canvas

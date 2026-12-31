@@ -1,104 +1,37 @@
-# Coding-AI Prompt — Allier Ho Landing Page
+# THEME: Allier Ho
+> Extends `common.md`. Theme rules override `common.md` on conflict.
 
-You are a senior frontend engineer. Build a complete, production-ready landing page implementing the "Allier Ho" editorial creative-portfolio visual system. Output three separate files: `index.html`, `style.css`, and `script.js`. No inline `<script>` blocks beyond a single deferred entry-point reference. No inline CSS anywhere in the HTML.
+## IDENTITY
+- vibe: Minimal editorial creative-portfolio system; compact micro-typography (10px element gaps, 12px labels) with wide 100px section breathing room; flat borderless imagery
+- brand: fictional creative studio (e.g., "NOVA ATELIER"), invented projects, testimonials, pricing, FAQ; never use "Allier Ho" or any real trademark/logo/product name
 
-## 1. Architecture Rules (Mandatory)
+## TOKENS
+- light: `--color-warm-paper:#fcfcfc` (`--bg-primary`, sole canvas, never `#ffffff` or cooler grays; `#fefefe` only where near-white needed); `--color-deep-ink:#000000` (`--text-primary`/`--text-error`/`--border-error`); `--color-press-black:#1c1c1c` (`--border-default`); `--color-charcoal-trace:#262626` (`--text-secondary`); `--color-ash:#a8a8a8` (`--bg-secondary`/tags); `--color-dusty-mauve:#6c5f7d` (`--primary`, sole chromatic surface fill); `--color-pale-sage:#cee6cc` (`--secondary`/`--text-success`/`--border-success`)
+- dark: `.dark` and `@media (prefers-color-scheme: dark)` switch bg to `#1c1c1c`/`#262626`, text to `#fcfcfc`/warm light, dusty mauve and pale sage contrast-adjusted
+- shape: `--radius-sm:0px`; `--radius-md:0px` (cards, panels, images strictly 0px); `--radius-lg:200px` (buttons/tags only); `--shadow-sm:none`; `--shadow-md:none`; `--spacing-gap:10px`; scale 4,6,8,10,18,20,40,60,100,120px; section gaps 100px, element gaps 10px; `--z-dropdown:10`; `--z-modal:100`; `--z-toast:200`
+- motion: `--transition-fast:150ms ease`; `--transition-normal:250ms ease`; `--ease-standard:ease`; respect `prefers-reduced-motion`
 
-**1.1 CSS-First & Zero Inline CSS**
-- All styling lives in `style.css`. No `style="..."` attributes in HTML.
-- Target all design via class/ID selectors. Keep HTML semantic, clean, and styling-agnostic so the look can change by editing CSS alone.
+## TYPOGRAPHY & ICONS
+- fonts: Google Fonts `--font-crimson-pro` (weight 300 ONLY for 44-50px display headlines, never 400+); `--font-azeret-mono` (weight 400, bound to `--font-base`, body copy); `--font-system-sans-serif` (Inter substitute, reserved for nav/labels only)
+- scale: `--text-caption:12px`; `--text-body:18px`; `--text-heading:44px`; `--text-display:50px`; display ls ~-1.5px, lh 1.15
+- icons: Google Material Symbols only; no inline SVGs
 
-**1.2 CSS Variables & Theme Tokens**
-Define all tokens in `:root` (and `.dark` / `@media (prefers-color-scheme: dark)` for dark mode) using these exact names:
+## COMPONENT OVERRIDES
+- btn: Pill Text Button: 200px radius, 10px 18px padding, transparent bg, 1px `#000000` border, 12px system-sans black text, no fill/shadow
+- card: Project Showcase Card: full-bleed edge-to-edge image, 0px radius, no border/shadow, 20px top padding for caption (12px Azeret Mono uppercase black title + 10px gap + 12px system-sans `#a8a8a8` category tag)
+- other: strict BEM naming (`.hero__panel`, `.btn--pill`); modal usable for FAQ expansion or pricing detail
 
-Colors:
-- `--color-warm-paper: #fcfcfc`
-- `--color-deep-ink: #000000`
-- `--color-press-black: #1c1c1c`
-- `--color-charcoal-trace: #262626`
-- `--color-ash: #a8a8a8`
-- `--color-dusty-mauve: #6c5f7d`
-- `--color-pale-sage: #cee6cc`
+## SECTIONS
+- header: full-width minimal row, 20px vertical padding, `#fcfcfc` bg, no border/fill/shadow; brand wordmark left 12px system-sans uppercase; 3 links right (WORK, ABOUT, PLAYGROUND) 12px system-sans 40px gap + theme toggle
+- hero: full-bleed borderless radius-free 3D sculptural render; Dusty Mauve `#6c5f7d` rectangular panel overlapping right third with Crimson Pro 44px 300 white headline (lh 1.15, ls -1.5px) + pill outline "LEARN MORE" button; left margin vertical service list (SERVICE, ART DIRECTION, BRANDING, CONCEPT IDEATION/DEVELOPMENT, INTERACTION DESIGN) in 12px Azeret Mono uppercase `#6c5f7d`, 10px row gap, no bullets/dividers
+- features: centered Crimson Pro 44px 300 heading ("See the latest & greatest", second clause italic) + centered "VIEW ALL WORK" pill button at 40px gap; 3 Project Showcase Cards in a row (collapse on mobile)
+- how_it_works: 3 numbered steps (12px Azeret Mono step label, Crimson Pro heading, body text); 100px section gap, 10px element gap
+- testimonials: 2-3 flat quote blocks with Azeret Mono author name and role, no cards/shadows
+- pricing: 3 columns with Crimson Pro tier name, price, Azeret Mono feature list, pill outline CTA; middle tier highlighted with Dusty Mauve `#6c5f7d` panel
+- faq: accessible CSS-driven accordion (`aria-expanded`) or modal
+- cta: centered Crimson Pro headline + pill button + validated newsletter/email form
+- footer: `#fcfcfc` bg, 12px system-sans links (Privacy, Terms, Contact, Social), bottom-left page indicator ("1")
 
-Also expose the meta-prompt's standard aliases mapping to the above: `--primary` → `--color-dusty-mauve`, `--secondary` → `--color-pale-sage`, `--bg-primary` → `--color-warm-paper`, `--bg-secondary` → `--color-ash` (light) / `--color-charcoal-trace` (dark), `--text-primary` → `--color-deep-ink`, `--text-secondary` → `--color-charcoal-trace`, `--text-success` → `--color-pale-sage`, `--text-error` → `--color-deep-ink`, `--border-default` → `--color-press-black`, `--border-error` → `--color-deep-ink`, `--border-success` → `--color-pale-sage`.
-
-Contrast pairing: light backgrounds pair with dark text; dark backgrounds pair with light text — enforce in every theme including dark mode.
-
-Light-mode background must be `#fcfcfc` (warm paper), never pure white. Where a near-white is needed use `#fefefe`.
-
-Radius & shadows: `--radius-sm: 0px`, `--radius-md: 0px`, `--radius-lg: 200px`, `--shadow-sm: none`, `--shadow-md: none`. (Zero elevation — this system is flat.)
-
-Spacing & transitions: `--spacing-gap: 10px`, `--transition-fast: 150ms ease`, `--transition-normal: 250ms ease`, `--ease-standard: ease`. Plus the full spacing scale: `--spacing-4: 4px`, `--spacing-6: 6px`, `--spacing-8: 8px`, `--spacing-10: 10px`, `--spacing-18: 18px`, `--spacing-20: 20px`, `--spacing-40: 40px`, `--spacing-60: 60px`, `--spacing-100: 100px`, `--spacing-120: 120px`.
-
-Elevation/stacking: `--z-dropdown: 10`, `--z-modal: 100`, `--z-toast: 200`.
-
-Typography tokens: `--font-crimson-pro`, `--font-azeret-mono`, `--font-system-sans-serif`. Text scale: `--text-caption: 12px`, `--text-body: 18px`, `--text-heading: 44px`, `--text-display: 50px`. Bind `--font-base` to Azeret Mono.
-
-**1.3 Mandatory Dark Mode**
-- Provide dark-mode tokens under `@media (prefers-color-scheme: dark)` and a `.dark` class selector.
-- In dark mode: background becomes `#1c1c1c`/`#262626` (charcoal plane), text becomes `#fcfcfc`/`#ffffff`-adjacent warm light, dusty mauve and pale sage remain as accents but adjusted for contrast.
-- Seamless variable switching, no HTML restructuring.
-- Persist user choice via `localStorage`, fall back to `prefers-color-scheme` on first visit. Include a visible toggle with correct `aria-pressed`/`aria-label`.
-
-**1.4 Flexbox & Mobile-First**
-- All layouts use Flexbox. Every flex container defaults to `align-items: center` unless explicitly justified otherwise.
-- Mobile-responsive out of the box: rows collapse to columns on small viewports. No horizontal scrolling.
-
-**1.5 Tailwind / CSS**
-- Use clean custom CSS driven by Tailwind `@layer`/`@apply` if Tailwind is included; otherwise pure CSS with reusable class names (`.btn`, `.card`, `.input-group`). All utility classes map back to CSS variables or generic reusable classes. Never mix naming conventions — use BEM throughout (e.g., `.hero__panel`, `.btn--pill`).
-
-**1.6 Typography & Icons (Google Fonts Mandatory)**
-- Include Google Font links for Crimson Pro (weight 300), Azeret Mono (weight 400), and a system-sans substitute (Inter) for nav/labels.
-- Use Google Material Symbols for all icons. No inline SVGs, no local icon files.
-
-## 2. Component Specifications
-
-**Buttons (Pill Text Button):** 200px radius, 10px vertical / 18px horizontal padding, transparent background, 1px black border (`#000000`), 12px system-sans text in black. No fill, no shadow. States: default (flex, center, gap 0.5rem, min 44x44px touch target), hover (brightness/shadow shift, cursor pointer), focus (distinct ring via CSS vars), active (transform scale 0.97), loading (disabled interactions, CSS spinner or animated Google Icon, no dimension distortion), disabled (opacity 0.5, greyscale, cursor not-allowed), success/error (temporary styles via `--text-success`/`--text-error`).
-
-**Cards (Project Showcase Card):** full-bleed image, no border/radius/shadow, 20px top padding for caption. Caption: 12px Azeret Mono uppercase title in black, then 10px gap, 12px system-sans category tag in `#a8a8a8`. Interactive states: hover (translateY -2px), focus-within (border highlight), loading skeleton (shimmer), empty state (Google Icon + guidance text).
-
-**Forms/Inputs:** states empty/focused/filled/valid/invalid/disabled/readonly. Flex container wrapping label, input, dedicated error feedback container. Include a contact or newsletter form in the Final CTA or Footer.
-
-**Modal/Popup:** opening/open/loading/success-error/closing animated via CSS transitions. Centered flex container, backdrop overlay, Google Icon close button, focus trapping, close via Esc or overlay click. Use for FAQ expansion or pricing detail.
-
-## 3. Core UX & Micro-Interactions
-
-- Responsive by default, fluid sizing, no horizontal overflow.
-- CSS transitions on all state changes (`transition: var(--transition-normal)`), respecting `prefers-reduced-motion`.
-- Accessibility: sufficient contrast both themes; never rely solely on color; semantic HTML5; correct ARIA roles/labels; logical DOM/focus order; full keyboard operability; `aria-live` regions for dynamic feedback.
-- Mandatory visual feedback on every click/hover/submission.
-- Destructive actions visually distinct in both themes.
-
-## 4. Deliverables
-
-- Files: `index.html`, `style.css`, `script.js`.
-- Naming: BEM consistently.
-- No lorem-ipsum-only submissions where real copy is supplied; placeholders only where content genuinely unspecified. Invent a fictional brand name, product, and copy — never use "Allier Ho" or any real trademark/logo/product name in the page. Use a fictional creative-studio brand (e.g., "NOVA ATELIER") with invented project names, testimonials, pricing tiers, and FAQ content.
-
-## 5. Page Sections (in order)
-
-1. **Top Nav (Minimal):** full-width row, 20px vertical padding, warm paper background. Brand wordmark left in 12px system sans uppercase. Three nav links (WORK, ABOUT, PLAYGROUND) right, same type, 40px gap. No borders/fill/shadow. Include theme toggle.
-2. **Hero:** full-bleed 3D sculptural render placeholder (borderless, radius-free, edge-to-edge). Dusty mauve rectangular panel overlapping right third: Crimson Pro 44px weight 300 white headline, line-height 1.15, letter-spacing -1.5px. Below headline, pill outline button "LEARN MORE". Vertical service list (SERVICE, ART DIRECTION, BRANDING, CONCEPT IDEATION/DEVELOPMENT, INTERACTION DESIGN) in left margin, 12px Azeret Mono uppercase, dusty mauve, 10px row gap, no bullets/dividers.
-3. **Features (3 cards):** three Project Showcase Cards in a row (collapse on mobile), each full-bleed image + caption (title + category tag). Section heading above: Crimson Pro 44px weight 300, "See the latest & greatest" with second clause italic, centered, followed by centered pill button "VIEW ALL WORK" at 40px gap.
-4. **How It Works (3 steps):** three numbered steps, each with a 12px Azeret Mono step label, Crimson Pro heading, and body text. Use 100px section gap, 10px element gap.
-5. **Testimonials:** 2–3 quote blocks with author name (Azeret Mono) and role. Flat, no cards/shadows.
-6. **Pricing (3 tiers):** three columns, each with tier name (Crimson Pro), price, feature list (Azeret Mono), and pill outline CTA. Middle tier may use dusty mauve panel as highlight.
-7. **FAQ:** accordion-style questions with expand/collapse (CSS-driven, keyboard accessible, `aria-expanded`). Use modal or inline disclosure.
-8. **Final CTA:** centered Crimson Pro headline + pill button, with a small newsletter/email input form (validated states).
-9. **Footer:** secondary links (Privacy, Terms, Contact, Social), page indicator number bottom-left ("1"), warm paper background, 12px system sans.
-
-## 6. Style Fidelity Notes
-
-- Crimson Pro weight 300 only for display headlines 44–50px, letter-spacing ~-1.5px. Never 400+.
-- Border-radius 200px only on buttons/tags. Zero radius on cards/panels/images.
-- No shadows, no glows, no elevation anywhere.
-- `#fcfcfc` sole canvas; never `#ffffff` or cooler grays.
-- Dusty mauve `#6c5f7d` is the only chromatic surface fill (hero panel, occasional heading tints). Pale sage `#cee6cc` as secondary accent border/tint.
-- Serif headlines + Azeret Mono body. Sans-serif reserved for nav/labels only.
-- Section gaps 100px, element gaps 10px.
-- Imagery edge-to-edge, no borders/radius/shadow.
-- Density compact in micro-typography (10px gaps, 12px labels) but wide between sections.
-
-## 7. Output
-
-Return only the three files' contents clearly separated with filenames as headers. No preamble, no closing commentary. Ensure all accessibility, responsiveness, dark mode, and state requirements above are fully implemented.
+## DO / DONT
+- do: keep Crimson Pro strictly weight 300 at 44-50px (ls -1.5px); use `#fcfcfc` as sole light canvas; use `#6c5f7d` as sole chromatic surface fill and `#cee6cc` for secondary accent border/tint; keep imagery edge-to-edge borderless
+- dont: never use Crimson Pro 400+; never apply radius to cards/panels/images; never use `#ffffff`, cooler grays, shadows, glows, or elevation

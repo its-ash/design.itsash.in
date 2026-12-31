@@ -1,358 +1,1822 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nimbus — Workload Control Plane</title>
-<meta name="description" content="Nimbus unifies deployment, observability, and governance into one engineered control plane.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nimbus | Deterministic Release Control</title>
+<meta name="description" content="Validate configuration changes, stage regional rollouts, and verify deployment health with zero manual drift across clusters.">
+<script>
+(() => {
+  try {
+    const stored = localStorage.getItem("theme");
+    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const theme = stored === "dark" || stored === "light" ? stored : (prefersDark ? "dark" : "light");
+    document.documentElement.dataset.theme = theme;
+  } catch (err) {
+    document.documentElement.dataset.theme = "light";
+  }
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-:root{--primary:#ffffff;--secondary:#09524f;--accent:#09524f;--bg-primary:#fefefe;--bg-secondary:#f1f4f3;--text-primary:#0c1f1e;--text-secondary:#4a6360;--text-success:#0e7a43;--text-error:#c0392b;--border-default:#d9e2e0;--border-success:#0e7a43;--border-error:#c0392b;--ink:#0c1f1e;--paper:#fefefe;--radius-sm:4px;--radius-md:8px;--radius-lg:16px;--shadow-sm:0 1px 2px rgba(12,31,30,.08);--shadow-md:0 10px 28px rgba(12,31,30,.14);--spacing-gap:1.5rem;--transition-fast:150ms;--transition-normal:300ms;--ease-standard:cubic-bezier(.2,0,.2,1);--z-dropdown:100;--z-modal:200;--z-toast:300;--font-base:'IBM Plex Sans',sans-serif;--font-mono:'IBM Plex Mono',monospace}
-@media(prefers-color-scheme:dark){:root:not(.light){--accent:#45b8b2;--bg-primary:#061514;--bg-secondary:#0c2b28;--text-primary:#fefefe;--text-secondary:#9db5b2;--text-success:#57c98a;--text-error:#ff8a7d;--border-default:#1e3d3a;--border-success:#57c98a;--border-error:#ff8a7d;--shadow-sm:0 1px 2px rgba(0,0,0,.5);--shadow-md:0 10px 28px rgba(0,0,0,.6)}}
-:root.dark{--accent:#45b8b2;--bg-primary:#061514;--bg-secondary:#0c2b28;--text-primary:#fefefe;--text-secondary:#9db5b2;--text-success:#57c98a;--text-error:#ff8a7d;--border-default:#1e3d3a;--border-success:#57c98a;--border-error:#ff8a7d;--shadow-sm:0 1px 2px rgba(0,0,0,.5);--shadow-md:0 10px 28px rgba(0,0,0,.6)}
-html{scroll-behavior:smooth}
-body{font-family:var(--font-base);background:var(--bg-primary);color:var(--text-primary);line-height:1.6;letter-spacing:-.01em;transition:background-color var(--transition-normal) var(--ease-standard),color var(--transition-normal) var(--ease-standard)}
-section[id]{scroll-margin-top:4.75rem}
-.material-symbols-outlined{line-height:1}
-.skip-link{position:absolute;left:-999px;top:.5rem;z-index:var(--z-toast);background:var(--secondary);color:var(--primary);padding:.75rem 1rem;border-radius:var(--radius-sm)}
-.skip-link:focus{left:.5rem;color:var(--primary)}
-a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.band--teal a:focus-visible,.band--teal button:focus-visible{outline-color:var(--primary)}
-/* Header — sticky chrome, sits below --z-dropdown */
-.site-header{position:sticky;top:0;z-index:90;background:var(--bg-primary);border-bottom:1px solid var(--border-default)}
-.header__inner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;max-width:72rem;margin-inline:auto;padding:.6rem clamp(1.25rem,5vw,2.5rem)}
-.wordmark{font-weight:700;font-size:1.4rem;letter-spacing:-.03em;line-height:.9;color:var(--text-primary);text-decoration:none}
-.wordmark--light{color:var(--primary)}
-.site-nav{display:none}
-@media(min-width:768px){.site-nav{display:flex;align-items:center;gap:.25rem}}
-.site-nav a{display:flex;align-items:center;min-height:44px;padding:0 .75rem;color:var(--text-secondary);font-weight:500;text-decoration:none;transition:color var(--transition-fast) var(--ease-standard)}
-.site-nav a:hover{color:var(--text-primary);text-decoration:underline}
-.header__actions{display:flex;align-items:center;gap:.5rem}
-.icon-btn{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0;border:1px solid var(--border-default);border-radius:var(--radius-md);background:transparent;color:var(--text-primary);cursor:pointer;transition:all var(--transition-fast) var(--ease-standard)}
-.icon-btn:hover{background:var(--bg-secondary);border-color:var(--accent)}
-/* Buttons */
-.btn{position:relative;display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;min-width:44px;padding:.75rem 1.5rem;font:600 1rem var(--font-base);border:1px solid transparent;border-radius:var(--radius-md);cursor:pointer;text-decoration:none;transition:all var(--transition-fast) var(--ease-standard)}
-.btn--sm{padding:.45rem 1rem;font-size:.95rem}
-.btn--primary{background:var(--secondary);color:var(--primary)}
-.btn--invert{background:var(--primary);color:var(--secondary)}
-.btn--secondary{background:transparent;color:var(--text-primary);border-color:var(--text-secondary)}
-.btn--ghost{background:transparent;color:var(--primary);border-color:color-mix(in srgb,var(--primary) 55%,transparent)}
-.btn--danger{background:transparent;color:var(--text-error);border-color:var(--border-error)}
-.btn:hover{filter:brightness(1.08);box-shadow:var(--shadow-sm)}
-.btn--secondary:hover,.btn--danger:hover{filter:none;background:var(--bg-secondary)}
-.btn--ghost:hover{filter:none;background:color-mix(in srgb,var(--primary) 12%,transparent)}
-.btn:active{transform:scale(.97)}
-.btn[disabled],.btn.is-loading{opacity:.55;pointer-events:none;cursor:not-allowed}
-.btn.is-error{border-color:var(--border-error);color:var(--text-error)}
-.btn.is-success{border-color:var(--border-success)}
-.btn__state{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:inherit;border-radius:inherit;pointer-events:none}
-.btn__state .material-symbols-outlined{font-size:1.25rem}
-.btn.is-loading .btn__state--load{display:flex;animation:spin 1s linear infinite}
-.btn.is-success .btn__state--done{display:flex}
-/* Bands, rhythm, grid */
-.band{padding:clamp(3.5rem,8vw,6rem) clamp(1.25rem,5vw,2.5rem)}
-.band--teal{background:var(--secondary);color:var(--primary)}
-.wrap{max-width:72rem;margin-inline:auto}
-.wrap--narrow{max-width:48rem}
-.grid{display:flex;flex-direction:column;gap:var(--spacing-gap);margin-top:calc(var(--spacing-gap)*1.5)}
-@media(min-width:768px){.grid--3{flex-direction:row;align-items:stretch}}/* exception: equal-height cards */
-@media(min-width:992px){.grid--2,.grid--pricing{flex-direction:row;align-items:stretch}}/* exception: equal-height cards */
-.grid>*{flex:1 1 0;min-width:0}
-/* Typography system */
-.display{font-weight:700;letter-spacing:-.03em;line-height:.9}
-.section-title{font-size:clamp(2rem,4.5vw,3.4rem);margin-top:1rem;max-width:22ch}
-.lede{margin-top:1rem;max-width:52ch;color:var(--text-secondary)}
-.band--teal .lede{color:var(--primary);opacity:.78}
-.eyebrow{font-family:var(--font-mono);font-size:.72rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
-.band--teal .eyebrow{color:var(--primary);opacity:.8}
-/* Hero */
-.hero{display:flex;align-items:center;min-height:90vh}
-.hero__inner{width:100%;border-top:1px solid color-mix(in srgb,var(--primary) 35%,transparent);padding-top:1.5rem}
-@media(min-width:768px){.hero__inner{max-width:min(58vw,54rem)}}
-.hero__title{font-size:clamp(2.75rem,9vw,7.5rem);color:var(--primary)}
-.hero__sub{margin-top:1.5rem;max-width:46ch;color:var(--primary);opacity:.78}
-.hero__cta{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:2rem}
-.hero__meta{margin-top:3rem;font-family:var(--font-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--primary);opacity:.55}
-/* Cards */
-.card{display:flex;flex-direction:column;gap:var(--spacing-gap);background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-md);box-shadow:var(--shadow-sm);padding:1.75rem}
-.card__icon{display:flex;align-items:center;justify-content:center;width:3rem;height:3rem;border-radius:var(--radius-md);background:var(--secondary);color:var(--primary);font-size:1.5rem}
-.card__title{font-size:1.25rem;font-weight:600;letter-spacing:-.02em;line-height:1.1}
-.card__copy,.tier__desc{color:var(--text-secondary)}
-.card--interactive{transition:transform var(--transition-fast) var(--ease-standard),box-shadow var(--transition-fast) var(--ease-standard),border-color var(--transition-fast) var(--ease-standard)}
-.card--interactive:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--accent)}
-.card--interactive:focus-within{border-color:var(--accent);box-shadow:var(--shadow-md)}
-.card--featured{border:2px solid var(--accent);box-shadow:var(--shadow-md)}
-.card--empty{align-items:center;text-align:center;color:var(--text-secondary)}
-.skeleton__line{min-height:.9rem;margin:.5rem 0;border-radius:var(--radius-sm);background:linear-gradient(90deg,var(--bg-secondary) 25%,var(--bg-primary) 50%,var(--bg-secondary) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite}
-.skeleton__box{min-height:6rem}
-/* Steps */
-.steps{display:flex;flex-direction:column;gap:calc(var(--spacing-gap)*1.25);list-style:none;margin-top:calc(var(--spacing-gap)*1.5)}
-@media(min-width:768px){.steps{flex-direction:row;align-items:stretch}}/* exception: equal-height steps */
-.step{position:relative;flex:1 1 0;min-width:0}
-.step__num{display:block;font-family:var(--font-mono);font-weight:500;font-size:clamp(2.5rem,5vw,3.6rem);letter-spacing:-.03em;line-height:.9;color:var(--accent)}
-@media(min-width:768px){.step:not(:last-child)::after{content:"";position:absolute;top:1.5rem;right:calc(var(--spacing-gap)/-2);width:var(--spacing-gap);height:1px;background:var(--border-default)}}
-.step__title{margin-top:1rem;font-size:1.25rem;font-weight:600;letter-spacing:-.02em;line-height:1.1}
-.step p{margin-top:.5rem;color:var(--text-secondary)}
-/* Testimonials */
-.card--quote{background:var(--paper);color:var(--ink)}
-.card--quote blockquote{font-size:1.02rem}
-.card--quote blockquote::before{content:"\201C";display:block;height:.65em;font-size:3.2rem;line-height:.9;letter-spacing:-.03em;color:var(--secondary)}
-.quote__attr{display:flex;align-items:center;gap:.75rem}
-.monogram{display:flex;align-items:center;justify-content:center;flex:none;width:2.75rem;height:2.75rem;border-radius:50%;background:var(--secondary);color:var(--primary);font-size:.85rem;font-weight:600}
-.quote__name{display:block;font-weight:600;letter-spacing:-.01em;line-height:1.3}
-.quote__role{display:block;font-size:.85rem;color:color-mix(in srgb,var(--ink) 60%,var(--paper))}
-/* Pricing */
-.tier__name{font-size:1.1rem;font-weight:600;letter-spacing:-.01em}
-.price{font-family:var(--font-mono);font-weight:500;font-size:clamp(2.25rem,4vw,3rem);letter-spacing:-.03em;line-height:.9;margin-top:.75rem}
-.price__unit{font-size:.85rem;font-family:var(--font-base);font-weight:400;letter-spacing:0;color:var(--text-secondary)}
-.tier__desc{margin-top:.5rem;font-size:.9rem}
-.feat{list-style:none;display:flex;flex-direction:column;gap:.6rem}
-.feat li{display:flex;align-items:center;gap:.6rem}
-.feat .material-symbols-outlined{font-size:1.15rem;color:var(--accent)}
-.tier .btn{margin-top:auto}
-.badge{align-self:flex-start;display:inline-flex;align-items:center;min-height:1.5rem;padding:.2rem .6rem;border-radius:var(--radius-sm);background:var(--accent);color:var(--bg-primary);font-family:var(--font-mono);font-size:.68rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase}
-/* FAQ accordion */
-.accordion{margin-top:calc(var(--spacing-gap)*1.5);border-top:1px solid var(--border-default)}
-.accordion__item{border-bottom:1px solid var(--border-default)}
-.accordion__summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:44px;padding:1.1rem .25rem;font-weight:600;letter-spacing:-.01em;cursor:pointer;list-style:none}
-.accordion__summary::-webkit-details-marker{display:none}
-.accordion__summary:hover{color:var(--accent)}
-.accordion__chevron{flex:none;color:var(--accent);transition:transform var(--transition-normal) var(--ease-standard)}
-.accordion__item[open] .accordion__chevron{transform:rotate(180deg)}
-.accordion__item[open] .accordion__panel{animation:reveal var(--transition-normal) var(--ease-standard)}
-.accordion__panel{padding:0 .25rem 1.25rem;max-width:60ch;color:var(--text-secondary)}
-/* Form */
-.input-group{display:flex;flex-direction:column;gap:.75rem;margin-top:2rem}
-.input-group__row{display:flex;flex-direction:column;gap:.75rem}
-@media(min-width:640px){.input-group__row{flex-direction:row;align-items:center}}
-.input-group__label{font-family:var(--font-mono);font-size:.72rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--primary);opacity:.8}
-.input{flex:1 1 12rem;width:100%;min-width:0;min-height:44px;padding:.75rem 1rem;background:var(--primary);color:var(--secondary);border:1px solid color-mix(in srgb,var(--secondary) 25%,var(--primary));border-radius:var(--radius-md);font:inherit;letter-spacing:0}
-.input::placeholder{color:color-mix(in srgb,var(--secondary) 55%,var(--primary))}
-.input:focus{outline:2px solid var(--primary);outline-offset:2px;border-color:var(--accent)}
-.input.is-valid{border-color:var(--border-success)}
-.input.is-invalid,.input[aria-invalid="true"]{border-color:var(--border-error);background:color-mix(in srgb,var(--text-error) 8%,var(--primary))}
-.input:disabled,.input[readonly]{opacity:.7;cursor:not-allowed}
-.input-group__feedback{min-height:1.5rem;font-size:.9rem;color:var(--primary)}
-.microcopy{margin-top:.75rem;font-size:.8rem;color:var(--primary);opacity:.65}
-/* Footer */
-.footer__grid{display:flex;flex-direction:column;gap:2rem}
-@media(min-width:768px){.footer__grid{flex-direction:row;align-items:flex-start}}/* exception: columns top-aligned */
-.footer__brand{flex:1.4 1 0;min-width:0}
-.footer__blurb{margin-top:.75rem;max-width:30ch;font-size:.9rem;color:var(--primary);opacity:.75}
-.footer__nav{display:flex;flex-direction:column;gap:.25rem;flex:1 1 0;min-width:0}
-.footer__nav h3{font-family:var(--font-mono);font-size:.7rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--primary);opacity:.6;margin-bottom:.5rem}
-.footer__nav a{display:flex;align-items:center;min-height:44px;color:var(--primary);opacity:.85;text-decoration:none;transition:opacity var(--transition-fast) var(--ease-standard)}
-.footer__nav a:hover,.footer__nav a:focus-visible,.footer__bar a:hover,.footer__bar a:focus-visible{text-decoration:underline;opacity:1}
-.site-footer{padding-bottom:0}
-.footer__bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;margin-top:3rem;padding:1.25rem 0;border-top:1px solid color-mix(in srgb,var(--primary) 25%,transparent);font-size:.85rem}
-.footer__bar a{color:var(--primary)}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes shimmer{to{background-position:-200% 0}}
-@keyframes reveal{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+@layer reset, tokens, base, layout, components, utilities;
+
+@layer tokens {
+  :root {
+    color-scheme: light;
+    --font-base: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --primary: #ffffff;
+    --secondary: #09524f;
+    --accent: #09524f;
+    --on-accent: #fefefe;
+
+    --brand-teal: #09524f;
+    --brand-teal-surface: #07423f;
+    --brand-teal-border: #1e6b67;
+    --brand-teal-badge: #136864;
+    --on-brand-teal: #fefefe;
+    --on-brand-teal-muted: #cbe0dd;
+    --on-brand-teal-success: #b8f5d2;
+    --on-brand-teal-error: #ffd2cc;
+
+    --bg-primary: #fefefe;
+    --bg-secondary: #f1f4f3;
+    --bg-elevated: #f8faf9;
+    --text-primary: #0c1f1e;
+    --text-secondary: #4a6360;
+    --text-success: #0e7a43;
+    --text-error: #c0392b;
+    --border-default: #d9e2e0;
+    --border-strong: #9fb3b0;
+    --border-success: #0e7a43;
+    --border-error: #c0392b;
+
+    --accent-tint: #e3efee;
+    --accent-tint-text: #07423f;
+
+    --inverted-surface: #fefefe;
+    --inverted-text: #0c1f1e;
+    --inverted-text-secondary: #4a6360;
+    --inverted-border: #d9e2e0;
+    --inverted-tint: #e3efee;
+
+    --focus-ring: #09524f;
+    --focus-ring-on-teal: #9be8e3;
+
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 16px;
+    --radius-full: 9999px;
+
+    --shadow-sm: 0 1px 2px rgba(12, 31, 30, 0.08);
+    --shadow-md: 0 10px 28px rgba(12, 31, 30, 0.14);
+
+    --spacing-gap: 1.5rem;
+    --transition-fast: 150ms;
+    --transition-normal: 250ms;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+    --z-header: 50;
+    --z-dropdown: 100;
+    --z-modal: 200;
+    --z-toast: 300;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --accent: #45b8b2;
+      --on-accent: #061514;
+      --bg-primary: #061514;
+      --bg-secondary: #0c2b28;
+      --bg-elevated: #113532;
+      --text-primary: #fefefe;
+      --text-secondary: #9db5b2;
+      --text-success: #57c98a;
+      --text-error: #ff8a7d;
+      --border-default: #1e3d3a;
+      --border-strong: #37645f;
+      --border-success: #57c98a;
+      --border-error: #ff8a7d;
+      --accent-tint: #133c38;
+      --accent-tint-text: #8ce3de;
+      --focus-ring: #45b8b2;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.6);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --accent: #45b8b2;
+    --on-accent: #061514;
+    --bg-primary: #061514;
+    --bg-secondary: #0c2b28;
+    --bg-elevated: #113532;
+    --text-primary: #fefefe;
+    --text-secondary: #9db5b2;
+    --text-success: #57c98a;
+    --text-error: #ff8a7d;
+    --border-default: #1e3d3a;
+    --border-strong: #37645f;
+    --border-success: #57c98a;
+    --border-error: #ff8a7d;
+    --accent-tint: #133c38;
+    --accent-tint-text: #8ce3de;
+    --focus-ring: #45b8b2;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+    --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.6);
+  }
+}
+
+@layer reset {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: hidden;
+    max-width: 100%;
+    font-family: var(--font-base);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text-primary);
+    background-color: var(--bg-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, p, ul, ol, figure, blockquote {
+    margin: 0;
+  }
+
+  ul, ol {
+    padding: 0;
+    list-style: none;
+  }
+
+  img, svg, pre, code {
+    max-width: 100%;
+  }
+
+  button, input {
+    font-family: inherit;
+    font-size: 1rem;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+@layer base {
+  [hidden] {
+    display: none !important;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .band--teal :focus-visible {
+    outline-color: var(--focus-ring-on-teal);
+  }
+
+  .skip-link {
+    position: absolute;
+    top: -100px;
+    left: 1rem;
+    z-index: var(--z-toast);
+    padding: 0.75rem 1.25rem;
+    background-color: var(--secondary);
+    color: var(--on-brand-teal);
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .skip-link:focus {
+    top: 1rem;
+  }
+
+  .material-symbols-outlined {
+    font-family: "Material Symbols Outlined";
+    font-weight: 400;
+    font-style: normal;
+    font-size: 1.25rem;
+    line-height: 1;
+    display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    user-select: none;
+    flex-shrink: 0;
+  }
+}
+
+@layer layout {
+  .container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .container {
+      padding-inline: 2rem;
+    }
+  }
+
+  .section {
+    padding-block: clamp(3.5rem, 7vw, 6rem);
+    scroll-margin-top: 4.5rem;
+  }
+
+  .section--alt {
+    background-color: var(--bg-secondary);
+    border-top: 1px solid var(--border-default);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .band--teal {
+    background-color: var(--brand-teal);
+    color: var(--on-brand-teal);
+  }
+
+  .section__header {
+    max-width: 42rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+    text-align: left;
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+  }
+
+  .band--teal .eyebrow {
+    color: var(--on-brand-teal-muted);
+  }
+
+  .section__title {
+    font-size: clamp(1.875rem, 3.6vw, 2.75rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+    text-align: left;
+    margin-bottom: 1rem;
+  }
+
+  .section__lede {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    max-width: 58ch;
+  }
+
+  .band--teal .section__lede {
+    color: var(--on-brand-teal-muted);
+  }
+}
+
+@layer components {
+  /* Header */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    width: 100%;
+    border-radius: 0;
+    background-color: var(--bg-primary);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 4.25rem;
+  }
+
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+    min-height: 44px;
+    flex-shrink: 0;
+  }
+
+  .wordmark__mark {
+    display: inline-block;
+    width: 0.625rem;
+    height: 0.625rem;
+    background-color: var(--accent);
+    border-radius: var(--radius-sm);
+  }
+
+  .site-nav {
+    display: none;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .site-nav__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 0.875rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .header-cta {
+    display: none;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    background-color: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .icon-btn:active {
+    transform: scale(0.97);
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+
+  .mobile-nav {
+    border-top: 1px solid var(--border-default);
+    background-color: var(--bg-primary);
+    padding-block: 1rem 1.5rem;
+  }
+
+  .mobile-nav__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .mobile-nav__link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 0.5rem;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    border-radius: var(--radius-sm);
+  }
+
+  @media (min-width: 768px) {
+    .site-nav {
+      display: flex;
+    }
+
+    .header-cta {
+      display: inline-flex;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    .mobile-nav {
+      display: none !important;
+    }
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.625rem 1.25rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.2;
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .btn--primary {
+    background-color: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+  }
+
+  .btn--secondary {
+    background-color: transparent;
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+
+  .btn--inverted {
+    background-color: var(--primary);
+    color: var(--secondary);
+    border-color: var(--primary);
+  }
+
+  .btn--inverted-ghost {
+    background-color: transparent;
+    color: var(--on-brand-teal);
+    border-color: var(--on-brand-teal-muted);
+  }
+
+  .btn--danger {
+    background-color: transparent;
+    color: var(--text-error);
+    border-color: var(--border-error);
+  }
+
+  .btn--full {
+    width: 100%;
+  }
+
+  .btn__spinner {
+    width: 1rem;
+    height: 1rem;
+    border-radius: var(--radius-full);
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    animation: spin 650ms linear infinite;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Hero */
+  .hero {
+    padding-block: clamp(3rem, 5vw, 4.75rem);
+    border-bottom: 1px solid var(--brand-teal-border);
+  }
+
+  .hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 3.5rem);
+    align-items: center;
+  }
+
+  @media (min-width: 960px) {
+    .hero__grid {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+    }
+  }
+
+  .hero__content {
+    min-width: 0;
+  }
+
+  .hero__title {
+    font-size: clamp(2.5rem, 4.6vw, 4.25rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 0.94;
+    color: var(--on-brand-teal);
+    text-align: left;
+    max-width: 14ch;
+    margin-bottom: 1.25rem;
+  }
+
+  .hero__sub {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--on-brand-teal-muted);
+    max-width: 44ch;
+    margin-bottom: 1.75rem;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.875rem;
+  }
+
+  /* Hero typographic telemetry matrix visual */
+  .hero-panel {
+    min-width: 0;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-md);
+  }
+
+  .hero-panel__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-default);
+    margin-bottom: 1rem;
+  }
+
+  .hero-panel__title {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+
+  .hero-panel__region {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .hero-panel__rows {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1.25rem;
+  }
+
+  .hero-panel__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) auto auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding-block: 0.875rem;
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .hero-panel__name {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    min-width: 0;
+  }
+
+  .hero-panel__meta {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hero-panel__val {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+    text-align: right;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.625rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    border-radius: var(--radius-sm);
+    background-color: var(--accent-tint);
+    color: var(--accent-tint-text);
+    border: 1px solid var(--border-default);
+  }
+
+  .hero-panel__kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding-top: 0.25rem;
+  }
+
+  .hero-panel__kpi {
+    min-width: 0;
+  }
+
+  .hero-panel__kpi-val {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+  }
+
+  .hero-panel__kpi-lbl {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+  }
+
+  /* Grids & Cards */
+  .grid-3 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-gap);
+    align-items: stretch;
+  }
+
+  @media (min-width: 768px) {
+    .grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .grid-3--wide {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-gap);
+    align-items: stretch;
+  }
+
+  @media (min-width: 992px) {
+    .grid-3--wide {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+    padding: 1.5rem;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .card--interactive {
+    background-color: var(--bg-primary);
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .card--interactive:focus-within {
+    border-color: var(--accent);
+  }
+
+  .card--featured {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-md);
+  }
+
+  :root[data-theme="dark"] .card--featured {
+    border-color: var(--accent);
+  }
+
+  .card--inverted {
+    background-color: var(--inverted-surface);
+    color: var(--inverted-text);
+    border-color: var(--inverted-border);
+    justify-content: space-between;
+  }
+
+  .card__icon-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--accent-tint);
+    color: var(--accent-tint-text);
+  }
+
+  .card__title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--text-primary);
+  }
+
+  .card__body {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  /* Skeleton & Empty states (component parity) */
+  .card--empty {
+    align-items: flex-start;
+    justify-content: center;
+    border-style: dashed;
+  }
+
+  .skeleton__line {
+    height: 0.875rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--border-default);
+  }
+
+  .skeleton__box {
+    height: 2.5rem;
+    width: 2.5rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--border-default);
+  }
+
+  /* How It Works (open sequenced columns, NOT cards) */
+  .steps {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  @media (min-width: 768px) {
+    .steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2.5rem;
+    }
+  }
+
+  .step {
+    position: relative;
+    min-width: 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-strong);
+  }
+
+  @media (min-width: 768px) {
+    .step::before {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: 0;
+      width: 7px;
+      height: 7px;
+      border-radius: var(--radius-full);
+      background-color: var(--accent);
+    }
+  }
+
+  .step__num {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 3rem;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 0.9;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  .step__title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--text-primary);
+    margin-bottom: 0.625rem;
+  }
+
+  .step__copy {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  /* Testimonials */
+  .quote-card__quote {
+    position: relative;
+    padding-top: 1.75rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--inverted-text);
+  }
+
+  .quote-card__quote::before {
+    content: "\201C";
+    position: absolute;
+    top: -0.25rem;
+    left: 0;
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--brand-teal);
+  }
+
+  .quote-card__author {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--inverted-border);
+  }
+
+  .monogram {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius-full);
+    background-color: var(--brand-teal);
+    color: var(--on-brand-teal);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .quote-card__name {
+    display: block;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--inverted-text);
+    line-height: 1.3;
+  }
+
+  .quote-card__role {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--inverted-text-secondary);
+    line-height: 1.4;
+  }
+
+  /* Pricing */
+  .pricing-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .pricing-card__tier {
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+  }
+
+  .pricing-card__price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.375rem;
+  }
+
+  .pricing-card__price {
+    font-family: var(--font-mono);
+    font-size: 2.75rem;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+
+  .pricing-card__unit {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  .pricing-card__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding-block: 1rem;
+    border-top: 1px solid var(--border-default);
+    flex: 1;
+  }
+
+  .pricing-card__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+    color: var(--text-primary);
+  }
+
+  .pricing-card__item .material-symbols-outlined {
+    color: var(--accent);
+    margin-top: 0.125rem;
+  }
+
+  /* FAQ Accordion (native details/summary) */
+  .faq-list {
+    max-width: 48rem;
+    border-top: 1px solid var(--border-default);
+  }
+
+  .faq-item {
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .faq-item__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 52px;
+    padding-block: 1rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq-item__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item__chevron {
+    color: var(--accent);
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .faq-item[open] .faq-item__chevron {
+    transform: rotate(180deg);
+  }
+
+  .faq-item__body {
+    padding-bottom: 1.25rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    max-width: 62ch;
+  }
+
+  /* Final CTA Band */
+  .cta-band {
+    border-bottom: 1px solid var(--brand-teal-border);
+  }
+
+  .cta-band__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+
+  @media (min-width: 768px) {
+    .cta-band__grid {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 3rem;
+    }
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: 30rem;
+  }
+
+  .input-group__label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--on-brand-teal);
+  }
+
+  .input-group__row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 480px) {
+    .input-group__row {
+      flex-direction: row;
+      align-items: stretch;
+    }
+  }
+
+  .input-group__control {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.625rem 0.875rem;
+    font-size: 1rem;
+    color: var(--inverted-text);
+    background-color: var(--inverted-surface);
+    border: 1px solid var(--inverted-border);
+    border-radius: var(--radius-md);
+  }
+
+  .input-group__control::placeholder {
+    color: var(--inverted-text-secondary);
+  }
+
+  .input-group--invalid .input-group__control {
+    border-color: var(--on-brand-teal-error);
+  }
+
+  .input-group--valid .input-group__control {
+    border-color: var(--on-brand-teal-success);
+  }
+
+  .input-group__feedback {
+    min-height: 1.375rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--on-brand-teal-muted);
+  }
+
+  .input-group--invalid .input-group__feedback {
+    color: var(--on-brand-teal-error);
+  }
+
+  .input-group--valid .input-group__feedback {
+    color: var(--on-brand-teal-success);
+  }
+
+  .cta-band__note {
+    font-size: 0.8125rem;
+    color: var(--on-brand-teal-muted);
+  }
+
+  /* Footer */
+  .site-footer {
+    padding-block: 3.5rem 2.5rem;
+  }
+
+  .footer__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid var(--brand-teal-border);
+  }
+
+  @media (min-width: 768px) {
+    .footer__grid {
+      grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .footer__wordmark {
+    display: inline-block;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--on-brand-teal);
+    margin-bottom: 0.75rem;
+  }
+
+  .footer__blurb {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--on-brand-teal-muted);
+    max-width: 34ch;
+  }
+
+  .footer__heading {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--on-brand-teal-muted);
+    margin-bottom: 0.875rem;
+  }
+
+  .footer__links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .footer__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    font-size: 0.9375rem;
+    color: var(--on-brand-teal);
+  }
+
+  .footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.5rem;
+    font-size: 0.875rem;
+    color: var(--on-brand-teal-muted);
+  }
+
+  .footer__top-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 500;
+    color: var(--on-brand-teal);
+  }
+}
+
+@layer utilities {
+  @media (hover: hover) and (pointer: fine) {
+    .site-nav__link:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-secondary);
+    }
+
+    .icon-btn:hover {
+      background-color: var(--bg-secondary);
+      border-color: var(--border-strong);
+    }
+
+    .btn--primary:hover:not(:disabled),
+    .btn--inverted:hover:not(:disabled) {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn--secondary:hover:not(:disabled) {
+      background-color: var(--bg-secondary);
+      border-color: var(--accent);
+    }
+
+    .btn--inverted-ghost:hover:not(:disabled) {
+      background-color: var(--brand-teal-surface);
+      border-color: var(--on-brand-teal);
+    }
+
+    .card--interactive:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--accent);
+    }
+
+    .footer__link:hover,
+    .footer__top-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 150ms !important;
+      transform: none !important;
+    }
+  }
+}
 </style>
-<script>(function(){var s=null;try{s=localStorage.getItem("theme")}catch(e){}var d=s?s==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.className=d?"dark":"light"}())</script>
+<style id="pd-icon-fix">.material-symbols-outlined{font-family:'Material Symbols Outlined'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body id="top">
-<a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header">
-<div class="header__inner">
-<a class="wordmark" href="#top">Nimbus</a>
-<nav class="site-nav" aria-label="Primary">
-<a href="#features">Features</a>
-<a href="#how">How It Works</a>
-<a href="#pricing">Pricing</a>
-<a href="#faq">FAQ</a>
-</nav>
-<div class="header__actions">
-<button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to dark theme"><span class="material-symbols-outlined" aria-hidden="true">dark_mode</span></button>
-<a class="btn btn--primary btn--sm" href="#final-cta">Get started</a>
-</div>
-</div>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="site-header" id="site-header">
+  <div class="container site-header__inner">
+    <a class="wordmark" href="#top">
+      <span class="wordmark__mark" aria-hidden="true"></span>
+      <span>Nimbus</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary">
+      <a class="site-nav__link" href="#features">Features</a>
+      <a class="site-nav__link" href="#how-it-works">How it works</a>
+      <a class="site-nav__link" href="#pricing">Pricing</a>
+      <a class="site-nav__link" href="#faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <button
+        id="theme-toggle"
+        class="icon-btn"
+        type="button"
+        aria-pressed="false"
+        aria-label="Switch to dark mode"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+
+      <a class="btn btn--primary header-cta" href="#final-cta">Get started</a>
+
+      <button
+        id="menu-toggle"
+        class="icon-btn menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        aria-label="Open navigation menu"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="container mobile-nav" id="mobile-nav" hidden>
+    <nav aria-label="Mobile navigation">
+      <ul class="mobile-nav__list">
+        <li><a class="mobile-nav__link" href="#features">Features</a></li>
+        <li><a class="mobile-nav__link" href="#how-it-works">How it works</a></li>
+        <li><a class="mobile-nav__link" href="#pricing">Pricing</a></li>
+        <li><a class="mobile-nav__link" href="#faq">FAQ</a></li>
+      </ul>
+      <a class="btn btn--primary btn--full" href="#final-cta">Get started</a>
+    </nav>
+  </div>
 </header>
+
 <main id="main">
-<section id="hero" class="band band--teal hero" aria-labelledby="hero-title">
-<div class="wrap hero__inner">
-<p class="eyebrow">Workload Control Plane</p>
-<h1 id="hero-title" class="display hero__title">Precision engineered for production.</h1>
-<p class="hero__sub">Nimbus unifies deployment, observability, and governance into one auditable control plane — from first commit to planet-scale.</p>
-<div class="hero__cta">
-<a class="btn btn--primary btn--invert" href="#pricing">Start free trial</a>
-<a class="btn btn--secondary btn--ghost" href="#how">See how it works</a>
-</div>
-<p class="hero__meta">01 Deploy &middot; 02 Observe &middot; 03 Govern</p>
-</div>
-</section>
-<section id="features" class="band" aria-labelledby="features-title">
-<div class="wrap">
-<p class="eyebrow">Capabilities</p>
-<h2 id="features-title" class="display section-title">Built for operational rigor.</h2>
-<p class="lede">Three disciplines, one control plane. Every primitive is versioned, observable, and reversible by default.</p>
-<div class="grid grid--3">
-<article class="card">
-<span class="material-symbols-outlined card__icon" aria-hidden="true">deployed_code</span>
-<h3 class="card__title">Deterministic deploys</h3>
-<p class="card__copy">Every release is a locked, reproducible artifact. Roll forward or back in seconds, with a complete audit trail.</p>
-</article>
-<article class="card">
-<span class="material-symbols-outlined card__icon" aria-hidden="true">monitoring</span>
-<h3 class="card__title">Observability built in</h3>
-<p class="card__copy">Traces, metrics, and logs correlated per workload. Median query latency under 80 ms at petabyte scale.</p>
-</article>
-<article class="card">
-<span class="material-symbols-outlined card__icon" aria-hidden="true">verified_user</span>
-<h3 class="card__title">Governance by default</h3>
-<p class="card__copy">Policy-as-code guardrails evaluated on every change. Compliance evidence is generated automatically.</p>
-</article>
-</div>
-</div>
-</section>
-<section id="how" class="band" aria-labelledby="how-title">
-<div class="wrap">
-<p class="eyebrow">Method</p>
-<h2 id="how-title" class="display section-title">Three steps to production.</h2>
-<p class="lede">A defined path from repository to running workload — no bespoke pipelines required.</p>
-<ol class="steps">
-<li class="step"><span class="step__num" aria-hidden="true">01</span><h3 class="step__title">Connect</h3><p>Point Nimbus at your repositories and clusters. Baseline inventory completes in under ten minutes.</p></li>
-<li class="step"><span class="step__num" aria-hidden="true">02</span><h3 class="step__title">Define</h3><p>Declare environments, policies, and budgets as code. Every change is reviewed, versioned, and reversible.</p></li>
-<li class="step"><span class="step__num" aria-hidden="true">03</span><h3 class="step__title">Ship</h3><p>Deploy with one command or full CI automation. Nimbus records evidence for every artifact in flight.</p></li>
-</ol>
-</div>
-</section>
-<section id="testimonials" class="band band--teal" aria-labelledby="testimonials-title">
-<div class="wrap">
-<p class="eyebrow">Field Notes</p>
-<h2 id="testimonials-title" class="display section-title">Trusted in production.</h2>
-<div class="grid grid--2">
-<figure class="card card--quote">
-<blockquote>Nimbus replaced four internal tools in a single quarter. Our deploy failure rate dropped 71%, and audits that took weeks now take an afternoon.</blockquote>
-<figcaption class="quote__attr"><span class="monogram" aria-hidden="true">MK</span><span><span class="quote__name">Mara Kov&aacute;cs</span><span class="quote__role">VP Platform Engineering, Helix Systems</span></span></figcaption>
-</figure>
-<figure class="card card--quote">
-<blockquote>It is the first platform our security team and our developers both trust outright. That alone justified the migration.</blockquote>
-<figcaption class="quote__attr"><span class="monogram" aria-hidden="true">DO</span><span><span class="quote__name">Daniel Osei</span><span class="quote__role">Director of Engineering, Corvus Labs</span></span></figcaption>
-</figure>
-</div>
-</div>
-</section>
-<section id="pricing" class="band" aria-labelledby="pricing-title">
-<div class="wrap">
-<p class="eyebrow">Pricing</p>
-<h2 id="pricing-title" class="display section-title">Simple, auditable tiers.</h2>
-<p class="lede">Usage-based billing with a published rate card. No seat audits, no surprise invoices.</p>
-<div class="grid grid--pricing">
-<article class="card card--interactive tier">
-<h3 class="tier__name">Starter</h3>
-<p class="price">$0</p>
-<p class="tier__desc">For individuals and evaluation projects.</p>
-<ul class="feat">
-<li><span class="material-symbols-outlined" aria-hidden="true">check</span>1 environment</li>
-<li><span class="material-symbols-outlined" aria-hidden="true">check</span>3 concurrent deploys</li>
-<li><span class="material-symbols-outlined" aria-hidden="true">check</span>Community support</li>
-</ul>
-<a class="btn btn--secondary" href="#final-cta">Start free</a>
-</article>
-<article class="card card--interactive card--featured tier">
-<span class="badge">Most popular</span>
-<h3 class="tier__name">Scale</h3>
-<p class="price">$49<small class="price__unit"> /user/mo</small></p>
-<p class="tier__desc">For product teams shipping daily.</p>
-<ul class="feat">
-<li><span class="material-symbols-outlined" aria-hidden="true">check</span>Unlimited environments</li>
-<li><span class="material-symbols-outlined" aria-hidden="true">check</span>Policy-as-code guardrails</li>
-<li><span class="material-symbols-outlined" aria-hidden="true">check</span>Audit log export</li>
-<li><span class="material-symbols-outlined" aria-hidden="true">check</span>Priority support</li>
-</ul>
-<a class="btn btn--primary" href="#final-cta">Start 14-day trial</a>
-</article>
-<article class="card card--interactive tier">
-<h3 class="tier__name">Enterprise</h3>
-<p class="price">Custom</p>
-<p class="tier__desc">For regulated organizations at scale.</p>
-<ul class="feat">
-<li><span class="material-symbols-outlined" aria-hidden="true">check</span>SSO &amp; SCIM provisioning</li>
-<li><span class="material-symbols-outlined" aria-hidden="true">check</span>Dedicated infrastructure</li>
-<li><span class="material-symbols-outlined" aria-hidden="true">check</span>99.99% uptime SLA</li>
-</ul>
-<a class="btn btn--secondary" href="#final-cta">Talk to us</a>
-</article>
-</div>
-</div>
-</section>
-<section id="faq" class="band" aria-labelledby="faq-title">
-<div class="wrap wrap--narrow">
-<p class="eyebrow">FAQ</p>
-<h2 id="faq-title" class="display section-title">Questions, answered.</h2>
-<div class="accordion">
-<details class="accordion__item">
-<summary class="accordion__summary">Is Nimbus SOC 2 Type II compliant?<span class="material-symbols-outlined accordion__chevron" aria-hidden="true">expand_more</span></summary>
-<div class="accordion__panel"><p>Yes. Nimbus is SOC 2 Type II and ISO 27001 certified. Penetration-test summaries are available under NDA on request.</p></div>
-</details>
-<details class="accordion__item">
-<summary class="accordion__summary">Can we run Nimbus inside our own cloud accounts?<span class="material-symbols-outlined accordion__chevron" aria-hidden="true">expand_more</span></summary>
-<div class="accordion__panel"><p>Yes. Nimbus deploys into your VPC on AWS, GCP, and Azure. Your data never leaves accounts you control.</p></div>
-</details>
-<details class="accordion__item">
-<summary class="accordion__summary">What happens to our workloads if we cancel?<span class="material-symbols-outlined accordion__chevron" aria-hidden="true">expand_more</span></summary>
-<div class="accordion__panel"><p>Everything keeps running. Nimbus is non-intrusive by design — export your full configuration and audit history at any time.</p></div>
-</details>
-</div>
-</div>
-</section>
-<section id="final-cta" class="band band--teal" aria-labelledby="cta-title">
-<div class="wrap wrap--narrow">
-<p class="eyebrow">Get Started</p>
-<h2 id="cta-title" class="display section-title">Put Nimbus to work.</h2>
-<p class="lede">Start a 14-day trial on your own infrastructure. No sales calls, no credit card.</p>
-<form class="input-group" id="cta-form" novalidate>
-<label class="input-group__label" for="email">Work email</label>
-<div class="input-group__row">
-<input class="input" type="email" id="email" name="email" placeholder="you@company.com" autocomplete="email" required>
-<button class="btn btn--primary btn--invert" id="cta-submit" type="submit">Request access<span class="btn__state btn__state--load" aria-hidden="true"><span class="material-symbols-outlined">progress_activity</span></span><span class="btn__state btn__state--done" aria-hidden="true"><span class="material-symbols-outlined">check_circle</span></span></button>
-</div>
-<p class="input-group__feedback" id="form-feedback" aria-live="polite"></p>
-</form>
-<p class="microcopy">No credit card required. We use your address only to send setup instructions — unsubscribe in one click.</p>
-</div>
-</section>
+  <section class="hero band--teal" aria-labelledby="hero-heading">
+    <div class="container hero__grid">
+      <div class="hero__content">
+        <p class="eyebrow">Release Infrastructure</p>
+        <h1 class="hero__title" id="hero-heading">Deterministic control for production fleets.</h1>
+        <p class="hero__sub">Validate configuration changes, stage regional rollouts, and verify deployment health with zero manual drift across clusters.</p>
+        <div class="hero__actions">
+          <a class="btn btn--inverted" href="#final-cta">Request access</a>
+          <a class="btn btn--inverted-ghost" href="#how-it-works">Inspect workflow</a>
+        </div>
+      </div>
+
+      <aside class="hero-panel" aria-label="Release verification matrix">
+        <div class="hero-panel__top">
+          <span class="hero-panel__title">Verification Matrix</span>
+          <span class="hero-panel__region">US-EAST / EU-WEST</span>
+        </div>
+
+        <div class="hero-panel__rows">
+          <div class="hero-panel__row">
+            <div class="hero-panel__name">
+              Schema validation
+              <span class="hero-panel__meta">142 policy checks</span>
+            </div>
+            <span class="hero-panel__val">0.42 s</span>
+            <span class="badge">PASS</span>
+          </div>
+
+          <div class="hero-panel__row">
+            <div class="hero-panel__name">
+              Canary ring promotion
+              <span class="hero-panel__meta">12 of 12 nodes</span>
+            </div>
+            <span class="hero-panel__val">18.6 s</span>
+            <span class="badge">VERIFIED</span>
+          </div>
+
+          <div class="hero-panel__row">
+            <div class="hero-panel__name">
+              Rollback snapshot
+              <span class="hero-panel__meta">300 s retention</span>
+            </div>
+            <span class="hero-panel__val">0.18 s</span>
+            <span class="badge">READY</span>
+          </div>
+        </div>
+
+        <div class="hero-panel__kpis">
+          <div class="hero-panel__kpi">
+            <span class="hero-panel__kpi-val">99.98%</span>
+            <span class="hero-panel__kpi-lbl">Rollout parity</span>
+          </div>
+          <div class="hero-panel__kpi">
+            <span class="hero-panel__kpi-val">0.42 s</span>
+            <span class="hero-panel__kpi-lbl">Median gate</span>
+          </div>
+          <div class="hero-panel__kpi">
+            <span class="hero-panel__kpi-val">14</span>
+            <span class="hero-panel__kpi-lbl">Active regions</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section" id="features" aria-labelledby="features-heading">
+    <div class="container">
+      <div class="section__header">
+        <p class="eyebrow">Capabilities</p>
+        <h2 class="section__title" id="features-heading">Built for verifiable delivery</h2>
+        <p class="section__lede">Every change passes static policy checks and staged canary gates before touching production traffic.</p>
+      </div>
+
+      <div class="grid-3">
+        <article class="card">
+          <div class="card__icon-tile" aria-hidden="true">
+            <span class="material-symbols-outlined">tune</span>
+          </div>
+          <h3 class="card__title">Policy as code</h3>
+          <p class="card__body">Define cluster constraints, resource ceilings, and network rules in versioned declarative manifests.</p>
+        </article>
+
+        <article class="card">
+          <div class="card__icon-tile" aria-hidden="true">
+            <span class="material-symbols-outlined">layers</span>
+          </div>
+          <h3 class="card__title">Staged rollouts</h3>
+          <p class="card__body">Promote artifacts across canary rings with automated health thresholds and deterministic rollback paths.</p>
+        </article>
+
+        <article class="card">
+          <div class="card__icon-tile" aria-hidden="true">
+            <span class="material-symbols-outlined">verified_user</span>
+          </div>
+          <h3 class="card__title">Immutable audit log</h3>
+          <p class="card__body">Record every approval, manifest diff, and deployment checksum in a tamper-evident ledger.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="how-it-works" aria-labelledby="workflow-heading">
+    <div class="container">
+      <div class="section__header">
+        <h2 class="section__title" id="workflow-heading">Three stages from commit to cluster</h2>
+        <p class="section__lede">Replace brittle deployment scripts with a reproducible pipeline in under ten minutes.</p>
+      </div>
+
+      <ol class="steps">
+        <li class="step">
+          <span class="step__num">01</span>
+          <h3 class="step__title">Connect manifest repository</h3>
+          <p class="step__copy">Link your Git provider and map target environments to signed configuration schemas.</p>
+        </li>
+
+        <li class="step">
+          <span class="step__num">02</span>
+          <h3 class="step__title">Enforce preflight gates</h3>
+          <p class="step__copy">Run dry-run diffs and latency budgets automatically on every pull request.</p>
+        </li>
+
+        <li class="step">
+          <span class="step__num">03</span>
+          <h3 class="step__title">Promote with telemetry</h3>
+          <p class="step__copy">Shift traffic across regions in controlled increments while continuous probes verify parity.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section band--teal" id="testimonials" aria-labelledby="testimonials-heading">
+    <div class="container">
+      <div class="section__header">
+        <h2 class="section__title" id="testimonials-heading">Adopted by platform teams</h2>
+        <p class="section__lede">Engineering leaders use Nimbus to standardize multi-region deployments without slowing delivery.</p>
+      </div>
+
+      <div class="grid-3--wide">
+        <article class="card card--inverted">
+          <blockquote class="quote-card__quote">
+            Replacing custom shell scripts with Nimbus cut our regional release window from forty minutes to under four.
+          </blockquote>
+          <footer class="quote-card__author">
+            <span class="monogram" aria-hidden="true">MK</span>
+            <div>
+              <span class="quote-card__name">Maya Kulkarni</span>
+              <span class="quote-card__role">VP of Infrastructure, Northline</span>
+            </div>
+          </footer>
+        </article>
+
+        <article class="card card--inverted">
+          <blockquote class="quote-card__quote">
+            Every schema mismatch is caught before merge. On-call pages tied to config drift dropped to zero in Q2.
+          </blockquote>
+          <footer class="quote-card__author">
+            <span class="monogram" aria-hidden="true">DC</span>
+            <div>
+              <span class="quote-card__name">Daniel Cho</span>
+              <span class="quote-card__role">Principal SRE, Meridian Health</span>
+            </div>
+          </footer>
+        </article>
+
+        <article class="card card--inverted">
+          <blockquote class="quote-card__quote">
+            Audit teams get verifiable deployment provenance without engineers filing manual change tickets.
+          </blockquote>
+          <footer class="quote-card__author">
+            <span class="monogram" aria-hidden="true">HL</span>
+            <div>
+              <span class="quote-card__name">Hannah Lindqvist</span>
+              <span class="quote-card__role">Director of Platform, FreightGrid</span>
+            </div>
+          </footer>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="pricing" aria-labelledby="pricing-heading">
+    <div class="container">
+      <div class="section__header">
+        <h2 class="section__title" id="pricing-heading">Predictable tier structure</h2>
+        <p class="section__lede">Per-cluster pricing with full policy enforcement and audit retention included at every tier.</p>
+      </div>
+
+      <div class="grid-3--wide">
+        <article class="card card--interactive">
+          <div class="pricing-card__head">
+            <h3 class="pricing-card__tier">Core</h3>
+          </div>
+          <div class="pricing-card__price-row">
+            <span class="pricing-card__price">$0</span>
+            <span class="pricing-card__unit">/ month</span>
+          </div>
+          <p class="card__body">For small engineering teams validating release workflows.</p>
+          <ul class="pricing-card__list">
+            <li class="pricing-card__item">
+              <span class="material-symbols-outlined" aria-hidden="true">check</span>
+              <span>Up to 3 clusters</span>
+            </li>
+            <li class="pricing-card__item">
+              <span class="material-symbols-outlined" aria-hidden="true">check</span>
+              <span>30-day audit retention</span>
+            </li>
+            <li class="pricing-card__item">
+              <span class="material-symbols-outlined" aria-hidden="true">check</span>
+              <span>Static schema validation</span>
+            </li>
+            <li class="pricing-card__item">
+              <span class="material-symbols-outlined" aria-hidden="true">check</span>
+              <span>Community support</span>
+            </li>
+          </ul>
+          <a class="btn btn--secondary btn--full" href="#final-cta">Start with Core</a>
+        </article>
+
+        <article class="card card--interactive card--featured">
+          <div class="pricing-card__head">
+            <h3 class="pricing-card__tier">Scale</h3>
+            <span class="badge">Most popular</span>
+          </div>
+          <div class="pricing-card__price-row">
+            <span class="pricing-card__price">$79</span>
+            <span class="pricing-card__unit">/ cluster / mo</span>
+          </div>
+          <p class="card__body">For production teams running multi-region rollouts.</p>
+          <ul class="pricing-card__list">
+            <li class="pricing-card__item">
+              <span class="material-symbols-outlined" aria-hidden="true">check</span>
+              <span>Unlimited clusters</span>
+            </li>
+            <li class="pricing-card__item">
+              <span class="material-symbols-outlined" aria-hidden="true">check</span>
+              <span>1-year audit retention</span>
+            </li>
+            <li class="pricing-card__item">
+              <span class="material-symbols-outlined" aria-hidden="true">check</span>
+              <span>Automated canary gates</span>
+            </li>
+            <li class="pricing-card__item">
+              <span class="material-symbols-outlined" aria-hidden="true">check</span>
+              <span>SAML single sign-on</span>
+            </li>
+          </ul>
+          <a class="btn btn--primary btn--full" href="#final-cta">Choose Scale</a>
+        </article>
+
+        <article class="card card--interactive">
+          <div class="pricing-card__head">
+            <h3 class="pricing-card__tier">Enterprise</h3>
+          </div>
+          <div class="pricing-card__price-row">
+            <span class="pricing-card__price">$290</span>
+            <span class="pricing-card__unit">/ cluster / mo</span>
+          </div>
+          <p class="card__body">For regulated organizations requiring dedicated isolation.</p>
+          <ul class="pricing-card__list">
+            <li class="pricing-card__item">
+              <span class="material-symbols-outlined" aria-hidden="true">check</span>
+              <span>Dedicated control plane</span>
+            </li>
+            <li class="pricing-card__item">
+              <span class="material-symbols-outlined" aria-hidden="true">check</span>
+              <span>7-year immutable ledger</span>
+            </li>
+            <li class="pricing-card__item">
+              <span class="material-symbols-outlined" aria-hidden="true">check</span>
+              <span>Custom policy runners</span>
+            </li>
+            <li class="pricing-card__item">
+              <span class="material-symbols-outlined" aria-hidden="true">check</span>
+              <span>99.99% uptime SLA</span>
+            </li>
+          </ul>
+          <a class="btn btn--secondary btn--full" href="#final-cta">Request Enterprise</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="faq" aria-labelledby="faq-heading">
+    <div class="container">
+      <div class="section__header">
+        <h2 class="section__title" id="faq-heading">Technical questions</h2>
+        <p class="section__lede">Details on architecture, data residency, and migration timelines.</p>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item" name="faq" open>
+          <summary class="faq-item__summary">
+            <span>How does Nimbus connect to existing Kubernetes clusters?</span>
+            <span class="material-symbols-outlined faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-item__body">Nimbus deploys a lightweight pull-based agent inside your cluster over outbound TLS. No inbound firewall ports or public API server endpoints are opened.</p>
+        </details>
+
+        <details class="faq-item" name="faq">
+          <summary class="faq-item__summary">
+            <span>Do cluster credentials leave our private network?</span>
+            <span class="material-symbols-outlined faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-item__body">No. Signing keys and workload secrets stay inside your existing KMS or Vault instance. The control plane receives signed state digests only.</p>
+        </details>
+
+        <details class="faq-item" name="faq">
+          <summary class="faq-item__summary">
+            <span>Can we migrate existing Helm and Terraform manifests?</span>
+            <span class="material-symbols-outlined faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-item__body">Yes. Our CLI imports existing Helm charts and Terraform state outputs directly into typed Nimbus policy bundles with zero downtime.</p>
+        </details>
+
+        <details class="faq-item" name="faq">
+          <summary class="faq-item__summary">
+            <span>What happens if a canary probe fails mid-rollout?</span>
+            <span class="material-symbols-outlined faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-item__body">Traffic promotion halts immediately and routes revert to the previous verified snapshot while preserving failure diagnostics for review.</p>
+        </details>
+
+        <details class="faq-item" name="faq">
+          <summary class="faq-item__summary">
+            <span>How is audit log immutability guaranteed?</span>
+            <span class="material-symbols-outlined faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-item__body">Every deployment event is chained with SHA-256 hashes and exported to append-only object storage with cryptographic verification.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band--teal cta-band" id="final-cta" aria-labelledby="cta-heading">
+    <div class="container cta-band__grid">
+      <div>
+        <h2 class="section__title" id="cta-heading">Deploy with verifiable certainty</h2>
+        <p class="section__lede">Enter your work email to provision a sandbox control plane and review documentation.</p>
+      </div>
+
+      <div>
+        <form id="cta-form" class="input-group" novalidate>
+          <label class="input-group__label" for="cta-email">Work email</label>
+          <div class="input-group__row">
+            <input
+              id="cta-email"
+              class="input-group__control"
+              type="email"
+              name="email"
+              autocomplete="email"
+              placeholder="name@company.com"
+              required
+            >
+            <button id="cta-submit" class="btn btn--inverted" type="submit">
+              <span class="btn__spinner" hidden aria-hidden="true"></span>
+              <span class="btn__label">Get started</span>
+            </button>
+          </div>
+          <p id="cta-feedback" class="input-group__feedback" aria-live="polite"></p>
+          <p class="cta-band__note">No credit card required. Provisioning completes in under two minutes.</p>
+        </form>
+      </div>
+    </div>
+  </section>
 </main>
-<footer class="band band--teal site-footer">
-<div class="wrap footer__grid">
-<div class="footer__brand">
-<p class="wordmark wordmark--light">Nimbus</p>
-<p class="footer__blurb">The control plane for engineered software delivery.</p>
-</div>
-<nav class="footer__nav" aria-label="Product"><h3>Product</h3><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#">Roadmap</a></nav>
-<nav class="footer__nav" aria-label="Company"><h3>Company</h3><a href="#">About</a><a href="#">Careers</a><a href="#">Contact</a></nav>
-<nav class="footer__nav" aria-label="Resources"><h3>Resources</h3><a href="#faq">FAQ</a><a href="#">Docs</a><a href="#">Support</a></nav>
-</div>
-<div class="wrap footer__bar">
-<p>&copy; 2026 Nimbus Systems, Inc. All rights reserved.</p>
-<a href="#top">Back to top</a>
-</div>
+
+<footer class="band--teal site-footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div>
+        <a class="footer__wordmark" href="#top">Nimbus</a>
+        <p class="footer__blurb">Deterministic release orchestration and configuration control for engineering organizations.</p>
+      </div>
+
+      <div>
+        <h3 class="footer__heading">Platform</h3>
+        <ul class="footer__links">
+          <li><a class="footer__link" href="#features">Features</a></li>
+          <li><a class="footer__link" href="#how-it-works">How it works</a></li>
+          <li><a class="footer__link" href="#pricing">Pricing</a></li>
+          <li><a class="footer__link" href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer__heading">Documentation</h3>
+        <ul class="footer__links">
+          <li><a class="footer__link" href="#">Architecture guide</a></li>
+          <li><a class="footer__link" href="#">Policy schema reference</a></li>
+          <li><a class="footer__link" href="#">CLI specification</a></li>
+          <li><a class="footer__link" href="#">System status</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer__heading">Company</h3>
+        <ul class="footer__links">
+          <li><a class="footer__link" href="#">Security and compliance</a></li>
+          <li><a class="footer__link" href="#">Privacy policy</a></li>
+          <li><a class="footer__link" href="#">Terms of service</a></li>
+          <li><a class="footer__link" href="#final-cta">Contact sales</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <p>Copyright 2026 Nimbus Systems Inc. All rights reserved.</p>
+      <a class="footer__top-link" href="#top">Back to top</a>
+    </div>
+  </div>
 </footer>
+
 <script>
-(function(){
-var doc=document.documentElement,btn=document.getElementById("theme-toggle"),sym=btn.querySelector(".material-symbols-outlined");
-function setTheme(t,save){doc.className=t;var d=t==="dark";btn.setAttribute("aria-pressed",d?"true":"false");btn.setAttribute("aria-label","Switch to "+(d?"light":"dark")+" theme");sym.textContent=d?"light_mode":"dark_mode";if(save){try{localStorage.setItem("theme",t)}catch(e){}}}
-setTheme(doc.className==="dark"?"dark":"light",false);
-btn.addEventListener("click",function(){setTheme(doc.classList.contains("dark")?"light":"dark",true)});
-var items=[].slice.call(document.querySelectorAll(".accordion__item"));
-items.forEach(function(d){d.addEventListener("toggle",function(){if(d.open)items.forEach(function(o){if(o!==d)o.removeAttribute("open")})})});
-var form=document.getElementById("cta-form"),email=document.getElementById("email"),fb=document.getElementById("form-feedback"),submit=document.getElementById("cta-submit"),RX=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-function check(){var v=email.value.trim();email.classList.remove("is-valid","is-invalid");email.setAttribute("aria-invalid","false");
-if(!RX.test(v)){email.classList.add("is-invalid");email.setAttribute("aria-invalid","true");fb.textContent=v?"That address looks incomplete — please check the format.":"Please enter your work email address.";return false}
-email.classList.add("is-valid");fb.textContent="";return true}
-email.addEventListener("blur",function(){if(email.value)check()});
-form.addEventListener("submit",function(e){e.preventDefault();
-if(submit.disabled)return;
-if(!check()){submit.classList.add("is-error");setTimeout(function(){submit.classList.remove("is-error")},900);return}
-submit.disabled=true;submit.setAttribute("aria-busy","true");submit.classList.add("is-loading");fb.textContent="";email.readOnly=true;
-setTimeout(function(){submit.classList.remove("is-loading");submit.classList.add("is-success");fb.textContent="Request received. Setup instructions are on the way to "+email.value+"."},1400)});
+(() => {
+  const root = document.documentElement;
+  const themeBtn = document.getElementById("theme-toggle");
+  const themeIcon = themeBtn ? themeBtn.querySelector(".material-symbols-outlined") : null;
+
+  const syncThemeUI = (theme) => {
+    const isDark = theme === "dark";
+    if (!themeBtn) return;
+    themeBtn.setAttribute("aria-pressed", String(isDark));
+    themeBtn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+    if (themeIcon) {
+      themeIcon.textContent = isDark ? "light_mode" : "dark_mode";
+    }
+  };
+
+  syncThemeUI(root.dataset.theme === "dark" ? "dark" : "light");
+
+  if (themeBtn) {
+    themeBtn.addEventListener("click", () => {
+      const next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem("theme", next);
+      } catch (err) {
+        /* ignore storage restrictions */
+      }
+      syncThemeUI(next);
+    });
+  }
+
+  const header = document.getElementById("site-header");
+  const menuBtn = document.getElementById("menu-toggle");
+  const menuIcon = menuBtn ? menuBtn.querySelector(".material-symbols-outlined") : null;
+  const mobileNav = document.getElementById("mobile-nav");
+
+  const setMenuOpen = (open, restoreFocus) => {
+    if (!menuBtn || !mobileNav) return;
+    mobileNav.hidden = !open;
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+    if (menuIcon) {
+      menuIcon.textContent = open ? "close" : "menu";
+    }
+    if (!open && restoreFocus) {
+      menuBtn.focus();
+    }
+  };
+
+  if (menuBtn && mobileNav) {
+    menuBtn.addEventListener("click", () => {
+      setMenuOpen(mobileNav.hidden, false);
+    });
+
+    mobileNav.addEventListener("click", (event) => {
+      if (event.target.closest("a")) {
+        setMenuOpen(false, false);
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !mobileNav.hidden) {
+        setMenuOpen(false, true);
+      }
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!mobileNav.hidden && header && !header.contains(event.target)) {
+        setMenuOpen(false, false);
+      }
+    });
+  }
+
+  const form = document.getElementById("cta-form");
+  const emailInput = document.getElementById("cta-email");
+  const submitBtn = document.getElementById("cta-submit");
+  const spinner = submitBtn ? submitBtn.querySelector(".btn__spinner") : null;
+  const btnLabel = submitBtn ? submitBtn.querySelector(".btn__label") : null;
+  const feedback = document.getElementById("cta-feedback");
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (form && emailInput && submitBtn && feedback) {
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const val = emailInput.value.trim();
+
+      form.classList.remove("input-group--invalid", "input-group--valid");
+      emailInput.removeAttribute("aria-invalid");
+
+      if (!emailPattern.test(val)) {
+        form.classList.add("input-group--invalid");
+        emailInput.setAttribute("aria-invalid", "true");
+        feedback.textContent = "Enter a valid work email address, for example name@company.com.";
+        emailInput.focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      if (spinner) spinner.hidden = false;
+      if (btnLabel) btnLabel.textContent = "Provisioning";
+      feedback.textContent = "Validating domain and preparing sandbox.";
+
+      window.setTimeout(() => {
+        submitBtn.disabled = false;
+        if (spinner) spinner.hidden = true;
+        if (btnLabel) btnLabel.textContent = "Request sent";
+        form.classList.add("input-group--valid");
+        feedback.textContent = "Sandbox details queued for " + val + ".";
+      }, 240);
+    });
+  }
 })();
 </script>
 </body>

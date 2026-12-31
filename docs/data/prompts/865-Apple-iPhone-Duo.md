@@ -1,145 +1,37 @@
-# Generated Prompt for Coding AI
+# THEME: Apple iPhone Duo Inspired
+> Extends `common.md`. Theme rules override `common.md` on conflict.
 
-## 1. Project Overview
-Build a complete, responsive **landing page** in the visual style of the provided "Apple" reference spec, but for a **fictional brand**. Invent a fictional brand name, product name, and all copy. Never use the real brand name "Apple", its logo, trademarks, or product names (e.g., iPhone, Mac, SF Pro) anywhere in the page. Use the style only.
+## IDENTITY
+- vibe: Crisp light-gallery white `#ffffff` canvas with `#f5f5f7` Highlights Stage, shadowless `28px` rounded frames, editorial asymmetry, and zero gradients
+- brand: Invent fictional brand, product name, and English copy; forbid "Apple", Apple logo, trademarks, "iPhone", "Mac", or "SF Pro"
 
-Deliverables: separate `index.html`, `style.css`, and `script.js` files. No inline `<script>` blocks beyond a single deferred entry-point reference. No inline CSS (`style="..."`).
+## TOKENS
+- light: Primary canvas `#ffffff` (use `#fefefe` where near-white needed); `--color-gallery-white` / `--color-studio-mist` (`#f5f5f7` Highlights Stage); `--color-ink:#1d1d1f`; `--color-apple-blue:#0071e3`; `--color-pricing-blue:#0071e3`; `--color-launch-orange:#b64400`; outlines `#86868b`; hairline `#d6d6d6`; opened global nav `#fafafc` (`1px` `#e6e6e8` edge, `backdrop-filter: blur(20px)`); global nav labels `rgba(0,0,0,0.8)`; carousel track `rgba(210,210,215,0.64)` with `rgba(0,0,0,0.56)` glyphs
+- dark: `@media (prefers-color-scheme: dark)` and/or `.dark` class; contrast pairing enforced both themes
+- shape: section gap `90px`; card padding `28px`; element gap `20px`; radius: cards/images `28px`, navigation `20px`, links `10px`, pills `36px`, badges `0px`, inputs `980px`, buttons `9999px`; shadows: only `--shadow-subtle` / `--shadow-subtle-2` (`1px` outlines); no drop shadows on cards/capsules/editorial blocks
+- motion: `--spacing-gap`, `--transition-fast`, `--transition-normal`, `--ease-standard`, `--z-dropdown`, `--z-modal`, `--z-toast`
 
-## 2. Architecture & Theming Rules
-- **CSS-First, Zero Inline CSS:** All styling lives in `style.css`. HTML must be clean, semantic, and agnostic of visual styling. Target via class/ID selectors only.
-- **CSS Variables:** Store all tokens in `:root` using the exact names from the spec (e.g., `--color-gallery-white`, `--color-studio-mist`, `--color-ink`, `--color-apple-blue`, `--color-pricing-blue`, `--color-launch-orange`, `--font-sf-pro-display`, `--font-sf-pro-text`, `--spacing-*`, `--shadow-subtle`, etc.). Since SF Pro is proprietary, substitute with the spec's listed substitutes (Inter, Helvetica Neue, Arial) via Google Fonts. Use Inter as primary substitute.
-- **Contrast Pairing:** Light backgrounds pair with dark text; dark backgrounds pair with light text in every theme.
-- **Light Mode Background:** Use `#fefefe` where near-white is needed; primary canvas is `#ffffff` per spec.
-- **Border Radius & Shadows:** Use `--radius-*` tokens mapping to spec values (cards 28px, links 10px, pills 36px, badges 0px, images 28px, inputs 980px, buttons 9999px, navigation 20px). Shadows only `--shadow-subtle` / `--shadow-subtle-2` (1px outlines). No drop shadows on cards/capsules.
-- **Spacing & Transitions:** `--spacing-gap`, `--transition-fast`, `--transition-normal`, `--ease-standard`. Section gap 90px, card padding 28px, element gap 20px.
-- **Elevation/Stacking:** `--z-dropdown`, `--z-modal`, `--z-toast`.
-- **Mandatory Dark Mode:** Provide dark tokens under `@media (prefers-color-scheme: dark)` and/or `.dark` class. Theme switching via `localStorage`, fallback to `prefers-color-scheme`. Visible toggle with correct `aria-pressed`/`aria-label`.
-- **Flexbox & Mobile-First:** All layouts via Flexbox. Every flex container defaults to `align-items: center` unless justified. Responsive, no horizontal scroll.
-- **Tailwind CSS:** Use Tailwind (or clean custom CSS via `@layer`/`@apply`) mapping utilities to CSS variables. Generic classes: `.btn`, `.card`, `.input-group`.
-- **Typography & Icons:** Google Fonts only (Inter for text). Google Material Symbols for icons. No inline SVGs or local icon files.
+## TYPOGRAPHY & ICONS
+- fonts: Google Fonts `Inter` (primary substitute for `--font-sf-pro-display` / `--font-sf-pro-text`, fallback `Helvetica Neue, Arial`); `13px` Arial for Rounded Search Input
+- scale: Hero product label `21px/600`; Hero display `80px/600` (`84px` lh, `-1.2px` tracking); Product local nav `19px/600`; Section Anchor Nav `17px/500` (`-0.374px`); Feature Media Card `24px/600` or `40px/600`; Editorial body `17px/400` (`21px` lh, `-0.374px`); Floating Pricing Callout `14px/600`; Outlined Explore Pill / Pricing Blue Pill `12px/400`; Launch Status Label `12px/600` (`16px` lh, `-0.12px`); Search input `13px` Arial
+- icons: Google Material Symbols only; no inline SVGs or local icon files
 
-## 3. Component Specifications
-Enforce all states for each component:
+## COMPONENT OVERRIDES
+- btn: Outlined Explore Pill (transparent, `#1d1d1f` text, `1px` `#86868b` outline, `9999px` radius, `12px/400`); Pricing Blue Pill (`#0071e3` fill, `#ffffff` `12px` text, `9999px` radius)
+- card: Feature Media Card (`#ffffff`, `28px` radius, no border/shadow, `24px/600` or `40px/600` statement above, media may crop)
+- other: Floating Pricing Callout (`#ffffff` `28px` capsule, `14px/600` `#1d1d1f` pricing + Pricing Blue pill inside, no shadow); Carousel Playback Control (`rgba(210,210,215,0.64)` track, `36px` radius, `rgba(0,0,0,0.56)` glyphs); Editorial Feature Block (small Ink kicker, large left display, `17px/400` `21px` lh `-0.374px` body, oversized opposite-side image); Rounded Search Input (`#ffffff` fill, `#1d1d1f` `13px` Arial, `24px` left / `45px` right padding, `1px` `#86868b` outline, `980px` radius); Launch Status Label (`#b64400` `12px/600` `16px` lh `-0.12px`, plain text, `0px` radius, no pill)
 
-**Buttons:** default (flex, align-items center, justify-content center, gap 0.5rem, min 44x44px), hover (brightness/shadow, cursor pointer), focus (ring via CSS vars), active (transform scale(0.97)), loading (disabled, spinner, no dimension change), disabled (opacity 0.5, greyscale, not-allowed), success/error (via `--text-success`/`--text-error`).
+## SECTIONS
+- header: Global store nav (`44px`, `#ffffff`, compact links, `rgba(0,0,0,0.8)` labels; opened `#fafafc`, `1px` `#e6e6e8` edge, `blur(20px)`) + dark-mode toggle; Product local nav (`#ffffff` bar, `19px/600` product name, pill controls, `20px` radius, `#d6d6d6` hairline); Section Anchor Navigation (horizontal `17px/500`, `-0.374px`, transparent, `28px` vertical padding, no underline)
+- hero: Full-bleed `#ffffff` Hero Product Stage, centered `21px/600` product label, `80px/600` (`84px` lh, `-1.2px`) display, device render below (no card) + Floating Pricing Callout (`#ffffff` `28px` capsule with `#0071e3` pill)
+- features: 3 Feature Media Cards in Highlights Stage (`#f5f5f7` section, Ink `#1d1d1f` heading, `#0071e3` link, `#ffffff` `28px` shadowless cards, Carousel Playback Control)
+- how_it_works: 3 steps using Editorial Feature Block layout (Ink kicker, left display, `17px/400` body, oversized opposite-side image)
+- testimonials: Shadowless `#ffffff` `28px` cards with Ink `#1d1d1f` text
+- pricing: 3 tiers with Pricing Blue Pill, Outlined Explore Pill, plain-text Launch Status Label `#b64400`
+- faq: Accessible accordion + optional Rounded Search Input (`980px` radius)
+- cta: Centered Final CTA with Pricing Blue Pill
+- footer: Secondary links + metadata
 
-**Cards:** default (flex, subtle borders, elevation via vars), hover (translateY(-2px)), focus-within (border highlight), loading skeleton (shimmer), empty state (icon + guidance text).
-
-**Forms/Inputs:** states empty/focused/filled/valid/invalid/disabled/readonly. Flex container wrapping label, input, error feedback.
-
-**Modals:** opening/open/loading/success-error/closing (CSS transitions). Centered flex, backdrop, Google Icon close, focus trap, Esc/overlay close.
-
-**Apple-specific components to build (fictional brand):**
-- Global store nav (44px, white, compact links, rgba(0,0,0,0.8) labels; opened state #fafafc with 1px #e6e6e8 edge + blur(20px)).
-- Product local nav (white bar, product name SF Pro Display 19px/600, pill controls, 20px radius, #d6d6d6 hairline).
-- Outlined Explore Pill (transparent, #1d1d1f text, 1px #86868b outline, 9999px radius, SF Pro Text 12px/400).
-- Pricing Blue Pill (#0071e3 fill, #ffffff 12px text, 9999px radius).
-- Hero Product Stage (#ffffff full-bleed, centered product label 21px/600, 80px/600 display at 84px line-height -1.2px tracking, device render below, no card).
-- Floating Pricing Callout (#ffffff 28px capsule, 14px/600 #1d1d1f pricing, Pricing Blue pill inside, no shadow).
-- Section Anchor Navigation (horizontal SF Pro Text 17px/500, -0.374px tracking, transparent, 28px vertical padding, no underline).
-- Highlights Stage (#f5f5f7 section, Ink heading, Apple Blue link, #ffffff 28px cards no shadow).
-- Feature Media Card (#ffffff, 28px radius, no border/shadow, 24px/600 or 40px/600 statement above, media may crop).
-- Carousel Playback Control (translucent rgba(210,210,215,0.64) track, 36px radius, rgba(0,0,0,0.56) glyphs).
-- Editorial Feature Block (small Ink kicker, large left-aligned display, SF Pro Text 17px/400 body at 21px line-height -0.374px tracking, oversized image from opposite side).
-- Rounded Search Input (#ffffff fill, #1d1d1f 13px Arial, 24px left / 45px right padding, 1px #86868b outline, 980px radius).
-- Launch Status Label (#b64400 12px/600, 16px line-height, -0.12px tracking, plain text, no pill).
-
-## 4. Page Sections Required
-1. Hero (product label + 80px display + device render + floating pricing callout)
-2. Features (3 cards)
-3. How It Works (3 steps)
-4. Testimonials
-5. Pricing (3 tiers)
-6. FAQ
-7. Final CTA
-8. Footer with secondary links
-
-## 5. Core UX & Micro-Interactions
-- Responsive by default, fluid sizing, no horizontal overflow.
-- CSS transitions on all state changes (`transition: var(--transition-normal)`), respect `prefers-reduced-motion`.
-- Accessibility: sufficient contrast both modes, never color-only state, semantic HTML5, ARIA roles/labels, logical focus order, full keyboard operability, `aria-live` for dynamic feedback.
-- Mandatory visual feedback on every click/hover/submission.
-- Destructive actions visually distinct in both themes.
-
-## 6. Naming & Quality
-- One consistent class-naming convention (BEM) throughout. Never mix conventions.
-- No lorem-ipsum-only submissions where real copy is supplied; placeholders only where genuinely unspecified. Invent fictional copy for all sections.
-- No gradients. No shadows on cards/capsules/editorial blocks. No #0071e3 as large hero background. No bold 700 hero headlines. No colored status pills for launch labels.
-
-## 7. Edit Mode
-Not applicable (from-scratch build).
-
-## 8. Output
-Output only the finished prompt deliverables as code files per spec. No preamble. All copy in English. All CSS variable names, class names, file names in English/ASCII.# Generated Prompt for Coding AI
-
-## 1. Project Overview
-Build a complete, responsive **landing page** in the visual style of the provided "Apple" reference spec, but for a **fictional brand**. Invent a fictional brand name, product name, and all copy. Never use the real brand name "Apple", its logo, trademarks, or product names (e.g., iPhone, Mac, SF Pro) anywhere in the page. Use the style only.
-
-Deliverables: separate `index.html`, `style.css`, and `script.js` files. No inline `<script>` blocks beyond a single deferred entry-point reference. No inline CSS (`style="..."`).
-
-## 2. Architecture & Theming Rules
-- **CSS-First, Zero Inline CSS:** All styling lives in `style.css`. HTML must be clean, semantic, and agnostic of visual styling. Target via class/ID selectors only.
-- **CSS Variables:** Store all tokens in `:root` using the exact names from the spec (e.g., `--color-gallery-white`, `--color-studio-mist`, `--color-ink`, `--color-apple-blue`, `--color-pricing-blue`, `--color-launch-orange`, `--font-sf-pro-display`, `--font-sf-pro-text`, `--spacing-*`, `--shadow-subtle`, etc.). Since SF Pro is proprietary, substitute with the spec's listed substitutes (Inter, Helvetica Neue, Arial) via Google Fonts. Use Inter as primary substitute.
-- **Contrast Pairing:** Light backgrounds pair with dark text; dark backgrounds pair with light text in every theme.
-- **Light Mode Background:** Use `#fefefe` where near-white is needed; primary canvas is `#ffffff` per spec.
-- **Border Radius & Shadows:** Use tokens mapping to spec values (cards 28px, links 10px, pills 36px, badges 0px, images 28px, inputs 980px, buttons 9999px, navigation 20px). Shadows only `--shadow-subtle` / `--shadow-subtle-2` (1px outlines). No drop shadows on cards/capsules.
-- **Spacing & Transitions:** `--spacing-gap`, `--transition-fast`, `--transition-normal`, `--ease-standard`. Section gap 90px, card padding 28px, element gap 20px.
-- **Elevation/Stacking:** `--z-dropdown`, `--z-modal`, `--z-toast`.
-- **Mandatory Dark Mode:** Provide dark tokens under `@media (prefers-color-scheme: dark)` and/or `.dark` class. Theme switching via `localStorage`, fallback to `prefers-color-scheme`. Visible toggle with correct `aria-pressed`/`aria-label`.
-- **Flexbox & Mobile-First:** All layouts via Flexbox. Every flex container defaults to `align-items: center` unless justified. Responsive, no horizontal scroll.
-- **Tailwind CSS:** Use Tailwind (or clean custom CSS via `@layer`/`@apply`) mapping utilities to CSS variables. Generic classes: `.btn`, `.card`, `.input-group`.
-- **Typography & Icons:** Google Fonts only (Inter for text). Google Material Symbols for icons. No inline SVGs or local icon files.
-
-## 3. Component Specifications
-Enforce all states for each component:
-
-**Buttons:** default (flex, align-items center, justify-content center, gap 0.5rem, min 44x44px), hover (brightness/shadow, cursor pointer), focus (ring via CSS vars), active (transform scale(0.97)), loading (disabled, spinner, no dimension change), disabled (opacity 0.5, greyscale, not-allowed), success/error (via `--text-success`/`--text-error`).
-
-**Cards:** default (flex, subtle borders, elevation via vars), hover (translateY(-2px)), focus-within (border highlight), loading skeleton (shimmer), empty state (icon + guidance text).
-
-**Forms/Inputs:** states empty/focused/filled/valid/invalid/disabled/readonly. Flex container wrapping label, input, error feedback.
-
-**Modals:** opening/open/loading/success-error/closing (CSS transitions). Centered flex, backdrop, Google Icon close, focus trap, Esc/overlay close.
-
-**Apple-specific components to build (fictional brand):**
-- Global store nav (44px, white, compact links, rgba(0,0,0,0.8) labels; opened state #fafafc with 1px #e6e6e8 edge + blur(20px)).
-- Product local nav (white bar, product name SF Pro Display 19px/600, pill controls, 20px radius, #d6d6d6 hairline).
-- Outlined Explore Pill (transparent, #1d1d1f text, 1px #86868b outline, 9999px radius, SF Pro Text 12px/400).
-- Pricing Blue Pill (#0071e3 fill, #ffffff 12px text, 9999px radius).
-- Hero Product Stage (#ffffff full-bleed, centered product label 21px/600, 80px/600 display at 84px line-height -1.2px tracking, device render below, no card).
-- Floating Pricing Callout (#ffffff 28px capsule, 14px/600 #1d1d1f pricing, Pricing Blue pill inside, no shadow).
-- Section Anchor Navigation (horizontal SF Pro Text 17px/500, -0.374px tracking, transparent, 28px vertical padding, no underline).
-- Highlights Stage (#f5f5f7 section, Ink heading, Apple Blue link, #ffffff 28px cards no shadow).
-- Feature Media Card (#ffffff, 28px radius, no border/shadow, 24px/600 or 40px/600 statement above, media may crop).
-- Carousel Playback Control (translucent rgba(210,210,215,0.64) track, 36px radius, rgba(0,0,0,0.56) glyphs).
-- Editorial Feature Block (small Ink kicker, large left-aligned display, SF Pro Text 17px/400 body at 21px line-height -0.374px tracking, oversized image from opposite side).
-- Rounded Search Input (#ffffff fill, #1d1d1f 13px Arial, 24px left / 45px right padding, 1px #86868b outline, 980px radius).
-- Launch Status Label (#b64400 12px/600, 16px line-height, -0.12px tracking, plain text, no pill).
-
-## 4. Page Sections Required
-1. Hero (product label + 80px display + device render + floating pricing callout)
-2. Features (3 cards)
-3. How It Works (3 steps)
-4. Testimonials
-5. Pricing (3 tiers)
-6. FAQ
-7. Final CTA
-8. Footer with secondary links
-
-## 5. Core UX & Micro-Interactions
-- Responsive by default, fluid sizing, no horizontal overflow.
-- CSS transitions on all state changes (`transition: var(--transition-normal)`), respect `prefers-reduced-motion`.
-- Accessibility: sufficient contrast both modes, never color-only state, semantic HTML5, ARIA roles/labels, logical focus order, full keyboard operability, `aria-live` for dynamic feedback.
-- Mandatory visual feedback on every click/hover/submission.
-- Destructive actions visually distinct in both themes.
-
-## 6. Naming & Quality
-- One consistent class-naming convention (BEM) throughout. Never mix conventions.
-- No lorem-ipsum-only submissions where real copy is supplied; placeholders only where genuinely unspecified. Invent fictional copy for all sections.
-- No gradients. No shadows on cards/capsules/editorial blocks. No #0071e3 as large hero background. No bold 700 hero headlines. No colored status pills for launch labels.
-
-## 7. Edit Mode
-Not applicable (from-scratch build).
-
-## 8. Output
-Output only the finished prompt deliverables as code files per spec. No preamble. All copy in English. All CSS variable names, class names, file names in English/ASCII.
+## DO / DONT
+- do: Keep `#ffffff` canvas and `#f5f5f7` Highlights Stage flat; use `#fefefe` where near-white needed; `90px` section gaps, `28px` card padding, `20px` element gaps; plain-text `#b64400` launch label
+- dont: No gradients; no shadows on cards/capsules/editorial blocks; no `#0071e3` as large hero background; no bold `700` hero headlines; no colored status pills for launch labels; no real Apple/iPhone/Mac/SF Pro names or trademarks; no lorem-ipsum-only where real copy is implied

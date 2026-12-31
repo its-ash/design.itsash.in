@@ -1,118 +1,38 @@
-You are an expert front-end developer. Build a complete, production-ready landing page in a single HTML/CSS/JS deliverable split into three separate files: `index.html`, `style.css`, and `script.js`. Use the Podscan.fm visual style described below, but invent a fictional brand name, product, and copy. Never use the real brand name "Podscan", its logo, trademarks, or product names anywhere in the page.
+# THEME: Podscan.fm
+> Extends `common.md`. Theme rules override `common.md` on conflict.
 
-## 1. Architecture & Rules
+## IDENTITY
+- vibe: Data-first flat media-intelligence SaaS; crisp `#ffffff` canvas, `1px #e5e7eb` hairline borders, `#18181b` onyx ink, `#059669` emerald signal, negative-tracked Inter Tight headings, zero gradients, zero blur, zero decorative imagery
+- brand: Fictional brand, product, and English copy; never use "Podscan", its logo, trademarks, or product names; strict BEM naming; Tailwind CSS CDN + `@layer`/`@apply`
 
-**1.1 CSS-First, Zero Inline CSS**
-- All styling lives in `style.css`. No `style="..."` attributes in HTML.
-- Target all design via class/ID selectors. Keep HTML semantic, clean, and styling-agnostic.
+## TOKENS
+- light: `--primary:#059669` (emerald signal); `--secondary:#18181b` (onyx ink); `--bg-primary:#ffffff`; `--bg-secondary:#f4f4f5`; `--text-primary:#18181b`; `--text-secondary:#52525b`; `--text-muted:#71717a`; `--text-tertiary:#a1a1aa`; `--text-success:#16a34a`; `--text-error:#b91c1c`; `--border-default:#e5e7eb`; `--border-silver:#d4d4d8`; `--border-success:#059669`; accents `--accent-violet:#9333ea`, `--accent-indigo:#4f46e5`, `--accent-pink:#ec4899`, `--accent-cobalt:#2563eb`, `--accent-teal:#14b8a6`, `--accent-marigold:#eab308`; washes `--wash-mint:#ecfdf5`, `--wash-sky:#eff6ff`, `--wash-lilac:#f3e8ff`, `--wash-sprout:#d1fae5`
+- dark: `@media (prefers-color-scheme: dark)` + `.dark` tokens (theme is light-default, dark tokens provided for toggle)
+- shape: `--radius-sm:8px` (buttons); `--radius-md:12px` (cards, inputs); `--radius-lg:16px` (max cap on cards/inputs); `--radius-pill:9999px` (pills, badges, nav CTA); shadows `--shadow-subtle`, `--shadow-md`, `--shadow-xl`, `--shadow-green-hover`, `--shadow-xl-2` (subtle only for hover/floating/sticky nav `0px 1px 3px rgba(0,0,0,0.1)`); max-width `1200px` centered, `32px` gutters; section gaps `64px`; card padding `24px`; `--spacing-gap:16px` (`--spacing-4` to `--spacing-216`)
+- motion: `--transition-fast:150ms`; `--transition-normal:250ms`; `--ease-standard:ease`; `--z-dropdown`, `--z-modal`, `--z-toast`
 
-**1.2 CSS Variables & Theme Tokens**
-Define all tokens in `:root` using CSS variables. Light mode only (theme is light). Required tokens:
-- Colors: `--primary: #059669` (emerald signal), `--secondary: #18181b` (onyx ink), `--bg-primary: #ffffff`, `--bg-secondary: #f4f4f5`, `--text-primary: #18181b`, `--text-secondary: #52525b`, `--text-muted: #71717a`, `--text-tertiary: #a1a1aa`, `--text-success: #16a34a`, `--text-error: #b91c1c`, `--border-default: #e5e7eb`, `--border-silver: #d4d4d8`, `--border-success: #059669`, `--accent-violet: #9333ea`, `--accent-indigo: #4f46e5`, `--accent-pink: #ec4899`, `--accent-cobalt: #2563eb`, `--accent-teal: #14b8a6`, `--accent-marigold: #eab308`, `--wash-mint: #ecfdf5`, `--wash-sky: #eff6ff`, `--wash-lilac: #f3e8ff`, `--wash-sprout: #d1fae5`.
-- Radius: `--radius-sm: 8px`, `--radius-md: 12px`, `--radius-lg: 16px`, `--radius-pill: 9999px`.
-- Shadows: `--shadow-subtle`, `--shadow-md`, `--shadow-xl`, `--shadow-green-hover`, `--shadow-xl-2`.
-- Spacing: `--spacing-4` through `--spacing-216` per scale. `--spacing-gap: 16px`, `--transition-fast: 150ms`, `--transition-normal: 250ms`, `--ease-standard: ease`.
-- Elevation: `--z-dropdown`, `--z-modal`, `--z-toast`.
-- Typography: `--font-display` (Inter Tight), `--font-base` (system sans stack), `--font-mono` (monospace stack).
+## TYPOGRAPHY & ICONS
+- fonts: `--font-display:'Inter Tight'` (Google Fonts, weights `400`, `600`, `700`); `--font-base` system sans stack; `--font-mono` monospace stack; negative letter-spacing `-0.4px` to `-0.66px` across all text
+- scale: hero headline `60px` w700 `-0.66px` / `1.0` (`720px` max-width); section heading `36px` w700; subhead `18px` w400 `#52525b` / `1.5` (`560px` max-width); card title `18px` w600; body/list `14-16px`; micro/timestamp `12px` `#71717a`
+- icons: Google Material Symbols only; categorical `24px` icons in `40px` circular/square tinted disks (`#059669` green=monitoring, `#9333ea` violet=discovery, `#2563eb` blue=API, `#ec4899` pink=audience); green check marks in pricing; `16px` `#71717a` search glyph
 
-**1.3 Dark Mode**
-Provide dark mode tokens under `@media (prefers-color-scheme: dark)` and a `.dark` class selector. Include a visible toggle with `aria-pressed`/`aria-label`, persisting choice via `localStorage` with fallback to `prefers-color-scheme`.
+## COMPONENT OVERRIDES
+- btn: Primary Green (`#059669` fill, `#ffffff` text, `8px` radius); Black Onyx (`#18181b` fill, `#ffffff` text); Violet Tier (`#9333ea` fill, `#ffffff` text); Ghost (`#ffffff` fill, `1px` ash border); Nav pill (`#18181b` fill, `9999px` radius)
+- card: `#ffffff` bg, `1px solid #e5e7eb`, `12px` radius (`8px` on compact use-case cards), `20-24px` padding (`32px` pricing); hover `translateY(-2px)` + shadow shift
+- other: Washes (`#ecfdf5`, `#eff6ff`, `#f3e8ff`) only as ~`100px` callout blocks behind positive/info/premium messaging; sentiment pills (`9999px` radius, `2px 10px` padding, `12px` w500)
 
-**1.4 Flexbox & Mobile-First**
-All layouts use `display: flex` with `align-items: center` by default. Mobile-responsive: rows collapse to columns on small viewports. No horizontal scrolling.
+## SECTIONS
+- header: sticky `64px` height, `#ffffff` bg, `1px` bottom border `#e5e7eb`, `32px` horizontal padding, sticky shadow `0px 1px 3px rgba(0,0,0,0.1)`; left pill logo badge (`#18181b` fill, `#ffffff` text, `6px 14px` padding, `9999px` radius); nav items `14px` w500 `#52525b` (hover `#18181b`); right pill "Try Free" `#18181b` button + theme toggle
+- hero: centered stack: `60px` Inter Tight w700 headline (`-0.66px`, `1.0`), `18px` `#52525b` subhead (`1.5`), Primary Green + Ghost CTAs side by side, `14px` `#71717a` trust line, 3-item horizontal stat row (emerald icon + bold value + muted descriptor)
+- features: 3-column grid (`16px` gaps) of `#ffffff` use-case cards (`1px #e5e7eb`, `8px` radius, `20px` padding, left `24px` emerald icon in soft square, `14px` w600 `#18181b` label, `13px` `#71717a` descriptor)
+- how_it_works: 3 steps (numbered emerald circle, `18px` w600 title, `14px` `#52525b` description); horizontal desktop, stacked mobile
+- testimonials: 2-3 `#ffffff` cards (`1px #e5e7eb`, `12px` radius, `24px` padding); `16px` `#18181b` quote, `40px` circle avatar, `14px` w600 author, `12px` `#71717a` role
+- pricing: 3 `#ffffff` cards (`12px` radius, `32px` padding, `1px #e5e7eb`); top-left `24px` category icon in `40px` tinted square; `18px` w600 tier; `36px` w700 price + `14px` `#71717a` `/mo`; `14px` green-check list; middle Professional card gets `2px solid #059669` border + overlapping top emerald "Most Popular" pill; CTAs green (Starter) / black (Pro) / violet (Enterprise)
+- faq: accordion (`1px #e5e7eb` dividers, `16px` w600 `#18181b` question, `14px` `#52525b` answer)
+- cta: centered `#ecfdf5` mint wash block; `36px` `#18181b` heading, `16px` `#52525b` subtext, Primary Green CTA
+- footer: `#ffffff` bg, `1px` top `#e5e7eb` border; `#18181b` pill logo wordmark (`9999px` radius); 4 columns of `14px` `#52525b` (hover `#18181b`) links; `12px` `#71717a` copyright
+- extra: Live Intelligence Feed Card (in Hero or Features: `#ffffff`, `12px` radius, `1px #e5e7eb`, `16px` padding; "Live Intelligence" active tab with `2px #059669` underline + 2 inactive `14px` w500 `#52525b` tabs; `56px` rows with `1px #f4f4f5` dividers, `32px` square avatar, 2-line `14px` w400 `#18181b` mention, `12px` `#71717a` timestamp, right sentiment pill: Neutral `#f4f4f5`/`#52525b`, Positive `#d1fae5`/`#16a34a`, Negative light rose/`#b91c1c`); Database Search Bar (centered ~`800px` wide card: `12px` radius, `1px #e5e7eb`, `4px 4px 4px 16px` padding, `16px` `#71717a` search icon, flush `16px` `#18181b` input with `#a1a1aa` placeholder, trailing `36px` square `#18181b` submit button with `#ffffff` `14px` w600 "Search ->")
 
-**1.5 Tailwind CSS**
-Use Tailwind CSS via CDN with `@layer`/`@apply` directives mapping utilities to CSS variables and reusable classes (`.btn`, `.card`, `.input-group`).
-
-**1.6 Typography & Icons**
-- Google Fonts: Inter Tight (weights 400, 600, 700) for display; system sans for body. Include `<link>` tags.
-- Google Material Symbols for all icons. No inline SVGs or local icon files.
-
-## 2. Component Specifications
-
-**2.1 Buttons**
-- Default: flex, `align-items: center`, `justify-content: center`, `gap: 0.5rem`, min 44x44px touch target.
-- Hover: brightness/shadow shift, `cursor: pointer`.
-- Focus: distinct focus ring via CSS variables.
-- Active: `transform: scale(0.97)`.
-- Loading: disabled, spinner/animated icon, no dimension change.
-- Disabled: `opacity: 0.5`, greyscale, `cursor: not-allowed`.
-- Success/Error: temporary states via `--text-success`/`--text-error`.
-- Variants: Primary Green (emerald fill, white text), Black Onyx (onyx fill), Violet Tier (violet fill), Ghost (white fill, ash border).
-
-**2.2 Cards**
-- Default: flex layout, subtle borders, elevation via CSS variables.
-- Hover: `transform: translateY(-2px)` + shadow shift.
-- Focus-within: highlight border.
-- Loading (skeleton): shimmer animation.
-- Empty state: Google Icon + guidance text.
-
-**2.3 Forms & Inputs**
-- States: empty, focused (green ring), filled, valid, invalid (error border/text/icon), disabled, read-only.
-- Structure: flex container with label, input, error feedback.
-
-**2.4 Modal**
-- States: opening, open, loading, success/error, closing (CSS transitions).
-- Centered flex, backdrop overlay, Google Icon close button, Esc/overlay close, focus trapping.
-
-## 3. UX & Micro-Interactions
-- Responsive by default, fluid sizing, no horizontal overflow.
-- CSS transitions on all state changes, respect `prefers-reduced-motion`.
-- Accessibility: sufficient contrast both modes, semantic HTML5, ARIA roles/labels, logical focus order, keyboard operability, `aria-live` for dynamic feedback.
-- Visual feedback on every interaction.
-- Destructive actions visually distinct in both themes.
-
-## 4. Deliverables
-- Files: `index.html`, `style.css`, `script.js`. No inline `<script>` beyond single deferred entry-point.
-- Naming: consistent BEM convention throughout.
-- No lorem-ipsum where real copy is supplied; placeholders only where genuinely unspecified.
-
-## 5. Page Sections (in order)
-1. **Hero** — centered stack: 60px display headline (Inter Tight 700, letter-spacing -0.66px, line-height 1.0, max-width 720px), 18px subhead (system sans 400, #52525b, line-height 1.5, max-width 560px), side-by-side Primary Green CTA + Ghost CTA, trust line at 14px #71717a, then horizontal stat row (3 items: small emerald icon + bold value + muted descriptor).
-2. **Features** — 3-card grid (use-case cards): white card, 1px ash border, radius 8px, padding 20px, left-aligned 24px emerald icon in soft square, bold label 14px 600 #18181b, one-line descriptor 13px #71717a. 3 columns, 16px gaps.
-3. **How It Works** — 3 steps: numbered step with emerald circle, title 18px 600, description 14px #52525b. Horizontal on desktop, stacked on mobile.
-4. **Testimonials** — 2-3 testimonial cards: white card, ash border, radius 12px, padding 24px. Quote text 16px #18181b, author name 14px 600, role 12px #71717a, avatar 40px circle.
-5. **Pricing** — 3-tier cards: white, radius 12px, padding 32px, ash border. Top-left 24px category icon in 40px tinted square. Tier name 18px 600. Price 36px 700 with /mo 14px #71717a. Feature list 14px with green check marks. Professional card: 2px emerald border + "Most Popular" emerald pill overlapping top edge. CTAs: green for starter, black for pro, violet for enterprise.
-6. **FAQ** — accordion-style: question 16px 600 #18181b, answer 14px #52525b, 1px ash border dividers, expand/collapse via CSS + JS.
-7. **Final CTA** — centered: 36px heading #18181b, 16px subtext #52525b, Primary Green CTA button, mint wash background block.
-8. **Footer** — white background, 1px top border ash. Logo wordmark pill (onyx fill, white text, radius 9999px). 4 columns of secondary links (14px #52525b, hover #18181b). Copyright line 12px #71717a.
-
-## 6. Style Details
-- Page background: #ffffff. Max-width 1200px centered, 32px gutters.
-- Section gaps: 64px vertical.
-- Card padding: 24px. Element gap: 16px.
-- Borders: 1px #e5e7eb everywhere. Shadows: subtle only, reserved hover/floating.
-- Typography: negative letter-spacing on all text (-0.4px to -0.66px).
-- Radius: cards 12px, inputs 12px, buttons 8px, pills/badges 9999px. Never above 16px on cards/inputs.
-- No gradients, no blur, no decorative imagery. Data-first, flat, border-driven.
-- Categorical icons: green=monitoring, violet=discovery, blue=API, pink=audience. 40px circular tinted disks.
-- Washes (#ecfdf5, #eff6ff, #f3e8ff) only as ~100px callout blocks behind positive/info/premium messaging.
-
-## 7. Navigation Bar
-- Sticky, white bg, 1px bottom border #e5e7eb, height 64px, horizontal padding 32px.
-- Nav items 14px 500 #52525b, active/hover #18181b.
-- Far-right: pill-shaped black "Try Free" button (radius 9999px).
-- Logo wordmark badge: pill, #18181b fill, white text, padding 6px 14px, radius 9999px.
-- Subtle nav shadow when sticky: 0px 1px 3px rgba(0,0,0,0.1).
-
-## 8. Live Intelligence Feed Card (include in Hero or Features area)
-- White card, radius 12px, 1px ash border, padding 16px.
-- Top tab row: "Live Intelligence" active with 2px emerald underline, two inactive tabs 14px 500 #52525b.
-- Feed rows: 56px height, 32px square brand avatar, two-line mention 14px 400 #18181b, 12px timestamp #71717a, sentiment pill badge aligned right.
-- Sentiment badges: Neutral (#f4f4f5 bg, #52525b text), Positive (#d1fae5 bg, #16a34a text), Negative (light rose bg, #b91c1c text). Pill radius 9999px, padding 2px 10px, 12px 500.
-- Internal row dividers: 1px #f4f4f5.
-
-## 9. Database Search Bar
-- Centered contained block ~800px wide on faint bordered card.
-- Container: radius 12px, 1px ash border, padding 4px 4px 4px 16px.
-- Inner input: flush, 16px 400 #18181b, placeholder #a1a1aa.
-- Trailing 36px square black submit button, white "Search →" 14px 600.
-- Search icon glyph inside input at 16px #71717a.
-
-## 10. Naming & Constraints
-- Use BEM naming convention consistently.
-- All user-facing copy in English.
-- Invent fictional brand name, product, and content. Never reference "Podscan" or its trademarks.
-- No lorem-ipsum where real copy is appropriate; use realistic invented content.
-
-Generate the complete `index.html`, `style.css`, and `script.js` files now.
+## DO / DONT
+- do: enforce `1px #e5e7eb` borders everywhere; apply negative letter-spacing (`-0.4px` to `-0.66px`); use `8px` buttons, `12px` cards/inputs, `9999px` pills/badges; reserve shadows for subtle hover/floating/sticky nav; color-code `40px` categorical icon disks
+- dont: no gradients, no blur, no decorative imagery; never exceed `16px` radius on cards/inputs; no large wash backgrounds outside ~`100px` callouts

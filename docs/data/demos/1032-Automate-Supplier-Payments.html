@@ -1,372 +1,1924 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nimbus Supplier Payments</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tillmark | Automate Supplier Payments for Bakeries</title>
+<meta name="description" content="Automate flour mill invoices, dairy runs, and packaging payouts on an honest butcher-paper ledger built for independent bakeries.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@500;800&family=DM+Sans:wght@400;500;700&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&family=Roboto+Slab:wght@500;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
 <script>
-(function(){
-  var t = localStorage.getItem('theme');
-  if (t !== 'dark' && t !== 'light') {
-    t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+(function () {
+  try {
+    var stored = localStorage.getItem("theme");
+    var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    var theme = (stored === "dark" || stored === "light") ? stored : (prefersDark ? "dark" : "light");
+    document.documentElement.dataset.theme = theme;
+  } catch (err) {
+    document.documentElement.dataset.theme = "light";
   }
-  document.documentElement.dataset.theme = t;
+  document.documentElement.classList.add("js-ready");
 })();
 </script>
 <style>
-:root {
-  --color-buttercream: #fff6d2;
-  --color-marigold: #ffd801;
-  --color-ink-black: #000000;
-  --color-bone-white: #ffffff;
-  --color-char: #666664;
-  --color-oat: #cccbc7;
-  --color-fawn: #dcdce6;
-  --primary: var(--color-marigold);
-  --secondary: var(--color-char);
-  --bg-primary: var(--color-buttercream);
-  --bg-secondary: var(--color-bone-white);
-  --text-primary: var(--color-ink-black);
-  --text-secondary: var(--color-char);
-  --text-success: var(--color-ink-black);
-  --text-error: var(--color-ink-black);
-  --border-default: var(--color-ink-black);
-  --border-error: var(--color-ink-black);
-  --border-success: var(--color-ink-black);
-  --radius-sm: 16px;
-  --radius-md: 20px;
-  --radius-lg: 9999px;
-  --shadow-sm: none;
-  --shadow-md: rgba(70, 58, 0, 0.1) 0px 4px 12px 0px;
-  --spacing-gap: 24px;
-  --spacing-4: 4px;
-  --spacing-8: 8px;
-  --spacing-12: 12px;
-  --spacing-16: 16px;
-  --spacing-20: 20px;
-  --spacing-24: 24px;
-  --spacing-28: 28px;
-  --spacing-32: 32px;
-  --spacing-36: 36px;
-  --spacing-48: 48px;
-  --spacing-60: 60px;
-  --spacing-72: 72px;
-  --spacing-80: 80px;
-  --spacing-120: 120px;
-  --spacing-132: 132px;
-  --spacing-236: 236px;
-  --transition-fast: 150ms ease;
-  --transition-normal: 250ms ease;
-  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
-  --z-dropdown: 100;
-  --z-modal: 200;
-  --z-toast: 300;
-  --font-base: "DM Sans", system-ui, sans-serif;
-  --font-display: "Roboto Slab", serif;
-  --font-mono: "DM Mono", monospace;
+@layer tokens, base, layout, components, utilities;
+
+@layer tokens {
+  :root {
+    color-scheme: light;
+    --color-buttercream: #fff6d2;
+    --color-marigold: #ffd801;
+    --color-ink-black: #11100c;
+    --color-bone-white: #fcfbf7;
+    --color-char: #57554e;
+    --color-oat: #cccbc7;
+    --color-fawn: #dcdce6;
+
+    --bg-primary: var(--color-buttercream);
+    --bg-secondary: var(--color-bone-white);
+    --bg-muted: #f2e8bf;
+    --bg-track: #ebe1b8;
+    --primary: var(--color-marigold);
+    --on-primary: var(--color-ink-black);
+    --secondary: var(--color-char);
+
+    --text-primary: var(--color-ink-black);
+    --text-secondary: var(--color-char);
+    --text-success: var(--color-ink-black);
+    --text-error: var(--color-ink-black);
+
+    --border-default: var(--color-ink-black);
+    --border-subtle: #c2bba1;
+    --border-input: var(--color-oat);
+    --border-success: var(--color-ink-black);
+    --border-error: var(--color-ink-black);
+
+    --hero-scrim-top: rgba(20, 17, 10, 0.56);
+    --hero-scrim-bottom: rgba(20, 17, 10, 0.78);
+    --hero-text: #fcfbf7;
+    --hero-subtext: #f3ecd2;
+    --hero-secondary-bg: #fff6d2;
+    --hero-secondary-text: #11100c;
+    --hero-secondary-border: #11100c;
+    --hero-pill-bg: rgba(17, 16, 12, 0.72);
+    --hero-pill-border: rgba(252, 251, 247, 0.35);
+
+    --band-bg: #14120c;
+    --band-text: #fcfbf7;
+    --band-muted: #d6cfb6;
+    --band-border: #3a3629;
+    --band-input-bg: #fcfbf7;
+    --band-input-text: #11100c;
+    --band-input-placeholder: #57554e;
+    --band-secondary-text: #fcfbf7;
+    --band-secondary-border: #fcfbf7;
+
+    --shadow-sm: none;
+    --shadow-md: 0 4px 12px rgba(70, 58, 0, 0.12);
+    --inset-outline: rgba(17, 16, 12, 0.12);
+    --focus-ring: #11100c;
+    --focus-ring-offset: #fff6d2;
+
+    --radius-sm: 16px;
+    --radius-md: 20px;
+    --radius-lg: 9999px;
+
+    --spacing-gap: 24px;
+    --transition-fast: 150ms;
+    --transition-normal: 250ms;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+
+    --z-header: 50;
+    --z-dropdown: 100;
+    --z-modal: 200;
+    --z-toast: 300;
+
+    --font-display: "Roboto Slab", Georgia, serif;
+    --font-base: "DM Sans", system-ui, -apple-system, sans-serif;
+    --font-mono: "DM Mono", ui-monospace, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg-primary: #17150f;
+      --bg-secondary: #221f17;
+      --bg-muted: #2d291f;
+      --bg-track: #2b271d;
+      --primary: #ffd801;
+      --on-primary: #11100c;
+      --secondary: #ccc4ab;
+
+      --text-primary: #f7efd4;
+      --text-secondary: #ccc4ab;
+      --text-success: #f7efd4;
+      --text-error: #f7efd4;
+
+      --border-default: #f7efd4;
+      --border-subtle: #474133;
+      --border-input: #57503f;
+      --border-success: #f7efd4;
+      --border-error: #f7efd4;
+
+      --hero-scrim-top: rgba(14, 12, 8, 0.64);
+      --hero-scrim-bottom: rgba(14, 12, 8, 0.84);
+      --hero-text: #fcfbf7;
+      --hero-subtext: #ebe3c5;
+      --hero-secondary-bg: #221f17;
+      --hero-secondary-text: #f7efd4;
+      --hero-secondary-border: #f7efd4;
+      --hero-pill-bg: rgba(23, 21, 15, 0.82);
+      --hero-pill-border: rgba(247, 239, 212, 0.35);
+
+      --band-bg: #221f17;
+      --band-text: #f7efd4;
+      --band-muted: #ccc4ab;
+      --band-border: #474133;
+      --band-input-bg: #17150f;
+      --band-input-text: #f7efd4;
+      --band-input-placeholder: #b3aa90;
+      --band-secondary-text: #f7efd4;
+      --band-secondary-border: #f7efd4;
+
+      --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.45);
+      --inset-outline: rgba(247, 239, 212, 0.14);
+      --focus-ring: #ffd801;
+      --focus-ring-offset: #17150f;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg-primary: #17150f;
+    --bg-secondary: #221f17;
+    --bg-muted: #2d291f;
+    --bg-track: #2b271d;
+    --primary: #ffd801;
+    --on-primary: #11100c;
+    --secondary: #ccc4ab;
+
+    --text-primary: #f7efd4;
+    --text-secondary: #ccc4ab;
+    --text-success: #f7efd4;
+    --text-error: #f7efd4;
+
+    --border-default: #f7efd4;
+    --border-subtle: #474133;
+    --border-input: #57503f;
+    --border-success: #f7efd4;
+    --border-error: #f7efd4;
+
+    --hero-scrim-top: rgba(14, 12, 8, 0.64);
+    --hero-scrim-bottom: rgba(14, 12, 8, 0.84);
+    --hero-text: #fcfbf7;
+    --hero-subtext: #ebe3c5;
+    --hero-secondary-bg: #221f17;
+    --hero-secondary-text: #f7efd4;
+    --hero-secondary-border: #f7efd4;
+    --hero-pill-bg: rgba(23, 21, 15, 0.82);
+    --hero-pill-border: rgba(247, 239, 212, 0.35);
+
+    --band-bg: #221f17;
+    --band-text: #f7efd4;
+    --band-muted: #ccc4ab;
+    --band-border: #474133;
+    --band-input-bg: #17150f;
+    --band-input-text: #f7efd4;
+    --band-input-placeholder: #b3aa90;
+    --band-secondary-text: #f7efd4;
+    --band-secondary-border: #f7efd4;
+
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.45);
+    --inset-outline: rgba(247, 239, 212, 0.14);
+    --focus-ring: #ffd801;
+    --focus-ring-offset: #17150f;
+  }
 }
-:root[data-theme="dark"] {
-  --bg-primary: #1a1810;
-  --bg-secondary: #2a271d;
-  --text-primary: #fff6d2;
-  --text-secondary: #cccbc7;
-  --border-default: #fff6d2;
-  --primary: #ffd801;
-  --secondary: #cccbc7;
-  --shadow-md: rgba(0,0,0,0.35) 0px 4px 12px 0px;
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: hidden;
+    max-width: 100%;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-base);
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  img, svg, pre, code {
+    max-width: 100%;
+  }
+
+  img {
+    display: block;
+    height: auto;
+  }
+
+  h1, h2, h3, h4, p, ul, ol, figure, blockquote {
+    margin: 0;
+  }
+
+  ul, ol {
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button, input {
+    font: inherit;
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  section[id] {
+    scroll-margin-top: 76px;
+  }
+
+  .material-symbols-outlined {
+    font-family: "Material Symbols Outlined";
+    font-weight: normal;
+    font-style: normal;
+    font-size: 1.25rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    flex-shrink: 0;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -120px;
+    z-index: var(--z-modal);
+    padding: 0.75rem 1.25rem;
+    background-color: var(--primary);
+    color: var(--on-primary);
+    border: 1.5px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    font-weight: 700;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .skip-link:focus {
+    top: 0.75rem;
+  }
 }
-* { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; overflow-x: hidden; max-width: 100%; }
-body {
-  font-family: var(--font-base);
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
+
+@layer layout {
+  .container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  .section {
+    padding-block: 4rem;
+    border-top: 1px solid var(--border-default);
+  }
+
+  .section--cream {
+    background-color: var(--bg-primary);
+  }
+
+  .section--surface {
+    background-color: var(--bg-secondary);
+  }
+
+  .section__header {
+    max-width: 42rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .section__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 1rem;
+    margin-bottom: 1rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-muted);
+    color: var(--text-primary);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .section__title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.875rem, 3.6vw, 2.5rem);
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+    text-wrap: balance;
+    margin-bottom: 0.75rem;
+  }
+
+  .section__lead {
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    max-width: 58ch;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-gap);
+  }
+
+  .split-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-gap);
+    align-items: start;
+  }
+
+  .bento-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-gap);
+  }
+
+  .grid-3 > *,
+  .split-grid > *,
+  .bento-grid > * {
+    min-width: 0;
+  }
+
+  @media (min-width: 768px) {
+    .container {
+      padding-inline: 2rem;
+    }
+
+    .section {
+      padding-block: 5rem;
+    }
+
+    .grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .split-grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 2.5rem;
+    }
+
+    .bento-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bento-grid__lead {
+      grid-row: span 2;
+    }
+  }
 }
-img { max-width: 100%; height: auto; display: block; }
-a { color: inherit; text-decoration: none; }
-.container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
-@media (max-width: 767px) { .container { padding: 0 1.25rem; } }
-.section { padding: clamp(4rem, 8vw, 7rem) 0; }
-.nav {
-  position: sticky; top: 0; z-index: var(--z-dropdown);
-  background: var(--bg-primary);
-  height: 72px;
-  display: flex; align-items: center;
+
+@layer components {
+  /* Header */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    width: 100%;
+    height: 68px;
+    border-radius: 0;
+    background-color: var(--bg-primary);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .site-header__inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .brand__mark {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius-lg);
+    background-color: var(--primary);
+    color: var(--on-primary);
+    border: 1.5px solid var(--border-default);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .site-nav {
+    display: none;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .site-nav__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem 0.875rem;
+    border-radius: var(--radius-lg);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .header-cta {
+    display: none;
+  }
+
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: var(--radius-lg);
+    border: 1.5px solid var(--border-default);
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .icon-btn:active {
+    transform: scale(0.96);
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+
+  .mobile-nav {
+    position: sticky;
+    top: 68px;
+    z-index: var(--z-dropdown);
+    background-color: var(--bg-secondary);
+    border-bottom: 1.5px solid var(--border-default);
+    padding: 1rem 1.25rem 1.5rem;
+    box-shadow: var(--shadow-md);
+  }
+
+  .mobile-nav__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .mobile-nav__link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.625rem 1rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-primary);
+    font-weight: 500;
+  }
+
+  .mobile-nav__cta {
+    margin-top: 0.75rem;
+    width: 100%;
+  }
+
+  @media (min-width: 768px) {
+    .site-nav {
+      display: flex;
+    }
+
+    .header-cta {
+      display: inline-flex;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    .mobile-nav {
+      display: none !important;
+    }
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--radius-lg);
+    font-family: var(--font-base);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.1;
+    white-space: nowrap;
+    cursor: pointer;
+    border: 1.5px solid var(--border-default);
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .btn--sm {
+    min-height: 44px;
+    padding: 0.5rem 1.125rem;
+    font-size: 0.9375rem;
+  }
+
+  .btn--primary {
+    background-color: var(--primary);
+    color: var(--on-primary);
+    border-color: var(--border-default);
+  }
+
+  .btn--secondary {
+    background-color: transparent;
+    color: var(--text-primary);
+    border-color: var(--border-default);
+  }
+
+  .btn--hero-secondary {
+    background-color: var(--hero-secondary-bg);
+    color: var(--hero-secondary-text);
+    border-color: var(--hero-secondary-border);
+  }
+
+  .btn--band-secondary {
+    background-color: transparent;
+    color: var(--band-secondary-text);
+    border-color: var(--band-secondary-border);
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .site-nav__link:hover {
+      opacity: 0.75;
+    }
+
+    .icon-btn:hover,
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    min-height: 540px;
+    max-height: 680px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-block: 4rem;
+    overflow: hidden;
+    background-color: var(--band-bg);
+  }
+
+  .hero__media {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .hero__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .hero__scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, var(--hero-scrim-top) 0%, var(--hero-scrim-bottom) 100%);
+  }
+
+  .hero__content {
+    position: relative;
+    z-index: 1;
+    max-width: 50rem;
+    margin-inline: auto;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .hero__tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 1rem;
+    border-radius: var(--radius-lg);
+    background-color: var(--hero-pill-bg);
+    border: 1px solid var(--hero-pill-border);
+    color: var(--hero-text);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .hero__title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.25rem, 5.2vw, 4.25rem);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: var(--hero-text);
+    text-wrap: balance;
+    max-width: 15ch;
+  }
+
+  .hero__sub {
+    font-size: clamp(1rem, 1.5vw, 1.25rem);
+    line-height: 1.45;
+    color: var(--hero-subtext);
+    max-width: 44ch;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 0.5rem;
+  }
+
+  /* Cards */
+  .card {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-normal) var(--ease-out);
+  }
+
+  .card--cream {
+    background-color: var(--bg-primary);
+  }
+
+  .card--featured {
+    border-width: 1.5px;
+    background-color: var(--bg-secondary);
+  }
+
+  .card__icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card--cream .card__icon {
+    background-color: var(--bg-secondary);
+  }
+
+  .card__title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+  }
+
+  .card__body {
+    color: var(--text-secondary);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  /* Interactive Ledger Split */
+  .kpi-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .kpi-row {
+    padding: 1.25rem 1.5rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-primary);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .kpi-row__label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .kpi-row__value {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 2.25rem;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kpi-row__meta {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ledger-panel {
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-primary);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .ledger-panel__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .seg-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-track);
+    border: 1px solid var(--border-default);
+  }
+
+  .seg-tabs__btn {
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .seg-tabs__btn[aria-selected="true"] {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    border-color: var(--border-default);
+    font-weight: 700;
+  }
+
+  .ledger-count {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+  }
+
+  .ledger-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+    text-align: left;
+  }
+
+  .ledger-table th,
+  .ledger-table td {
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 0.9375rem;
+    vertical-align: middle;
+  }
+
+  .ledger-table thead th {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+  }
+
+  .ledger-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .ledger-table__num {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .status-badge--solid {
+    background-color: var(--text-primary);
+    color: var(--bg-secondary);
+  }
+
+  /* How It Works Steps */
+  .step-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-gap);
+    counter-reset: step-counter;
+  }
+
+  .step-item {
+    min-width: 0;
+    padding: 2rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .step-item__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .step-item__num {
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    padding: 0.375rem 0.875rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-primary);
+  }
+
+  .step-item__title {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+
+  .step-item__desc {
+    color: var(--text-secondary);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  @media (min-width: 768px) {
+    .step-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* Testimonials Bento */
+  .quote-card {
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .quote-card--featured {
+    background-color: var(--bg-muted);
+    border-width: 1.5px;
+  }
+
+  .quote-card__text {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.25rem;
+    line-height: 1.4;
+  }
+
+  .quote-card--featured .quote-card__text {
+    font-size: 1.5rem;
+    line-height: 1.35;
+  }
+
+  .quote-card__author {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .monogram {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.875rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .quote-card__name {
+    font-weight: 700;
+    font-size: 0.9375rem;
+  }
+
+  .quote-card__role {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  /* Pricing */
+  .price-card {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.75rem;
+  }
+
+  .price-card--featured {
+    border-width: 1.5px;
+    background-color: var(--bg-secondary);
+  }
+
+  .price-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .price-card__tier {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.5rem;
+  }
+
+  .price-card__tag {
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-primary);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .price-card__amount-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 0.375rem;
+    margin-top: 0.75rem;
+  }
+
+  .price-card__amount {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 2.75rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .price-card__period {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  .price-card__desc {
+    margin-top: 0.75rem;
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+  }
+
+  .price-card__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .price-card__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    font-size: 0.9375rem;
+  }
+
+  /* FAQ */
+  .faq-list {
+    max-width: 48rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .faq-item {
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-primary);
+    overflow: hidden;
+  }
+
+  .faq-item__trigger {
+    list-style: none;
+    min-height: 56px;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.125rem;
+    line-height: 1.3;
+  }
+
+  .faq-item__trigger::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item__chevron {
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .faq-item[open] .faq-item__chevron {
+    transform: rotate(180deg);
+  }
+
+  .faq-item__body {
+    padding: 0 1.5rem 1.25rem;
+    color: var(--text-secondary);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  /* Final CTA Band */
+  .cta-band {
+    background-color: var(--band-bg);
+    color: var(--band-text);
+    border-top: 1px solid var(--border-default);
+    padding-block: 5rem;
+  }
+
+  .cta-band__inner {
+    max-width: 42rem;
+    margin-inline: auto;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .cta-band__title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  .cta-band__sub {
+    color: var(--band-muted);
+    font-size: 1.0625rem;
+    max-width: 46ch;
+  }
+
+  .cta-form {
+    width: 100%;
+    max-width: 34rem;
+    margin-top: 0.75rem;
+    text-align: left;
+  }
+
+  .cta-form__label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--band-text);
+  }
+
+  .cta-form__row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+
+  .cta-form__input {
+    min-height: 48px;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--band-border);
+    background-color: var(--band-input-bg);
+    color: var(--band-input-text);
+    font-size: 1rem;
+    width: 100%;
+  }
+
+  .cta-form__input::placeholder {
+    color: var(--band-input-placeholder);
+  }
+
+  .cta-form__status {
+    min-height: 1.5rem;
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--band-muted);
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .cta-band__secondary {
+    margin-top: 0.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .cta-form__row {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+
+    .cta-form__input {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  /* Footer */
+  .site-footer {
+    background-color: var(--bg-primary);
+    border-top: 1px solid var(--border-default);
+    padding-block: 3rem;
+  }
+
+  .site-footer__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .site-footer__top {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .site-footer__note {
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    max-width: 34ch;
+    margin-top: 0.75rem;
+  }
+
+  .site-footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    align-items: center;
+  }
+
+  .site-footer__link {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .site-footer__bottom {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  @media (min-width: 768px) {
+    .site-footer__top {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+  }
 }
-.nav-inner { display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 2rem; gap: 1rem; }
-.nav-links { display: flex; align-items: center; gap: 1.5rem; list-style: none; margin: 0; padding: 0; }
-.nav-links a { font-size: 1rem; font-weight: 400; }
-.nav-actions { display: flex; align-items: center; gap: 0.75rem; }
-.menu-btn { display: none; min-width: 44px; min-height: 44px; border: 1.5px solid var(--border-default); background: transparent; color: var(--text-primary); border-radius: var(--radius-lg); cursor: pointer; }
-@media (max-width: 767px) {
-  .nav-links { display: none; flex-direction: column; position: absolute; top: 72px; left: 0; right: 0; background: var(--bg-primary); padding: 1rem 1.25rem; border-top: 1px solid var(--border-default); }
-  .nav-links.open { display: flex; }
-  .menu-btn { display: inline-flex; align-items: center; justify-content: center; }
+
+@layer utilities {
+  [hidden] {
+    display: none !important;
+  }
+
+  .js-ready .reveal {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+  }
+
+  .js-ready .reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *, *::before, *::after {
+      transition-duration: 150ms !important;
+    }
+
+    .js-ready .reveal {
+      transform: none;
+    }
+
+    .icon-btn:hover,
+    .btn:hover,
+    .card:hover {
+      transform: none;
+    }
+  }
 }
-.theme-toggle { min-width: 44px; min-height: 44px; border: 1.5px solid var(--border-default); background: transparent; color: var(--text-primary); border-radius: var(--radius-lg); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-  min-height: 44px; padding: 20px 32px; border-radius: var(--radius-lg);
-  font-family: var(--font-base); font-size: 1rem; font-weight: 500;
-  border: 1.5px solid transparent; cursor: pointer; transition: var(--transition-normal);
-}
-.btn-primary { background: var(--primary); color: var(--color-ink-black); }
-.btn-primary:hover { filter: brightness(0.96); }
-.btn-secondary { background: transparent; color: var(--text-primary); border-color: var(--border-default); }
-.btn-secondary:hover { background: var(--bg-secondary); }
-.btn-dark { background: var(--text-primary); color: var(--bg-secondary); }
-.btn:active { transform: scale(0.97); }
-.btn:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
-.hero { position: relative; min-height: 100dvh; display: flex; align-items: center; overflow: hidden; }
-.hero-bg { position: absolute; inset: 0; background: url('https://picsum.photos/seed/bakery-ledger-hero/1600/1000') center/cover no-repeat; }
-.hero-scrim { position: absolute; inset: 0; background: rgba(0,0,0,0.55); }
-.hero-content { position: relative; z-index: 1; width: 100%; text-align: center; padding: 6rem 1.25rem 4rem; }
-.hero h1 { font-family: var(--font-display); font-size: clamp(2.25rem, 5vw, 4.5rem); font-weight: 800; line-height: 1.01; letter-spacing: 0.01em; color: #fff; margin: 0 0 1rem; }
-.hero p { font-size: clamp(1rem, 2vw, 1.25rem); color: #fff; max-width: 65ch; margin: 0 auto 2rem; }
-.hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
-h2 { font-family: var(--font-display); font-size: clamp(1.625rem, 3vw, 2.375rem); font-weight: 800; line-height: 1.16; margin: 0 0 1rem; letter-spacing: 0.01em; }
-h3 { font-family: var(--font-display); font-size: 1.625rem; font-weight: 500; line-height: 1.2; margin: 0 0 0.75rem; }
-p { margin: 0 0 1rem; }
-.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-gap); }
-@media (max-width: 767px) { .grid-3 { grid-template-columns: 1fr; } }
-.card { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 32px; transition: var(--transition-normal); }
-.card-warm { background: var(--bg-primary); border-radius: var(--radius-md); padding: 32px; }
-.card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
-.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-gap); }
-@media (max-width: 767px) { .steps { grid-template-columns: 1fr; } }
-.step-num { font-family: var(--font-display); font-size: 3.375rem; font-weight: 800; line-height: 1; margin-bottom: 0.5rem; }
-.testimonials { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--spacing-gap); }
-@media (max-width: 767px) { .testimonials { grid-template-columns: 1fr; } }
-.quote { font-size: 1.125rem; line-height: 1.5; }
-.pricing { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-gap); align-items: stretch; }
-@media (max-width: 767px) { .pricing { grid-template-columns: 1fr; } }
-.tier { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 32px; display: flex; flex-direction: column; gap: 1rem; }
-.tier.featured { background: var(--text-primary); color: var(--bg-secondary); }
-.tier.featured .btn-primary { background: var(--primary); color: var(--color-ink-black); }
-.price { font-family: var(--font-mono); font-size: 1.125rem; }
-.faq details { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 1rem 1.5rem; margin-bottom: 1rem; }
-.faq summary { cursor: pointer; font-weight: 500; }
-.final-cta { text-align: center; background: var(--bg-primary); border-radius: var(--radius-md); padding: 4rem 2rem; }
-.footer { padding: 3rem 0; border-top: 1px solid var(--border-default); }
-.footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-.reveal { opacity: 0; transform: translateY(12px); transition: opacity 300ms ease, transform 300ms ease; }
-.reveal.visible { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) {
-  .reveal { opacity: 1; transform: none; transition: opacity 200ms ease; }
-  .card:hover { transform: none; }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .hero-scrim { background: rgba(0,0,0,0.8); }
-}
-.material-symbols-rounded { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-.icon { font-size: 28px; }
-.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-[hidden] { display: none !important; }
 </style>
-<style id="pd-icon-fix">.material-symbols-rounded{font-family:'Material Symbols Rounded'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
+<style id="pd-icon-fix">.material-symbols-outlined{font-family:'Material Symbols Outlined'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
-<nav class="nav">
-  <div class="nav-inner">
-    <a href="#" class="brand" style="font-family:var(--font-display);font-weight:800;">Nimbus</a>
-    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
-      <span class="material-symbols-rounded">menu</span>
-    </button>
-    <ul class="nav-links" id="nav-links">
-      <li><a href="#features">Features</a></li>
-      <li><a href="#how">How it works</a></li>
-      <li><a href="#pricing">Pricing</a></li>
-      <li><a href="#faq">FAQ</a></li>
-    </ul>
-    <div class="nav-actions">
-      <button id="theme-toggle" type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch to dark mode">
-        <span class="material-symbols-rounded" id="theme-icon">dark_mode</span>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="#top" aria-label="Tillmark home">
+      <span class="brand__mark" aria-hidden="true">
+        <span class="material-symbols-outlined">receipt_long</span>
+      </span>
+      <span>Tillmark</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a class="site-nav__link" href="#features">Features</a>
+      <a class="site-nav__link" href="#ledger">Ledger</a>
+      <a class="site-nav__link" href="#pricing">Pricing</a>
+      <a class="site-nav__link" href="#faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+        <span id="theme-icon" class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
       </button>
-      <a class="btn btn-primary" href="#cta">Get started</a>
+      <a class="btn btn--primary btn--sm header-cta" href="#get-started">Start free</a>
+      <button id="menu-toggle" class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open navigation menu">
+        <span id="menu-icon" class="material-symbols-outlined" aria-hidden="true">menu</span>
+      </button>
     </div>
   </div>
+</header>
+
+<nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+  <ul class="mobile-nav__list">
+    <li><a class="mobile-nav__link" href="#features">Features</a></li>
+    <li><a class="mobile-nav__link" href="#ledger">Ledger</a></li>
+    <li><a class="mobile-nav__link" href="#pricing">Pricing</a></li>
+    <li><a class="mobile-nav__link" href="#faq">FAQ</a></li>
+  </ul>
+  <a class="btn btn--primary mobile-nav__cta" href="#get-started">Start free</a>
 </nav>
 
-<section class="hero">
-  <div class="hero-bg"></div>
-  <div class="hero-scrim"></div>
-  <div class="hero-content">
-    <h1>Automate supplier payments without the spreadsheet chase</h1>
-    <p>Nimbus turns invoice chaos into one calm approval flow for finance teams and vendors.</p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="#cta">Start free trial</a>
-      <a class="btn btn-secondary" href="#how">See how it works</a>
+<main id="main">
+  <section id="top" class="hero" aria-labelledby="hero-title">
+    <div class="hero__media">
+      <img
+        class="hero__img"
+        src="https://picsum.photos/seed/hearth-bakery-flour-sacks/1600/900"
+        alt="Warm bakery kitchen counter with artisan loaves and supplier flour sacks"
+        width="1600"
+        height="900"
+        fetchpriority="high"
+      >
+      <div class="hero__scrim" aria-hidden="true"></div>
     </div>
-  </div>
-</section>
-
-<section id="features" class="section">
-  <div class="container">
-    <h2>One ledger for every supplier bill</h2>
-    <p>Track, approve, and pay from a single source of truth.</p>
-    <div class="grid-3">
-      <article class="card">
-        <span class="material-symbols-rounded icon">receipt_long</span>
-        <h3>Invoice capture</h3>
-        <p>Collect bills from email, portals, and uploads in one place.</p>
-      </article>
-      <article class="card">
-        <span class="material-symbols-rounded icon">approval</span>
-        <h3>Approval routing</h3>
-        <p>Send each bill to the right owner with clear due dates.</p>
-      </article>
-      <article class="card">
-        <span class="material-symbols-rounded icon">payments</span>
-        <h3>Scheduled payouts</h3>
-        <p>Pay vendors on time and keep cash flow predictable.</p>
-      </article>
-    </div>
-  </div>
-</section>
-
-<section id="how" class="section">
-  <div class="container">
-    <h2>Three steps to calmer payables</h2>
-    <div class="steps">
-      <div class="card-warm">
-        <div class="step-num">01</div>
-        <h3>Collect</h3>
-        <p>Gather every invoice into one shared ledger.</p>
-      </div>
-      <div class="card-warm">
-        <div class="step-num">02</div>
-        <h3>Approve</h3>
-        <p>Route bills with owners, notes, and reminders.</p>
-      </div>
-      <div class="card-warm">
-        <div class="step-num">03</div>
-        <h3>Pay</h3>
-        <p>Release funds in batches with full audit history.</p>
+    <div class="container hero__content">
+      <span class="hero__tag">Butcher paper supplier ledger</span>
+      <h1 id="hero-title" class="hero__title">Pay every flour mill on time</h1>
+      <p class="hero__sub">Turn vendor invoices into scheduled ACH runs, track ingredient costs, and keep crisp books without Friday check runs.</p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href="#get-started">Start free</a>
+        <a class="btn btn--hero-secondary" href="#ledger">See live ledger</a>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="section">
-  <div class="container">
-    <h2>Teams that trust the ledger</h2>
-    <div class="testimonials">
-      <article class="card">
-        <p class="quote">"Nimbus cut our month-end close from days to hours."</p>
-        <p><strong>Mara Chen</strong><br><span style="color:var(--text-secondary);">Finance Lead, Fieldstone Bakery</span></p>
-      </article>
-      <article class="card">
-        <p class="quote">"Vendors finally get paid on time, every time."</p>
-        <p><strong>Jon Alvarez</strong><br><span style="color:var(--text-secondary);">Operations Manager, Harbor Mill</span></p>
-      </article>
+  <section id="features" class="section section--cream" aria-labelledby="features-title">
+    <div class="container">
+      <div class="section__header">
+        <h2 id="features-title" class="section__title">Built for dawn kitchens and honest books</h2>
+        <p class="section__lead">Stop typing paper delivery slips into spreadsheets after cleanup. Tillmark keeps every supplier bill in one place.</p>
+      </div>
+      <div class="grid-3">
+        <article class="card reveal">
+          <div class="card__icon" aria-hidden="true">
+            <span class="material-symbols-outlined">receipt_long</span>
+          </div>
+          <h3 class="card__title">Snap delivery slips</h3>
+          <p class="card__body">Forward vendor emails or photograph stamped mill receipts. Line items, due dates, and net terms post to your ledger in seconds.</p>
+        </article>
+        <article class="card reveal">
+          <div class="card__icon" aria-hidden="true">
+            <span class="material-symbols-outlined">schedule_send</span>
+          </div>
+          <h3 class="card__title">Batch Friday payouts</h3>
+          <p class="card__body">Review one clean queue before the weekend. Approve multiple grain, dairy, and box vendors with a single debit and zero check stamps.</p>
+        </article>
+        <article class="card reveal">
+          <div class="card__icon" aria-hidden="true">
+            <span class="material-symbols-outlined">fact_check</span>
+          </div>
+          <h3 class="card__title">Catch price drift early</h3>
+          <p class="card__body">Compare sack and crate unit prices across recent deliveries so sudden butter or yeast hikes never catch your margins off guard.</p>
+        </article>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="pricing" class="section">
-  <div class="container">
-    <h2>Simple pricing for growing teams</h2>
-    <div class="pricing">
-      <article class="tier">
-        <h3>Starter</h3>
-        <p class="price">$49 / month</p>
-        <p>Up to 50 invoices and one approver.</p>
-        <a class="btn btn-secondary" href="#cta">Choose Starter</a>
-      </article>
-      <article class="tier featured">
-        <h3>Growth</h3>
-        <p class="price">$149 / month</p>
-        <p>Unlimited invoices, roles, and batch payments.</p>
-        <a class="btn btn-primary" href="#cta">Choose Growth</a>
-      </article>
-      <article class="tier">
-        <h3>Enterprise</h3>
-        <p class="price">Custom</p>
-        <p>Dedicated support and advanced controls.</p>
-        <a class="btn btn-dark" href="#cta">Talk to sales</a>
-      </article>
+  <section id="ledger" class="section section--surface" aria-labelledby="ledger-title">
+    <div class="container">
+      <div class="section__header">
+        <span class="section__eyebrow">Live ledger preview</span>
+        <h2 id="ledger-title" class="section__title">Every vendor payout settled in plain view</h2>
+        <p class="section__lead">Filter upcoming mill runs and paid receipts exactly as your baker or bookkeeper sees them each Thursday afternoon.</p>
+      </div>
+      <div class="split-grid">
+        <div class="kpi-stack">
+          <div class="kpi-row reveal">
+            <span class="kpi-row__label">Queued for Friday ACH run</span>
+            <span class="kpi-row__value">$14,820.00</span>
+            <span class="kpi-row__meta">6 supplier invoices across 4 mills</span>
+          </div>
+          <div class="kpi-row reveal">
+            <span class="kpi-row__label">Settled past 30 days</span>
+            <span class="kpi-row__value">$48,390.50</span>
+            <span class="kpi-row__meta">100% on-time rate vs Net-15 terms</span>
+          </div>
+          <div class="kpi-row reveal">
+            <span class="kpi-row__label">Average weekly admin time</span>
+            <span class="kpi-row__value">12 min</span>
+            <span class="kpi-row__meta">Down from 3.5 hrs manual entry</span>
+          </div>
+        </div>
+
+        <div class="ledger-panel reveal">
+          <div class="ledger-panel__top">
+            <div class="seg-tabs" role="tablist" aria-label="Filter supplier invoices">
+              <button class="seg-tabs__btn" type="button" role="tab" aria-selected="true" data-filter="all">All Vendors</button>
+              <button class="seg-tabs__btn" type="button" role="tab" aria-selected="false" data-filter="scheduled">Scheduled</button>
+              <button class="seg-tabs__btn" type="button" role="tab" aria-selected="false" data-filter="paid">Paid</button>
+            </div>
+            <span id="ledger-count" class="ledger-count">5 entries shown</span>
+          </div>
+          <div class="table-wrap">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th scope="col">Supplier</th>
+                  <th scope="col">Due Date</th>
+                  <th scope="col">Status</th>
+                  <th scope="col" class="ledger-table__num">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="ledger-row" data-status="scheduled">
+                  <td>Red Fife Heritage Mill</td>
+                  <td>Jan 03</td>
+                  <td><span class="status-badge"><span class="material-symbols-outlined" aria-hidden="true">schedule</span>Scheduled</span></td>
+                  <td class="ledger-table__num">$4,260.00</td>
+                </tr>
+                <tr class="ledger-row" data-status="scheduled">
+                  <td>Clover Valley Creamery</td>
+                  <td>Jan 03</td>
+                  <td><span class="status-badge"><span class="material-symbols-outlined" aria-hidden="true">schedule</span>Scheduled</span></td>
+                  <td class="ledger-table__num">$3,180.00</td>
+                </tr>
+                <tr class="ledger-row" data-status="paid">
+                  <td>Alder Kraft Box Co.</td>
+                  <td>Dec 27</td>
+                  <td><span class="status-badge status-badge--solid"><span class="material-symbols-outlined" aria-hidden="true">check</span>Paid</span></td>
+                  <td class="ledger-table__num">$1,490.50</td>
+                </tr>
+                <tr class="ledger-row" data-status="scheduled">
+                  <td>Pacific Sea Salt Works</td>
+                  <td>Jan 05</td>
+                  <td><span class="status-badge"><span class="material-symbols-outlined" aria-hidden="true">schedule</span>Scheduled</span></td>
+                  <td class="ledger-table__num">$640.00</td>
+                </tr>
+                <tr class="ledger-row" data-status="paid">
+                  <td>Sunridge Orchard Butter</td>
+                  <td>Dec 24</td>
+                  <td><span class="status-badge status-badge--solid"><span class="material-symbols-outlined" aria-hidden="true">check</span>Paid</span></td>
+                  <td class="ledger-table__num">$2,950.00</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="faq" class="section">
-  <div class="container">
-    <h2>Frequently asked questions</h2>
-    <div class="faq">
-      <details>
-        <summary>Can I import existing invoices?</summary>
-        <p>Yes. Upload CSV files or connect your inbox in minutes.</p>
-      </details>
-      <details>
-        <summary>Does Nimbus support approvals?</summary>
-        <p>Yes. Assign owners, set thresholds, and track every decision.</p>
-      </details>
-      <details>
-        <summary>Is there a free trial?</summary>
-        <p>Yes. Start with a 14-day trial and no credit card.</p>
-      </details>
+  <section id="how-it-works" class="section section--cream" aria-labelledby="how-title">
+    <div class="container">
+      <div class="section__header">
+        <h2 id="how-title" class="section__title">Three steps from paper slip to paid</h2>
+        <p class="section__lead">Keep your existing bank account and vendor relationships. Tillmark handles the ledger work between delivery and settlement.</p>
+      </div>
+      <ol class="step-list">
+        <li class="step-item reveal">
+          <div class="step-item__top">
+            <span class="step-item__num">Step 01</span>
+            <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+          </div>
+          <h3 class="step-item__title">Route vendor bills</h3>
+          <p class="step-item__desc">Give mills and distributors your dedicated Tillmark inbox or snap crumpled dock receipts on your phone.</p>
+        </li>
+        <li class="step-item reveal">
+          <div class="step-item__top">
+            <span class="step-item__num">Step 02</span>
+            <span class="material-symbols-outlined" aria-hidden="true">verified</span>
+          </div>
+          <h3 class="step-item__title">Approve once a week</h3>
+          <p class="step-item__desc">Review matched purchase totals every Thursday afternoon and adjust partial credits before funds leave.</p>
+        </li>
+        <li class="step-item reveal">
+          <div class="step-item__top">
+            <span class="step-item__num">Step 03</span>
+            <span class="material-symbols-outlined" aria-hidden="true">account_balance</span>
+          </div>
+          <h3 class="step-item__title">Settle and reconcile</h3>
+          <p class="step-item__desc">Suppliers receive zero-fee ACH transfers with clear remittance notes, while your accounting sheet stays balanced.</p>
+        </li>
+      </ol>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="cta" class="section">
-  <div class="container">
-    <div class="final-cta">
-      <h2>Bring calm to supplier payments</h2>
-      <p>Start your free trial and pay your next batch with confidence.</p>
-      <a class="btn btn-primary" href="#cta">Start free trial</a>
+  <section id="testimonials" class="section section--surface" aria-labelledby="testimonials-title">
+    <div class="container">
+      <div class="section__header">
+        <h2 id="testimonials-title" class="section__title">Trusted by working bakehouses</h2>
+        <p class="section__lead">Independent bakeries and small-batch food makers run their weekly vendor payouts on Tillmark.</p>
+      </div>
+      <div class="bento-grid">
+        <blockquote class="quote-card quote-card--featured bento-grid__lead reveal">
+          <p class="quote-card__text">&ldquo;We used to spend every Friday night matching crumpled flour mill slips to check stubs. Tillmark cut our weekly bill run to ten minutes before the afternoon bake.&rdquo;</p>
+          <footer class="quote-card__author">
+            <span class="monogram" aria-hidden="true">MH</span>
+            <div>
+              <div class="quote-card__name">Marta Halvorsen</div>
+              <div class="quote-card__role">Head Baker, Stonecroft Hearth</div>
+            </div>
+          </footer>
+        </blockquote>
+        <blockquote class="quote-card reveal">
+          <p class="quote-card__text">&ldquo;Our grain co-op always knows when funds arrive, and our bookkeeper gets clean CSV exports without chasing paper.&rdquo;</p>
+          <footer class="quote-card__author">
+            <span class="monogram" aria-hidden="true">PK</span>
+            <div>
+              <div class="quote-card__name">Prem Kulkarni</div>
+              <div class="quote-card__role">Co-Owner, Tamarack Pastry Co.</div>
+            </div>
+          </footer>
+        </blockquote>
+        <blockquote class="quote-card reveal">
+          <p class="quote-card__text">&ldquo;Spotting a butter price jump on the ledger saved us four hundred dollars a month before we even printed new wholesale menus.&rdquo;</p>
+          <footer class="quote-card__author">
+            <span class="monogram" aria-hidden="true">DR</span>
+            <div>
+              <div class="quote-card__name">Devon Reyes</div>
+              <div class="quote-card__role">Operations Lead, Briarwood Bagels</div>
+            </div>
+          </footer>
+        </blockquote>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<footer class="footer">
-  <div class="container">
-    <div class="footer-inner">
-      <strong>Nimbus</strong>
-      <span>Copyright 2026 Nimbus. All rights reserved.</span>
+  <section id="pricing" class="section section--cream" aria-labelledby="pricing-title">
+    <div class="container">
+      <div class="section__header">
+        <span class="section__eyebrow">Simple ledger pricing</span>
+        <h2 id="pricing-title" class="section__title">Flat monthly plans with zero ACH fees</h2>
+        <p class="section__lead">Every plan includes unlimited vendor records, paper slip capture, and standard ACH transfers.</p>
+      </div>
+      <div class="grid-3">
+        <article class="price-card reveal">
+          <div>
+            <div class="price-card__head">
+              <h3 class="price-card__tier">Counter</h3>
+            </div>
+            <div class="price-card__amount-wrap">
+              <span class="price-card__amount">$29</span>
+              <span class="price-card__period">/ month</span>
+            </div>
+            <p class="price-card__desc">For single-oven neighborhood shops paying up to 20 monthly invoices.</p>
+            <ul class="price-card__list">
+              <li class="price-card__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>20 automated supplier bills</span></li>
+              <li class="price-card__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Free standard ACH payouts</span></li>
+              <li class="price-card__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>1 kitchen approver seat</span></li>
+            </ul>
+          </div>
+          <a class="btn btn--secondary" href="#get-started">Start free</a>
+        </article>
+
+        <article class="price-card price-card--featured reveal">
+          <div>
+            <div class="price-card__head">
+              <h3 class="price-card__tier">Hearth</h3>
+              <span class="price-card__tag">Most popular</span>
+            </div>
+            <div class="price-card__amount-wrap">
+              <span class="price-card__amount">$69</span>
+              <span class="price-card__period">/ month</span>
+            </div>
+            <p class="price-card__desc">For busy retail and cafe kitchens managing weekly mill and dairy runs.</p>
+            <ul class="price-card__list">
+              <li class="price-card__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>150 automated supplier bills</span></li>
+              <li class="price-card__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Ingredient unit-cost tracking</span></li>
+              <li class="price-card__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>5 team and bookkeeper seats</span></li>
+            </ul>
+          </div>
+          <a class="btn btn--primary" href="#get-started">Start free</a>
+        </article>
+
+        <article class="price-card reveal">
+          <div>
+            <div class="price-card__head">
+              <h3 class="price-card__tier">Wholesale</h3>
+            </div>
+            <div class="price-card__amount-wrap">
+              <span class="price-card__amount">$149</span>
+              <span class="price-card__period">/ month</span>
+            </div>
+            <p class="price-card__desc">For commissaries and multi-store bakeries with split approval rules.</p>
+            <ul class="price-card__list">
+              <li class="price-card__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Unlimited supplier invoices</span></li>
+              <li class="price-card__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Dual-signoff payout controls</span></li>
+              <li class="price-card__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Direct general ledger sync</span></li>
+            </ul>
+          </div>
+          <a class="btn btn--secondary" href="#get-started">Talk to us</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="section section--surface" aria-labelledby="faq-title">
+    <div class="container">
+      <div class="section__header">
+        <h2 id="faq-title" class="section__title">Common questions from bakers</h2>
+        <p class="section__lead">Plain answers about bank connections, supplier onboarding, and switching off paper checks.</p>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary class="faq-item__trigger">
+            <span>Do my flour mills or dairy farms need a Tillmark account?</span>
+            <span class="material-symbols-outlined faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__body">
+            No. You enter their ACH routing details once or send them a secure link. They receive clear email remittance slips whenever a batch settles.
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-item__trigger">
+            <span>How fast do ACH supplier payouts clear?</span>
+            <span class="material-symbols-outlined faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__body">
+            Standard ACH batches approved before 4 PM arrive in your vendor checking account within two business days with zero transaction fees.
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-item__trigger">
+            <span>Can we keep paying local farms by printed check?</span>
+            <span class="material-symbols-outlined faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__body">
+            Yes. Mark any vendor as check-only and Tillmark mails a crisp check on your schedule while still recording the receipt in your ledger.
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-item__trigger">
+            <span>What happens if an invoice total disagrees with our dock receipt?</span>
+            <span class="material-symbols-outlined faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__body">
+            You can hold a single line item or apply a short-shipment credit note before approving the Friday batch, keeping the rest of your run on schedule.
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="get-started" class="cta-band" aria-labelledby="cta-title">
+    <div class="container cta-band__inner">
+      <h2 id="cta-title" class="cta-band__title">Open your bakery ledger today</h2>
+      <p class="cta-band__sub">Start with a 30-day free trial. Connect your business checking account in five minutes and clear this week&rsquo;s bills.</p>
+      <form id="trial-form" class="cta-form" novalidate>
+        <label class="cta-form__label" for="work-email">Work email address</label>
+        <div class="cta-form__row">
+          <input id="work-email" class="cta-form__input" type="email" name="email" autocomplete="email" placeholder="baker@stonecrofthearth.com" required>
+          <button id="trial-submit" class="btn btn--primary" type="submit">Start free</button>
+        </div>
+        <p id="form-feedback" class="cta-form__status" aria-live="polite" hidden></p>
+      </form>
+      <a class="btn btn--band-secondary cta-band__secondary" href="#ledger">Inspect sample ledger</a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__top">
+      <div>
+        <a class="brand" href="#top" aria-label="Tillmark home">
+          <span class="brand__mark" aria-hidden="true">
+            <span class="material-symbols-outlined">receipt_long</span>
+          </span>
+          <span>Tillmark</span>
+        </a>
+        <p class="site-footer__note">Honest supplier payment ledgers crafted for wholesale bakeries, cafes, and regional food kitchens.</p>
+      </div>
+      <nav class="site-footer__links" aria-label="Footer navigation">
+        <a class="site-footer__link" href="#features">Features</a>
+        <a class="site-footer__link" href="#ledger">Live Ledger</a>
+        <a class="site-footer__link" href="#how-it-works">How It Works</a>
+        <a class="site-footer__link" href="#pricing">Pricing</a>
+        <a class="site-footer__link" href="#faq">FAQ</a>
+      </nav>
+    </div>
+    <div class="site-footer__bottom">
+      <span>&copy; 2026 Tillmark Ledger Inc. All rights reserved.</span>
+      <span>Built for daily bread and clean books.</span>
     </div>
   </div>
 </footer>
 
 <script>
-(function(){
-  var btn = document.getElementById('theme-toggle');
-  var icon = document.getElementById('theme-icon');
-  function apply(theme){
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem('theme', theme);
-    btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
-    btn.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
-    icon.textContent = theme === 'dark' ? 'light_mode' : 'dark_mode';
+(function () {
+  var root = document.documentElement;
+  var themeBtn = document.getElementById("theme-toggle");
+  var themeIcon = document.getElementById("theme-icon");
+
+  function syncThemeUI(mode) {
+    var isDark = mode === "dark";
+    if (themeBtn) {
+      themeBtn.setAttribute("aria-pressed", String(isDark));
+      themeBtn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+    }
+    if (themeIcon) {
+      themeIcon.textContent = isDark ? "light_mode" : "dark_mode";
+    }
   }
-  apply(document.documentElement.dataset.theme);
-  btn.addEventListener('click', function(){
-    apply(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
-  });
-  var menuBtn = document.getElementById('menu-btn');
-  var navLinks = document.getElementById('nav-links');
-  menuBtn.addEventListener('click', function(){
-    var open = navLinks.classList.toggle('open');
-    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  });
-  navLinks.querySelectorAll('a').forEach(function(a){
-    a.addEventListener('click', function(){ navLinks.classList.remove('open'); menuBtn.setAttribute('aria-expanded','false'); });
-  });
-  document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape'){ navLinks.classList.remove('open'); menuBtn.setAttribute('aria-expanded','false'); }
-  });
-  var observer = new IntersectionObserver(function(entries){
-    entries.forEach(function(entry){
-      if(entry.isIntersecting){ entry.target.classList.add('visible'); }
+
+  syncThemeUI(root.dataset.theme === "dark" ? "dark" : "light");
+
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem("theme", next);
+      } catch (err) {}
+      syncThemeUI(next);
     });
-  }, { threshold: 0.1 });
-  document.querySelectorAll('.reveal').forEach(function(el){ observer.observe(el); });
+  }
+
+  var menuBtn = document.getElementById("menu-toggle");
+  var menuIcon = document.getElementById("menu-icon");
+  var mobileNav = document.getElementById("mobile-nav");
+
+  function setMenuOpen(open) {
+    if (!menuBtn || !mobileNav) return;
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+    if (menuIcon) {
+      menuIcon.textContent = open ? "close" : "menu";
+    }
+    mobileNav.hidden = !open;
+  }
+
+  if (menuBtn && mobileNav) {
+    menuBtn.addEventListener("click", function () {
+      setMenuOpen(mobileNav.hidden);
+    });
+
+    mobileNav.addEventListener("click", function (ev) {
+      if (ev.target && ev.target.closest("a")) {
+        setMenuOpen(false);
+      }
+    });
+
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && !mobileNav.hidden) {
+        setMenuOpen(false);
+        menuBtn.focus();
+      }
+    });
+
+    document.addEventListener("click", function (ev) {
+      if (!mobileNav.hidden && !mobileNav.contains(ev.target) && !menuBtn.contains(ev.target)) {
+        setMenuOpen(false);
+      }
+    });
+  }
+
+  var tabBtns = document.querySelectorAll(".seg-tabs__btn");
+  var ledgerRows = document.querySelectorAll(".ledger-row");
+  var ledgerCount = document.getElementById("ledger-count");
+
+  tabBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var filter = btn.getAttribute("data-filter") || "all";
+      var visible = 0;
+
+      tabBtns.forEach(function (item) {
+        item.setAttribute("aria-selected", String(item === btn));
+      });
+
+      ledgerRows.forEach(function (row) {
+        var status = row.getAttribute("data-status");
+        var show = filter === "all" || status === filter;
+        row.hidden = !show;
+        if (show) visible += 1;
+      });
+
+      if (ledgerCount) {
+        ledgerCount.textContent = visible + (visible === 1 ? " entry shown" : " entries shown");
+      }
+    });
+  });
+
+  var form = document.getElementById("trial-form");
+  var emailInput = document.getElementById("work-email");
+  var feedback = document.getElementById("form-feedback");
+
+  if (form && emailInput && feedback) {
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var value = emailInput.value.trim();
+      var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+      feedback.hidden = false;
+
+      if (!valid) {
+        feedback.textContent = "Enter a valid work email address, such as baker@hearth.com.";
+        emailInput.focus();
+        return;
+      }
+
+      feedback.textContent = "Ledger invite sent to " + value + ". Check your inbox to finish setup.";
+      form.reset();
+    });
+  }
+
+  var reveals = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && reveals.length) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          var idx = Array.prototype.indexOf.call(reveals, entry.target);
+          entry.target.style.transitionDelay = ((idx % 3) * 50) + "ms";
+          entry.target.classList.add("is-visible");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    reveals.forEach(function (el) {
+      io.observe(el);
+    });
+  } else {
+    reveals.forEach(function (el) {
+      el.classList.add("is-visible");
+    });
+  }
 })();
 </script>
 </body>

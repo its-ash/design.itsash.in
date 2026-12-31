@@ -1,6 +1,6 @@
-# UI-Prompt
+# design-x
 
-UI theme prompt library. Browse 833 design themes by category, open a theme in full view, copy the build prompt and paste it into an AI coding agent.
+UI theme prompt library. Browse 1,113 design themes by category, open a theme in full view, copy the build prompt and paste it into an AI coding agent.
 
 Static Nuxt 4 site. Deploys to GitHub Pages from the `docs/` folder.
 

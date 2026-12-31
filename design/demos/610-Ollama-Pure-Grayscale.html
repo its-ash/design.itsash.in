@@ -1,636 +1,1897 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ollama - run large language models locally</title>
-<meta name="description" content="Run open-source large language models on your own machine. One command, full privacy, no cloud.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
-<script>
-(function(){var t=localStorage.getItem("theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;})();
-</script>
-<style>
-:root{
-  --primary:#000000;--secondary:#262626;
-  --bg-primary:#fafafa;--bg-secondary:#ffffff;--bg-inverse:#090909;
-  --text-primary:#000000;--text-secondary:#737373;--text-inverse:#fafafa;
-  --text-success:#000000;--text-error:#000000;
-  --border-default:#e5e5e5;--border-strong:#000000;--border-success:#000000;--border-error:#000000;
-  --radius-sm:12px;--radius-md:12px;--radius-lg:12px;--radius-pill:9999px;
-  --shadow-sm:none;--shadow-md:none;
-  --spacing-gap:1.5rem;--transition-fast:150ms;--transition-normal:250ms;
-  --ease-standard:cubic-bezier(0.4,0,0.2,1);
-  --z-dropdown:100;--z-modal:200;--z-toast:300;
-  --font-base:'SF Pro Rounded','Nunito',system-ui,sans-serif;
-  --font-mono:'JetBrains Mono',monospace;
-  --btn-primary-hover:#262626;--btn-secondary-hover:#fafafa;--btn-ghost-hover:#e5e5e5;
-  --featured-bg:#000000;--featured-text:#fafafa;--featured-muted:#a3a3a3;
-  --skeleton-a:#e5e5e5;--skeleton-b:#fafafa;
-  --terminal-bg:#090909;--terminal-border:#262626;--terminal-text:#a3a3a3;
-}
-:root[data-theme="dark"]{
-  --primary:#fefefe;--secondary:#e5e5e5;
-  --bg-primary:#090909;--bg-secondary:#262626;--bg-inverse:#fafafa;
-  --text-primary:#fefefe;--text-secondary:#a3a3a3;--text-inverse:#090909;
-  --text-success:#fefefe;--text-error:#fefefe;
-  --border-default:#262626;--border-strong:#fefefe;--border-success:#fefefe;--border-error:#fefefe;
-  --btn-primary-hover:#e5e5e5;--btn-secondary-hover:#262626;--btn-ghost-hover:#262626;
-  --featured-bg:#ffffff;--featured-text:#090909;--featured-muted:#737373;
-  --skeleton-a:#262626;--skeleton-b:#3a3a3a;
-  --terminal-bg:#262626;--terminal-border:#737373;--terminal-text:#a3a3a3;
-}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-[hidden]{display:none!important}
-html{scroll-behavior:smooth}
-body{font-family:var(--font-base);font-weight:400;background:var(--bg-primary);color:var(--text-primary);line-height:1.6;font-size:1rem;transition:background-color var(--transition-normal) var(--ease-standard),color var(--transition-normal) var(--ease-standard);overflow-x:hidden}
-h1,h2,h3{font-weight:500;line-height:1.15;letter-spacing:-0.02em}
-h1{font-size:clamp(2.25rem,5vw,3rem)}
-h2{font-size:clamp(1.75rem,3.5vw,2.25rem)}
-a{color:inherit;text-decoration:none}
-section{scroll-margin-top:5rem}
-.material-symbols-rounded{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;font-size:1.25rem;line-height:1;user-select:none}
-.container{max-width:72rem;margin:0 auto;padding:0 1.25rem}
-@media(min-width:768px){.container{padding:0 2rem}}
-.section{padding:clamp(4rem,8vw,6.5rem) 0}
-.section__head{max-width:40rem;margin:0 auto 3rem;text-align:center;display:flex;flex-direction:column;align-items:center;gap:.75rem}
-.section__sub{color:var(--text-secondary);max-width:52ch}
-.skip-link{position:absolute;left:1rem;top:-4rem;background:var(--primary);color:var(--bg-primary);padding:.6rem 1.2rem;border-radius:var(--radius-pill);z-index:var(--z-toast);transition:top var(--transition-fast) var(--ease-standard)}
-.skip-link:focus{top:1rem}
-/* header */
-.header{position:sticky;top:0;z-index:var(--z-dropdown);background:var(--bg-primary);border-bottom:1px solid var(--border-default)}
-.header__inner{display:flex;align-items:center;gap:1rem;height:64px}
-.wordmark{font-weight:700;font-size:1.15rem;letter-spacing:-0.02em}
-.nav{display:flex;align-items:center;gap:1.5rem;margin-left:auto}
-.nav__link{color:var(--text-secondary);font-weight:500;font-size:.95rem;padding:.4rem .2rem;transition:color var(--transition-fast) var(--ease-standard)}
-.nav__link:hover{color:var(--text-primary)}
-.header__actions{display:flex;align-items:center;gap:.5rem;margin-left:auto}
-.nav+.header__actions{margin-left:0}
-.menu-btn{display:none}
-@media(max-width:767px){
-  .nav{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:var(--bg-primary);border-bottom:1px solid var(--border-default);padding:.5rem 1.25rem 1rem}
-  .nav.is-open{display:flex}
-  .nav__link{padding:.8rem .25rem;border-bottom:1px solid var(--border-default)}
-  .nav__link:last-child{border-bottom:none}
-  .menu-btn{display:flex}
-  .header__cta{display:none}
-}
-/* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border-radius:var(--radius-pill);min-height:44px;min-width:44px;padding:.65rem 1.5rem;font-family:var(--font-base);font-weight:500;font-size:.95rem;border:1px solid transparent;cursor:pointer;transition:background-color var(--transition-fast) var(--ease-standard),border-color var(--transition-fast) var(--ease-standard),color var(--transition-fast) var(--ease-standard),transform var(--transition-fast) var(--ease-standard)}
-.btn:active{transform:scale(.97)}
-.btn:focus-visible{outline:2px solid var(--border-strong);outline-offset:2px}
-.btn--primary{background:var(--primary);color:var(--bg-primary)}
-.btn--primary:hover{background:var(--btn-primary-hover)}
-.btn--secondary{background:var(--bg-secondary);border-color:var(--border-default);color:var(--text-primary)}
-.btn--secondary:hover{border-color:var(--border-strong);background:var(--btn-secondary-hover)}
-.btn--ghost{background:transparent;color:var(--text-primary)}
-.btn--ghost:hover{background:var(--btn-ghost-hover)}
-.btn--danger{background:#000000;color:#ffffff}
-:root[data-theme="dark"] .btn--danger{background:#fefefe;color:#090909}
-.btn:disabled,.btn.is-disabled{opacity:.5;cursor:not-allowed}
-.btn--icon{padding:.65rem;border-radius:var(--radius-pill);background:transparent;color:var(--text-primary);border:1px solid var(--border-default)}
-.btn--icon:hover{background:var(--btn-ghost-hover)}
-.btn--sm{min-height:40px;padding:.45rem 1.1rem;font-size:.9rem}
-.btn .spinner{width:1.1rem;height:1.1rem;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-/* hero */
-.hero{padding:clamp(3.5rem,7vw,5.5rem) 0 clamp(4rem,7vw,6rem);display:flex;flex-direction:column;align-items:center;text-align:center;gap:1.25rem}
-.hero__tag{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--border-default);border-radius:var(--radius-pill);padding:.35rem 1rem;font-size:.85rem;font-weight:500;color:var(--text-secondary)}
-.hero__sub{color:var(--text-secondary);max-width:52ch;font-size:1.05rem}
-.hero__ctas{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;justify-content:center;margin-top:.5rem}
-.terminal{margin-top:2.5rem;width:100%;max-width:38rem;background:var(--terminal-bg);border:1px solid var(--terminal-border);border-radius:var(--radius-md);padding:1.25rem 1.5rem;text-align:left;font-family:var(--font-mono);font-size:.9rem;line-height:1.8}
-.terminal__dots{display:flex;gap:.45rem;margin-bottom:.9rem}
-.terminal__dots span{width:.65rem;height:.65rem;border-radius:50%;background:#3a3a3a}
-.terminal__cmd{color:#fafafa}
-.terminal__out{color:var(--terminal-text)}
-.cursor{display:inline-block;width:.55em;height:1.1em;background:#fafafa;vertical-align:text-bottom;animation:blink 1.1s steps(1) infinite}
-@keyframes blink{50%{opacity:0}}
-/* cards */
-.card{background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-md);padding:1.75rem;display:flex;flex-direction:column;align-items:flex-start;gap:.9rem;transition:border-color var(--transition-fast) var(--ease-standard),background-color var(--transition-fast) var(--ease-standard)}
-.card--interactive:hover{border-color:var(--border-strong);background:var(--btn-secondary-hover)}
-:root[data-theme="dark"] .card--interactive:hover{border-color:#737373}
-.card:focus-within{border-color:var(--border-strong)}
-.card__badge{width:44px;height:44px;border-radius:var(--radius-pill);background:var(--bg-primary);border:1px solid var(--border-default);display:flex;align-items:center;justify-content:center;color:var(--text-primary)}
-.card__title{font-size:1.1rem;font-weight:500}
-.card__text{color:var(--text-secondary);font-size:.95rem}
-.grid-3{display:grid;grid-template-columns:1fr;gap:var(--spacing-gap)}
-@media(min-width:768px){.grid-3{grid-template-columns:repeat(3,1fr)}}
-/* steps */
-.step{display:flex;flex-direction:column;align-items:flex-start;gap:.8rem}
-.step__num{width:44px;height:44px;border-radius:var(--radius-pill);background:var(--primary);color:var(--bg-primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:var(--font-mono);font-size:1rem}
-.step__title{font-weight:500;font-size:1.05rem}
-.step__text{color:var(--text-secondary);font-size:.95rem}
-/* testimonials */
-.quote__avatar{width:44px;height:44px;border-radius:var(--radius-pill);background:var(--primary);color:var(--bg-primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;letter-spacing:.02em}
-.quote__text{font-size:.98rem}
-.quote__name{font-weight:500;font-size:.95rem}
-.quote__role{color:var(--text-secondary);font-size:.85rem}
-/* pricing */
-.price__amount{font-size:2.5rem;font-weight:500;letter-spacing:-0.03em;line-height:1}
-.price__amount span{font-size:1rem;color:var(--text-secondary);font-weight:400;letter-spacing:0}
-.price__list{list-style:none;display:flex;flex-direction:column;gap:.6rem;width:100%;margin:.25rem 0 .5rem}
-.price__list li{display:flex;align-items:center;gap:.6rem;font-size:.93rem}
-.price__list .material-symbols-rounded{font-size:1.1rem}
-.card--featured{background:var(--featured-bg);color:var(--featured-text);border-color:var(--featured-bg)}
-.card--featured .price__amount span,.card--featured .price__list li{color:var(--featured-text)}
-.card--featured .card__text{color:var(--featured-muted)}
-.card--featured .btn--primary{background:var(--bg-primary);color:var(--text-primary)}
-.card--featured .btn--primary:hover{background:var(--btn-secondary-hover)}
-.pop-tag{align-self:flex-start;background:var(--bg-primary);color:var(--text-primary);border-radius:var(--radius-pill);padding:.2rem .8rem;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
-.card .btn{margin-top:auto;width:100%}
-/* faq */
-.faq__list{max-width:45rem;margin:0 auto;display:flex;flex-direction:column;gap:.75rem}
-.faq__item{background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-md)}
-.faq__btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:1rem;background:none;border:none;cursor:pointer;font-family:var(--font-base);font-weight:500;font-size:1rem;color:var(--text-primary);padding:1.1rem 1.4rem;text-align:left;min-height:44px}
-.faq__btn:focus-visible{outline:2px solid var(--border-strong);outline-offset:2px;border-radius:var(--radius-md)}
-.faq__btn .material-symbols-rounded{transition:transform var(--transition-normal) var(--ease-standard);color:var(--text-secondary)}
-.faq__btn[aria-expanded="true"] .material-symbols-rounded{transform:rotate(180deg)}
-.faq__panel{overflow:hidden;max-height:0;transition:max-height var(--transition-normal) var(--ease-standard)}
-.faq__panel p{padding:0 1.4rem 1.2rem;color:var(--text-secondary);font-size:.95rem}
-/* cta band */
-.cta-band{background:var(--bg-inverse);color:var(--text-inverse);padding:clamp(4rem,8vw,6.5rem) 0}
-.cta-band__inner{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1rem;max-width:36rem;margin:0 auto}
-.cta-band__sub{opacity:.75;max-width:46ch}
-/* form */
-.input-group{display:flex;flex-direction:column;gap:.4rem;width:100%;margin-top:.75rem}
-.input-group__row{display:flex;gap:.6rem;flex-wrap:wrap}
-.input-group label{font-weight:500;font-size:.9rem;text-align:left}
-.input-group input{flex:1;min-width:14rem;min-height:44px;border-radius:var(--radius-pill);border:1px solid var(--border-default);background:var(--bg-secondary);color:var(--text-primary);padding:.6rem 1.25rem;font-family:var(--font-base);font-size:.95rem;transition:border-color var(--transition-fast) var(--ease-standard)}
-.input-group input::placeholder{color:var(--text-secondary)}
-.input-group input:focus-visible{outline:2px solid var(--border-strong);outline-offset:2px}
-.input-group input.is-invalid{border:2px solid var(--border-error)}
-.input-group input:disabled{opacity:.5;cursor:not-allowed}
-.input-group__hint{font-size:.82rem;opacity:.7;text-align:left}
-.input-group__msg{display:flex;align-items:center;gap:.4rem;font-size:.88rem;min-height:1.4rem;text-align:left}
-.input-group__msg .material-symbols-rounded{font-size:1.1rem}
-/* modal */
-.modal{position:fixed;inset:0;z-index:var(--z-modal);display:flex;align-items:center;justify-content:center;padding:1.25rem;background:rgba(0,0,0,0.4);opacity:0;transition:opacity var(--transition-normal) var(--ease-standard)}
-.modal.is-open{opacity:1}
-.modal__panel{background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-md);max-width:26rem;width:100%;padding:1.75rem;display:flex;flex-direction:column;gap:1rem;transform:scale(.96);transition:transform var(--transition-normal) var(--ease-standard)}
-.modal.is-open .modal__panel{transform:scale(1)}
-.modal__head{display:flex;align-items:center;justify-content:space-between;gap:1rem}
-.modal__head h3{font-size:1.2rem}
-.modal__list{display:flex;flex-direction:column;gap:.6rem}
-.modal__os{display:flex;align-items:center;gap:.7rem;border:1px solid var(--border-default);border-radius:var(--radius-pill);padding:.7rem 1.1rem;font-weight:500;font-size:.95rem;transition:border-color var(--transition-fast) var(--ease-standard),background-color var(--transition-fast) var(--ease-standard);cursor:pointer;background:none;color:var(--text-primary);font-family:var(--font-base);width:100%;text-align:left}
-.modal__os:hover{border-color:var(--border-strong);background:var(--btn-secondary-hover)}
-.modal__os:focus-visible{outline:2px solid var(--border-strong);outline-offset:2px}
-.modal__os .material-symbols-rounded{margin-left:auto;color:var(--text-secondary)}
-.modal__note{font-size:.85rem;color:var(--text-secondary)}
-.skel{height:2.9rem;border-radius:var(--radius-pill);background:linear-gradient(90deg,var(--skeleton-a),var(--skeleton-b),var(--skeleton-a));background-size:200% 100%;animation:shimmer 1.2s linear infinite}
-@keyframes shimmer{to{background-position:-200% 0}}
-/* footer */
-.footer{border-top:1px solid var(--border-default);padding:3rem 0 2.5rem}
-.footer__grid{display:flex;flex-wrap:wrap;gap:2.5rem;justify-content:space-between}
-.footer__col{display:flex;flex-direction:column;align-items:flex-start;gap:.55rem}
-.footer__col h4{font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.3rem}
-.footer__link{color:var(--text-secondary);font-size:.92rem;transition:color var(--transition-fast) var(--ease-standard)}
-.footer__link:hover{color:var(--text-primary)}
-.footer__copy{margin-top:2.5rem;color:var(--text-secondary);font-size:.85rem}
-/* reveal */
-.reveal{opacity:1}
-.js .reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease-out,transform .5s ease-out}
-.js .reveal.is-visible{opacity:1;transform:none}
-@media(hover:none){.btn:hover,.card--interactive:hover{transform:none}}
-@media(prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-  .cursor{animation:none}
-  .js .reveal{opacity:1;transform:none}
-}
-@media(prefers-reduced-transparency:reduce){.modal{background:rgba(0,0,0,0.85)}}
-</style>
-</head>
-<body>
-<a class="skip-link" href="#main">Skip to content</a>
-
-<header class="header">
-  <div class="container header__inner">
-    <a class="wordmark" href="#top">ollama</a>
-    <nav class="nav" id="site-nav" aria-label="Primary">
-      <a class="nav__link" href="#features">Features</a>
-      <a class="nav__link" href="#how">How It Works</a>
-      <a class="nav__link" href="#pricing">Pricing</a>
-      <a class="nav__link" href="#faq">FAQ</a>
-    </nav>
-    <div class="header__actions">
-      <button class="btn btn--icon menu-btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
-        <span class="material-symbols-rounded" aria-hidden="true">menu</span>
-      </button>
-      <button class="btn btn--icon" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
-        <span class="material-symbols-rounded" id="theme-icon" aria-hidden="true">dark_mode</span>
-      </button>
-      <button class="btn btn--primary btn--sm header__cta" type="button" data-open-modal>Download</button>
-    </div>
-  </div>
-</header>
-
-<main id="main">
-  <section class="hero container" id="top" aria-labelledby="hero-title">
-    <span class="hero__tag">Open source · Local-first</span>
-    <h1 id="hero-title">Run large language models locally</h1>
-    <p class="hero__sub">One command downloads and runs open models on your own hardware. Your prompts never leave your machine.</p>
-    <div class="hero__ctas">
-      <button class="btn btn--primary" type="button" data-open-modal>
-        <span class="material-symbols-rounded" aria-hidden="true">download</span>Download
-      </button>
-      <a class="btn btn--secondary" href="#how">Read the docs</a>
-    </div>
-    <div class="terminal" aria-label="Terminal example">
-      <div class="terminal__dots" aria-hidden="true"><span></span><span></span><span></span></div>
-      <div class="terminal__cmd">$ ollama run llama3</div>
-      <div class="terminal__out">pulling manifest... done</div>
-      <div class="terminal__out">verifying sha256 digest... done</div>
-      <div class="terminal__out">&gt;&gt;&gt; send a message <span class="cursor" aria-hidden="true"></span></div>
-    </div>
-  </section>
-
-  <section class="section" id="features" aria-labelledby="features-title">
-    <div class="container">
-      <div class="section__head reveal">
-        <h2 id="features-title">Built for your machine, not the cloud</h2>
-        <p class="section__sub">Everything runs offline after the first download. No accounts, no API keys, no usage meters.</p>
-      </div>
-      <div class="grid-3">
-        <article class="card card--interactive reveal">
-          <span class="card__badge"><span class="material-symbols-rounded" aria-hidden="true">shield</span></span>
-          <h3 class="card__title">Private by default</h3>
-          <p class="card__text">Inference happens on your hardware, so sensitive code, documents, and conversations stay with you.</p>
-        </article>
-        <article class="card card--interactive reveal">
-          <span class="card__badge"><span class="material-symbols-rounded" aria-hidden="true">terminal</span></span>
-          <h3 class="card__title">One command to run</h3>
-          <p class="card__text">Type a single line and the model downloads, verifies, and starts a chat session in seconds.</p>
-        </article>
-        <article class="card card--interactive reveal">
-          <span class="card__badge"><span class="material-symbols-rounded" aria-hidden="true">folder</span></span>
-          <h3 class="card__title">Open model library</h3>
-          <p class="card__text">Choose from Llama, Mistral, Gemma, and dozens more open-weight models, all from one registry.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="how" aria-labelledby="how-title">
-    <div class="container">
-      <div class="section__head reveal">
-        <h2 id="how-title">Three commands, zero setup</h2>
-        <p class="section__sub">From a fresh machine to a running model in under five minutes.</p>
-      </div>
-      <div class="grid-3">
-        <div class="step reveal">
-          <span class="step__num" aria-hidden="true">1</span>
-          <h3 class="step__title">Install</h3>
-          <p class="step__text">Download the app for macOS, Windows, or Linux and run the installer.</p>
-        </div>
-        <div class="step reveal">
-          <span class="step__num" aria-hidden="true">2</span>
-          <h3 class="step__title">Pull a model</h3>
-          <p class="step__text">Run <code>ollama pull llama3</code> to fetch and verify the model weights.</p>
-        </div>
-        <div class="step reveal">
-          <span class="step__num" aria-hidden="true">3</span>
-          <h3 class="step__title">Run</h3>
-          <p class="step__text">Start chatting in the terminal or call the local API on port 11434.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="testimonials" aria-labelledby="testimonials-title">
-    <div class="container">
-      <div class="section__head reveal">
-        <h2 id="testimonials-title">Developers run it every day</h2>
-      </div>
-      <div class="grid-3">
-        <article class="card reveal">
-          <span class="quote__avatar" aria-hidden="true">MK</span>
-          <p class="quote__text">&ldquo;I prototype against local models all day and only pay for cloud inference when it actually ships.&rdquo;</p>
-          <div><p class="quote__name">Mara Kessler</p><p class="quote__role">Staff Engineer, Fieldnote Labs</p></div>
-        </article>
-        <article class="card reveal">
-          <span class="quote__avatar" aria-hidden="true">DO</span>
-          <p class="quote__text">&ldquo;Our compliance team approved it in a week because nothing leaves the laptop. That never happens.&rdquo;</p>
-          <div><p class="quote__name">David Okafor</p><p class="quote__role">Platform Lead, Merrow Health</p></div>
-        </article>
-        <article class="card reveal">
-          <span class="quote__avatar" aria-hidden="true">SR</span>
-          <p class="quote__text">&ldquo;The local API dropped into our test suite with no changes. It just looks like any other endpoint.&rdquo;</p>
-          <div><p class="quote__name">Sofia Reyes</p><p class="quote__role">ML Engineer, Cartwright Systems</p></div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="pricing" aria-labelledby="pricing-title">
-    <div class="container">
-      <div class="section__head reveal">
-        <h2 id="pricing-title">Free for individuals, simple for teams</h2>
-        <p class="section__sub">The core tool is open source and always free. Pay only when you need coordination.</p>
-      </div>
-      <div class="grid-3">
-        <article class="card reveal">
-          <h3 class="card__title">Personal</h3>
-          <p class="price__amount">$0 <span>/ forever</span></p>
-          <p class="card__text">For individual developers running models on one machine.</p>
-          <ul class="price__list">
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Full model library</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Local API server</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Community support</li>
-          </ul>
-          <button class="btn btn--secondary" type="button" data-open-modal>Download</button>
-        </article>
-        <article class="card card--featured reveal">
-          <span class="pop-tag">Most popular</span>
-          <h3 class="card__title">Team</h3>
-          <p class="price__amount">$12 <span>/ user / month</span></p>
-          <p class="card__text">For teams sharing custom models and configurations.</p>
-          <ul class="price__list">
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Everything in Personal</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Shared private registry</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Managed model updates</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Priority support</li>
-          </ul>
-          <button class="btn btn--primary" type="button">Start trial</button>
-        </article>
-        <article class="card reveal">
-          <h3 class="card__title">Enterprise</h3>
-          <p class="price__amount">Custom</p>
-          <p class="card__text">For organizations with security and audit requirements.</p>
-          <ul class="price__list">
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Everything in Team</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>SSO and audit logs</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Dedicated support</li>
-          </ul>
-          <a class="btn btn--secondary" href="#cta">Contact sales</a>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="faq" aria-labelledby="faq-title">
-    <div class="container">
-      <div class="section__head reveal">
-        <h2 id="faq-title">Common questions</h2>
-      </div>
-      <div class="faq__list">
-        <div class="faq__item reveal">
-          <button class="faq__btn" type="button" aria-expanded="false" aria-controls="faq-p1" id="faq-b1">
-            What hardware do I need?
-            <span class="material-symbols-rounded" aria-hidden="true">expand_more</span>
-          </button>
-          <div class="faq__panel" id="faq-p1" role="region" aria-labelledby="faq-b1">
-            <p>Any modern laptop works for 7B and 8B models. 16 GB of memory is a comfortable baseline; larger models benefit from more RAM or a recent GPU.</p>
-          </div>
-        </div>
-        <div class="faq__item reveal">
-          <button class="faq__btn" type="button" aria-expanded="false" aria-controls="faq-p2" id="faq-b2">
-            Does it work offline?
-            <span class="material-symbols-rounded" aria-hidden="true">expand_more</span>
-          </button>
-          <div class="faq__panel" id="faq-p2" role="region" aria-labelledby="faq-b2">
-            <p>Yes. Models download once, then every run is fully local. You can chat, script, and serve the API with no network connection at all.</p>
-          </div>
-        </div>
-        <div class="faq__item reveal">
-          <button class="faq__btn" type="button" aria-expanded="false" aria-controls="faq-p3" id="faq-b3">
-            Can I use my own models?
-            <span class="material-symbols-rounded" aria-hidden="true">expand_more</span>
-          </button>
-          <div class="faq__panel" id="faq-p3" role="region" aria-labelledby="faq-b3">
-            <p>Import any GGUF weights or write a Modelfile to customize prompts, parameters, and system messages, then share it like any other model.</p>
-          </div>
-        </div>
-        <div class="faq__item reveal">
-          <button class="faq__btn" type="button" aria-expanded="false" aria-controls="faq-p4" id="faq-b4">
-            Is there an API for my apps?
-            <span class="material-symbols-rounded" aria-hidden="true">expand_more</span>
-          </button>
-          <div class="faq__panel" id="faq-p4" role="region" aria-labelledby="faq-b4">
-            <p>A local REST API runs on port 11434 with chat, generate, and embeddings endpoints, plus official Python and JavaScript libraries.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="cta-band" id="cta" aria-labelledby="cta-title">
-    <div class="container cta-band__inner">
-      <h2 id="cta-title">Get release notes in your inbox</h2>
-      <p class="cta-band__sub">One short email when new models and features land. No noise, unsubscribe anytime.</p>
-      <form class="input-group" id="email-form" novalidate>
-        <label for="email">Email address</label>
-        <div class="input-group__row">
-          <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
-          <button class="btn btn--primary" type="submit" id="email-submit">Subscribe</button>
-        </div>
-        <p class="input-group__hint">We send at most one email per month.</p>
-        <p class="input-group__msg" id="email-msg" aria-live="polite"></p>
-      </form>
-    </div>
-  </section>
-</main>
-
-<footer class="footer">
-  <div class="container">
-    <div class="footer__grid">
-      <div class="footer__col">
-        <a class="wordmark" href="#top">ollama</a>
-        <p class="footer__copy" style="margin-top:.5rem">Run open models on your own hardware.</p>
-      </div>
-      <div class="footer__col">
-        <h4>Product</h4>
-        <a class="footer__link" href="#features">Features</a>
-        <a class="footer__link" href="#pricing">Pricing</a>
-        <a class="footer__link" href="#top">Download</a>
-      </div>
-      <div class="footer__col">
-        <h4>Resources</h4>
-        <a class="footer__link" href="#how">Documentation</a>
-        <a class="footer__link" href="#faq">FAQ</a>
-        <a class="footer__link" href="#top">Model library</a>
-      </div>
-      <div class="footer__col">
-        <h4>Company</h4>
-        <a class="footer__link" href="#top">About</a>
-        <a class="footer__link" href="#top">Blog</a>
-        <a class="footer__link" href="#cta">Contact</a>
-      </div>
-    </div>
-    <p class="footer__copy">&copy; 2026 Ollama. All rights reserved.</p>
-  </div>
-</footer>
-
-<div class="modal" id="download-modal" hidden>
-  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal__head">
-      <h3 id="modal-title">Download ollama</h3>
-      <button class="btn btn--icon" type="button" id="modal-close" aria-label="Close dialog">
-        <span class="material-symbols-rounded" aria-hidden="true">close</span>
-      </button>
-    </div>
-    <div class="modal__list" id="modal-body" aria-live="polite">
-      <div class="skel"></div><div class="skel"></div><div class="skel"></div>
-    </div>
-    <p class="modal__note">Free for macOS, Windows, and Linux. No account required.</p>
-  </div>
-</div>
-
-<script>
-(function(){
-"use strict";
-document.body.classList.add("js");
-var root=document.documentElement;
-
-/* theme toggle */
-var toggle=document.getElementById("theme-toggle");
-var icon=document.getElementById("theme-icon");
-function paintTheme(){
-  var dark=root.dataset.theme==="dark";
-  toggle.setAttribute("aria-pressed",String(dark));
-  toggle.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode");
-  icon.textContent=dark?"light_mode":"dark_mode";
-}
-paintTheme();
-toggle.addEventListener("click",function(){
-  root.dataset.theme=root.dataset.theme==="dark"?"light":"dark";
-  localStorage.setItem("theme",root.dataset.theme);
-  paintTheme();
-});
-
-/* mobile menu */
-var menuBtn=document.getElementById("menu-toggle");
-var nav=document.getElementById("site-nav");
-function closeMenu(){
-  nav.classList.remove("is-open");
-  menuBtn.setAttribute("aria-expanded","false");
-  menuBtn.setAttribute("aria-label","Open menu");
-  menuBtn.querySelector(".material-symbols-rounded").textContent="menu";
-}
-menuBtn.addEventListener("click",function(){
-  var open=nav.classList.toggle("is-open");
-  menuBtn.setAttribute("aria-expanded",String(open));
-  menuBtn.setAttribute("aria-label",open?"Close menu":"Open menu");
-  menuBtn.querySelector(".material-symbols-rounded").textContent=open?"close":"menu";
-});
-nav.addEventListener("click",function(e){if(e.target.closest(".nav__link"))closeMenu();});
-document.addEventListener("keydown",function(e){if(e.key==="Escape")closeMenu();});
-
-/* reveal on scroll */
-var revealEls=document.querySelectorAll(".reveal");
-if("IntersectionObserver" in window){
-  var io=new IntersectionObserver(function(entries){
-    entries.forEach(function(en,i){
-      if(en.isIntersecting){
-        en.target.style.transitionDelay=(i*60)+"ms";
-        en.target.classList.add("is-visible");
-        io.unobserve(en.target);
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ollama - Run large language models locally</title>
+  <meta name="description" content="Run Llama, Gemma, Mistral, and open-weight models directly on your machine with one command and full local privacy.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Nunito:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme');
+        var isDark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+      } catch (err) {
+        document.documentElement.dataset.theme = 'light';
       }
-    });
-  },{threshold:.12});
-  revealEls.forEach(function(el){io.observe(el);});
-}else{
-  revealEls.forEach(function(el){el.classList.add("is-visible");});
-}
+      document.documentElement.classList.add('js-ready');
+    })();
+  </script>
+  <style>
+    @layer tokens, base, layout, components, utilities;
 
-/* FAQ accordion */
-document.querySelectorAll(".faq__btn").forEach(function(btn){
-  btn.addEventListener("click",function(){
-    var panel=document.getElementById(btn.getAttribute("aria-controls"));
-    var open=btn.getAttribute("aria-expanded")==="true";
-    btn.setAttribute("aria-expanded",String(!open));
-    panel.style.maxHeight=open?"0px":panel.scrollHeight+"px";
-  });
-});
+    @layer tokens {
+      :root {
+        color-scheme: light;
+        --primary: #000000;
+        --on-primary: #fafafa;
+        --primary-hover: #262626;
+        --secondary: #262626;
+        --bg-primary: #fafafa;
+        --bg-secondary: #ffffff;
+        --bg-muted: #f0f0f0;
+        --bg-inverse: #090909;
+        --text-primary: #000000;
+        --text-secondary: #737373;
+        --text-inverse: #fafafa;
+        --text-inverse-muted: #a3a3a3;
+        --text-success: #000000;
+        --text-error: #000000;
+        --border-default: #e5e5e5;
+        --border-interactive: #d4d4d4;
+        --border-strong: #000000;
+        --border-success: #000000;
+        --border-error: #000000;
+        --terminal-bg: #090909;
+        --terminal-border: #262626;
+        --terminal-text: #fafafa;
+        --terminal-muted: #a3a3a3;
+        --featured-bg: #000000;
+        --featured-text: #fafafa;
+        --featured-muted: #d4d4d4;
+        --featured-border: #000000;
+        --featured-btn-bg: #fafafa;
+        --featured-btn-text: #090909;
+        --cta-bg: #090909;
+        --cta-text: #fafafa;
+        --cta-muted: #a3a3a3;
+        --cta-input-bg: #171717;
+        --cta-input-border: #525252;
+        --cta-btn-bg: #fafafa;
+        --cta-btn-text: #090909;
+        --bg-backdrop: rgba(0, 0, 0, 0.4);
+        --shimmer-a: #e5e5e5;
+        --shimmer-b: #fafafa;
+        --radius-sm: 12px;
+        --radius-md: 12px;
+        --radius-lg: 12px;
+        --radius-pill: 9999px;
+        --shadow-sm: none;
+        --shadow-md: none;
+        --spacing-gap: 1.5rem;
+        --transition-fast: 150ms;
+        --transition-normal: 250ms;
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+        --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+        --z-header: 50;
+        --z-dropdown: 100;
+        --z-modal: 200;
+        --z-toast: 300;
+        --font-base: 'SF Pro Rounded', 'Nunito', system-ui, -apple-system, sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      }
 
-/* modal */
-var modal=document.getElementById("download-modal");
-var modalBody=document.getElementById("modal-body");
-var lastFocus=null;
-var platforms=[
-  {name:"macOS",icon:"laptop_mac"},
-  {name:"Windows",icon:"desktop_windows"},
-  {name:"Linux",icon:"terminal"}
-];
-function openModal(){
-  lastFocus=document.activeElement;
-  modal.hidden=false;
-  requestAnimationFrame(function(){modal.classList.add("is-open");});
-  modalBody.innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
-  setTimeout(function(){
-    if(modal.hidden)return;
-    modalBody.innerHTML="";
-    platforms.forEach(function(p){
-      var b=document.createElement("button");
-      b.type="button";b.className="modal__os";
-      b.innerHTML=p.name+'<span class="material-symbols-rounded" aria-hidden="true">'+p.icon+'</span>';
-      b.addEventListener("click",function(){
-        b.innerHTML='<span class="material-symbols-rounded" aria-hidden="true">check</span>Download started';
-      });
-      modalBody.appendChild(b);
-    });
-  },700);
-  document.getElementById("modal-close").focus();
-}
-function closeModal(){
-  modal.classList.remove("is-open");
-  setTimeout(function(){modal.hidden=true;},250);
-  if(lastFocus)lastFocus.focus();
-}
-document.querySelectorAll("[data-open-modal]").forEach(function(b){
-  b.addEventListener("click",openModal);
-});
-document.getElementById("modal-close").addEventListener("click",closeModal);
-modal.addEventListener("click",function(e){if(e.target===modal)closeModal();});
-document.addEventListener("keydown",function(e){
-  if(modal.hidden)return;
-  if(e.key==="Escape")closeModal();
-  if(e.key==="Tab"){
-    var f=modal.querySelectorAll("button");
-    var first=f[0],last=f[f.length-1];
-    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
-    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
-  }
-});
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --primary: #fefefe;
+        --on-primary: #090909;
+        --primary-hover: #e5e5e5;
+        --secondary: #e5e5e5;
+        --bg-primary: #090909;
+        --bg-secondary: #262626;
+        --bg-muted: #171717;
+        --bg-inverse: #fafafa;
+        --text-primary: #fefefe;
+        --text-secondary: #a3a3a3;
+        --text-inverse: #090909;
+        --text-inverse-muted: #525252;
+        --text-success: #fefefe;
+        --text-error: #fefefe;
+        --border-default: #262626;
+        --border-interactive: #525252;
+        --border-strong: #fefefe;
+        --border-success: #fefefe;
+        --border-error: #fefefe;
+        --terminal-bg: #262626;
+        --terminal-border: #737373;
+        --terminal-text: #fefefe;
+        --terminal-muted: #a3a3a3;
+        --featured-bg: #fafafa;
+        --featured-text: #090909;
+        --featured-muted: #525252;
+        --featured-border: #fafafa;
+        --featured-btn-bg: #090909;
+        --featured-btn-text: #fafafa;
+        --cta-bg: #fafafa;
+        --cta-text: #090909;
+        --cta-muted: #525252;
+        --cta-input-bg: #ffffff;
+        --cta-input-border: #a3a3a3;
+        --cta-btn-bg: #090909;
+        --cta-btn-text: #fafafa;
+        --bg-backdrop: rgba(0, 0, 0, 0.65);
+        --shimmer-a: #262626;
+        --shimmer-b: #404040;
+      }
 
-/* email form */
-var form=document.getElementById("email-form");
-var email=document.getElementById("email");
-var msg=document.getElementById("email-msg");
-var submitBtn=document.getElementById("email-submit");
-var originalLabel=submitBtn.textContent;
-form.addEventListener("submit",function(e){
-  e.preventDefault();
-  var val=email.value.trim();
-  var valid=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
-  if(!valid){
-    email.classList.add("is-invalid");
-    msg.innerHTML='<span class="material-symbols-rounded" aria-hidden="true">error</span>Please enter a valid email address.';
-    email.focus();
-    return;
-  }
-  email.classList.remove("is-invalid");
-  msg.textContent="";
-  submitBtn.disabled=true;
-  submitBtn.setAttribute("aria-busy","true");
-  submitBtn.innerHTML='<span class="spinner" aria-hidden="true"></span>';
-  setTimeout(function(){
-    submitBtn.removeAttribute("aria-busy");
-    submitBtn.innerHTML='<span class="material-symbols-rounded" aria-hidden="true">check</span>Done';
-    msg.innerHTML='<span class="material-symbols-rounded" aria-hidden="true">check_circle</span>You\'re on the list.';
-    email.value="";
-    setTimeout(function(){
-      submitBtn.disabled=false;
-      submitBtn.textContent=originalLabel;
-    },2500);
-  },1200);
-});
-email.addEventListener("input",function(){
-  email.classList.remove("is-invalid");
-  if(msg.textContent.indexOf("valid")>-1)msg.textContent="";
-});
-})();
-</script>
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          color-scheme: dark;
+          --primary: #fefefe;
+          --on-primary: #090909;
+          --primary-hover: #e5e5e5;
+          --secondary: #e5e5e5;
+          --bg-primary: #090909;
+          --bg-secondary: #262626;
+          --bg-muted: #171717;
+          --bg-inverse: #fafafa;
+          --text-primary: #fefefe;
+          --text-secondary: #a3a3a3;
+          --text-inverse: #090909;
+          --text-inverse-muted: #525252;
+          --text-success: #fefefe;
+          --text-error: #fefefe;
+          --border-default: #262626;
+          --border-interactive: #525252;
+          --border-strong: #fefefe;
+          --border-success: #fefefe;
+          --border-error: #fefefe;
+          --terminal-bg: #262626;
+          --terminal-border: #737373;
+          --terminal-text: #fefefe;
+          --terminal-muted: #a3a3a3;
+          --featured-bg: #fafafa;
+          --featured-text: #090909;
+          --featured-muted: #525252;
+          --featured-border: #fafafa;
+          --featured-btn-bg: #090909;
+          --featured-btn-text: #fafafa;
+          --cta-bg: #fafafa;
+          --cta-text: #090909;
+          --cta-muted: #525252;
+          --cta-input-bg: #ffffff;
+          --cta-input-border: #a3a3a3;
+          --cta-btn-bg: #090909;
+          --cta-btn-text: #fafafa;
+          --bg-backdrop: rgba(0, 0, 0, 0.65);
+          --shimmer-a: #262626;
+          --shimmer-b: #404040;
+        }
+      }
+    }
+
+    @layer base {
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        overflow-x: hidden;
+        max-width: 100%;
+      }
+
+      body {
+        margin: 0;
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+        font-family: var(--font-base);
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.55;
+        overflow-x: hidden;
+        max-width: 100%;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      h1, h2, h3, p, ul, ol, figure, blockquote {
+        margin: 0;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      img, svg, pre, code {
+        max-width: 100%;
+      }
+
+      button, input {
+        font-family: inherit;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--border-strong);
+        outline-offset: 2px;
+      }
+
+      section[aria-labelledby] {
+        scroll-margin-top: 4.5rem;
+      }
+
+      .material-symbols-rounded {
+        font-family: 'Material Symbols Rounded';
+        font-weight: 400;
+        font-style: normal;
+        font-size: 1.25rem;
+        line-height: 1;
+        letter-spacing: normal;
+        text-transform: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        word-wrap: normal;
+        direction: ltr;
+        user-select: none;
+        flex-shrink: 0;
+      }
+
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        top: 0.75rem;
+        z-index: var(--z-toast);
+        padding: 0.625rem 1.25rem;
+        border-radius: var(--radius-pill);
+        background-color: var(--primary);
+        color: var(--on-primary);
+        font-size: 0.875rem;
+        font-weight: 500;
+      }
+
+      .skip-link:focus-visible {
+        left: 1rem;
+      }
+    }
+
+    @layer layout {
+      .container {
+        width: 100%;
+        max-width: 1200px;
+        margin-inline: auto;
+        padding-inline: 1.25rem;
+      }
+
+      @media (min-width: 768px) {
+        .container {
+          padding-inline: 2rem;
+        }
+      }
+
+      .section {
+        padding-block: clamp(4rem, 7vw, 6.5rem);
+      }
+
+      .section__header {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+        margin-bottom: 2.5rem;
+        max-width: 40rem;
+      }
+
+      .section__header--centered {
+        align-items: center;
+        text-align: center;
+        margin-inline: auto;
+      }
+
+      .section__title {
+        font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+        font-weight: 500;
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+      }
+
+      .section__subtitle {
+        font-size: 1.0625rem;
+        line-height: 1.55;
+        color: var(--text-secondary);
+        max-width: 56ch;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+      }
+
+      .grid-3 > * {
+        min-width: 0;
+      }
+
+      @media (min-width: 768px) {
+        .grid-3 {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      .bento-quotes {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+      }
+
+      .bento-quotes > * {
+        min-width: 0;
+      }
+
+      @media (min-width: 768px) {
+        .bento-quotes {
+          grid-template-columns: 1.35fr 1fr 1fr;
+        }
+      }
+    }
+
+    @layer components {
+      /* Header & Navigation */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: var(--z-header);
+        width: 100%;
+        border-radius: 0;
+        background-color: var(--bg-primary);
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 68px;
+      }
+
+      .nav__brand {
+        font-size: 1.25rem;
+        font-weight: 500;
+        letter-spacing: -0.02em;
+        line-height: 1;
+        padding: 0.5rem 0;
+        flex-shrink: 0;
+      }
+
+      .nav__links {
+        display: none;
+        align-items: center;
+        gap: 0.25rem;
+        list-style: none;
+        padding: 0;
+      }
+
+      .nav__link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 0.875rem;
+        border-radius: var(--radius-pill);
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+      }
+
+      .nav__actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-shrink: 0;
+      }
+
+      .nav__menu-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0;
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--border-interactive);
+        background-color: var(--bg-secondary);
+        color: var(--text-primary);
+        cursor: pointer;
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .nav__mobile-panel {
+        position: fixed;
+        top: 69px;
+        left: 0;
+        right: 0;
+        z-index: var(--z-dropdown);
+        background-color: var(--bg-primary);
+        border-bottom: 1px solid var(--border-default);
+        padding: 1rem 1.25rem 1.5rem;
+      }
+
+      .nav__mobile-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+        list-style: none;
+        padding: 0;
+      }
+
+      .nav__mobile-link {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0.5rem 1rem;
+        border-radius: var(--radius-pill);
+        font-size: 1rem;
+        font-weight: 500;
+        color: var(--text-primary);
+        border: 1px solid var(--border-default);
+        background-color: var(--bg-secondary);
+      }
+
+      @media (min-width: 768px) {
+        .nav__links {
+          display: flex;
+        }
+        .nav__menu-btn {
+          display: none;
+        }
+        .nav__mobile-panel {
+          display: none !important;
+        }
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0 1.25rem;
+        border-radius: var(--radius-pill);
+        border: 1px solid transparent;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        line-height: 1;
+        white-space: nowrap;
+        cursor: pointer;
+        text-decoration: none;
+        transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+      }
+
+      .btn--compact {
+        padding: 0 1rem;
+        font-size: 0.875rem;
+      }
+
+      .btn--icon {
+        width: 44px;
+        padding: 0;
+      }
+
+      .btn--primary {
+        background-color: var(--primary);
+        color: var(--on-primary);
+        border-color: var(--primary);
+      }
+
+      .btn--secondary {
+        background-color: var(--bg-secondary);
+        color: var(--text-primary);
+        border-color: var(--border-interactive);
+      }
+
+      .btn--ghost {
+        background-color: transparent;
+        color: var(--text-primary);
+        border-color: transparent;
+      }
+
+      .btn--inverse {
+        background-color: var(--cta-btn-bg);
+        color: var(--cta-btn-text);
+        border-color: var(--cta-btn-bg);
+      }
+
+      .btn--featured {
+        background-color: var(--featured-btn-bg);
+        color: var(--featured-btn-text);
+        border-color: var(--featured-btn-bg);
+      }
+
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn[disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .btn--loading {
+        pointer-events: none;
+        opacity: 0.85;
+      }
+
+      .btn__spinner {
+        width: 1rem;
+        height: 1rem;
+        border-radius: var(--radius-pill);
+        border: 2px solid currentColor;
+        border-top-color: transparent;
+        animation: spin 700ms linear infinite;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .nav__link:hover {
+          background-color: var(--bg-muted);
+          color: var(--text-primary);
+        }
+        .btn--primary:hover {
+          background-color: var(--primary-hover);
+          border-color: var(--primary-hover);
+        }
+        .btn--secondary:hover,
+        .nav__menu-btn:hover {
+          border-color: var(--border-strong);
+          background-color: var(--bg-primary);
+        }
+        .btn--ghost:hover {
+          background-color: var(--border-default);
+        }
+        .btn--inverse:hover,
+        .btn--featured:hover {
+          opacity: 0.9;
+        }
+      }
+
+      /* Hero */
+      .hero {
+        padding-block: clamp(2.5rem, 5vh, 4rem) clamp(3rem, 6vh, 4.5rem);
+      }
+
+      .hero__inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 1.25rem;
+      }
+
+      .hero__eyebrow {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.375rem 0.875rem;
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--border-default);
+        background-color: var(--bg-secondary);
+        color: var(--text-secondary);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        line-height: 1.2;
+      }
+
+      .hero__title {
+        font-size: clamp(2.25rem, 5vw, 3rem);
+        font-weight: 500;
+        line-height: 1.08;
+        letter-spacing: -0.03em;
+        max-width: 18ch;
+        text-wrap: balance;
+      }
+
+      .hero__subtitle {
+        font-size: clamp(1rem, 1.5vw, 1.125rem);
+        line-height: 1.55;
+        color: var(--text-secondary);
+        max-width: 52ch;
+      }
+
+      .hero__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        margin-top: 0.25rem;
+      }
+
+      .terminal {
+        width: 100%;
+        max-width: 44rem;
+        margin-top: 1.25rem;
+        border-radius: var(--radius-lg);
+        background-color: var(--terminal-bg);
+        border: 1px solid var(--terminal-border);
+        color: var(--terminal-text);
+        text-align: left;
+        overflow: hidden;
+      }
+
+      .terminal__bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.75rem 1.25rem;
+        border-bottom: 1px solid var(--terminal-border);
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--terminal-muted);
+      }
+
+      .terminal__body {
+        padding: 1.25rem 1.5rem 1.5rem;
+        font-family: var(--font-mono);
+        font-size: 0.875rem;
+        line-height: 1.65;
+        overflow-x: auto;
+      }
+
+      .terminal__line {
+        display: block;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .terminal__line--muted {
+        color: var(--terminal-muted);
+        margin-top: 0.5rem;
+      }
+
+      .terminal__cursor {
+        display: inline-block;
+        width: 0.5rem;
+        height: 1rem;
+        vertical-align: text-bottom;
+        margin-left: 0.25rem;
+        background-color: var(--terminal-text);
+        animation: blink 1.1s steps(1, end) infinite;
+      }
+
+      /* Cards */
+      .card {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 1.5rem;
+        border-radius: var(--radius-md);
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .card:hover {
+          border-color: var(--border-strong);
+          background-color: var(--bg-primary);
+        }
+      }
+
+      .card:focus-within {
+        border-color: var(--border-strong);
+      }
+
+      .card__icon-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--border-default);
+        background-color: var(--bg-primary);
+        color: var(--text-primary);
+      }
+
+      .card__title {
+        font-size: 1.125rem;
+        font-weight: 500;
+        line-height: 1.3;
+      }
+
+      .card__body {
+        font-size: 0.9375rem;
+        line-height: 1.55;
+        color: var(--text-secondary);
+      }
+
+      /* How It Works: Hairline Step Track (distinct layout family) */
+      .steps-track {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        border-top: 1px solid var(--border-default);
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .step-item {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 1.75rem 0;
+        border-bottom: 1px solid var(--border-default);
+        min-width: 0;
+      }
+
+      .step-item:last-child {
+        border-bottom: none;
+      }
+
+      @media (min-width: 768px) {
+        .steps-track {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .step-item {
+          padding: 2rem 1.75rem;
+          border-bottom: none;
+          border-right: 1px solid var(--border-default);
+        }
+        .step-item:first-child {
+          padding-left: 0;
+        }
+        .step-item:last-child {
+          padding-right: 0;
+          border-right: none;
+        }
+      }
+
+      .step-item__num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: var(--radius-pill);
+        background-color: var(--primary);
+        color: var(--on-primary);
+        font-size: 0.875rem;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .step-item__cmd {
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        color: var(--text-primary);
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-pill);
+        padding: 0.375rem 0.75rem;
+      }
+
+      /* Testimonials */
+      .quote-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.25rem;
+        padding: 1.5rem;
+        border-radius: var(--radius-md);
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+      }
+
+      .quote-card--tinted {
+        background-color: var(--bg-muted);
+      }
+
+      .quote-card__text {
+        font-size: 0.9375rem;
+        line-height: 1.6;
+        color: var(--text-primary);
+      }
+
+      .quote-card__author {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .quote-card__avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-pill);
+        background-color: var(--primary);
+        color: var(--on-primary);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        flex-shrink: 0;
+      }
+
+      .quote-card__meta {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .quote-card__name {
+        font-size: 0.9375rem;
+        font-weight: 500;
+      }
+
+      .quote-card__role {
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+      }
+
+      /* Pricing */
+      .pricing-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.5rem;
+        padding: 1.75rem;
+        border-radius: var(--radius-md);
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        color: var(--text-primary);
+      }
+
+      .pricing-card--featured {
+        background-color: var(--featured-bg);
+        border-color: var(--featured-border);
+        color: var(--featured-text);
+      }
+
+      .pricing-card__head {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+
+      .pricing-card__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        gap: 0.5rem;
+      }
+
+      .pricing-card__name {
+        font-size: 1.125rem;
+        font-weight: 500;
+      }
+
+      .pricing-card__badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.25rem 0.75rem;
+        border-radius: var(--radius-pill);
+        background-color: var(--featured-btn-bg);
+        color: var(--featured-btn-text);
+        font-size: 0.75rem;
+        font-weight: 500;
+      }
+
+      .pricing-card__price-row {
+        display: flex;
+        align-items: baseline;
+        gap: 0.375rem;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .pricing-card__price {
+        font-size: 2.25rem;
+        font-weight: 500;
+        line-height: 1;
+        letter-spacing: -0.025em;
+      }
+
+      .pricing-card__unit {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      .pricing-card--featured .pricing-card__unit,
+      .pricing-card--featured .pricing-card__desc {
+        color: var(--featured-muted);
+      }
+
+      .pricing-card__desc {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      .pricing-card__list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        font-size: 0.9375rem;
+      }
+
+      .pricing-card__item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .pricing-card__action {
+        width: 100%;
+      }
+
+      /* FAQ Accordion */
+      .faq-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        max-width: 720px;
+        margin-inline: auto;
+      }
+
+      .faq-item {
+        border-radius: var(--radius-md);
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-default);
+        overflow: hidden;
+      }
+
+      .faq-item__trigger {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        width: 100%;
+        min-height: 52px;
+        padding: 1rem 1.25rem;
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+        list-style: none;
+      }
+
+      .faq-item__trigger::-webkit-details-marker {
+        display: none;
+      }
+
+      .faq-item__icon {
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .faq-item[open] .faq-item__icon {
+        transform: rotate(180deg);
+      }
+
+      .faq-item__body {
+        padding: 0 1.25rem 1.125rem;
+        font-size: 0.9375rem;
+        line-height: 1.6;
+        color: var(--text-secondary);
+      }
+
+      /* Final CTA Band */
+      .cta-band {
+        background-color: var(--cta-bg);
+        color: var(--cta-text);
+        padding-block: clamp(4rem, 7vw, 6rem);
+      }
+
+      .cta-band__inner {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.25rem;
+        max-width: 40rem;
+      }
+
+      .cta-band__subtitle {
+        font-size: 1.0625rem;
+        line-height: 1.55;
+        color: var(--cta-muted);
+      }
+
+      .waitlist-form {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .waitlist-form__label {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--cta-text);
+      }
+
+      .waitlist-form__row {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
+      }
+
+      @media (min-width: 640px) {
+        .waitlist-form__row {
+          flex-direction: row;
+          align-items: flex-start;
+        }
+      }
+
+      .waitlist-form__input {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 48px;
+        padding: 0 1.25rem;
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--cta-input-border);
+        background-color: var(--cta-input-bg);
+        color: var(--cta-text);
+        font-size: 1rem;
+      }
+
+      .waitlist-form__input::placeholder {
+        color: var(--cta-muted);
+        opacity: 1;
+      }
+
+      .waitlist-form__input[aria-invalid="true"] {
+        border-width: 2px;
+        border-color: var(--cta-text);
+      }
+
+      .waitlist-form__submit {
+        min-height: 48px;
+        flex-shrink: 0;
+      }
+
+      .waitlist-form__status {
+        min-height: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+        font-size: 0.875rem;
+        color: var(--cta-text);
+      }
+
+      /* Footer */
+      .site-footer {
+        border-top: 1px solid var(--border-default);
+        padding-block: 3.5rem 2.5rem;
+        background-color: var(--bg-primary);
+      }
+
+      .footer-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2.5rem;
+      }
+
+      @media (min-width: 768px) {
+        .footer-grid {
+          grid-template-columns: 1.5fr repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      .footer__brand-col {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+
+      .footer__tagline {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        max-width: 30ch;
+      }
+
+      .footer__socials {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 0.25rem;
+      }
+
+      .footer__social-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--border-default);
+        background-color: var(--bg-secondary);
+        color: var(--text-secondary);
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .footer__col-title {
+        font-size: 0.875rem;
+        font-weight: 500;
+        margin-bottom: 0.875rem;
+      }
+
+      .footer__list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        list-style: none;
+        padding: 0;
+      }
+
+      .footer__link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 32px;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .footer__link:hover {
+          color: var(--text-primary);
+        }
+        .footer__social-link:hover {
+          color: var(--text-primary);
+          border-color: var(--border-strong);
+        }
+      }
+
+      .footer__bottom {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: 3rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border-default);
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+      }
+
+      /* Download Modal */
+      .modal {
+        width: calc(100% - 2rem);
+        max-width: 30rem;
+        padding: 0;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-default);
+        background-color: var(--bg-secondary);
+        color: var(--text-primary);
+      }
+
+      .modal::backdrop {
+        background-color: var(--bg-backdrop);
+      }
+
+      .modal__content {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        padding: 1.5rem;
+      }
+
+      .modal__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .modal__title {
+        font-size: 1.25rem;
+        font-weight: 500;
+      }
+
+      .modal__rows {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .skeleton-row {
+        height: 3.5rem;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-default);
+        background: linear-gradient(90deg, var(--shimmer-a) 25%, var(--shimmer-b) 50%, var(--shimmer-a) 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.2s linear infinite;
+      }
+
+      .platform-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.875rem 1rem;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-default);
+        background-color: var(--bg-primary);
+      }
+
+      .platform-row__name {
+        font-size: 0.9375rem;
+        font-weight: 500;
+      }
+
+      .platform-row__meta {
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+      }
+
+      .modal__cli {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.625rem 0.75rem 0.625rem 1rem;
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--border-default);
+        background-color: var(--bg-primary);
+      }
+
+      .modal__cmd {
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      /* Reveal Animation */
+      .js-ready [data-reveal] {
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+      }
+
+      .js-ready [data-reveal].is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @keyframes blink {
+        0%, 49% { opacity: 1; }
+        50%, 100% { opacity: 0; }
+      }
+
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+
+      @keyframes shimmer {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .terminal__cursor,
+        .skeleton-row {
+          animation: none;
+        }
+        .js-ready [data-reveal] {
+          transform: none;
+          transition: opacity 150ms ease;
+        }
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+        }
+      }
+    }
+
+    @layer utilities {
+      [hidden] {
+        display: none !important;
+      }
+    }
+  </style>
+<style id="pd-icon-fix">.material-symbols-rounded{font-family:'Material Symbols Rounded'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <nav class="nav container" aria-label="Primary">
+      <a class="nav__brand" href="#top">ollama</a>
+
+      <ul class="nav__links">
+        <li><a class="nav__link" href="#features">Features</a></li>
+        <li><a class="nav__link" href="#how-it-works">How It Works</a></li>
+        <li><a class="nav__link" href="#pricing">Pricing</a></li>
+        <li><a class="nav__link" href="#faq">FAQ</a></li>
+      </ul>
+
+      <div class="nav__actions">
+        <button id="theme-toggle" class="btn btn--secondary btn--icon" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+          <span class="material-symbols-rounded" aria-hidden="true">dark_mode</span>
+        </button>
+        <button id="menu-toggle" class="nav__menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav-panel" aria-label="Open navigation menu">
+          <span class="material-symbols-rounded" aria-hidden="true">menu</span>
+        </button>
+        <button class="btn btn--primary btn--compact" type="button" data-open-download>Download</button>
+      </div>
+    </nav>
+
+    <div id="mobile-nav-panel" class="nav__mobile-panel" hidden>
+      <ul class="nav__mobile-list">
+        <li><a class="nav__mobile-link" href="#features">Features</a></li>
+        <li><a class="nav__mobile-link" href="#how-it-works">How It Works</a></li>
+        <li><a class="nav__mobile-link" href="#pricing">Pricing</a></li>
+        <li><a class="nav__mobile-link" href="#faq">FAQ</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero__inner">
+        <span class="hero__eyebrow">Open source, local-first runtime</span>
+        <h1 id="hero-title" class="hero__title">Run large language models locally.</h1>
+        <p class="hero__subtitle">Pull open weights, inspect prompts offline, and serve local completions from a single command on your machine.</p>
+        <div class="hero__actions">
+          <button class="btn btn--primary" type="button" data-open-download>Download</button>
+          <a class="btn btn--secondary" href="#how-it-works">Read the docs</a>
+        </div>
+
+        <div class="terminal" role="region" aria-label="Terminal preview">
+          <div class="terminal__bar">
+            <span>zsh</span>
+            <span>local inference</span>
+          </div>
+          <pre class="terminal__body"><code><span class="terminal__line">$ ollama run llama3.3</span><span class="terminal__line terminal__line--muted">pulling manifest   100%  [====================]</span><span class="terminal__line terminal__line--muted">verifying sha256 digest and loading model weights into unified memory</span><span class="terminal__line">&gt;&gt;&gt; Summarize the release checklist in three points.<span class="terminal__cursor" aria-hidden="true"></span></span></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section" aria-labelledby="features-title">
+      <div class="container">
+        <div class="section__header">
+          <h2 id="features-title" class="section__title">Built for quiet local execution</h2>
+          <p class="section__subtitle">Every model runs inside your own hardware boundary without external telemetry or metered tokens.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card" data-reveal>
+            <span class="card__icon-badge" aria-hidden="true">
+              <span class="material-symbols-rounded">shield</span>
+            </span>
+            <h3 class="card__title">Private by architecture</h3>
+            <p class="card__body">Prompts, embeddings, and weights stay on local disk and never touch third-party inference clusters.</p>
+          </article>
+
+          <article class="card" data-reveal>
+            <span class="card__icon-badge" aria-hidden="true">
+              <span class="material-symbols-rounded">terminal</span>
+            </span>
+            <h3 class="card__title">One-command runtime</h3>
+            <p class="card__body">Download quantized weights, allocate GPU layers, and open an interactive REPL or HTTP API at once.</p>
+          </article>
+
+          <article class="card" data-reveal>
+            <span class="card__icon-badge" aria-hidden="true">
+              <span class="material-symbols-rounded">folder</span>
+            </span>
+            <h3 class="card__title">Open model library</h3>
+            <p class="card__body">Switch between Llama, Gemma, Qwen, Mistral, and custom Modelfiles without changing client code.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="section" aria-labelledby="steps-title">
+      <div class="container">
+        <div class="section__header">
+          <h2 id="steps-title" class="section__title">Up and running in three steps</h2>
+          <p class="section__subtitle">No Python virtual environments, driver guesswork, or container orchestration required.</p>
+        </div>
+
+        <div class="steps-track">
+          <article class="step-item" data-reveal>
+            <span class="step-item__num">1</span>
+            <h3 class="card__title">Install the binary</h3>
+            <p class="card__body">Grab the native macOS, Linux, or Windows package with automatic GPU detection.</p>
+            <code class="step-item__cmd">brew install ollama</code>
+          </article>
+
+          <article class="step-item" data-reveal>
+            <span class="step-item__num">2</span>
+            <h3 class="card__title">Pull verified weights</h3>
+            <p class="card__body">Fetch signed manifests and quantized model blobs directly to your local cache.</p>
+            <code class="step-item__cmd">ollama pull qwen2.5</code>
+          </article>
+
+          <article class="step-item" data-reveal>
+            <span class="step-item__num">3</span>
+            <h3 class="card__title">Run or serve locally</h3>
+            <p class="card__body">Chat in the terminal or point your editor and scripts at localhost port 11434.</p>
+            <code class="step-item__cmd">ollama run qwen2.5</code>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="testimonials" class="section" aria-labelledby="testimonials-title">
+      <div class="container">
+        <div class="section__header">
+          <h2 id="testimonials-title" class="section__title">Used by engineering teams</h2>
+          <p class="section__subtitle">Teams ship deterministic local tooling without waiting on cloud rate limits.</p>
+        </div>
+
+        <div class="bento-quotes">
+          <blockquote class="quote-card quote-card--tinted" data-reveal>
+            <p class="quote-card__text">&ldquo;We replaced three staging API proxies with one local Modelfile. CI integration tests now finish offline in forty seconds.&rdquo;</p>
+            <footer class="quote-card__author">
+              <span class="quote-card__avatar" aria-hidden="true">ML</span>
+              <div class="quote-card__meta">
+                <cite class="quote-card__name">Maya Lin</cite>
+                <span class="quote-card__role">Staff ML Engineer, Finch Data</span>
+              </div>
+            </footer>
+          </blockquote>
+
+          <blockquote class="quote-card" data-reveal>
+            <p class="quote-card__text">&ldquo;Security review cleared our code assistant in one afternoon because zero source files leave developer laptops.&rdquo;</p>
+            <footer class="quote-card__author">
+              <span class="quote-card__avatar" aria-hidden="true">DO</span>
+              <div class="quote-card__meta">
+                <cite class="quote-card__name">David Okafor</cite>
+                <span class="quote-card__role">Systems Architect, Kestrel</span>
+              </div>
+            </footer>
+          </blockquote>
+
+          <blockquote class="quote-card" data-reveal>
+            <p class="quote-card__text">&ldquo;Switching between 8B and 32B quantized builds takes one CLI flag and keeps the same OpenAI-compatible endpoint.&rdquo;</p>
+            <footer class="quote-card__author">
+              <span class="quote-card__avatar" aria-hidden="true">HN</span>
+              <div class="quote-card__meta">
+                <cite class="quote-card__name">Hannah Novak</cite>
+                <span class="quote-card__role">Principal Engineer, Northwind Labs</span>
+              </div>
+            </footer>
+          </blockquote>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section" aria-labelledby="pricing-title">
+      <div class="container">
+        <div class="section__header section__header--centered">
+          <h2 id="pricing-title" class="section__title">Straightforward licensing</h2>
+          <p class="section__subtitle">Free for individual machines. Managed registries and policy controls for teams.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="pricing-card" data-reveal>
+            <div class="pricing-card__head">
+              <div class="pricing-card__top">
+                <h3 class="pricing-card__name">Local</h3>
+              </div>
+              <div class="pricing-card__price-row">
+                <span class="pricing-card__price">$0</span>
+                <span class="pricing-card__unit">forever</span>
+              </div>
+              <p class="pricing-card__desc">Full CLI runtime and local REST server for personal workflows.</p>
+            </div>
+            <ul class="pricing-card__list">
+              <li class="pricing-card__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Unlimited local models</span></li>
+              <li class="pricing-card__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Custom Modelfile builds</span></li>
+              <li class="pricing-card__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>MIT open source core</span></li>
+            </ul>
+            <button class="btn btn--secondary pricing-card__action" type="button" data-open-download>Download</button>
+          </article>
+
+          <article class="pricing-card pricing-card--featured" data-reveal>
+            <div class="pricing-card__head">
+              <div class="pricing-card__top">
+                <h3 class="pricing-card__name">Team Registry</h3>
+                <span class="pricing-card__badge">Most popular</span>
+              </div>
+              <div class="pricing-card__price-row">
+                <span class="pricing-card__price">$19</span>
+                <span class="pricing-card__unit">/ seat / month</span>
+              </div>
+              <p class="pricing-card__desc">Private weight mirroring and pinned model digests across workstations.</p>
+            </div>
+            <ul class="pricing-card__list">
+              <li class="pricing-card__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Private Modelfile registry</span></li>
+              <li class="pricing-card__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>SHA-256 digest pinning</span></li>
+              <li class="pricing-card__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>LAN peer weight cache</span></li>
+            </ul>
+            <a class="btn btn--featured pricing-card__action" href="#waitlist">Start team trial</a>
+          </article>
+
+          <article class="pricing-card" data-reveal>
+            <div class="pricing-card__head">
+              <div class="pricing-card__top">
+                <h3 class="pricing-card__name">Enterprise</h3>
+              </div>
+              <div class="pricing-card__price-row">
+                <span class="pricing-card__price">$49</span>
+                <span class="pricing-card__unit">/ seat / month</span>
+              </div>
+              <p class="pricing-card__desc">Air-gapped artifact signing, SSO, and dedicated support SLAs.</p>
+            </div>
+            <ul class="pricing-card__list">
+              <li class="pricing-card__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Air-gapped bundle export</span></li>
+              <li class="pricing-card__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>SAML and policy enforcement</span></li>
+              <li class="pricing-card__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Dedicated engineering SLA</span></li>
+            </ul>
+            <a class="btn btn--secondary pricing-card__action" href="#waitlist">Contact sales</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section" aria-labelledby="faq-title">
+      <div class="container">
+        <div class="section__header section__header--centered">
+          <h2 id="faq-title" class="section__title">Frequently asked questions</h2>
+          <p class="section__subtitle">Hardware requirements, API compatibility, and offline operation details.</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary class="faq-item__trigger">
+              <span>Does it run completely offline after pulling a model?</span>
+              <span class="material-symbols-rounded faq-item__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-item__body">
+              <p>Yes. Once weights are stored in your local cache, inference, embeddings, and the localhost HTTP server operate with zero network access.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__trigger">
+              <span>What hardware do I need for 8B and 70B models?</span>
+              <span class="material-symbols-rounded faq-item__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-item__body">
+              <p>8B 4-bit quantized models run comfortably on 8 GB of RAM or VRAM. 70B quantized models need 48 GB or more unified or dedicated GPU memory.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__trigger">
+              <span>Can existing OpenAI SDK clients connect to it?</span>
+              <span class="material-symbols-rounded faq-item__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-item__body">
+              <p>Yes. Point your client base URL to http://localhost:11434/v1 to use chat completions, streaming, tool calls, and embeddings without code rewrites.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__trigger">
+              <span>How are model weights verified before execution?</span>
+              <span class="material-symbols-rounded faq-item__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-item__body">
+              <p>Every layer blob is checked against its SHA-256 manifest digest on download and load, ensuring bit-exact reproducibility across machines.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="waitlist" class="cta-band" aria-labelledby="cta-title">
+      <div class="container">
+        <div class="cta-band__inner">
+          <h2 id="cta-title" class="section__title">Get release notes and model drops</h2>
+          <p class="cta-band__subtitle">One concise monthly dispatch covering new quantized builds, kernel updates, and Team Registry access.</p>
+
+          <form id="waitlist-form" class="waitlist-form" novalidate>
+            <label class="waitlist-form__label" for="waitlist-email">Work or personal email</label>
+            <div class="waitlist-form__row">
+              <input id="waitlist-email" class="waitlist-form__input" type="email" name="email" autocomplete="email" placeholder="alex@company.com" aria-describedby="waitlist-status">
+              <button id="waitlist-submit" class="btn btn--inverse waitlist-form__submit" type="submit">Join waitlist</button>
+            </div>
+            <div id="waitlist-status" class="waitlist-form__status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer__brand-col">
+          <a class="nav__brand" href="#top">ollama</a>
+          <p class="footer__tagline">Local-first runtime for open language models across macOS, Linux, and Windows.</p>
+          <div class="footer__socials">
+            <a class="footer__social-link" href="#top" aria-label="GitHub repository">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.59 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.35 9.35 0 0 1 12 6.8c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.25C22 6.59 17.52 2 12 2Z"/></svg>
+            </a>
+            <a class="footer__social-link" href="#top" aria-label="X profile">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.21-6.82-5.96 6.82H1.69l7.73-8.84L1.25 2.25h6.82l4.71 6.23 5.46-6.23Zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64Z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="footer__col-title">Product</h3>
+          <ul class="footer__list">
+            <li><a class="footer__link" href="#features">Features</a></li>
+            <li><a class="footer__link" href="#how-it-works">How It Works</a></li>
+            <li><a class="footer__link" href="#pricing">Pricing</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer__col-title">Resources</h3>
+          <ul class="footer__list">
+            <li><a class="footer__link" href="#faq">FAQ</a></li>
+            <li><a class="footer__link" href="#waitlist">Release notes</a></li>
+            <li><a class="footer__link" href="#top" data-open-download>Downloads</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer__col-title">Company</h3>
+          <ul class="footer__list">
+            <li><a class="footer__link" href="#testimonials">Customers</a></li>
+            <li><a class="footer__link" href="#waitlist">Contact</a></li>
+            <li><a class="footer__link" href="#top">Security</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer__bottom">
+        <span>&copy; 2026 Ollama Pure Grayscale. All rights reserved.</span>
+        <span>MIT License</span>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="download-modal" class="modal" aria-labelledby="download-modal-title">
+    <div class="modal__content">
+      <div class="modal__header">
+        <h2 id="download-modal-title" class="modal__title">Download runtime</h2>
+        <button id="close-download-modal" class="btn btn--ghost btn--icon" type="button" aria-label="Close download modal">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <div id="modal-skeleton" class="modal__rows" aria-hidden="true">
+        <div class="skeleton-row"></div>
+        <div class="skeleton-row"></div>
+        <div class="skeleton-row"></div>
+      </div>
+
+      <div id="modal-platforms" class="modal__rows" hidden>
+        <div class="platform-row">
+          <div>
+            <div class="platform-row__name">macOS</div>
+            <div class="platform-row__meta">Apple Silicon and Intel (macOS 13+)</div>
+          </div>
+          <a class="btn btn--primary btn--compact" href="#how-it-works">Get .dmg</a>
+        </div>
+        <div class="platform-row">
+          <div>
+            <div class="platform-row__name">Linux</div>
+            <div class="platform-row__meta">x86_64 and arm64 tarball with systemd</div>
+          </div>
+          <a class="btn btn--secondary btn--compact" href="#how-it-works">Get .tgz</a>
+        </div>
+        <div class="platform-row">
+          <div>
+            <div class="platform-row__name">Windows</div>
+            <div class="platform-row__meta">Windows 11 x64 with CUDA and DirectML</div>
+          </div>
+          <a class="btn btn--secondary btn--compact" href="#how-it-works">Get .exe</a>
+        </div>
+      </div>
+
+      <div class="modal__cli">
+        <code class="modal__cmd">curl -fsSL https://ollama.com/install.sh | sh</code>
+        <button id="copy-cli-btn" class="btn btn--secondary btn--compact" type="button">Copy</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var themeBtn = document.getElementById('theme-toggle');
+      var menuBtn = document.getElementById('menu-toggle');
+      var mobilePanel = document.getElementById('mobile-nav-panel');
+      var modal = document.getElementById('download-modal');
+      var closeModalBtn = document.getElementById('close-download-modal');
+      var modalSkeleton = document.getElementById('modal-skeleton');
+      var modalPlatforms = document.getElementById('modal-platforms');
+      var copyCliBtn = document.getElementById('copy-cli-btn');
+      var form = document.getElementById('waitlist-form');
+      var emailInput = document.getElementById('waitlist-email');
+      var submitBtn = document.getElementById('waitlist-submit');
+      var statusBox = document.getElementById('waitlist-status');
+      var lastTrigger = null;
+
+      function syncThemeButton() {
+        if (!themeBtn) return;
+        var isDark = root.dataset.theme === 'dark';
+        var icon = themeBtn.querySelector('.material-symbols-rounded');
+        themeBtn.setAttribute('aria-pressed', String(isDark));
+        themeBtn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        if (icon) icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+      }
+
+      syncThemeButton();
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          root.dataset.theme = next;
+          try {
+            localStorage.setItem('theme', next);
+          } catch (err) {}
+          syncThemeButton();
+        });
+      }
+
+      function setMenuOpen(open) {
+        if (!menuBtn || !mobilePanel) return;
+        menuBtn.setAttribute('aria-expanded', String(open));
+        menuBtn.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+        var icon = menuBtn.querySelector('.material-symbols-rounded');
+        if (icon) icon.textContent = open ? 'close' : 'menu';
+        mobilePanel.hidden = !open;
+      }
+
+      if (menuBtn && mobilePanel) {
+        menuBtn.addEventListener('click', function () {
+          var isOpen = menuBtn.getAttribute('aria-expanded') === 'true';
+          setMenuOpen(!isOpen);
+        });
+
+        mobilePanel.addEventListener('click', function (e) {
+          if (e.target.closest('a')) setMenuOpen(false);
+        });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && menuBtn.getAttribute('aria-expanded') === 'true') {
+            setMenuOpen(false);
+            menuBtn.focus();
+          }
+        });
+
+        document.addEventListener('click', function (e) {
+          if (menuBtn.getAttribute('aria-expanded') === 'true' && !mobilePanel.contains(e.target) && !menuBtn.contains(e.target)) {
+            setMenuOpen(false);
+          }
+        });
+      }
+
+      function openDownloadModal(trigger) {
+        if (!modal || typeof modal.showModal !== 'function') return;
+        lastTrigger = trigger || null;
+        if (modalSkeleton && modalPlatforms) {
+          modalSkeleton.hidden = false;
+          modalPlatforms.hidden = true;
+        }
+        modal.showModal();
+        window.setTimeout(function () {
+          if (modalSkeleton && modalPlatforms) {
+            modalSkeleton.hidden = true;
+            modalPlatforms.hidden = false;
+          }
+        }, 280);
+      }
+
+      var openBtns = document.querySelectorAll('[data-open-download]');
+      for (var i = 0; i < openBtns.length; i++) {
+        openBtns[i].addEventListener('click', function (e) {
+          e.preventDefault();
+          openDownloadModal(this);
+        });
+      }
+
+      if (closeModalBtn && modal) {
+        closeModalBtn.addEventListener('click', function () {
+          modal.close();
+        });
+        modal.addEventListener('click', function (e) {
+          if (e.target === modal) modal.close();
+        });
+        modal.addEventListener('close', function () {
+          if (lastTrigger && typeof lastTrigger.focus === 'function') {
+            lastTrigger.focus();
+          }
+        });
+      }
+
+      if (copyCliBtn) {
+        copyCliBtn.addEventListener('click', function () {
+          var cmd = 'curl -fsSL https://ollama.com/install.sh | sh';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(cmd).catch(function () {});
+          }
+          copyCliBtn.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">check</span><span>Done</span>';
+          window.setTimeout(function () {
+            copyCliBtn.textContent = 'Copy';
+          }, 1600);
+        });
+      }
+
+      if (form && emailInput && submitBtn && statusBox) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var value = emailInput.value.trim();
+          var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+          if (!valid) {
+            emailInput.setAttribute('aria-invalid', 'true');
+            statusBox.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">error</span><span>Enter a valid email address.</span>';
+            emailInput.focus();
+            return;
+          }
+
+          emailInput.removeAttribute('aria-invalid');
+          submitBtn.disabled = true;
+          submitBtn.classList.add('btn--loading');
+          submitBtn.innerHTML = '<span class="btn__spinner" aria-hidden="true"></span><span>Sending</span>';
+
+          window.setTimeout(function () {
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('btn--loading');
+            submitBtn.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">check</span><span>Done</span>';
+            statusBox.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">check</span><span>You are on the list.</span>';
+            emailInput.value = '';
+          }, 280);
+        });
+      }
+
+      var revealNodes = document.querySelectorAll('[data-reveal]');
+      if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        var observer = new IntersectionObserver(function (entries, obs) {
+          var batchIndex = 0;
+          for (var j = 0; j < entries.length; j++) {
+            if (entries[j].isIntersecting) {
+              (function (el, delay) {
+                window.setTimeout(function () {
+                  el.classList.add('is-visible');
+                }, delay);
+              })(entries[j].target, batchIndex * 45);
+              batchIndex++;
+              obs.unobserve(entries[j].target);
+            }
+          }
+        }, { threshold: 0.12 });
+
+        for (var k = 0; k < revealNodes.length; k++) {
+          observer.observe(revealNodes[k]);
+        }
+      } else {
+        for (var m = 0; m < revealNodes.length; m++) {
+          revealNodes[m].classList.add('is-visible');
+        }
+      }
+    })();
+  </script>
 </body>
 </html>

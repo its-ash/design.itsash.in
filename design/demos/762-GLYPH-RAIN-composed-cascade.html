@@ -1,597 +1,2196 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GlyphRain - Real-time Generative Typography Engine</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
-<script>
-(function(){var t=localStorage.getItem("theme");if(t!=="dark"&&t!=="light"){t="light";}document.documentElement.dataset.theme=t;})();
-</script>
-<style>
-:root{
---primary:#7dffb0;--primary-strong:#0c7a44;--secondary:#fff;
---bg-primary:#e9f2ec;--bg-secondary:#f4faf6;--surface-solid:#fefefe;
---text-primary:#0a0f0c;--text-secondary:#3d4f44;--text-success:#0c7a44;--text-error:#b3261e;
---on-primary:#040705;
---border-default:rgba(12,122,68,.22);--border-error:#b3261e;--border-success:#0c7a44;
---glass-bg:rgba(254,254,254,.62);--glass-border:rgba(12,122,68,.25);--blur-strength:14px;
---glow:0 0 18px rgba(12,122,68,.28);--rain-color:rgba(12,122,68,.16);
---radius-sm:.5rem;--radius-md:.9rem;--radius-lg:1.4rem;
---shadow-sm:0 2px 10px rgba(10,15,12,.08);--shadow-md:0 12px 34px rgba(10,15,12,.14);
---spacing-gap:1.25rem;--transition-fast:140ms;--transition-normal:260ms;--ease-standard:cubic-bezier(.22,1,.36,1);
---z-dropdown:60;--z-nav:50;--z-modal:100;--z-toast:110;
---font-display:"Chakra Petch",sans-serif;--font-base:"Inter",sans-serif;--font-mono:"JetBrains Mono",monospace;
-color-scheme:light;
-}
-:root[data-theme="dark"]{
---primary:#7dffb0;--primary-strong:#7dffb0;
---bg-primary:#040705;--bg-secondary:#0a0f0c;--surface-solid:#0d1510;
---text-primary:#e6f5ec;--text-secondary:#9db8a8;--text-success:#7dffb0;--text-error:#ff8a80;
---on-primary:#040705;
---border-default:rgba(125,255,176,.22);--border-error:#ff8a80;--border-success:#7dffb0;
---glass-bg:rgba(10,15,12,.55);--glass-border:rgba(125,255,176,.22);--blur-strength:16px;
---glow:0 0 22px rgba(125,255,176,.35);--rain-color:rgba(125,255,176,.14);
---shadow-sm:0 2px 10px rgba(0,0,0,.5);--shadow-md:0 14px 40px rgba(0,0,0,.6);
-color-scheme:dark;
-}
-*{margin:0;padding:0;box-sizing:border-box}
-[hidden]{display:none!important}
-html{scroll-behavior:smooth}
-body{font-family:var(--font-base);background:var(--bg-primary);color:var(--text-primary);line-height:1.6;transition:background var(--transition-normal),color var(--transition-normal);overflow-x:hidden}
-h1,h2,h3{font-family:var(--font-display);letter-spacing:-.02em;line-height:1.1}
-img{max-width:100%}
-.wrap{max-width:1200px;margin:0 auto;padding-inline:1.25rem}
-section{padding-block:clamp(4rem,8vw,7rem);scroll-margin-top:90px}
-.icon{font-family:"Material Symbols Rounded";font-style:normal;font-size:1.4rem;line-height:1;user-select:none}
-.mono{font-family:var(--font-mono)}
-/* ---------- buttons ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.7rem 1.5rem;border-radius:var(--radius-md);font:600 .95rem var(--font-base);border:1px solid transparent;cursor:pointer;text-decoration:none;transition:transform var(--transition-fast) var(--ease-standard),box-shadow var(--transition-normal),background var(--transition-normal),opacity var(--transition-fast)}
-.btn:active{transform:scale(.97)}
-.btn:focus-visible{outline:2px solid var(--primary-strong);outline-offset:3px;box-shadow:var(--glow)}
-.btn--primary{background:var(--primary);color:var(--on-primary);box-shadow:var(--glow)}
-.btn--ghost{background:var(--glass-bg);border-color:var(--glass-border);color:var(--text-primary);backdrop-filter:blur(var(--blur-strength))}
-.btn--danger{background:var(--border-error);color:#fff}
-.btn[disabled]{opacity:.5;filter:grayscale(.6);cursor:not-allowed}
-@media(hover:hover) and (pointer:fine){
-.btn--primary:hover{box-shadow:0 0 30px rgba(125,255,176,.5);filter:brightness(1.05)}
-.btn--ghost:hover{box-shadow:var(--glow)}
-.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md),var(--glow)}
-.nav__link:hover{color:var(--primary-strong)}
-}
-.spin{animation:spin 1s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-/* ---------- header ---------- */
-.nav{position:fixed;inset:0 0 auto;z-index:var(--z-nav);background:var(--glass-bg);backdrop-filter:blur(var(--blur-strength));-webkit-backdrop-filter:blur(var(--blur-strength));border-bottom:1px solid var(--glass-border)}
-@supports not (backdrop-filter:blur(1px)){.nav{background:var(--surface-solid)}}
-.nav__inner{display:flex;align-items:center;gap:1rem;height:68px;max-width:1200px;margin:0 auto;padding-inline:1.25rem}
-.nav__logo{font:700 1.15rem var(--font-display);color:var(--text-primary);text-decoration:none;display:flex;align-items:center;gap:.5rem}
-.nav__logo .icon{color:var(--primary-strong)}
-.nav__links{display:flex;align-items:center;gap:1.4rem;margin-left:auto;list-style:none}
-.nav__link{color:var(--text-secondary);text-decoration:none;font-weight:500;font-size:.92rem;transition:color var(--transition-fast)}
-.nav__link:focus-visible{outline:2px solid var(--primary-strong);outline-offset:3px;border-radius:4px}
-.nav__actions{display:flex;align-items:center;gap:.6rem;margin-left:1rem}
-.nav__toggle,.nav__burger{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass-bg);color:var(--text-primary);cursor:pointer;transition:box-shadow var(--transition-fast)}
-.nav__toggle:focus-visible,.nav__burger:focus-visible{outline:2px solid var(--primary-strong);outline-offset:2px}
-.nav__burger{display:none}
-.nav__cta{padding:.55rem 1.1rem;min-height:44px}
-@media(max-width:860px){
-.nav__links{display:none;position:fixed;top:68px;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:var(--glass-bg);backdrop-filter:blur(var(--blur-strength));border-bottom:1px solid var(--glass-border);padding:.5rem 1.25rem 1rem;z-index:var(--z-dropdown)}
-.nav__links.is-open{display:flex}
-.nav__link{display:block;padding:.8rem .25rem;border-bottom:1px solid var(--border-default)}
-.nav__burger{display:inline-flex}
-.nav__cta{display:none}
-}
-/* ---------- hero ---------- */
-.hero{min-height:100dvh;display:flex;align-items:center;position:relative;padding-top:5rem;overflow:hidden}
-.rain{position:absolute;inset:0;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(180deg,transparent,#000 18%,#000 82%,transparent)}
-.rain__col{position:absolute;top:-100%;font-family:var(--font-mono);font-size:1rem;color:var(--rain-color);white-space:pre;writing-mode:vertical-rl;animation:fall linear infinite}
-@keyframes fall{to{transform:translateY(220vh)}}
-.hero__panel{position:relative;z-index:1;max-width:680px;background:var(--glass-bg);backdrop-filter:blur(var(--blur-strength));-webkit-backdrop-filter:blur(var(--blur-strength));border:1px solid var(--glass-border);border-radius:var(--radius-lg);padding:clamp(1.75rem,4vw,3rem);box-shadow:var(--shadow-md)}
-@supports not (backdrop-filter:blur(1px)){.hero__panel{background:var(--surface-solid)}}
-.badge{display:inline-flex;align-items:center;gap:.45rem;font:600 .72rem var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--primary-strong);border:1px solid var(--glass-border);border-radius:999px;padding:.35rem .85rem;background:var(--glass-bg)}
-.hero h1{font-size:clamp(2.25rem,5.5vw,3.75rem);margin:1rem 0 .8rem}
-:root[data-theme="dark"] .hero h1{text-shadow:0 0 24px rgba(125,255,176,.45)}
-.hero__sub{color:var(--text-secondary);max-width:52ch;margin-bottom:1.5rem}
-.hero__ctas{display:flex;gap:.8rem;flex-wrap:wrap}
-.hero__stats{display:flex;gap:2rem;margin-top:1.75rem;flex-wrap:wrap}
-.hero__stat b{display:block;font:700 1.25rem var(--font-display);color:var(--primary-strong)}
-.hero__stat span{font-size:.8rem;color:var(--text-secondary)}
-/* ---------- sections ---------- */
-.sec-head{max-width:640px;margin-bottom:2.75rem}
-.sec-head h2{font-size:clamp(1.75rem,3.5vw,2.5rem);margin-bottom:.6rem}
-.sec-head p{color:var(--text-secondary)}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--spacing-gap)}
-@media(max-width:768px){.grid3{grid-template-columns:1fr}}
-.card{background:var(--glass-bg);backdrop-filter:blur(var(--blur-strength));border:1px solid var(--glass-border);border-radius:var(--radius-lg);padding:1.75rem;box-shadow:var(--shadow-sm);transition:transform var(--transition-normal) var(--ease-standard),box-shadow var(--transition-normal);display:flex;flex-direction:column;gap:.75rem}
-@supports not (backdrop-filter:blur(1px)){.card{background:var(--surface-solid)}}
-.card:focus-within{border-color:var(--primary-strong)}
-.card .icon{color:var(--primary-strong);font-size:1.8rem}
-.card h3{font-size:1.15rem}
-.card p{color:var(--text-secondary);font-size:.95rem}
-/* steps */
-.steps{display:flex;gap:var(--spacing-gap);position:relative}
-.steps::before{content:"";position:absolute;top:2.1rem;left:8%;right:8%;height:1px;background:var(--border-default)}
-.step{flex:1;display:flex;flex-direction:column;gap:.6rem;position:relative}
-.step__num{width:4.2rem;height:4.2rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 1rem var(--font-mono);color:var(--primary-strong);background:var(--glass-bg);border:1px solid var(--glass-border);backdrop-filter:blur(var(--blur-strength));box-shadow:var(--shadow-sm)}
-@media(max-width:768px){.steps{flex-direction:column}.steps::before{top:8%;bottom:8%;left:2.1rem;right:auto;width:1px;height:auto}}
-/* testimonials */
-.avatar{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 .9rem var(--font-mono);color:var(--on-primary);background:var(--primary-strong);flex-shrink:0}
-.tcard blockquote{font-size:.98rem}
-.tcard footer{display:flex;align-items:center;gap:.8rem;margin-top:auto}
-.tcard footer b{display:block;font-size:.9rem}
-.tcard footer span{font-size:.8rem;color:var(--text-secondary)}
-.skel{height:1rem;border-radius:4px;background:linear-gradient(90deg,var(--border-default) 25%,var(--glass-bg) 50%,var(--border-default) 75%);background-size:200% 100%;animation:shimmer 1.2s linear infinite}
-@keyframes shimmer{to{background-position:-200% 0}}
-.empty{display:flex;flex-direction:column;align-items:center;gap:.6rem;padding:3rem;text-align:center;color:var(--text-secondary)}
-.empty .icon{font-size:2.4rem;color:var(--primary-strong)}
-/* pricing */
-.price{font:700 2.2rem var(--font-display)}
-.price small{font:400 .85rem var(--font-base);color:var(--text-secondary)}
-.tier ul{list-style:none;display:flex;flex-direction:column;gap:.55rem;margin:.5rem 0 1.25rem}
-.tier li{display:flex;gap:.5rem;align-items:flex-start;font-size:.92rem;color:var(--text-secondary)}
-.tier li .icon{font-size:1.1rem;color:var(--text-success)}
-.tier--featured{border-color:var(--primary-strong);box-shadow:var(--shadow-md),var(--glow);position:relative}
-:root[data-theme="dark"] .tier--featured{background:rgba(125,255,176,.07)}
-.tier__tag{position:absolute;top:-.8rem;left:50%;transform:translateX(-50%);background:var(--primary);color:var(--on-primary);font:600 .7rem var(--font-mono);letter-spacing:.1em;text-transform:uppercase;padding:.3rem .9rem;border-radius:999px;white-space:nowrap}
-/* faq */
-.faq{max-width:760px;display:flex;flex-direction:column;gap:.75rem}
-.faq__item{border:1px solid var(--glass-border);border-radius:var(--radius-md);background:var(--glass-bg);backdrop-filter:blur(var(--blur-strength));overflow:hidden}
-.faq__btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.1rem 1.25rem;background:none;border:0;color:var(--text-primary);font:600 1rem var(--font-base);text-align:left;cursor:pointer;min-height:44px}
-.faq__btn:focus-visible{outline:2px solid var(--primary-strong);outline-offset:-2px}
-.faq__btn .icon{transition:transform var(--transition-normal)}
-.faq__btn[aria-expanded="true"] .icon{transform:rotate(180deg)}
-.faq__panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--transition-normal) var(--ease-standard)}
-.faq__panel>div{overflow:hidden}
-.faq__panel p{padding:0 1.25rem 1.1rem;color:var(--text-secondary);font-size:.95rem}
-.faq__item.is-open .faq__panel{grid-template-rows:1fr}
-/* cta */
-.cta-band{background:var(--glass-bg);backdrop-filter:blur(var(--blur-strength));border:1px solid var(--glass-border);border-radius:var(--radius-lg);padding:clamp(2rem,5vw,3.5rem);text-align:center;box-shadow:var(--shadow-md)}
-.cta-band h2{font-size:clamp(1.6rem,3.5vw,2.4rem);margin-bottom:.6rem}
-.cta-band>p{color:var(--text-secondary);max-width:52ch;margin:0 auto 1.5rem}
-.field{display:flex;flex-direction:column;gap:.35rem;text-align:left;flex:1}
-.field label{font:600 .85rem var(--font-base)}
-.field input{min-height:48px;padding:.7rem 1rem;border-radius:var(--radius-sm);border:1px solid var(--border-default);background:var(--surface-solid);color:var(--text-primary);font:1rem var(--font-base);transition:border var(--transition-fast),box-shadow var(--transition-fast)}
-.field input:focus{outline:2px solid var(--primary-strong);outline-offset:1px}
-.field input[readonly]{background:var(--bg-secondary);color:var(--text-secondary)}
-.field--error input{border-color:var(--border-error)}
-.field--ok input{border-color:var(--border-success)}
-.field__msg{font-size:.8rem;min-height:1.1rem;display:flex;align-items:center;gap:.3rem}
-.field--error .field__msg{color:var(--text-error)}
-.field--ok .field__msg{color:var(--text-success)}
-.cta-form{display:flex;gap:.9rem;max-width:560px;margin:0 auto;align-items:flex-start}
-@media(max-width:640px){.cta-form{flex-direction:column}.cta-form .btn{width:100%}}
-/* footer */
-.footer{border-top:1px solid var(--border-default);padding:3rem 0 2rem;background:var(--bg-secondary)}
-.footer__grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:2rem}
-@media(max-width:768px){.footer__grid{grid-template-columns:1fr 1fr}}
-.footer h4{font:600 .85rem var(--font-base);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.8rem}
-.footer ul{list-style:none;display:flex;flex-direction:column;gap:.5rem}
-.footer a{color:var(--text-secondary);text-decoration:none;font-size:.9rem}
-.footer a:focus-visible{outline:2px solid var(--primary-strong);border-radius:3px}
-.footer__social{display:flex;gap:.6rem;margin-top:1rem}
-.footer__social a{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border-default);border-radius:var(--radius-sm);color:var(--text-primary)}
-.footer__copy{margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--border-default);font-size:.82rem;color:var(--text-secondary);text-align:center}
-/* modal & toast */
-.modal{position:fixed;inset:0;z-index:var(--z-modal);display:flex;align-items:center;justify-content:center;padding:1.25rem;background:rgba(4,7,5,.55);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity var(--transition-normal)}
-.modal.is-open{opacity:1;pointer-events:auto}
-.modal__box{background:var(--surface-solid);border:1px solid var(--glass-border);border-radius:var(--radius-lg);width:100%;max-width:440px;padding:2rem;box-shadow:var(--shadow-md);transform:scale(.96);transition:transform var(--transition-normal) var(--ease-standard);display:flex;flex-direction:column;gap:1rem}
-.modal.is-open .modal__box{transform:scale(1)}
-.modal__head{display:flex;align-items:center;justify-content:space-between}
-.modal__close{width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:1px solid var(--border-default);border-radius:var(--radius-sm);color:var(--text-primary);cursor:pointer}
-.toast{position:fixed;bottom:1.5rem;left:50%;transform:translate(-50%,1rem);z-index:var(--z-toast);display:flex;align-items:center;gap:.7rem;background:var(--surface-solid);border:1px solid var(--border-success);color:var(--text-primary);border-radius:var(--radius-md);padding:.85rem 1.1rem;box-shadow:var(--shadow-md);opacity:0;pointer-events:none;transition:opacity var(--transition-normal),transform var(--transition-normal)}
-.toast.is-open{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
-.toast .icon{color:var(--text-success)}
-.toast button{background:none;border:0;color:var(--text-secondary);cursor:pointer;display:flex;min-width:44px;min-height:44px;align-items:center;justify-content:center}
-/* reveal */
-.reveal{opacity:0;transform:translateY(14px);transition:opacity .5s var(--ease-standard),transform .5s var(--ease-standard)}
-.reveal.is-in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){
-html{scroll-behavior:auto}
-.rain__col{animation:none}
-.reveal{opacity:1;transform:none;transition:none}
-*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
-}
-@media(prefers-reduced-transparency:reduce){
-.nav,.hero__panel,.card,.faq__item,.cta-band,.btn--ghost{backdrop-filter:none;background:var(--surface-solid)}
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GlyphRain - Generative Typography Engine</title>
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem("theme");
+      } catch (e) {}
+      var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      var theme = (saved === "dark" || saved === "light") ? saved : (prefersDark ? "dark" : "light");
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.classList.toggle("dark", theme === "dark");
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0">
+  <style>
+    @layer reset, tokens, base, layout, components, utilities;
+
+    @layer tokens {
+      :root {
+        color-scheme: light;
+        --primary: #7dffb0;
+        --on-primary: #040705;
+        --primary-strong: #096839;
+        --on-primary-strong: #f4f9f6;
+        --secondary: #ffffff;
+        --bg-primary: #e9f2ec;
+        --bg-secondary: #f4f9f6;
+        --bg-muted: #dce9e0;
+        --text-primary: #0a140e;
+        --text-secondary: #2d4436;
+        --text-tertiary: #476352;
+        --text-success: #096839;
+        --text-error: #b42318;
+        --danger-bg: #b42318;
+        --on-danger: #fdf6f6;
+        --border-default: rgba(10, 20, 14, 0.14);
+        --border-strong: rgba(10, 20, 14, 0.28);
+        --border-success: rgba(9, 104, 57, 0.45);
+        --border-error: rgba(180, 35, 24, 0.5);
+        --glass-bg: rgba(244, 249, 246, 0.78);
+        --glass-bg-strong: rgba(244, 249, 246, 0.9);
+        --glass-border: rgba(9, 104, 57, 0.2);
+        --accent-tint: rgba(9, 104, 57, 0.08);
+        --backdrop-scrim: rgba(10, 20, 14, 0.48);
+        --rain-color: rgba(9, 104, 57, 0.24);
+        --rain-color-bright: rgba(9, 104, 57, 0.58);
+        --glow: 0 0 24px rgba(9, 104, 57, 0.16);
+        --text-glow: 0 0 18px rgba(9, 104, 57, 0.14);
+        --shadow-sm: 0 2px 10px rgba(10, 20, 14, 0.06);
+        --shadow-md: 0 14px 34px rgba(10, 20, 14, 0.1);
+        --blur-strength: 14px;
+        --radius-sm: 6px;
+        --radius-md: 12px;
+        --radius-lg: 18px;
+        --radius-pill: 9999px;
+        --spacing-gap: 1.5rem;
+        --transition-fast: 150ms;
+        --transition-normal: 220ms;
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+        --ease-standard: cubic-bezier(0.23, 1, 0.32, 1);
+        --z-header: 40;
+        --z-dropdown: 50;
+        --z-modal: 70;
+        --z-toast: 80;
+        --font-display: "Space Grotesk", system-ui, sans-serif;
+        --font-base: "Inter", system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, monospace;
+      }
+
+      :root[data-theme="dark"],
+      :root.dark {
+        color-scheme: dark;
+        --primary: #7dffb0;
+        --on-primary: #040705;
+        --primary-strong: #7dffb0;
+        --on-primary-strong: #040705;
+        --secondary: #0b130e;
+        --bg-primary: #040705;
+        --bg-secondary: #0b130e;
+        --bg-muted: #121f17;
+        --text-primary: #ebf5ee;
+        --text-secondary: #a9c4b3;
+        --text-tertiary: #7f9d8b;
+        --text-success: #7dffb0;
+        --text-error: #ff8a80;
+        --danger-bg: #d9382c;
+        --on-danger: #fdf6f6;
+        --border-default: rgba(235, 245, 238, 0.14);
+        --border-strong: rgba(125, 255, 176, 0.38);
+        --border-success: rgba(125, 255, 176, 0.5);
+        --border-error: rgba(255, 138, 128, 0.55);
+        --glass-bg: rgba(11, 19, 14, 0.76);
+        --glass-bg-strong: rgba(11, 19, 14, 0.9);
+        --glass-border: rgba(125, 255, 176, 0.22);
+        --accent-tint: rgba(125, 255, 176, 0.1);
+        --backdrop-scrim: rgba(4, 7, 5, 0.72);
+        --rain-color: rgba(125, 255, 176, 0.22);
+        --rain-color-bright: rgba(125, 255, 176, 0.72);
+        --glow: 0 0 28px rgba(125, 255, 176, 0.22);
+        --text-glow: 0 0 24px rgba(125, 255, 176, 0.32);
+        --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.35);
+        --shadow-md: 0 16px 38px rgba(0, 0, 0, 0.55), 0 0 24px rgba(125, 255, 176, 0.12);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          color-scheme: dark;
+          --primary: #7dffb0;
+          --on-primary: #040705;
+          --primary-strong: #7dffb0;
+          --on-primary-strong: #040705;
+          --secondary: #0b130e;
+          --bg-primary: #040705;
+          --bg-secondary: #0b130e;
+          --bg-muted: #121f17;
+          --text-primary: #ebf5ee;
+          --text-secondary: #a9c4b3;
+          --text-tertiary: #7f9d8b;
+          --text-success: #7dffb0;
+          --text-error: #ff8a80;
+          --danger-bg: #d9382c;
+          --on-danger: #fdf6f6;
+          --border-default: rgba(235, 245, 238, 0.14);
+          --border-strong: rgba(125, 255, 176, 0.38);
+          --border-success: rgba(125, 255, 176, 0.5);
+          --border-error: rgba(255, 138, 128, 0.55);
+          --glass-bg: rgba(11, 19, 14, 0.76);
+          --glass-bg-strong: rgba(11, 19, 14, 0.9);
+          --glass-border: rgba(125, 255, 176, 0.22);
+          --accent-tint: rgba(125, 255, 176, 0.1);
+          --backdrop-scrim: rgba(4, 7, 5, 0.72);
+          --rain-color: rgba(125, 255, 176, 0.22);
+          --rain-color-bright: rgba(125, 255, 176, 0.72);
+          --glow: 0 0 28px rgba(125, 255, 176, 0.22);
+          --text-glow: 0 0 24px rgba(125, 255, 176, 0.32);
+          --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.35);
+          --shadow-md: 0 16px 38px rgba(0, 0, 0, 0.55), 0 0 24px rgba(125, 255, 176, 0.12);
+        }
+      }
+
+      @supports not (backdrop-filter: blur(1px)) {
+        :root,
+        :root[data-theme="dark"],
+        :root.dark {
+          --glass-bg: var(--bg-secondary);
+          --glass-bg-strong: var(--bg-secondary);
+        }
+      }
+
+      @media (prefers-reduced-transparency: reduce) {
+        :root,
+        :root[data-theme="dark"],
+        :root.dark {
+          --glass-bg: var(--bg-secondary);
+          --glass-bg-strong: var(--bg-secondary);
+          --blur-strength: 0px;
+        }
+      }
+    }
+
+    @layer reset {
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+
+      html, body {
+        overflow-x: hidden;
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+      }
+
+      h1, h2, h3, h4, p, ul, ol, figure, blockquote {
+        margin: 0;
+      }
+
+      ul, ol {
+        padding: 0;
+        list-style: none;
+      }
+
+      img, svg, pre, code {
+        max-width: 100%;
+      }
+
+      button, input {
+        font: inherit;
+        color: inherit;
+      }
+    }
+
+    @layer base {
+      html {
+        scroll-behavior: smooth;
+        font-size: 16px;
+      }
+
+      body {
+        font-family: var(--font-base);
+        font-size: 1rem;
+        line-height: 1.6;
+        color: var(--text-primary);
+        background-color: var(--bg-primary);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      h1, h2, h3 {
+        font-family: var(--font-display);
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+        text-wrap: balance;
+      }
+
+      p {
+        text-wrap: pretty;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      section[id] {
+        scroll-margin-top: 5.25rem;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--primary-strong);
+        outline-offset: 2px;
+      }
+
+      .material-symbols-rounded {
+        font-size: 1.25rem;
+        line-height: 1;
+        user-select: none;
+        flex-shrink: 0;
+      }
+
+      .skip-link {
+        position: absolute;
+        left: 1rem;
+        top: -4rem;
+        z-index: var(--z-toast);
+        padding: 0.625rem 1rem;
+        background: var(--primary);
+        color: var(--on-primary);
+        border-radius: var(--radius-sm);
+        font-weight: 600;
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .skip-link:focus {
+        top: 1rem;
+      }
+    }
+
+    @layer layout {
+      .container {
+        width: 100%;
+        max-width: 1200px;
+        margin-inline: auto;
+        padding-inline: 1.25rem;
+      }
+
+      @media (min-width: 768px) {
+        .container {
+          padding-inline: 2rem;
+        }
+      }
+
+      .section {
+        padding-block: clamp(4rem, 7vw, 6.25rem);
+        position: relative;
+      }
+
+      .section__header {
+        max-width: 40rem;
+        margin-bottom: 2.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        align-items: flex-start;
+      }
+
+      .section__title {
+        font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+        color: var(--text-primary);
+      }
+
+      .section__sub {
+        font-size: 1.0625rem;
+        color: var(--text-secondary);
+        max-width: 58ch;
+      }
+    }
+
+    @layer components {
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: var(--z-header);
+        width: 100%;
+        height: 68px;
+        border-radius: 0;
+        background: var(--glass-bg-strong);
+        backdrop-filter: blur(var(--blur-strength));
+        -webkit-backdrop-filter: blur(var(--blur-strength));
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .site-header__inner {
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.625rem;
+        font-family: var(--font-display);
+        font-size: 1.1875rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+        min-height: 44px;
+        flex-shrink: 0;
+      }
+
+      .brand__mark {
+        width: 28px;
+        height: 28px;
+        display: grid;
+        place-items: center;
+        border-radius: var(--radius-sm);
+        background: var(--primary);
+        color: var(--on-primary);
+        font-family: var(--font-mono);
+        font-size: 0.875rem;
+        font-weight: 700;
+      }
+
+      .site-nav {
+        display: none;
+        align-items: center;
+        gap: 0.25rem;
+      }
+
+      .site-nav__link {
+        padding: 0.5rem 0.875rem;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        border-radius: var(--radius-sm);
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        transition: background-color var(--transition-fast) var(--ease-out), color var(--transition-fast) var(--ease-out);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .site-nav__link:hover {
+          background: var(--accent-tint);
+          color: var(--text-primary);
+        }
+      }
+
+      .site-header__actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-width: 0;
+      }
+
+      .site-header__cta {
+        display: none;
+      }
+
+      #theme-toggle,
+      #menu-toggle {
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-default);
+        background: var(--glass-bg);
+        color: var(--text-primary);
+        cursor: pointer;
+        transition: transform var(--transition-fast) var(--ease-out), border-color var(--transition-fast) var(--ease-out), background-color var(--transition-fast) var(--ease-out);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        #theme-toggle:hover,
+        #menu-toggle:hover {
+          border-color: var(--primary-strong);
+          background: var(--accent-tint);
+        }
+      }
+
+      #theme-toggle:active,
+      #menu-toggle:active {
+        transform: scale(0.97);
+      }
+
+      @media (min-width: 768px) {
+        .site-nav {
+          display: flex;
+        }
+        .site-header__cta {
+          display: inline-flex;
+        }
+        #menu-toggle {
+          display: none;
+        }
+      }
+
+      .mobile-drawer {
+        position: fixed;
+        top: 68px;
+        left: 0;
+        right: 0;
+        z-index: var(--z-dropdown);
+        background: var(--glass-bg-strong);
+        backdrop-filter: blur(var(--blur-strength));
+        -webkit-backdrop-filter: blur(var(--blur-strength));
+        border-bottom: 1px solid var(--border-default);
+        box-shadow: var(--shadow-md);
+        padding: 1rem 1.25rem 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+      }
+
+      .mobile-drawer__link {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0.625rem 0.75rem;
+        border-radius: var(--radius-sm);
+        font-weight: 500;
+        color: var(--text-primary);
+      }
+
+      .mobile-drawer__cta {
+        margin-top: 0.5rem;
+        width: 100%;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0.625rem 1.125rem;
+        border-radius: var(--radius-sm);
+        font-size: 0.9375rem;
+        font-weight: 600;
+        line-height: 1.2;
+        white-space: nowrap;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out), box-shadow var(--transition-fast) var(--ease-out), border-color var(--transition-fast) var(--ease-out), background-color var(--transition-fast) var(--ease-out);
+      }
+
+      .btn--primary {
+        background: var(--primary);
+        color: var(--on-primary);
+        border-color: var(--primary);
+      }
+
+      .btn--ghost {
+        background: var(--glass-bg);
+        color: var(--text-primary);
+        border-color: var(--glass-border);
+      }
+
+      .btn--danger {
+        background: var(--danger-bg);
+        color: var(--on-danger);
+        border-color: var(--danger-bg);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .btn--primary:hover {
+          box-shadow: var(--glow);
+          transform: translateY(-1px);
+        }
+        .btn--ghost:hover {
+          border-color: var(--primary-strong);
+          background: var(--accent-tint);
+        }
+      }
+
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn[disabled] {
+        opacity: 0.5;
+        filter: grayscale(1);
+        cursor: not-allowed;
+        pointer-events: none;
+      }
+
+      .btn--loading {
+        pointer-events: none;
+        opacity: 0.85;
+      }
+
+      .btn__spinner {
+        width: 16px;
+        height: 16px;
+        border: 2px solid currentColor;
+        border-top-color: transparent;
+        border-radius: var(--radius-pill);
+        display: none;
+        animation: spin 700ms linear infinite;
+      }
+
+      .btn--loading .btn__spinner {
+        display: inline-block;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.3125rem 0.75rem;
+        border-radius: var(--radius-pill);
+        background: var(--accent-tint);
+        border: 1px solid var(--glass-border);
+        color: var(--primary-strong);
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        width: fit-content;
+      }
+
+      .hero {
+        position: relative;
+        overflow: hidden;
+        padding-block: clamp(2.5rem, 5vw, 4.25rem);
+        min-height: min(680px, calc(100dvh - 68px));
+        display: flex;
+        align-items: center;
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .rain {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 0.5rem;
+        padding-inline: 1rem;
+        pointer-events: none;
+        user-select: none;
+        overflow: hidden;
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, var(--bg-primary) 18%, var(--bg-primary) 82%, transparent 100%);
+        mask-image: linear-gradient(to bottom, transparent 0%, var(--bg-primary) 18%, var(--bg-primary) 82%, transparent 100%);
+      }
+
+      .rain__col {
+        font-family: var(--font-mono);
+        font-size: 0.875rem;
+        line-height: 1.5;
+        writing-mode: vertical-rl;
+        text-orientation: upright;
+        letter-spacing: 0.14em;
+        color: var(--rain-color);
+        white-space: nowrap;
+        will-change: transform;
+        animation: rain-fall 16s linear infinite;
+      }
+
+      .rain__col:nth-child(odd) {
+        animation-duration: 21s;
+        animation-delay: -6s;
+      }
+
+      .rain__col:nth-child(3n) {
+        animation-duration: 13s;
+        animation-delay: -3s;
+        color: var(--rain-color-bright);
+      }
+
+      @media (max-width: 767px) {
+        .rain {
+          grid-template-columns: repeat(6, minmax(0, 1fr));
+        }
+        .rain__col:nth-child(n + 7) {
+          display: none;
+        }
+      }
+
+      .hero__grid {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+        align-items: center;
+      }
+
+      @media (min-width: 960px) {
+        .hero__grid {
+          grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+          gap: 2.5rem;
+        }
+      }
+
+      .hero__panel {
+        background: var(--glass-bg);
+        backdrop-filter: blur(var(--blur-strength));
+        -webkit-backdrop-filter: blur(var(--blur-strength));
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-lg);
+        padding: clamp(1.5rem, 3vw, 2.25rem);
+        box-shadow: var(--shadow-md);
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        min-width: 0;
+      }
+
+      .hero__title {
+        font-size: clamp(2.125rem, 4.2vw, 3.375rem);
+        letter-spacing: -0.035em;
+        line-height: 1.06;
+        color: var(--text-primary);
+        text-shadow: var(--text-glow);
+      }
+
+      .hero__sub {
+        font-size: 1.0625rem;
+        line-height: 1.55;
+        color: var(--text-secondary);
+        max-width: 48ch;
+      }
+
+      .hero__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        padding-top: 0.25rem;
+      }
+
+      .stage {
+        background: var(--glass-bg-strong);
+        backdrop-filter: blur(var(--blur-strength));
+        -webkit-backdrop-filter: blur(var(--blur-strength));
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-lg);
+        padding: 1.25rem;
+        box-shadow: var(--shadow-md);
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        min-width: 0;
+      }
+
+      .stage__top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .stage__tabs {
+        display: inline-flex;
+        padding: 4px;
+        border-radius: calc(var(--radius-sm) + 4px);
+        background: var(--bg-muted);
+        border: 1px solid var(--border-default);
+        gap: 2px;
+      }
+
+      .stage__tab {
+        padding: 0.375rem 0.75rem;
+        min-height: 34px;
+        border-radius: var(--radius-sm);
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-secondary);
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color var(--transition-fast) var(--ease-out), color var(--transition-fast) var(--ease-out);
+      }
+
+      .stage__tab[aria-selected="true"] {
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        border-color: var(--border-default);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .stage__metrics {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-secondary);
+      }
+
+      .stage__screen {
+        border-radius: var(--radius-md);
+        background: var(--bg-muted);
+        border: 1px solid var(--border-default);
+        padding: 1rem;
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        line-height: 1.55;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.75rem;
+        min-height: 13.5rem;
+        overflow: hidden;
+      }
+
+      .stage__stream {
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+        min-width: 0;
+        overflow: hidden;
+        color: var(--text-secondary);
+      }
+
+      .stage__head {
+        color: var(--primary-strong);
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .stage__glyphs {
+        font-variant-numeric: tabular-nums;
+        word-break: break-all;
+        color: var(--text-primary);
+      }
+
+      .bento {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
+      }
+
+      @media (min-width: 768px) {
+        .bento {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .bento__card--lead {
+          grid-row: span 2;
+        }
+      }
+
+      .card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+        padding: 1.5rem;
+        background: var(--glass-bg);
+        backdrop-filter: blur(var(--blur-strength));
+        -webkit-backdrop-filter: blur(var(--blur-strength));
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        min-width: 0;
+        transition: transform var(--transition-normal) var(--ease-out), box-shadow var(--transition-normal) var(--ease-out), border-color var(--transition-normal) var(--ease-out);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .card--interactive:hover {
+          transform: translateY(-2px);
+          box-shadow: var(--shadow-md);
+          border-color: var(--primary-strong);
+        }
+      }
+
+      .bento__card--lead {
+        background: linear-gradient(155deg, var(--glass-bg-strong), var(--accent-tint));
+        justify-content: space-between;
+      }
+
+      .bento__preview {
+        margin-top: 1rem;
+        padding: 1rem;
+        border-radius: var(--radius-sm);
+        background: var(--bg-muted);
+        border: 1px solid var(--border-default);
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-secondary);
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+        overflow: hidden;
+      }
+
+      .card__icon {
+        width: 44px;
+        height: 44px;
+        border-radius: var(--radius-sm);
+        background: var(--accent-tint);
+        border: 1px solid var(--glass-border);
+        color: var(--primary-strong);
+        display: grid;
+        place-items: center;
+      }
+
+      .card__title {
+        font-size: 1.25rem;
+        color: var(--text-primary);
+      }
+
+      .card__text {
+        color: var(--text-secondary);
+        font-size: 0.9375rem;
+      }
+
+      .workflow {
+        background: var(--bg-secondary);
+        border-top: 1px solid var(--border-default);
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .steps {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+        position: relative;
+      }
+
+      @media (min-width: 768px) {
+        .steps {
+          flex-direction: row;
+          gap: 2rem;
+        }
+        .steps::before {
+          content: "";
+          position: absolute;
+          top: 22px;
+          left: 22px;
+          right: 22px;
+          height: 1px;
+          background: var(--border-strong);
+          z-index: 0;
+        }
+      }
+
+      .step {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+        position: relative;
+        z-index: 1;
+      }
+
+      .step__head {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .step__badge {
+        height: 44px;
+        padding-inline: 0.875rem;
+        border-radius: var(--radius-sm);
+        background: var(--bg-primary);
+        border: 1px solid var(--glass-border);
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--primary-strong);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .quotes {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
+      }
+
+      @media (min-width: 768px) {
+        .quotes {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      .quote__body {
+        font-size: 1rem;
+        color: var(--text-primary);
+        line-height: 1.55;
+        flex: 1;
+      }
+
+      .quote__meta {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--border-default);
+      }
+
+      .avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-pill);
+        background: var(--accent-tint);
+        border: 1px solid var(--glass-border);
+        color: var(--primary-strong);
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        font-weight: 700;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+
+      .quote__name {
+        font-weight: 600;
+        font-size: 0.9375rem;
+        color: var(--text-primary);
+      }
+
+      .quote__role {
+        font-size: 0.8125rem;
+        color: var(--text-tertiary);
+      }
+
+      .quotes--loading .quote__content {
+        opacity: 0;
+      }
+
+      .quotes__skeleton {
+        display: none;
+      }
+
+      .quotes--loading .quotes__skeleton {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        position: absolute;
+        inset: 1.5rem;
+      }
+
+      .quotes--loading .card {
+        position: relative;
+      }
+
+      .skeleton-line {
+        height: 0.875rem;
+        border-radius: var(--radius-sm);
+        background: linear-gradient(90deg, var(--bg-muted) 25%, var(--accent-tint) 50%, var(--bg-muted) 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.2s ease-in-out infinite;
+      }
+
+      .skeleton-line--short {
+        width: 60%;
+      }
+
+      .card--empty {
+        align-items: center;
+        text-align: center;
+        padding: 2.5rem 1.5rem;
+        color: var(--text-secondary);
+      }
+
+      .pricing {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
+        align-items: stretch;
+      }
+
+      @media (min-width: 768px) {
+        .pricing {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      .tier {
+        justify-content: space-between;
+      }
+
+      .tier--featured,
+      :root[data-theme="dark"] .tier--featured {
+        border-color: var(--primary-strong);
+        box-shadow: var(--shadow-md);
+        background: var(--glass-bg-strong);
+      }
+
+      .tier__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+
+      .tier__price {
+        display: flex;
+        align-items: baseline;
+        gap: 0.375rem;
+        margin-top: 0.25rem;
+      }
+
+      .price__amount {
+        font-family: var(--font-display);
+        font-size: 2.25rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.03em;
+        color: var(--text-primary);
+      }
+
+      .price__period {
+        font-size: 0.875rem;
+        color: var(--text-tertiary);
+      }
+
+      .tier__list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        padding-block: 1rem;
+        border-top: 1px solid var(--border-default);
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .tier__item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+      }
+
+      .tier__item .material-symbols-rounded {
+        color: var(--primary-strong);
+        font-size: 1.125rem;
+      }
+
+      .faq {
+        max-width: 48rem;
+        margin-inline: auto;
+      }
+
+      .faq__list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .faq__item {
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-md);
+        background: var(--glass-bg);
+        transition: border-color var(--transition-fast) var(--ease-out);
+      }
+
+      .faq__item[open] {
+        border-color: var(--primary-strong);
+      }
+
+      .faq__summary {
+        list-style: none;
+        padding: 1.125rem 1.25rem;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        font-weight: 600;
+        font-size: 1rem;
+        color: var(--text-primary);
+        cursor: pointer;
+      }
+
+      .faq__summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .faq__chevron {
+        transition: transform var(--transition-fast) var(--ease-out);
+        color: var(--text-secondary);
+      }
+
+      .faq__item[open] .faq__chevron {
+        transform: rotate(180deg);
+        color: var(--primary-strong);
+      }
+
+      .faq__answer {
+        padding: 0 1.25rem 1.125rem;
+        color: var(--text-secondary);
+        font-size: 0.9375rem;
+        line-height: 1.6;
+      }
+
+      .cta-band {
+        padding: clamp(2rem, 4vw, 3.25rem);
+        border-radius: var(--radius-lg);
+        background: var(--glass-bg-strong);
+        backdrop-filter: blur(var(--blur-strength));
+        -webkit-backdrop-filter: blur(var(--blur-strength));
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow-md);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.75rem;
+        align-items: center;
+      }
+
+      @media (min-width: 840px) {
+        .cta-band {
+          grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+        }
+      }
+
+      .form-row {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      @media (min-width: 540px) {
+        .form-row {
+          flex-direction: row;
+          align-items: flex-start;
+        }
+      }
+
+      .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+        flex: 1;
+        min-width: 0;
+      }
+
+      .input-group__label {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-primary);
+      }
+
+      .input-group__control {
+        width: 100%;
+        height: 44px;
+        padding: 0 0.875rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-strong);
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        font-size: 1rem;
+        transition: border-color var(--transition-fast) var(--ease-out);
+      }
+
+      .input-group__control[readonly] {
+        background: var(--bg-muted);
+        color: var(--primary-strong);
+        font-family: var(--font-mono);
+        font-weight: 600;
+      }
+
+      .input-group__control[aria-invalid="true"] {
+        border-color: var(--border-error);
+      }
+
+      .input-group__feedback {
+        min-height: 1.25rem;
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+      }
+
+      .input-group__feedback--error {
+        color: var(--text-error);
+      }
+
+      .input-group__feedback--success {
+        color: var(--text-success);
+      }
+
+      .cta-form__submit {
+        margin-top: 0;
+      }
+
+      @media (min-width: 540px) {
+        .cta-form__submit {
+          margin-top: 1.75rem;
+        }
+      }
+
+      .site-footer {
+        border-top: 1px solid var(--border-default);
+        background: var(--bg-secondary);
+        padding-block: 3.5rem 2.25rem;
+      }
+
+      .footer__grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+        margin-bottom: 2.5rem;
+      }
+
+      @media (min-width: 768px) {
+        .footer__grid {
+          grid-template-columns: minmax(0, 1.4fr) repeat(4, minmax(0, 1fr));
+        }
+      }
+
+      .footer__col-title {
+        font-family: var(--font-display);
+        font-size: 0.9375rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.75rem;
+      }
+
+      .footer__list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .footer__link {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        display: inline-block;
+        padding-block: 0.125rem;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .footer__link:hover {
+          color: var(--primary-strong);
+        }
+      }
+
+      .footer__bottom {
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border-default);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        font-size: 0.875rem;
+        color: var(--text-tertiary);
+      }
+
+      .social-links {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .social-links__item {
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-default);
+        color: var(--text-secondary);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .social-links__item:hover {
+          color: var(--primary-strong);
+          border-color: var(--primary-strong);
+        }
+      }
+
+      dialog.modal {
+        margin: auto;
+        padding: 0;
+        width: min(92vw, 28rem);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--glass-border);
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        box-shadow: var(--shadow-md);
+        opacity: 0;
+        transform: scale(0.96);
+        transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+      }
+
+      dialog.modal[open] {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      dialog.modal::backdrop {
+        background: var(--backdrop-scrim);
+        backdrop-filter: blur(4px);
+      }
+
+      .modal__body {
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.125rem;
+      }
+
+      .modal__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .modal__close {
+        min-width: 44px;
+        min-height: 44px;
+        display: grid;
+        place-items: center;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-default);
+        background: transparent;
+        cursor: pointer;
+      }
+
+      .toast {
+        position: fixed;
+        right: 1.25rem;
+        bottom: 1.25rem;
+        z-index: var(--z-toast);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.875rem 1rem;
+        border-radius: var(--radius-md);
+        background: var(--glass-bg-strong);
+        backdrop-filter: blur(var(--blur-strength));
+        border: 1px solid var(--primary-strong);
+        box-shadow: var(--shadow-md);
+        color: var(--text-primary);
+        max-width: min(90vw, 24rem);
+      }
+
+      .toast__icon {
+        color: var(--text-success);
+      }
+
+      .toast__close {
+        min-width: 36px;
+        min-height: 36px;
+        display: grid;
+        place-items: center;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        background: transparent;
+        cursor: pointer;
+      }
+
+      .reveal {
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+      }
+
+      .reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @keyframes rain-fall {
+        from { transform: translateY(-45%); }
+        to { transform: translateY(5%); }
+      }
+
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+
+      @keyframes shimmer {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .rain__col { animation: none; transform: none; }
+        .skeleton-line { animation: none; }
+        .reveal { opacity: 1; transform: none; transition: opacity 200ms ease; }
+        .btn, .card, dialog.modal, .faq__chevron {
+          transition: opacity 200ms ease;
+          transform: none;
+        }
+      }
+    }
+
+    @layer utilities {
+      [hidden] {
+        display: none !important;
+      }
+    }
+  </style>
+<style id="pd-icon-fix">.material-symbols-rounded{font-family:'Material Symbols Rounded'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
 
-<header class="nav">
-  <div class="nav__inner">
-    <a class="nav__logo" href="#top"><span class="icon" aria-hidden="true">grain</span>GlyphRain</a>
-    <ul class="nav__links" id="nav-links">
-      <li><a class="nav__link" href="#features">Features</a></li>
-      <li><a class="nav__link" href="#how">How it works</a></li>
-      <li><a class="nav__link" href="#pricing">Pricing</a></li>
-      <li><a class="nav__link" href="#faq">FAQ</a></li>
-    </ul>
-    <div class="nav__actions">
-      <button class="nav__toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
-        <span class="icon" id="theme-icon" aria-hidden="true">dark_mode</span>
-      </button>
-      <button class="nav__burger" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
-        <span class="icon" aria-hidden="true">menu</span>
-      </button>
-      <a class="btn btn--primary nav__cta" href="#pricing">Get started</a>
-    </div>
-  </div>
-</header>
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="#top">
+        <span class="brand__mark" aria-hidden="true">GR</span>
+        <span>GlyphRain</span>
+      </a>
 
-<main id="top">
-<!-- HERO -->
-<section class="hero" aria-label="Introduction">
-  <div class="rain" id="rain" aria-hidden="true"></div>
-  <div class="wrap">
-    <div class="hero__panel">
-      <span class="badge"><span class="icon" aria-hidden="true">bolt</span>Live type engine</span>
-      <h1>Your data, falling as composed type.</h1>
-      <p class="hero__sub">GlyphRain turns live data streams into cascading typographic compositions, rendered in real time behind frosted glass.</p>
-      <div class="hero__ctas">
-        <a class="btn btn--primary" href="#pricing">Start composing</a>
-        <a class="btn btn--ghost" href="#how"><span class="icon" aria-hidden="true">play_circle</span>See how it works</a>
-      </div>
-      <div class="hero__stats">
-        <div class="hero__stat"><b class="mono">60 fps</b><span>Render budget</span></div>
-        <div class="hero__stat"><b class="mono">120 ms</b><span>Stream latency</span></div>
-        <div class="hero__stat"><b class="mono">40+</b><span>Glyph sets</span></div>
-      </div>
-    </div>
-  </div>
-</section>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a class="site-nav__link" href="#features">Features</a>
+        <a class="site-nav__link" href="#workflow">Workflow</a>
+        <a class="site-nav__link" href="#pricing">Pricing</a>
+        <a class="site-nav__link" href="#faq">FAQ</a>
+      </nav>
 
-<!-- FEATURES -->
-<section id="features">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <h2>Built for live composition</h2>
-      <p>Everything you need to turn raw streams into readable, beautiful cascades.</p>
-    </div>
-    <div class="grid3">
-      <article class="card reveal">
-        <span class="icon" aria-hidden="true">stream</span>
-        <h3>Stream-native input</h3>
-        <p>Connect WebSockets, webhooks, or CSV feeds. GlyphRain maps values to glyph weight, speed, and color without code.</p>
-      </article>
-      <article class="card reveal">
-        <span class="icon" aria-hidden="true">tune</span>
-        <h3>Composed, not random</h3>
-        <p>Rhythm rules, column grids, and kerning constraints keep every cascade legible. Chaos in, composition out.</p>
-      </article>
-      <article class="card reveal">
-        <span class="icon" aria-hidden="true">deployed_code</span>
-        <h3>Embed anywhere</h3>
-        <p>Ship as a WebGL canvas, a lightweight web component, or a rendered video feed for signage and broadcast.</p>
-      </article>
-    </div>
-  </div>
-</section>
+      <div class="site-header__actions">
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-pressed="false"
+          aria-label="Switch to dark mode"
+        >
+          <span class="material-symbols-rounded" aria-hidden="true" id="theme-icon">dark_mode</span>
+        </button>
 
-<!-- HOW IT WORKS -->
-<section id="how">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <h2>Three steps to your first cascade</h2>
-      <p>From raw feed to rendered rain in under ten minutes.</p>
-    </div>
-    <div class="steps">
-      <div class="step reveal">
-        <span class="step__num">01</span>
-        <span class="icon" aria-hidden="true">cable</span>
-        <h3>Connect a stream</h3>
-        <p>Point GlyphRain at any live source: market ticks, sensor grids, chat velocity, or server logs.</p>
-      </div>
-      <div class="step reveal">
-        <span class="step__num">02</span>
-        <span class="icon" aria-hidden="true">format_paint</span>
-        <h3>Shape the cascade</h3>
-        <p>Choose glyph sets, map data ranges to motion, and tune density with the visual composer.</p>
-      </div>
-      <div class="step reveal">
-        <span class="step__num">03</span>
-        <span class="icon" aria-hidden="true">rocket_launch</span>
-        <h3>Publish the rain</h3>
-        <p>Embed one snippet on your site, or push the feed to screens, streams, and installations.</p>
-      </div>
-    </div>
-  </div>
-</section>
+        <a class="btn btn--primary site-header__cta" href="#pricing">Start streaming</a>
 
-<!-- TESTIMONIALS -->
-<section id="testimonials">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <h2>Teams running on GlyphRain</h2>
-      <p>Studios and operators who replaced static dashboards with living type.</p>
+        <button
+          id="menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+          aria-label="Open navigation menu"
+        >
+          <span class="material-symbols-rounded" aria-hidden="true" id="menu-icon">menu</span>
+        </button>
+      </div>
     </div>
-    <div class="grid3" id="testimonial-grid" aria-busy="true" aria-live="polite"></div>
-  </div>
-</section>
+  </header>
 
-<!-- PRICING -->
-<section id="pricing">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <h2>Pick your intensity</h2>
-      <p>Start free, scale when your streams do. Cancel anytime.</p>
-    </div>
-    <div class="grid3">
-      <article class="card tier reveal">
-        <h3>Signal</h3>
-        <p class="price">$0<small> /month</small></p>
-        <ul>
-          <li><span class="icon" aria-hidden="true">check</span>1 live stream</li>
-          <li><span class="icon" aria-hidden="true">check</span>Core glyph sets</li>
-          <li><span class="icon" aria-hidden="true">check</span>Watermark embed</li>
-        </ul>
-        <button class="btn btn--ghost" type="button" data-plan="Signal">Choose Signal</button>
-      </article>
-      <article class="card tier tier--featured reveal">
-        <span class="tier__tag">Most popular</span>
-        <h3>Cascade</h3>
-        <p class="price">$29<small> /month</small></p>
-        <ul>
-          <li><span class="icon" aria-hidden="true">check</span>10 live streams</li>
-          <li><span class="icon" aria-hidden="true">check</span>Full composer access</li>
-          <li><span class="icon" aria-hidden="true">check</span>White-label embeds</li>
-          <li><span class="icon" aria-hidden="true">check</span>Priority rendering</li>
-        </ul>
-        <button class="btn btn--primary" type="button" data-plan="Cascade">Choose Cascade</button>
-      </article>
-      <article class="card tier reveal">
-        <h3>Deluge</h3>
-        <p class="price">$99<small> /month</small></p>
-        <ul>
-          <li><span class="icon" aria-hidden="true">check</span>Unlimited streams</li>
-          <li><span class="icon" aria-hidden="true">check</span>Custom glyph pipelines</li>
-          <li><span class="icon" aria-hidden="true">check</span>Dedicated support</li>
-        </ul>
-        <button class="btn btn--ghost" type="button" data-plan="Deluge">Choose Deluge</button>
-      </article>
-    </div>
-  </div>
-</section>
+  <nav id="mobile-nav" class="mobile-drawer" aria-label="Mobile navigation" hidden>
+    <a class="mobile-drawer__link" href="#features">Features</a>
+    <a class="mobile-drawer__link" href="#workflow">Workflow</a>
+    <a class="mobile-drawer__link" href="#pricing">Pricing</a>
+    <a class="mobile-drawer__link" href="#faq">FAQ</a>
+    <a class="btn btn--primary mobile-drawer__cta" href="#pricing">Start streaming</a>
+  </nav>
 
-<!-- FAQ -->
-<section id="faq">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <h2>Questions, answered</h2>
-    </div>
-    <div class="faq">
-      <div class="faq__item">
-        <button class="faq__btn" type="button" aria-expanded="false" aria-controls="faq-1">What data sources can I connect?<span class="icon" aria-hidden="true">expand_more</span></button>
-        <div class="faq__panel" id="faq-1"><div><p>Any WebSocket endpoint, HTTP webhook, or polling API. We also ship adapters for popular observability and analytics tools.</p></div></div>
+  <main id="main-content">
+    <section id="top" class="hero" aria-labelledby="hero-heading">
+      <div class="rain" aria-hidden="true">
+        <div class="rain__col">ｦｱｳｴｵｶｷｸｹｺ0194<>/{}[]=+ｻｼｽｾｿﾀﾁﾂﾃ</div>
+        <div class="rain__col">0194ﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ<>[]</div>
+        <div class="rain__col">ｶｷｸｹｺ7402ｱｳｴｵｻｼｽｾｿ=+{}[]0198</div>
+        <div class="rain__col">ﾅﾆﾇﾈﾉ0482ﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓ<>/=+ﾗﾘﾙ</div>
+        <div class="rain__col">ｻｼｽｾｿ3109ﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝｦｱｳｴｵ{}[]</div>
+        <div class="rain__col">ﾀﾁﾂﾃﾄ8821ﾅﾆﾇﾈﾉｶｷｸｹｺ0145<>+</div>
+        <div class="rain__col">ﾏﾐﾑﾒﾓ5610ﾊﾋﾌﾍﾎｱｳｴｵﾜﾝ[]={}92</div>
+        <div class="rain__col">ﾗﾘﾙﾚﾛ2094ﾔﾕﾖｻｼｽｾｿ7713<>/=+</div>
+        <div class="rain__col">ｱｳｴｵｶ6381ｷｸｹｺﾀﾁﾂﾃﾄ0049{}[]</div>
+        <div class="rain__col">ﾜﾝｦｱｳ1752ｴｵｶｷｸｹｺｻｼｽｾｿ=+<></div>
+        <div class="rain__col">ﾅﾆﾇﾈﾉ9041ﾊﾋﾌﾍﾎﾗﾘﾙﾚﾛ2280[]{}</div>
+        <div class="rain__col">ｻｼｽｾｿ4417ﾏﾐﾑﾒﾓﾔﾕﾖﾜﾝ0635<>+</div>
       </div>
-      <div class="faq__item">
-        <button class="faq__btn" type="button" aria-expanded="false" aria-controls="faq-2">Does the rain affect page performance?<span class="icon" aria-hidden="true">expand_more</span></button>
-        <div class="faq__panel" id="faq-2"><div><p>No. Rendering runs on the GPU with transform-only animation, and the embed respects reduced-motion settings automatically.</p></div></div>
-      </div>
-      <div class="faq__item">
-        <button class="faq__btn" type="button" aria-expanded="false" aria-controls="faq-3">Can I use my own fonts and glyph sets?<span class="icon" aria-hidden="true">expand_more</span></button>
-        <div class="faq__panel" id="faq-3"><div><p>Yes. Cascade and Deluge plans accept custom font uploads and let you define per-column glyph palettes.</p></div></div>
-      </div>
-      <div class="faq__item">
-        <button class="faq__btn" type="button" aria-expanded="false" aria-controls="faq-4">Is there a self-hosted option?<span class="icon" aria-hidden="true">expand_more</span></button>
-        <div class="faq__panel" id="faq-4"><div><p>Deluge includes a containerized renderer you can run inside your own network for sensitive data streams.</p></div></div>
-      </div>
-      <div class="faq__item">
-        <button class="faq__btn" type="button" aria-expanded="false" aria-controls="faq-5">How do I cancel?<span class="icon" aria-hidden="true">expand_more</span></button>
-        <div class="faq__panel" id="faq-5"><div><p>One click in account settings. Your embeds keep rendering until the end of the billing period, then pause gracefully.</p></div></div>
-      </div>
-    </div>
-  </div>
-</section>
 
-<!-- FINAL CTA -->
-<section id="cta">
-  <div class="wrap">
-    <div class="cta-band reveal">
-      <h2>Let your data rain</h2>
-      <p>Get the launch brief and early access invites. One email a month, no noise.</p>
-      <form class="cta-form" id="cta-form" novalidate>
-        <div class="field" id="cta-field">
-          <label for="cta-email">Work email</label>
-          <input id="cta-email" name="email" type="email" autocomplete="email" placeholder="you@studio.com" required>
-          <span class="field__msg" id="cta-msg" aria-live="polite"></span>
+      <div class="container hero__grid">
+        <div class="hero__panel">
+          <span class="badge">Real-time cascade engine</span>
+          <h1 id="hero-heading" class="hero__title">Turn live telemetry into living type</h1>
+          <p class="hero__sub">GlyphRain converts WebSocket feeds, logs, and market ticks into composed kinetic cascades at sixty frames per second.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#pricing">Start streaming</a>
+            <a class="btn btn--ghost" href="#workflow">See workflow</a>
+          </div>
         </div>
-        <button class="btn btn--primary" id="cta-submit" type="submit">Request access</button>
+
+        <div class="stage" aria-label="Interactive glyph stream preview">
+          <div class="stage__top">
+            <div class="stage__tabs" role="tablist" aria-label="Stream feed preset">
+              <button class="stage__tab" type="button" role="tab" aria-selected="true" data-feed="telemetry">Telemetry</button>
+              <button class="stage__tab" type="button" role="tab" aria-selected="false" data-feed="orders">Orders</button>
+              <button class="stage__tab" type="button" role="tab" aria-selected="false" data-feed="syslog">Syslog</button>
+            </div>
+            <div class="stage__metrics">
+              <span id="stage-rate">12,400 msg/s</span>
+              <span id="stage-latency">14 ms p95</span>
+            </div>
+          </div>
+          <div class="stage__screen" id="stage-screen" aria-live="polite">
+            <div class="stage__stream">
+              <span class="stage__head">node.eu-west</span>
+              <span class="stage__glyphs">ｦｱ94.2k ｳｴ0x7F ｵｶ+18ms ｷｸ200OK ｹｺ99.4%</span>
+            </div>
+            <div class="stage__stream">
+              <span class="stage__head">queue.ingest</span>
+              <span class="stage__glyphs">ｻｼ412ms ｽｾ0x1A ｿﾀ8.4GB ﾁﾂ104/s ﾃﾄ0err</span>
+            </div>
+            <div class="stage__stream">
+              <span class="stage__head">edge.relay</span>
+              <span class="stage__glyphs">ﾅﾆ60fps ﾇﾈ0x9C ﾉﾊ1.1ms ﾋﾌ3049 ﾍﾎsync</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section" aria-labelledby="features-heading">
+      <div class="container">
+        <div class="section__header">
+          <span class="badge">Engine architecture</span>
+          <h2 id="features-heading" class="section__title">Built for continuous high-throughput displays</h2>
+          <p class="section__sub">Every glyph stream renders through pure CSS transforms and calibrated glass surfaces with zero main-thread bottlenecks.</p>
+        </div>
+
+        <div class="bento">
+          <article class="card card--interactive bento__card--lead reveal">
+            <div>
+              <div class="card__icon" aria-hidden="true">
+                <span class="material-symbols-rounded">bolt</span>
+              </div>
+              <h3 class="card__title" style="margin-top: 1rem;">Sub-frame stream parser</h3>
+              <p class="card__text" style="margin-top: 0.5rem;">Parses incoming JSON, Kafka, and gRPC payloads into deterministic character matrices without blocking browser paint cycles.</p>
+            </div>
+            <div class="bento__preview" aria-label="Sample stream schema">
+              <span>stream.parse("wss://feed.glyphrain.dev/v2")</span>
+              <span>map.columns(12).cadence("16ms").glyphs("katakana+hex")</span>
+              <span>output.frameBudget &lt; 2.4 ms</span>
+            </div>
+          </article>
+
+          <article class="card card--interactive reveal">
+            <div class="card__icon" aria-hidden="true">
+              <span class="material-symbols-rounded">view_column</span>
+            </div>
+            <h3 class="card__title">GPU-composited columns</h3>
+            <p class="card__text">Drives staggered katakana, hexadecimal, and numeric columns on pure translateY layers for steady frame pacing.</p>
+          </article>
+
+          <article class="card card--interactive reveal">
+            <div class="card__icon" aria-hidden="true">
+              <span class="material-symbols-rounded">contrast</span>
+            </div>
+            <h3 class="card__title">Adaptive contrast optics</h3>
+            <p class="card__text">Calibrates neon luminance across frosted panels so foreground typography remains legible in daylight and darkrooms.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow" class="section workflow" aria-labelledby="workflow-heading">
+      <div class="container">
+        <div class="section__header">
+          <h2 id="workflow-heading" class="section__title">From raw socket to composed cascade</h2>
+          <p class="section__sub">Configure a live typographic matrix in three steps without writing custom WebGL shaders.</p>
+        </div>
+
+        <ol class="steps">
+          <li class="step reveal">
+            <div class="step__head">
+              <span class="step__badge">
+                <span class="material-symbols-rounded" aria-hidden="true">cable</span>
+                Step 1
+              </span>
+            </div>
+            <h3 class="card__title">Connect your feed</h3>
+            <p class="card__text">Point GlyphRain at any WebSocket endpoint, server-sent event stream, or local telemetry socket.</p>
+          </li>
+
+          <li class="step reveal">
+            <div class="step__head">
+              <span class="step__badge">
+                <span class="material-symbols-rounded" aria-hidden="true">tune</span>
+                Step 2
+              </span>
+            </div>
+            <h3 class="card__title">Compose the cascade</h3>
+            <p class="card__text">Map payload keys to column cadence, glyph sets, typography scale, and frosted-glass panel blur.</p>
+          </li>
+
+          <li class="step reveal">
+            <div class="step__head">
+              <span class="step__badge">
+                <span class="material-symbols-rounded" aria-hidden="true">deployed_code</span>
+                Step 3
+              </span>
+            </div>
+            <h3 class="card__title">Embed anywhere</h3>
+            <p class="card__text">Drop a single lightweight web component into operations wallboards, broadcast overlays, or kiosk displays.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="testimonials" class="section" aria-labelledby="testimonials-heading">
+      <div class="container">
+        <div class="section__header">
+          <h2 id="testimonials-heading" class="section__title">Trusted on operations walls and broadcast desks</h2>
+          <p class="section__sub">Engineering and media teams rely on GlyphRain when live signal clarity matters.</p>
+        </div>
+
+        <div id="quotes-grid" class="quotes quotes--loading" aria-busy="true">
+          <article class="card reveal">
+            <div class="quotes__skeleton" aria-hidden="true">
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line skeleton-line--short"></div>
+            </div>
+            <div class="quote__content">
+              <blockquote class="quote__body">&#8220;We replaced our static NOC wallboards with GlyphRain and operators spotted queue saturation twice as fast.&#8221;</blockquote>
+              <div class="quote__meta">
+                <span class="avatar" aria-hidden="true">NK</span>
+                <div>
+                  <div class="quote__name">Nadia Kowalski</div>
+                  <div class="quote__role">Infrastructure Lead, Northstar Freight</div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card reveal">
+            <div class="quotes__skeleton" aria-hidden="true">
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line skeleton-line--short"></div>
+            </div>
+            <div class="quote__content">
+              <blockquote class="quote__body">&#8220;Zero main-thread jank even when our order ticks surge past twelve thousand messages per second.&#8221;</blockquote>
+              <div class="quote__meta">
+                <span class="avatar" aria-hidden="true">DR</span>
+                <div>
+                  <div class="quote__name">Devraj Rao</div>
+                  <div class="quote__role">Principal Frontend Engineer, Clearledger</div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card reveal">
+            <div class="quotes__skeleton" aria-hidden="true">
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line skeleton-line--short"></div>
+            </div>
+            <div class="quote__content">
+              <blockquote class="quote__body">&#8220;The daylight palette keeps studio monitors readable under overhead lighting without washing out the cascade.&#8221;</blockquote>
+              <div class="quote__meta">
+                <span class="avatar" aria-hidden="true">TH</span>
+                <div>
+                  <div class="quote__name">Tessa Holm</div>
+                  <div class="quote__role">Broadcast Director, Kestrel Media</div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div id="quotes-empty" class="card card--empty" hidden>
+          <span class="material-symbols-rounded" aria-hidden="true">chat_bubble_outline</span>
+          <p>No customer stories match your filter right now.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section" aria-labelledby="pricing-heading">
+      <div class="container">
+        <div class="section__header">
+          <span class="badge">Predictable tiers</span>
+          <h2 id="pricing-heading" class="section__title">Plans scaled by active stream capacity</h2>
+          <p class="section__sub">Start with a local sandbox or deploy dedicated edge relays for multi-screen operations.</p>
+        </div>
+
+        <div class="pricing">
+          <article class="card tier reveal">
+            <div>
+              <div class="tier__head">
+                <h3 class="card__title">Signal</h3>
+              </div>
+              <div class="tier__price">
+                <span class="price__amount">$0</span>
+                <span class="price__period">/ month</span>
+              </div>
+              <p class="card__text" style="margin-top: 0.5rem;">For prototypes and single-screen studio experiments.</p>
+            </div>
+            <ul class="tier__list">
+              <li class="tier__item"><span class="material-symbols-rounded" aria-hidden="true">check</span>Up to 2 active streams</li>
+              <li class="tier__item"><span class="material-symbols-rounded" aria-hidden="true">check</span>60 fps CSS cascade engine</li>
+              <li class="tier__item"><span class="material-symbols-rounded" aria-hidden="true">check</span>Light and dark token themes</li>
+            </ul>
+            <button class="btn btn--ghost select-plan" type="button" data-plan="Signal ($0/mo)">Select Signal</button>
+          </article>
+
+          <article class="card tier tier--featured reveal">
+            <div>
+              <div class="tier__head">
+                <h3 class="card__title">Cascade</h3>
+                <span class="badge">Most popular</span>
+              </div>
+              <div class="tier__price">
+                <span class="price__amount">$49</span>
+                <span class="price__period">/ month</span>
+              </div>
+              <p class="card__text" style="margin-top: 0.5rem;">For production dashboards, control rooms, and live events.</p>
+            </div>
+            <ul class="tier__list">
+              <li class="tier__item"><span class="material-symbols-rounded" aria-hidden="true">check</span>Unlimited WebSocket feeds</li>
+              <li class="tier__item"><span class="material-symbols-rounded" aria-hidden="true">check</span>Custom katakana and symbol sets</li>
+              <li class="tier__item"><span class="material-symbols-rounded" aria-hidden="true">check</span>Priority edge relay nodes</li>
+            </ul>
+            <button class="btn btn--primary select-plan" type="button" data-plan="Cascade ($49/mo)">Choose Cascade</button>
+          </article>
+
+          <article class="card tier reveal">
+            <div>
+              <div class="tier__head">
+                <h3 class="card__title">Deluge</h3>
+              </div>
+              <div class="tier__price">
+                <span class="price__amount">$189</span>
+                <span class="price__period">/ month</span>
+              </div>
+              <p class="card__text" style="margin-top: 0.5rem;">For enterprise networks requiring dedicated routing and SSO.</p>
+            </div>
+            <ul class="tier__list">
+              <li class="tier__item"><span class="material-symbols-rounded" aria-hidden="true">check</span>Dedicated cluster routing</li>
+              <li class="tier__item"><span class="material-symbols-rounded" aria-hidden="true">check</span>Custom glass and blur presets</li>
+              <li class="tier__item"><span class="material-symbols-rounded" aria-hidden="true">check</span>Audit logs and SAML SSO</li>
+            </ul>
+            <button class="btn btn--ghost select-plan" type="button" data-plan="Deluge ($189/mo)">Select Deluge</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section" aria-labelledby="faq-heading">
+      <div class="container faq">
+        <div class="section__header">
+          <h2 id="faq-heading" class="section__title">Common technical questions</h2>
+          <p class="section__sub">Details on rendering architecture, accessibility controls, and deployment.</p>
+        </div>
+
+        <div class="faq__list">
+          <details class="faq__item">
+            <summary class="faq__summary">
+              <span>How does GlyphRain keep frame rates steady under load?</span>
+              <span class="material-symbols-rounded faq__chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq__answer">Column motion runs exclusively on GPU-composited translateY transforms while incoming stream parsing batches updates to animation frames.</div>
+          </details>
+
+          <details class="faq__item">
+            <summary class="faq__summary">
+              <span>Can I run GlyphRain in bright office lighting?</span>
+              <span class="material-symbols-rounded faq__chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq__answer">Yes. Light mode is calibrated with desaturated sage surfaces, dark charcoal ink, and high-contrast emerald accents so panels stay readable in daylight.</div>
+          </details>
+
+          <details class="faq__item">
+            <summary class="faq__summary">
+              <span>Which data protocols can drive a glyph cascade?</span>
+              <span class="material-symbols-rounded faq__chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq__answer">Any JSON, NDJSON, Server-Sent Events, or WebSocket stream works out of the box, alongside gRPC web bridges.</div>
+          </details>
+
+          <details class="faq__item">
+            <summary class="faq__summary">
+              <span>Does the engine honor reduced-motion preferences?</span>
+              <span class="material-symbols-rounded faq__chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq__answer">When prefers-reduced-motion is enabled, falling columns pause cleanly and panels switch to short opacity transitions.</div>
+          </details>
+
+          <details class="faq__item">
+            <summary class="faq__summary">
+              <span>Can I change tiers or cancel a workspace anytime?</span>
+              <span class="material-symbols-rounded faq__chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq__answer">Workspaces can upgrade, downgrade, or export configuration tokens at any point without lock-in penalties.</div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="cta" class="section" aria-labelledby="cta-heading">
+      <div class="container">
+        <div class="cta-band">
+          <div>
+            <h2 id="cta-heading" class="section__title">Ready to stream living type</h2>
+            <p class="section__sub" style="margin-top: 0.75rem;">Request early SDK keys and receive weekly release notes from the GlyphRain engineering team.</p>
+          </div>
+
+          <form id="cta-form" novalidate>
+            <div class="form-row">
+              <div class="input-group">
+                <label class="input-group__label" for="cta-email">Work email</label>
+                <input
+                  id="cta-email"
+                  name="email"
+                  type="email"
+                  class="input-group__control"
+                  placeholder="you@company.com"
+                  autocomplete="email"
+                  aria-describedby="cta-feedback"
+                  required
+                >
+                <div id="cta-feedback" class="input-group__feedback" aria-live="polite">No spam. Keys ship immediately.</div>
+              </div>
+              <button id="cta-submit" class="btn btn--primary cta-form__submit" type="submit">
+                <span class="btn__spinner" aria-hidden="true"></span>
+                <span>Request key</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div>
+          <a class="brand" href="#top">
+            <span class="brand__mark" aria-hidden="true">GR</span>
+            <span>GlyphRain</span>
+          </a>
+          <p class="card__text" style="margin-top: 0.75rem; max-width: 30ch;">Generative typography engine turning live telemetry streams into composed kinetic cascades.</p>
+        </div>
+
+        <div>
+          <h3 class="footer__col-title">Product</h3>
+          <ul class="footer__list">
+            <li><a class="footer__link" href="#features">Features</a></li>
+            <li><a class="footer__link" href="#workflow">Workflow</a></li>
+            <li><a class="footer__link" href="#pricing">Pricing</a></li>
+            <li><a class="footer__link" href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer__col-title">Company</h3>
+          <ul class="footer__list">
+            <li><a class="footer__link" href="#testimonials">Customers</a></li>
+            <li><a class="footer__link" href="#cta">Early access</a></li>
+            <li><a class="footer__link" href="#top">Status</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer__col-title">Resources</h3>
+          <ul class="footer__list">
+            <li><a class="footer__link" href="#workflow">Stream spec</a></li>
+            <li><a class="footer__link" href="#features">Token guide</a></li>
+            <li><a class="footer__link" href="#faq">Performance notes</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer__col-title">Legal</h3>
+          <ul class="footer__list">
+            <li><a class="footer__link" href="#top">Privacy</a></li>
+            <li><a class="footer__link" href="#top">Terms</a></li>
+            <li><a class="footer__link" href="#top">Security</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer__bottom">
+        <span>&#169; 2026 GlyphRain. All rights reserved.</span>
+        <div class="social-links" aria-label="Social links">
+          <a class="social-links__item" href="#top" aria-label="GlyphRain on GitHub">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.9 1.57 2.35 1.12 2.92.85.09-.66.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.81 0 .27.18.6.69.49A10.25 10.25 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z"/>
+            </svg>
+          </a>
+          <a class="social-links__item" href="#top" aria-label="GlyphRain on X">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.21-6.81-5.96 6.81H1.69l7.73-8.84L1.25 2.25h6.82l4.71 6.23 5.46-6.23Zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64Z"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="plan-modal" class="modal" aria-labelledby="modal-title" closedby="any">
+    <div class="modal__body">
+      <div class="modal__head">
+        <h2 id="modal-title" class="card__title">Start your workspace</h2>
+        <button id="modal-close" class="modal__close" type="button" aria-label="Close modal">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <form id="modal-form" novalidate style="display: flex; flex-direction: column; gap: 1rem;">
+        <div class="input-group">
+          <label class="input-group__label" for="modal-plan">Selected plan</label>
+          <input id="modal-plan" type="text" class="input-group__control" readonly value="Cascade ($49/mo)">
+        </div>
+
+        <div class="input-group">
+          <label class="input-group__label" for="modal-email">Work email</label>
+          <input id="modal-email" type="email" class="input-group__control" placeholder="alex@company.com" required aria-describedby="modal-feedback">
+          <div id="modal-feedback" class="input-group__feedback" aria-live="polite">Provisioning completes in seconds.</div>
+        </div>
+
+        <button id="modal-submit" class="btn btn--primary" type="submit" style="width: 100%;">
+          <span class="btn__spinner" aria-hidden="true"></span>
+          <span>Create workspace</span>
+        </button>
       </form>
     </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span class="material-symbols-rounded toast__icon" aria-hidden="true">check_circle</span>
+    <span id="toast-message">Request received.</span>
+    <button id="toast-close" class="toast__close" type="button" aria-label="Dismiss notification">
+      <span class="material-symbols-rounded" aria-hidden="true">close</span>
+    </button>
   </div>
-</section>
-</main>
 
-<footer class="footer">
-  <div class="wrap">
-    <div class="footer__grid">
-      <div>
-        <a class="nav__logo" href="#top"><span class="icon" aria-hidden="true">grain</span>GlyphRain</a>
-        <p style="color:var(--text-secondary);font-size:.9rem;margin-top:.8rem;max-width:30ch">Real-time generative typography for live data.</p>
-        <div class="footer__social">
-          <a href="#" aria-label="GlyphRain on X"><span class="icon" aria-hidden="true">share</span></a>
-          <a href="#" aria-label="GlyphRain on GitHub"><span class="icon" aria-hidden="true">code</span></a>
-          <a href="#" aria-label="GlyphRain on YouTube"><span class="icon" aria-hidden="true">play_arrow</span></a>
-        </div>
-      </div>
-      <div><h4>Product</h4><ul><li><a href="#features">Features</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#">Changelog</a></li></ul></div>
-      <div><h4>Company</h4><ul><li><a href="#">About</a></li><li><a href="#">Careers</a></li><li><a href="#">Press kit</a></li></ul></div>
-      <div><h4>Resources</h4><ul><li><a href="#">Documentation</a></li><li><a href="#">API reference</a></li><li><a href="#">Status</a></li></ul></div>
-      <div><h4>Legal</h4><ul><li><a href="#">Privacy</a></li><li><a href="#">Terms</a></li><li><a href="#">Security</a></li></ul></div>
-    </div>
-    <p class="footer__copy">© 2026 GlyphRain Systems, Inc. All rights reserved.</p>
-  </div>
-</footer>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var themeBtn = document.getElementById("theme-toggle");
+      var themeIcon = document.getElementById("theme-icon");
 
-<!-- MODAL -->
-<div class="modal" id="plan-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-  <div class="modal__box">
-    <div class="modal__head">
-      <h3 id="modal-title">Select your plan</h3>
-      <button class="modal__close" id="modal-close" type="button" aria-label="Close dialog"><span class="icon" aria-hidden="true">close</span></button>
-    </div>
-    <form id="plan-form" novalidate style="display:flex;flex-direction:column;gap:1rem">
-      <div class="field">
-        <label for="plan-name">Selected plan</label>
-        <input id="plan-name" type="text" readonly value="">
-        <span class="field__msg"></span>
-      </div>
-      <div class="field" id="plan-field">
-        <label for="plan-email">Work email</label>
-        <input id="plan-email" type="email" autocomplete="email" placeholder="you@studio.com" required>
-        <span class="field__msg" id="plan-msg" aria-live="polite"></span>
-      </div>
-      <button class="btn btn--primary" id="plan-submit" type="submit">Confirm plan</button>
-    </form>
-  </div>
-</div>
+      function syncThemeUi(theme) {
+        var isDark = theme === "dark";
+        root.dataset.theme = theme;
+        root.classList.toggle("dark", isDark);
+        themeBtn.setAttribute("aria-pressed", String(isDark));
+        themeBtn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+        themeIcon.textContent = isDark ? "light_mode" : "dark_mode";
+      }
 
-<!-- TOAST -->
-<div class="toast" id="toast" role="status">
-  <span class="icon" aria-hidden="true">check_circle</span>
-  <span id="toast-text">Done.</span>
-  <button type="button" id="toast-close" aria-label="Dismiss notification"><span class="icon" aria-hidden="true">close</span></button>
-</div>
+      syncThemeUi(root.dataset.theme === "dark" ? "dark" : "light");
 
-<script>
-(function(){
-"use strict";
-/* ---- theme toggle ---- */
-var root=document.documentElement,toggle=document.getElementById("theme-toggle"),icon=document.getElementById("theme-icon");
-function applyTheme(t){root.dataset.theme=t;var d=t==="dark";toggle.setAttribute("aria-pressed",String(d));toggle.setAttribute("aria-label",d?"Switch to light mode":"Switch to dark mode");icon.textContent=d?"light_mode":"dark_mode";}
-applyTheme(root.dataset.theme==="dark"?"dark":"light");
-toggle.addEventListener("click",function(){var t=root.dataset.theme==="dark"?"light":"dark";localStorage.setItem("theme",t);applyTheme(t);});
+      themeBtn.addEventListener("click", function () {
+        var next = root.dataset.theme === "dark" ? "light" : "dark";
+        syncThemeUi(next);
+        try {
+          localStorage.setItem("theme", next);
+        } catch (e) {}
+      });
 
-/* ---- mobile menu ---- */
-var menuBtn=document.getElementById("menu-btn"),navLinks=document.getElementById("nav-links");
-function closeMenu(){navLinks.classList.remove("is-open");menuBtn.setAttribute("aria-expanded","false");menuBtn.setAttribute("aria-label","Open menu");menuBtn.querySelector(".icon").textContent="menu";}
-menuBtn.addEventListener("click",function(){
-  var open=navLinks.classList.toggle("is-open");
-  menuBtn.setAttribute("aria-expanded",String(open));
-  menuBtn.setAttribute("aria-label",open?"Close menu":"Open menu");
-  menuBtn.querySelector(".icon").textContent=open?"close":"menu";
-  if(open){var first=navLinks.querySelector("a");if(first)first.focus();}
-});
-navLinks.addEventListener("click",function(e){if(e.target.closest("a"))closeMenu();});
-document.addEventListener("keydown",function(e){if(e.key==="Escape"&&navLinks.classList.contains("is-open")){closeMenu();menuBtn.focus();}});
+      var menuBtn = document.getElementById("menu-toggle");
+      var menuIcon = document.getElementById("menu-icon");
+      var drawer = document.getElementById("mobile-nav");
 
-/* ---- glyph rain ---- */
-var rain=document.getElementById("rain");
-var glyphs="アカサタナハマヤラワ0123456789<>/{}=+*#";
-var cols=Math.min(24,Math.floor(window.innerWidth/60));
-for(var i=0;i<cols;i++){
-  var c=document.createElement("span");c.className="rain__col";
-  var s="";for(var j=0;j<28;j++)s+=glyphs[Math.floor(Math.random()*glyphs.length)]+"\n";
-  c.textContent=s;
-  c.style.left=(i/cols*100)+"%";
-  c.style.animationDuration=(9+Math.random()*10)+"s";
-  c.style.animationDelay=(-Math.random()*12)+"s";
-  rain.appendChild(c);
-}
+      function setDrawer(open) {
+        drawer.hidden = !open;
+        menuBtn.setAttribute("aria-expanded", String(open));
+        menuBtn.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+        menuIcon.textContent = open ? "close" : "menu";
+        if (open) {
+          var firstLink = drawer.querySelector("a");
+          if (firstLink) firstLink.focus();
+        }
+      }
 
-/* ---- reveal on scroll ---- */
-var io=new IntersectionObserver(function(entries){entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add("is-in");io.unobserve(en.target);}});},{threshold:.12});
-document.querySelectorAll(".reveal").forEach(function(el){io.observe(el);});
+      menuBtn.addEventListener("click", function () {
+        setDrawer(drawer.hidden);
+      });
 
-/* ---- testimonials: skeleton then content ---- */
-var tGrid=document.getElementById("testimonial-grid");
-var data=[
- {q:"We replaced three monitoring dashboards with one wall of rain. The team reads incidents faster than they ever read charts.",n:"Mara Ellison",r:"Head of Platform, Vantage Systems",m:"ME"},
- {q:"The composer is the first tool that treats typography as a live signal instead of a static asset. Our lobby installation runs on it daily.",n:"Tomas Reyes",r:"Creative Director, Fieldnote Studio",m:"TR"},
- {q:"Setup took one afternoon. Latency is low enough that our stream overlays react before the chat does.",n:"Priya Nandakumar",r:"Broadcast Engineer, Loopline",m:"PN"}
-];
-function skeleton(){var h="";for(var i=0;i<3;i++){h+='<article class="card" aria-hidden="true"><div class="skel" style="width:60%"></div><div class="skel"></div><div class="skel" style="width:85%"></div><div class="skel" style="width:40%"></div></article>';}return h;}
-tGrid.innerHTML=skeleton();
-setTimeout(function(){
-  tGrid.setAttribute("aria-busy","false");
-  if(!data.length){
-    tGrid.innerHTML='<div class="empty"><span class="icon" aria-hidden="true">format_quote</span><p>No testimonials yet. Check back after our first cohort ships.</p></div>';
-    return;
-  }
-  tGrid.innerHTML=data.map(function(t){
-    return '<article class="card tcard"><blockquote>&ldquo;'+t.q+'&rdquo;</blockquote><footer><span class="avatar" aria-hidden="true">'+t.m+'</span><span><b>'+t.n+'</b><span>'+t.r+'</span></span></footer></article>';
-  }).join("");
-},600);
+      drawer.addEventListener("click", function (e) {
+        if (e.target.closest("a")) setDrawer(false);
+      });
 
-/* ---- FAQ accordion ---- */
-document.querySelectorAll(".faq__btn").forEach(function(btn){
-  btn.addEventListener("click",function(){
-    var item=btn.closest(".faq__item"),open=item.classList.toggle("is-open");
-    btn.setAttribute("aria-expanded",String(open));
-  });
-});
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !drawer.hidden) {
+          setDrawer(false);
+          menuBtn.focus();
+        }
+      });
 
-/* ---- toast ---- */
-var toast=document.getElementById("toast"),toastText=document.getElementById("toast-text"),toastTimer;
-function showToast(msg){toastText.textContent=msg;toast.classList.add("is-open");clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.classList.remove("is-open");},4000);}
-document.getElementById("toast-close").addEventListener("click",function(){toast.classList.remove("is-open");clearTimeout(toastTimer);});
+      document.addEventListener("click", function (e) {
+        if (!drawer.hidden && !drawer.contains(e.target) && !menuBtn.contains(e.target)) {
+          setDrawer(false);
+        }
+      });
 
-/* ---- email validation helper ---- */
-function validateEmail(fieldWrap,input,msgEl){
-  var v=input.value.trim();
-  fieldWrap.classList.remove("field--error","field--ok");
-  if(!v){fieldWrap.classList.add("field--error");msgEl.innerHTML='<span class="icon" aria-hidden="true">error</span>Email is required.';return false;}
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){fieldWrap.classList.add("field--error");msgEl.innerHTML='<span class="icon" aria-hidden="true">error</span>Enter a valid email address.';return false;}
-  fieldWrap.classList.add("field--ok");msgEl.innerHTML='<span class="icon" aria-hidden="true">check_circle</span>Looks good.';return true;
-}
+      var feeds = {
+        telemetry: {
+          rate: "12,400 msg/s",
+          latency: "14 ms p95",
+          cols: [
+            { head: "node.eu-west", glyphs: "ｦｱ94.2k ｳｴ0x7F ｵｶ+18ms ｷｸ200OK ｹｺ99.4%" },
+            { head: "queue.ingest", glyphs: "ｻｼ412ms ｽｾ0x1A ｿﾀ8.4GB ﾁﾂ104/s ﾃﾄ0err" },
+            { head: "edge.relay", glyphs: "ﾅﾆ60fps ﾇﾈ0x9C ﾉﾊ1.1ms ﾋﾌ3049 ﾍﾎsync" }
+          ]
+        },
+        orders: {
+          rate: "28,900 msg/s",
+          latency: "9 ms p95",
+          cols: [
+            { head: "book.bid", glyphs: "0194.80 +0.42 ｱｳ4.2M 0x8B fill 99.9%" },
+            { head: "book.ask", glyphs: "0195.10 -0.18 ｶｷ2.9M 0x3D open 12ms" },
+            { head: "match.core", glyphs: "ｻｼ840tx ｽｾ0xF2 ｿﾀ0.8ms ﾁﾂack ﾃﾄlive" }
+          ]
+        },
+        syslog: {
+          rate: "6,150 msg/s",
+          latency: "19 ms p95",
+          cols: [
+            { head: "auth.gateway", glyphs: "200OK JWT:ok ﾏﾐ0x44 ﾑﾒ11ms ﾓﾔpass" },
+            { head: "worker.pool", glyphs: "mem62% cpu38% ﾗﾘ0x2E ﾙﾚ24/24 ﾛﾜidle" },
+            { head: "db.replica", glyphs: "wal:sync lag:2ms ﾝｦ0x91 ｱｳread ｵｶok" }
+          ]
+        }
+      };
 
-/* ---- CTA form ---- */
-var ctaForm=document.getElementById("cta-form"),ctaField=document.getElementById("cta-field"),ctaInput=document.getElementById("cta-email"),ctaMsg=document.getElementById("cta-msg"),ctaBtn=document.getElementById("cta-submit");
-ctaInput.addEventListener("blur",function(){if(ctaInput.value)validateEmail(ctaField,ctaInput,ctaMsg);});
-ctaForm.addEventListener("submit",function(e){
-  e.preventDefault();
-  if(!validateEmail(ctaField,ctaInput,ctaMsg)){ctaInput.focus();return;}
-  ctaBtn.disabled=true;ctaBtn.innerHTML='<span class="icon spin" aria-hidden="true">progress_activity</span>Sending';
-  setTimeout(function(){
-    ctaBtn.disabled=false;ctaBtn.textContent="Request access";ctaForm.reset();
-    ctaField.classList.remove("field--ok");ctaMsg.textContent="";
-    showToast("Request received. Watch your inbox for the launch brief.");
-  },900);
-});
+      var stageTabs = document.querySelectorAll(".stage__tab");
+      var stageRate = document.getElementById("stage-rate");
+      var stageLatency = document.getElementById("stage-latency");
+      var stageScreen = document.getElementById("stage-screen");
 
-/* ---- plan modal ---- */
-var modal=document.getElementById("plan-modal"),planName=document.getElementById("plan-name"),
-planForm=document.getElementById("plan-form"),planField=document.getElementById("plan-field"),
-planInput=document.getElementById("plan-email"),planMsg=document.getElementById("plan-msg"),
-planBtn=document.getElementById("plan-submit"),lastTrigger=null;
-function openModal(plan,trigger){
-  lastTrigger=trigger;planName.value=plan;planInput.value="";
-  planField.classList.remove("field--error","field--ok");planMsg.textContent="";
-  modal.classList.add("is-open");document.getElementById("modal-close").focus();
-}
-function closeModal(){
-  modal.classList.remove("is-open");
-  if(lastTrigger)lastTrigger.focus();
-}
-document.querySelectorAll("[data-plan]").forEach(function(b){
-  b.addEventListener("click",function(){openModal(b.dataset.plan,b);});
-});
-document.getElementById("modal-close").addEventListener("click",closeModal);
-modal.addEventListener("click",function(e){if(e.target===modal)closeModal();});
-modal.addEventListener("keydown",function(e){
-  if(e.key==="Escape"){closeModal();return;}
-  if(e.key!=="Tab")return;
-  var f=modal.querySelectorAll("button,input");var first=f[0],last=f[f.length-1];
-  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
-  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
-});
-planInput.addEventListener("blur",function(){if(planInput.value)validateEmail(planField,planInput,planMsg);});
-planForm.addEventListener("submit",function(e){
-  e.preventDefault();
-  if(!validateEmail(planField,planInput,planMsg)){planInput.focus();return;}
-  planBtn.disabled=true;planBtn.innerHTML='<span class="icon spin" aria-hidden="true">progress_activity</span>Confirming';
-  setTimeout(function(){
-    planBtn.disabled=false;planBtn.textContent="Confirm plan";
-    closeModal();
-    showToast("Plan "+planName.value+" reserved. Confirmation sent to your email.");
-  },1000);
-});
-})();
-</script>
+      stageTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          var key = tab.dataset.feed;
+          var data = feeds[key];
+          if (!data) return;
+          stageTabs.forEach(function (t) {
+            t.setAttribute("aria-selected", String(t === tab));
+          });
+          stageRate.textContent = data.rate;
+          stageLatency.textContent = data.latency;
+          var streams = stageScreen.querySelectorAll(".stage__stream");
+          data.cols.forEach(function (col, idx) {
+            if (!streams[idx]) return;
+            streams[idx].querySelector(".stage__head").textContent = col.head;
+            streams[idx].querySelector(".stage__glyphs").textContent = col.glyphs;
+          });
+        });
+      });
+
+      var quotesGrid = document.getElementById("quotes-grid");
+      var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setTimeout(function () {
+        quotesGrid.classList.remove("quotes--loading");
+        quotesGrid.setAttribute("aria-busy", "false");
+      }, reducedMotion ? 0 : 480);
+
+      var reveals = document.querySelectorAll(".reveal");
+      if ("IntersectionObserver" in window && !reducedMotion) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        reveals.forEach(function (el) { io.observe(el); });
+      } else {
+        reveals.forEach(function (el) { el.classList.add("is-visible"); });
+      }
+
+      var toast = document.getElementById("toast");
+      var toastMsg = document.getElementById("toast-message");
+      var toastClose = document.getElementById("toast-close");
+      var toastTimer = null;
+
+      function showToast(msg) {
+        toastMsg.textContent = msg;
+        toast.hidden = false;
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.hidden = true;
+        }, 4200);
+      }
+
+      toastClose.addEventListener("click", function () {
+        toast.hidden = true;
+      });
+
+      function isValidEmail(val) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
+      }
+
+      var modal = document.getElementById("plan-modal");
+      var modalPlan = document.getElementById("modal-plan");
+      var modalEmail = document.getElementById("modal-email");
+      var modalFeedback = document.getElementById("modal-feedback");
+      var modalSubmit = document.getElementById("modal-submit");
+      var modalClose = document.getElementById("modal-close");
+      var modalForm = document.getElementById("modal-form");
+      var lastTrigger = null;
+
+      document.querySelectorAll(".select-plan").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          lastTrigger = btn;
+          modalPlan.value = btn.dataset.plan || "Cascade ($49/mo)";
+          modalEmail.value = "";
+          modalEmail.removeAttribute("aria-invalid");
+          modalFeedback.textContent = "Provisioning completes in seconds.";
+          modalFeedback.className = "input-group__feedback";
+          modal.showModal();
+          modalEmail.focus();
+        });
+      });
+
+      function closeModal() {
+        modal.close();
+        if (lastTrigger) lastTrigger.focus();
+      }
+
+      modalClose.addEventListener("click", closeModal);
+
+      modalForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!isValidEmail(modalEmail.value)) {
+          modalEmail.setAttribute("aria-invalid", "true");
+          modalFeedback.textContent = "Enter a valid work email address.";
+          modalFeedback.className = "input-group__feedback input-group__feedback--error";
+          modalEmail.focus();
+          return;
+        }
+        modalEmail.removeAttribute("aria-invalid");
+        modalSubmit.classList.add("btn--loading");
+        modalSubmit.disabled = true;
+        setTimeout(function () {
+          modalSubmit.classList.remove("btn--loading");
+          modalSubmit.disabled = false;
+          modalFeedback.textContent = "Workspace provisioned for " + modalPlan.value + ".";
+          modalFeedback.className = "input-group__feedback input-group__feedback--success";
+          showToast("Workspace ready for " + modalPlan.value);
+          setTimeout(closeModal, 600);
+        }, 450);
+      });
+
+      var ctaForm = document.getElementById("cta-form");
+      var ctaEmail = document.getElementById("cta-email");
+      var ctaFeedback = document.getElementById("cta-feedback");
+      var ctaSubmit = document.getElementById("cta-submit");
+
+      ctaForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!isValidEmail(ctaEmail.value)) {
+          ctaEmail.setAttribute("aria-invalid", "true");
+          ctaFeedback.textContent = "Enter a valid email address to continue.";
+          ctaFeedback.className = "input-group__feedback input-group__feedback--error";
+          ctaEmail.focus();
+          return;
+        }
+        ctaEmail.removeAttribute("aria-invalid");
+        ctaSubmit.classList.add("btn--loading");
+        ctaSubmit.disabled = true;
+        setTimeout(function () {
+          ctaSubmit.classList.remove("btn--loading");
+          ctaSubmit.disabled = false;
+          ctaEmail.value = "";
+          ctaFeedback.textContent = "Access key dispatched to your inbox.";
+          ctaFeedback.className = "input-group__feedback input-group__feedback--success";
+          showToast("SDK access key sent.");
+        }, 450);
+      });
+    })();
+  </script>
 </body>
 </html>

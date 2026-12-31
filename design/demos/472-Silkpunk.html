@@ -1,601 +1,1899 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Silkwind - Workflow automation that rides the current</title>
-<script>
-(function(){var t=localStorage.getItem("theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;})();
-</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=block" rel="stylesheet">
-<style>
-/* ===== Silkpunk tokens ===== */
-:root{
-  --color-bg:#f3ead9;--color-surface:#faf3e4;--color-surface-strong:#e8dcc2;
-  --color-border:#c9b78f;--color-text:#2b2118;--color-text-muted:#6b5b44;
-  --color-primary:#a3282c;--color-accent:#3d6b52;--color-lacquer:#8e1f24;
-  --on-lacquer:#fdf6e8;--on-primary:#fdf6e8;
-  --lacquer-bar:linear-gradient(180deg,#c44b42,#8e1f24);
-  --silk-sheen:linear-gradient(135deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,0) 40%,rgba(255,255,255,.14) 62%,rgba(255,255,255,0) 100%);
-  --font-display:"Noto Serif SC",serif;--font-sans:"Noto Sans SC",sans-serif;
-  --text-4xl:clamp(2.25rem,5vw,3.5rem);--text-2xl:clamp(1.5rem,3vw,2rem);--text-lg:1.125rem;
-  --space-4:1rem;
-  --radius-lg:32px 8px 32px 8px;--radius-sm:14px 5px 14px 5px;
-  --ease-standard:cubic-bezier(.22,.61,.36,1);
-  --shadow-md:0 4px 14px rgba(60,40,20,.14);--shadow-lg:0 12px 32px rgba(60,40,20,.2);
-  --bg-primary:var(--color-bg);--bg-secondary:var(--color-surface);
-  --text-primary:var(--color-text);--text-secondary:var(--color-text-muted);
-  --primary:var(--color-primary);--secondary:var(--color-accent);--border-default:var(--color-border);
-  --text-success:#3d6b52;--text-error:#a3282c;--border-success:#4f7a67;--border-error:#a3282c;
-  --transition-fast:150ms var(--ease-standard);--transition-normal:300ms var(--ease-standard);
-  --spacing-gap:var(--space-4);--z-dropdown:100;--z-modal:200;--z-toast:300;
-}
-:root[data-theme="dark"]{
-  --color-bg:#191410;--color-surface:#221c15;--color-surface-strong:#2d251b;
-  --color-border:#4a3e2c;--color-text:#f3ead9;--color-text-muted:#c2b394;
-  --color-primary:#d05a54;--color-accent:#8fbfa6;--color-lacquer:#c44b42;
-  --on-lacquer:#fff8ec;--on-primary:#1d1208;
-  --lacquer-bar:linear-gradient(180deg,#e0685e,#c44b42);
-  --silk-sheen:linear-gradient(135deg,rgba(255,255,255,.08) 0%,rgba(255,255,255,0) 40%,rgba(255,255,255,.04) 62%,rgba(255,255,255,0) 100%);
-  --text-success:#9cc9ac;--text-error:#e8837c;--border-success:#8fbfa6;--border-error:#e8837c;
-  --shadow-md:0 4px 14px rgba(0,0,0,.4);--shadow-lg:0 12px 32px rgba(0,0,0,.55);
-}
-/* ===== Base ===== */
-*,*::before,*::after{box-sizing:border-box}
-[hidden]{display:none!important}
-html{scroll-behavior:smooth}
-body{margin:0;font-family:var(--font-sans);background:var(--bg-primary);color:var(--text-primary);line-height:1.6;font-size:1rem;overflow-x:hidden}
-h1,h2,h3{font-family:var(--font-display);line-height:1.12;letter-spacing:-.02em;margin:0 0 .5em}
-h1{font-size:var(--text-4xl)}h2{font-size:var(--text-2xl)}h3{font-size:1.2rem}
-p{margin:0 0 1rem;max-width:65ch}
-a{color:var(--primary);text-decoration:none}
-a:hover{text-decoration:underline}
-:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px;border-radius:4px}
-img{max-width:100%}
-.skip-link{position:absolute;left:-9999px;top:0;background:var(--color-lacquer);color:var(--on-lacquer);padding:.75rem 1.25rem;z-index:var(--z-toast)}
-.skip-link:focus{left:.5rem;top:.5rem}
-.material-symbols-rounded{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;font-size:1.4em;line-height:1;vertical-align:middle}
-.container{max-width:1200px;margin:0 auto;padding-left:1.25rem;padding-right:1.25rem}
-@media(min-width:768px){.container{padding-left:2rem;padding-right:2rem}}
-.section{padding:clamp(4rem,8vw,7rem) 0}
-.badge{display:inline-flex;align-items:center;gap:.4rem;font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--color-lacquer);border:1px solid var(--color-border);background:var(--color-surface);padding:.35rem .9rem;border-radius:var(--radius-sm)}
-:root[data-theme="dark"] .badge{color:#e8837c}
-/* ===== Buttons ===== */
-.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;min-width:44px;padding:.7rem 1.5rem;font-family:var(--font-sans);font-weight:700;font-size:1rem;border:1px solid var(--color-border);border-left:none;border-radius:var(--radius-sm);background:var(--color-surface);color:var(--text-primary);cursor:pointer;transition:transform var(--transition-fast),box-shadow var(--transition-fast),background var(--transition-fast);overflow:hidden}
-.btn::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--lacquer-bar)}
-.btn::after{content:"";position:absolute;inset:0;background:var(--silk-sheen);pointer-events:none}
-.btn--primary{background:var(--color-lacquer);color:var(--on-lacquer);border-color:transparent}
-.btn--danger{background:var(--text-error);color:var(--on-lacquer);border-color:transparent}
-.btn--success{border-color:var(--border-success);color:var(--text-success)}
-.btn--error{border-color:var(--border-error);color:var(--text-error)}
-.btn:disabled,.btn--loading{opacity:.55;cursor:not-allowed;pointer-events:none;filter:grayscale(.4)}
-.btn--loading .material-symbols-rounded{animation:spin 1s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-@media(hover:hover) and (pointer:fine){
-  .btn:hover{transform:translateX(2px);box-shadow:var(--shadow-md)}
-}
-.btn:active{transform:scale(.97)}
-/* ===== Cards ===== */
-.card{position:relative;background:var(--color-surface);border:1px solid var(--color-border);border-left:none;border-radius:var(--radius-lg);padding:2rem 1.75rem 1.75rem 2rem;box-shadow:var(--shadow-md);transition:transform var(--transition-normal),box-shadow var(--transition-normal),border-color var(--transition-fast);overflow:hidden}
-.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--lacquer-bar)}
-.card::after{content:"";position:absolute;inset:0;background:var(--silk-sheen);pointer-events:none}
-@media(hover:hover) and (pointer:fine){.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}}
-.card:focus-within{border-color:var(--color-accent)}
-.skeleton{border-radius:var(--radius-lg);background:linear-gradient(100deg,var(--color-surface-strong) 40%,var(--color-surface) 50%,var(--color-surface-strong) 60%);background-size:200% 100%;animation:shimmer 1.4s linear infinite;min-height:8rem}
-@keyframes shimmer{to{background-position:-200% 0}}
-.empty-state{display:flex;flex-direction:column;align-items:center;gap:.75rem;padding:3rem 1rem;color:var(--text-secondary);text-align:center}
-.empty-state .material-symbols-rounded{font-size:2.5rem;color:var(--color-border)}
-/* ===== Nav ===== */
-.nav{position:sticky;top:0;z-index:var(--z-dropdown);background:var(--color-surface);border-bottom:1px solid var(--color-border);backdrop-filter:blur(8px)}
-.nav::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--lacquer-bar)}
-.nav::after{content:"";position:absolute;inset:0;background:var(--silk-sheen);pointer-events:none}
-.nav__inner{display:flex;align-items:center;gap:1.5rem;height:68px;max-width:1200px;margin:0 auto;padding:0 1.25rem 0 1.75rem}
-.nav__brand{display:flex;align-items:center;gap:.5rem;font-family:var(--font-display);font-weight:700;font-size:1.25rem;color:var(--text-primary)}
-.nav__brand .material-symbols-rounded{color:var(--color-lacquer);font-size:1.6rem}
-:root[data-theme="dark"] .nav__brand .material-symbols-rounded{color:#e0685e}
-.nav__links{display:flex;align-items:center;gap:1.5rem;margin-left:auto;list-style:none;padding:0}
-.nav__links a{color:var(--text-primary);font-weight:500;padding:.4rem .2rem}
-.nav__cta{margin-left:.5rem}
-.icon-btn{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-surface);color:var(--text-primary);cursor:pointer;transition:transform var(--transition-fast)}
-.icon-btn:active{transform:scale(.97)}
-.nav__toggle{display:none}
-@media(max-width:767px){
-  .nav__toggle{display:inline-flex;margin-left:auto}
-  .nav__links{position:absolute;top:68px;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:var(--color-surface);border-bottom:1px solid var(--color-border);padding:.5rem 1.25rem 1rem;z-index:var(--z-dropdown)}
-  .nav__links[hidden]{display:none}
-  .nav__links a{display:block;padding:.8rem .25rem}
-  .nav__cta{margin:0}
-  .nav__inner{gap:.75rem}
-  #theme-toggle{margin-left:0}
-}
-@media(min-width:768px){.nav__links{display:flex!important}}
-/* ===== Hero ===== */
-.hero{position:relative;padding-top:clamp(3rem,6vw,5.5rem);padding-bottom:clamp(4rem,7vw,6rem);overflow:hidden}
-.hero::after{content:"";position:absolute;inset:0;background:var(--silk-sheen);pointer-events:none}
-.hero__grid{display:flex;align-items:center;gap:3rem}
-.hero__copy{flex:1 1 52%}
-.hero__sub{color:var(--text-secondary);font-size:var(--text-lg);max-width:34ch}
-.hero__ctas{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:1.5rem}
-.hero__visual{flex:1 1 42%;position:relative;min-height:340px;display:flex;align-items:center;justify-content:center}
-.kite{position:relative;width:min(300px,70%);aspect-ratio:1;transform:rotate(45deg);border-radius:var(--radius-lg);background:linear-gradient(135deg,var(--color-lacquer),#c44b42 55%,var(--color-accent));box-shadow:var(--shadow-lg);overflow:hidden}
-.kite::before{content:"";position:absolute;inset:0;background:var(--silk-sheen)}
-.kite::after{content:"";position:absolute;inset:14%;border:2px solid rgba(253,246,232,.55);border-radius:var(--radius-lg)}
-.kite__ring{position:absolute;inset:30%;border:2px dashed rgba(253,246,232,.4);border-radius:50%}
-.kite__icon{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform:rotate(-45deg)}
-.kite__icon .material-symbols-rounded{font-size:6rem;color:rgba(253,246,232,.85)}
-.kite__tail{position:absolute;left:50%;bottom:-38%;width:2px;height:40%;background:repeating-linear-gradient(180deg,var(--color-accent) 0 10px,transparent 10px 20px);transform:translateX(-50%)}
-.hero__stats{display:flex;align-items:center;gap:2.5rem;flex-wrap:wrap;margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--color-border)}
-.hero__stat strong{display:block;font-family:var(--font-display);font-size:1.4rem;color:var(--color-lacquer)}
-:root[data-theme="dark"] .hero__stat strong{color:#e0685e}
-.hero__stat span{color:var(--text-secondary);font-size:.9rem}
-@media(max-width:767px){
-  .hero__grid{flex-direction:column;align-items:flex-start}
-  .hero__visual{min-height:260px;width:100%}
-  .hero__stats{flex-direction:column;align-items:flex-start;gap:1rem}
-}
-/* ===== Features ===== */
-.features{background:var(--color-surface-strong)}
-.card-row{display:flex;align-items:stretch;flex-wrap:wrap;gap:var(--spacing-gap)}
-.card-row .card{flex:1 1 280px;display:flex;flex-direction:column;align-items:flex-start}
-.card__icon{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:var(--lacquer-bar);color:var(--on-lacquer);margin-bottom:1.25rem}
-.card__icon--jade{background:linear-gradient(180deg,#4f7a67,#3d6b52)}
-:root[data-theme="dark"] .card__icon--jade{background:linear-gradient(180deg,#8fbfa6,#4f7a67);color:#14201a}
-.section-head{margin-bottom:2.75rem}
-.section-head p{color:var(--text-secondary)}
-/* ===== Steps ===== */
-.steps{display:flex;align-items:stretch;gap:var(--spacing-gap);position:relative}
-.step{flex:1 1 0;position:relative;padding:2rem 1.5rem;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg)}
-.step__num{font-family:var(--font-display);font-size:2.5rem;font-weight:700;color:var(--color-lacquer);line-height:1}
-:root[data-theme="dark"] .step__num{color:#e0685e}
-.step__icon{color:var(--color-accent);font-size:1.8rem;margin:.75rem 0 .5rem;display:block}
-.step:not(:last-child)::after{content:"";position:absolute;top:50%;right:calc(-1 * var(--spacing-gap));width:var(--spacing-gap);height:2px;background:linear-gradient(90deg,var(--color-lacquer),var(--color-accent))}
-@media(max-width:767px){
-  .steps{flex-direction:column}
-  .step:not(:last-child)::after{top:auto;right:auto;left:2.5rem;bottom:calc(-1 * var(--spacing-gap));width:2px;height:var(--spacing-gap);background:linear-gradient(180deg,var(--color-lacquer),var(--color-accent))}
-}
-/* ===== Testimonials ===== */
-.stars{color:var(--color-lacquer);letter-spacing:.15em;margin-bottom:.75rem}
-:root[data-theme="dark"] .stars{color:#e0685e}
-.stars .material-symbols-rounded{font-variation-settings:'FILL' 1}
-.quote{font-family:var(--font-display);font-size:1.1rem;line-height:1.5;margin:0 0 1.25rem}
-.person{display:flex;align-items:center;gap:.85rem;margin-top:auto}
-.monogram{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--color-accent);color:#fdf6e8;font-weight:700;flex:none}
-:root[data-theme="dark"] .monogram{color:#14201a}
-.person small{display:block;color:var(--text-secondary)}
-/* ===== Pricing ===== */
-.pricing{background:var(--color-surface-strong)}
-.price{font-family:var(--font-display);font-size:2.4rem;font-weight:700;margin:.25rem 0 1rem}
-.price small{font-size:1rem;font-weight:400;color:var(--text-secondary)}
-.tier-list{list-style:none;padding:0;margin:0 0 1.5rem;display:flex;flex-direction:column;gap:.6rem}
-.tier-list li{display:flex;align-items:center;gap:.6rem}
-.tier-list .material-symbols-rounded{color:var(--text-success);font-size:1.2rem}
-.card--featured{box-shadow:var(--shadow-lg);border-color:var(--color-lacquer)}
-.card--featured::before{width:10px}
-:root[data-theme="dark"] .card--featured{border-color:#e0685e}
-@media(min-width:768px){.card--featured{transform:scale(1.02)}
-@media(hover:hover) and (pointer:fine){.card--featured:hover{transform:scale(1.02) translateY(-2px)}}}
-.tier-badge{position:absolute;top:1rem;right:1rem}
-/* ===== FAQ ===== */
-.faq{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:.9rem}
-.faq details{background:var(--color-surface);border:1px solid var(--color-border);border-left:none;border-radius:var(--radius-sm);position:relative;overflow:hidden}
-.faq details::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--lacquer-bar)}
-.faq summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;cursor:pointer;padding:1.1rem 1.25rem 1.1rem 1.5rem;font-weight:700;list-style:none;min-height:44px}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary .material-symbols-rounded{transition:transform var(--transition-normal);color:var(--color-lacquer)}
-:root[data-theme="dark"] .faq summary .material-symbols-rounded{color:#e0685e}
-.faq details[open] summary .material-symbols-rounded{transform:rotate(180deg)}
-.faq details p{padding:0 1.5rem 1.25rem;color:var(--text-secondary);margin:0}
-/* ===== CTA band ===== */
-.cta-band{position:relative;background:var(--color-lacquer);color:var(--on-lacquer);overflow:hidden}
-.cta-band::after{content:"";position:absolute;inset:0;background:var(--silk-sheen);pointer-events:none}
-.cta-band h2,.cta-band p{color:var(--on-lacquer)}
-.cta-band p{opacity:.92}
-.cta-band .container{position:relative;z-index:1}
-.signup{display:flex;align-items:flex-end;gap:1rem;flex-wrap:wrap;max-width:560px;margin-top:1.5rem}
-.form-group{display:flex;flex-direction:column;align-items:flex-start;gap:.4rem;flex:1 1 260px}
-.form-group label{font-weight:700}
-.input{width:100%;min-height:44px;padding:.7rem 1rem .7rem 1.35rem;font:inherit;color:var(--text-primary);background:var(--color-surface);border:1px solid var(--color-border);border-left:none;border-radius:var(--radius-sm);position:relative}
-.input-wrap{position:relative;width:100%}
-.input-wrap::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--lacquer-bar);border-radius:4px 0 0 4px;z-index:1}
-.input:focus{outline:2px solid var(--color-accent);outline-offset:2px}
-.input--valid{border-color:var(--border-success)}
-.input--invalid{border-color:var(--border-error)}
-.form__feedback{min-height:1.3rem;font-size:.9rem;display:flex;align-items:center;gap:.4rem}
-.form__feedback--error{color:#ffd9d6}
-.form__feedback--ok{color:#d8f0dd}
-.cta-band .input{background:#fdf6e8;color:#2b2118;border-color:transparent}
-.cta-band .btn--ghost{background:transparent;color:var(--on-lacquer);border-color:rgba(253,246,232,.6)}
-.signup__done{display:flex;align-items:center;gap:.6rem;font-weight:700}
-/* ===== Footer ===== */
-.footer{background:var(--color-surface-strong);border-top:1px solid var(--color-border);padding:3.5rem 0 2rem}
-.footer__grid{display:flex;align-items:flex-start;gap:2.5rem;flex-wrap:wrap}
-.footer__brand{flex:2 1 260px}
-.footer__col{flex:1 1 140px;display:flex;flex-direction:column;align-items:flex-start;gap:.55rem}
-.footer__col h3{font-size:.85rem;text-transform:uppercase;letter-spacing:.12em;font-family:var(--font-sans);color:var(--text-secondary)}
-.footer__col a{color:var(--text-primary);padding:.15rem 0}
-.footer__base{margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--color-border);color:var(--text-secondary);font-size:.9rem}
-@media(max-width:767px){.footer__grid{flex-direction:column}}
-/* ===== Reveal ===== */
-.reveal{opacity:0;transform:translateY(14px)}
-.reveal.is-visible{opacity:1;transform:none;transition:opacity .5s var(--ease-standard),transform .5s var(--ease-standard)}
-@media (prefers-reduced-motion: reduce){
-  *,*::before,*::after{animation:none!important;transition:opacity 200ms ease!important;transform:none!important}
-  html{scroll-behavior:auto}
-  .reveal{opacity:1;transform:none}
-}
-@media (prefers-reduced-transparency: reduce){
-  .nav{backdrop-filter:none}
-  .card::after,.hero::after,.nav::after,.cta-band::after,.btn::after{display:none}
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Silkwind | Bio-Mechanical Airship &amp; Kite Workflow Automation</title>
+  <meta name="description" content="Coordinate bamboo-frame airships, wind-stream telemetry, and silk-sail logistics in one calm engineering workspace.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..700,0..1,-50..200&display=swap">
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('theme') || localStorage.getItem('silkpunk-theme');
+      } catch (e) {}
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = (saved === 'dark' || saved === 'light') ? saved : (prefersDark ? 'dark' : 'light');
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.classList.toggle('dark', theme === 'dark');
+      document.documentElement.classList.toggle('light', theme === 'light');
+    })();
+  </script>
+  <style>
+    @layer tokens, base, layout, components, utilities;
+
+    @layer tokens {
+      :root {
+        color-scheme: light;
+        --color-bg: #f3ead9;
+        --color-surface: #faf4e8;
+        --color-surface-strong: #eadec6;
+        --color-border: #c5b496;
+        --color-text: #221a12;
+        --color-text-muted: #594b39;
+        --color-primary: #a62b28;
+        --on-primary: #faf4e8;
+        --color-accent: #2c5e4b;
+        --on-accent: #faf4e8;
+        --color-lacquer: #8f2220;
+        --on-lacquer: #faf4e8;
+        --color-lacquer-muted: #f2deda;
+        --color-accent-muted: #dfece4;
+
+        --bg-primary: var(--color-bg);
+        --bg-secondary: var(--color-surface);
+        --text-primary: var(--color-text);
+        --text-secondary: var(--color-text-muted);
+        --primary: var(--color-primary);
+        --secondary: var(--color-accent);
+        --border-default: var(--color-border);
+
+        --text-success: #2a5941;
+        --text-error: #9c2428;
+        --border-success: #3d6b52;
+        --border-error: #a3282c;
+
+        --silk-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 58%);
+        --scrim-nav: rgba(250, 244, 232, 0.94);
+        --scrim-motif: rgba(250, 244, 232, 0.72);
+        --focus-ring: 0 0 0 3px rgba(44, 94, 75, 0.28);
+        --shadow-sm: 0 2px 6px rgba(34, 26, 18, 0.06);
+        --shadow-md: 0 8px 20px rgba(34, 26, 18, 0.10);
+        --shadow-lg: 0 16px 36px rgba(34, 26, 18, 0.14);
+        --lacquer-bar: inset 4px 0 0 var(--color-lacquer);
+        --lacquer-bar-strong: inset 6px 0 0 var(--color-lacquer);
+
+        --font-display: 'Noto Serif SC', Georgia, serif;
+        --font-sans: 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+        --font-base: var(--font-sans);
+
+        --space-1: 0.25rem;
+        --space-2: 0.5rem;
+        --space-3: 0.75rem;
+        --space-4: 1rem;
+        --space-5: 1.5rem;
+        --space-6: 2rem;
+        --space-8: 3rem;
+        --space-10: 4rem;
+        --spacing-gap: var(--space-4);
+
+        --radius-sm: 8px 2px 8px 2px;
+        --radius-md: 16px 4px 16px 4px;
+        --radius-lg: 32px 8px 32px 8px;
+        --radius-pill: 9999px;
+
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+        --ease-standard: cubic-bezier(0.23, 1, 0.32, 1);
+        --transition-fast: 150ms;
+        --transition-normal: 250ms;
+
+        --z-header: 50;
+        --z-dropdown: 100;
+        --z-modal: 200;
+        --z-toast: 300;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]):not(.light) {
+          color-scheme: dark;
+          --color-bg: #191410;
+          --color-surface: #221c15;
+          --color-surface-strong: #2d251b;
+          --color-border: #4a3e2c;
+          --color-text: #f3ead9;
+          --color-text-muted: #c2b394;
+          --color-primary: #d8645e;
+          --on-primary: #191410;
+          --color-accent: #8fbfa6;
+          --on-accent: #191410;
+          --color-lacquer: #962824;
+          --on-lacquer: #f3ead9;
+          --color-lacquer-muted: #3b201e;
+          --color-accent-muted: #1e3128;
+
+          --text-success: #9cc9ac;
+          --text-error: #e8837c;
+          --border-success: #8fbfa6;
+          --border-error: #e8837c;
+
+          --silk-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 58%);
+          --scrim-nav: rgba(34, 28, 21, 0.94);
+          --scrim-motif: rgba(34, 28, 21, 0.72);
+          --focus-ring: 0 0 0 3px rgba(143, 191, 166, 0.34);
+          --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+          --shadow-md: 0 10px 24px rgba(0, 0, 0, 0.38);
+          --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.48);
+          --lacquer-bar: inset 4px 0 0 var(--color-primary);
+          --lacquer-bar-strong: inset 6px 0 0 var(--color-primary);
+        }
+      }
+
+      :root[data-theme="dark"],
+      :root.dark {
+        color-scheme: dark;
+        --color-bg: #191410;
+        --color-surface: #221c15;
+        --color-surface-strong: #2d251b;
+        --color-border: #4a3e2c;
+        --color-text: #f3ead9;
+        --color-text-muted: #c2b394;
+        --color-primary: #d8645e;
+        --on-primary: #191410;
+        --color-accent: #8fbfa6;
+        --on-accent: #191410;
+        --color-lacquer: #962824;
+        --on-lacquer: #f3ead9;
+        --color-lacquer-muted: #3b201e;
+        --color-accent-muted: #1e3128;
+
+        --text-success: #9cc9ac;
+        --text-error: #e8837c;
+        --border-success: #8fbfa6;
+        --border-error: #e8837c;
+
+        --silk-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 58%);
+        --scrim-nav: rgba(34, 28, 21, 0.94);
+        --scrim-motif: rgba(34, 28, 21, 0.72);
+        --focus-ring: 0 0 0 3px rgba(143, 191, 166, 0.34);
+        --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+        --shadow-md: 0 10px 24px rgba(0, 0, 0, 0.38);
+        --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.48);
+        --lacquer-bar: inset 4px 0 0 var(--color-primary);
+        --lacquer-bar-strong: inset 6px 0 0 var(--color-primary);
+      }
+    }
+
+    @layer base {
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        overflow-x: hidden;
+        max-width: 100%;
+        font-size: 16px;
+      }
+
+      body {
+        margin: 0;
+        overflow-x: hidden;
+        max-width: 100%;
+        background-color: var(--color-bg);
+        color: var(--color-text);
+        font-family: var(--font-base);
+        font-size: 1rem;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      h1, h2, h3, h4, p, ul, ol, figure, blockquote {
+        margin: 0;
+      }
+
+      ul, ol {
+        padding: 0;
+        list-style: none;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      svg, img, pre, code {
+        max-width: 100%;
+      }
+
+      button, input {
+        font-family: inherit;
+        color: inherit;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      section[id] {
+        scroll-margin-top: 5rem;
+      }
+
+      .material-symbols-rounded {
+        font-family: 'Material Symbols Rounded';
+        font-weight: 500;
+        font-style: normal;
+        font-size: 20px;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        user-select: none;
+        flex-shrink: 0;
+      }
+
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        z-index: var(--z-toast);
+        padding: 0.75rem 1.25rem;
+        background-color: var(--color-primary);
+        color: var(--on-primary);
+        font-weight: 700;
+        border-radius: var(--radius-sm);
+      }
+
+      .skip-link:focus {
+        left: 1rem;
+        top: 1rem;
+      }
+    }
+
+    @layer layout {
+      .container {
+        width: 100%;
+        max-width: 1200px;
+        margin-inline: auto;
+        padding-inline: 1.25rem;
+      }
+
+      @media (min-width: 768px) {
+        .container {
+          padding-inline: 2rem;
+        }
+      }
+
+      .section {
+        padding-block: clamp(3.5rem, 6.5vw, 5.5rem);
+      }
+
+      .section--tinted {
+        background-color: var(--color-surface-strong);
+        background-image: var(--silk-sheen);
+        border-block: 1px solid var(--color-border);
+      }
+
+      .section__header {
+        max-width: 40rem;
+        margin-bottom: 2.5rem;
+      }
+
+      .section__title {
+        font-family: var(--font-display);
+        font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+        font-weight: 700;
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+        margin-bottom: 0.75rem;
+      }
+
+      .section__subtitle {
+        color: var(--color-text-muted);
+        font-size: 1rem;
+        max-width: 58ch;
+      }
+    }
+
+    @layer components {
+      /* Header & Navigation */
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: var(--z-header);
+        width: 100%;
+        border-radius: 0;
+        background-color: var(--scrim-nav);
+        background-image: var(--silk-sheen);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--color-border);
+        box-shadow: var(--lacquer-bar);
+      }
+
+      .nav__inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 68px;
+      }
+
+      .nav__brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.625rem;
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        min-height: 44px;
+        flex-shrink: 0;
+      }
+
+      .nav__brand-mark {
+        width: 34px;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--radius-sm);
+        background-color: var(--color-primary);
+        color: var(--on-primary);
+      }
+
+      .nav__panel {
+        display: none;
+      }
+
+      .nav__panel.is-open {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: var(--z-dropdown);
+        padding: 1rem 1.25rem 1.25rem;
+        background-color: var(--color-surface);
+        background-image: var(--silk-sheen);
+        border-bottom: 1px solid var(--color-border);
+        box-shadow: var(--lacquer-bar), var(--shadow-md);
+      }
+
+      .nav__list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+
+      .nav__link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0.5rem 0.75rem;
+        border-radius: var(--radius-sm);
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: var(--color-text);
+        transition: background-color var(--transition-fast) var(--ease-out), color var(--transition-fast) var(--ease-out);
+      }
+
+      .nav__actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-shrink: 0;
+      }
+
+      .nav__cta-wrap {
+        display: none;
+      }
+
+      .nav__panel.is-open .nav__cta-wrap {
+        display: block;
+        padding-top: 0.5rem;
+      }
+
+      .nav__menu-btn {
+        display: inline-flex;
+      }
+
+      @media (min-width: 768px) {
+        .nav__menu-btn {
+          display: none !important;
+        }
+
+        .nav__panel {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          position: static;
+          padding: 0;
+          background: none;
+          border: 0;
+          box-shadow: none;
+        }
+
+        .nav__list {
+          flex-direction: row;
+          align-items: center;
+          gap: 0.25rem;
+        }
+
+        .nav__cta-wrap {
+          display: block;
+          padding-top: 0;
+          margin-left: 0.5rem;
+        }
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0.625rem 1.25rem;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-sm);
+        background-color: var(--color-surface);
+        background-image: var(--silk-sheen);
+        color: var(--color-text);
+        box-shadow: var(--lacquer-bar), var(--shadow-sm);
+        font-size: 0.9375rem;
+        font-weight: 600;
+        line-height: 1.2;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: transform var(--transition-fast) var(--ease-out), box-shadow var(--transition-fast) var(--ease-out), background-color var(--transition-fast) var(--ease-out), border-color var(--transition-fast) var(--ease-out);
+      }
+
+      .btn--icon {
+        padding: 0.5rem;
+        width: 44px;
+        height: 44px;
+      }
+
+      .btn--primary {
+        background-color: var(--color-primary);
+        border-color: var(--color-primary);
+        color: var(--on-primary);
+        box-shadow: inset 4px 0 0 var(--color-lacquer), var(--shadow-sm);
+      }
+
+      .btn--on-dark {
+        background-color: var(--color-surface);
+        border-color: var(--color-surface);
+        color: var(--color-text);
+        box-shadow: var(--lacquer-bar), var(--shadow-sm);
+      }
+
+      .btn--danger {
+        background-color: var(--color-lacquer-muted);
+        border-color: var(--border-error);
+        color: var(--text-error);
+      }
+
+      .btn--loading {
+        pointer-events: none;
+        opacity: 0.85;
+      }
+
+      .btn--loading .btn__spinner {
+        animation: spin 750ms linear infinite;
+      }
+
+      .btn--success {
+        background-color: var(--color-accent);
+        border-color: var(--color-accent);
+        color: var(--on-accent);
+      }
+
+      .btn[disabled] {
+        opacity: 0.5;
+        filter: grayscale(1);
+        cursor: not-allowed;
+      }
+
+      .btn:focus-visible,
+      .nav__link:focus-visible,
+      .nav__brand:focus-visible,
+      .faq-item__toggle:focus-visible,
+      .input:focus-visible,
+      .footer__link:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+      }
+
+      .btn:active:not([disabled]) {
+        transform: scale(0.97);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .btn:hover:not([disabled]) {
+          transform: translateX(2px);
+          box-shadow: var(--lacquer-bar), var(--shadow-md);
+        }
+
+        .btn--primary:hover:not([disabled]) {
+          box-shadow: inset 4px 0 0 var(--color-lacquer), var(--shadow-md);
+        }
+
+        .nav__link:hover {
+          background-color: var(--color-surface-strong);
+        }
+
+        .footer__link:hover {
+          color: var(--color-text);
+          text-decoration: underline;
+        }
+      }
+
+      /* Badge */
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--color-border);
+        background-color: var(--color-accent-muted);
+        color: var(--color-accent);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .badge--lacquer {
+        background-color: var(--color-lacquer-muted);
+        color: var(--text-error);
+        border-color: var(--border-error);
+      }
+
+      /* Hero */
+      .hero {
+        background-color: var(--color-bg);
+        background-image: var(--silk-sheen);
+        padding-block: clamp(2.5rem, 5vw, 4.25rem);
+        border-bottom: 1px solid var(--color-border);
+      }
+
+      .hero__grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2.5rem;
+        align-items: center;
+      }
+
+      @media (min-width: 960px) {
+        .hero__grid {
+          grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+          gap: 3rem;
+        }
+      }
+
+      .hero__copy {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.25rem;
+        min-width: 0;
+      }
+
+      .hero__title {
+        font-family: var(--font-display);
+        font-size: clamp(2.125rem, 4.2vw, 3.375rem);
+        font-weight: 700;
+        line-height: 1.08;
+        letter-spacing: -0.03em;
+        text-wrap: balance;
+      }
+
+      .hero__subhead {
+        font-size: 1.0625rem;
+        color: var(--color-text-muted);
+        max-width: 48ch;
+      }
+
+      .hero__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.875rem;
+        padding-top: 0.25rem;
+      }
+
+      /* Hero Kite / Airship Schematic Visual */
+      .hero-visual {
+        position: relative;
+        min-width: 0;
+        padding: 1.5rem;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+        background-color: var(--color-surface);
+        background-image: var(--silk-sheen);
+        box-shadow: var(--lacquer-bar-strong), var(--shadow-lg);
+        overflow: hidden;
+      }
+
+      .hero-visual__canvas {
+        position: relative;
+        min-height: 230px;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        background-color: var(--color-surface-strong);
+        background-image:
+          radial-gradient(circle at 72% 28%, var(--color-lacquer-muted) 0%, transparent 48%),
+          radial-gradient(circle at 28% 72%, var(--color-accent-muted) 0%, transparent 52%),
+          var(--silk-sheen);
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .hero-visual__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .hero-visual__code {
+        font-size: 0.8125rem;
+        font-weight: 700;
+        color: var(--color-text-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .hero-visual__kite {
+        position: relative;
+        height: 112px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .hero-visual__wing {
+        width: 196px;
+        height: 82px;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+        background-color: var(--scrim-motif);
+        background-image: var(--silk-sheen);
+        box-shadow: var(--lacquer-bar), var(--shadow-sm);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        transform: rotate(-4deg);
+      }
+
+      .hero-visual__glyph {
+        font-size: 44px;
+        color: var(--color-primary);
+        opacity: 0.88;
+      }
+
+      .hero-visual__spar {
+        font-family: var(--font-display);
+        font-size: 0.9375rem;
+        font-weight: 700;
+        color: var(--color-text);
+      }
+
+      .hero-visual__stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.75rem;
+        padding-top: 1rem;
+        margin-top: 1rem;
+        border-top: 1px solid var(--color-border);
+      }
+
+      .hero-stat {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.125rem;
+      }
+
+      .hero-stat__val {
+        font-family: var(--font-display);
+        font-size: 1.375rem;
+        font-weight: 700;
+        line-height: 1.15;
+        font-variant-numeric: tabular-nums;
+        color: var(--color-text);
+      }
+
+      .hero-stat__lbl {
+        font-size: 0.75rem;
+        color: var(--color-text-muted);
+      }
+
+      @media (max-width: 767px) {
+        .hero-visual__wing {
+          transform: none;
+        }
+
+        .hero-visual__stats {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 0.75rem;
+        }
+      }
+
+      /* Features Bento / 3-Card Row */
+      .features-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+      }
+
+      @media (min-width: 768px) {
+        .features-grid {
+          grid-template-columns: 1.15fr 1fr 1fr;
+        }
+      }
+
+      .card {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1.5rem;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+        background-color: var(--color-surface);
+        background-image: var(--silk-sheen);
+        box-shadow: var(--lacquer-bar), var(--shadow-sm);
+        transition: transform var(--transition-fast) var(--ease-out), box-shadow var(--transition-fast) var(--ease-out), border-color var(--transition-fast) var(--ease-out);
+      }
+
+      .card--accent-tint {
+        background-color: var(--color-surface-strong);
+      }
+
+      .card:focus-within {
+        border-color: var(--color-accent);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .card:hover {
+          transform: translateY(-2px);
+          box-shadow: var(--lacquer-bar), var(--shadow-md);
+        }
+      }
+
+      .card__icon {
+        width: 44px;
+        height: 44px;
+        border-radius: var(--radius-pill);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--color-lacquer-muted);
+        color: var(--color-primary);
+        border: 1px solid var(--color-border);
+      }
+
+      .card__icon--jade {
+        background-color: var(--color-accent-muted);
+        color: var(--color-accent);
+      }
+
+      .card__title {
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        font-weight: 700;
+        line-height: 1.25;
+      }
+
+      .card__body {
+        color: var(--color-text-muted);
+        font-size: 0.9375rem;
+      }
+
+      .skeleton {
+        border-radius: var(--radius-lg);
+        background-color: var(--color-surface-strong);
+        background-image: var(--silk-sheen);
+        opacity: 0.7;
+      }
+
+      .empty-state {
+        padding: 2rem;
+        text-align: center;
+        color: var(--color-text-muted);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+      }
+
+      /* How It Works - Flowing Connected Stepper */
+      .steps {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+      }
+
+      @media (min-width: 768px) {
+        .steps {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 2rem;
+        }
+
+        .steps::before {
+          content: "";
+          position: absolute;
+          top: 26px;
+          left: 3rem;
+          right: 3rem;
+          height: 2px;
+          background: linear-gradient(90deg, var(--color-primary), var(--color-accent), var(--color-primary));
+          z-index: 0;
+        }
+      }
+
+      .step {
+        position: relative;
+        z-index: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .step__head {
+        display: flex;
+        align-items: center;
+        gap: 0.875rem;
+      }
+
+      .step__num {
+        width: 52px;
+        height: 52px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--color-border);
+        background-color: var(--color-surface);
+        background-image: var(--silk-sheen);
+        box-shadow: var(--lacquer-bar), var(--shadow-sm);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-display);
+        font-size: 1.125rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--color-primary);
+      }
+
+      .step__icon {
+        color: var(--color-accent);
+      }
+
+      .step__title {
+        font-family: var(--font-display);
+        font-size: 1.1875rem;
+        font-weight: 700;
+      }
+
+      .step__desc {
+        color: var(--color-text-muted);
+        font-size: 0.9375rem;
+      }
+
+      /* Testimonials - Open Typographic Quote Grid */
+      .quotes-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+      }
+
+      @media (min-width: 768px) {
+        .quotes-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 2rem;
+        }
+      }
+
+      .quote-item {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.25rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--color-border);
+      }
+
+      .quote-item__stars {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.125rem;
+        color: var(--color-primary);
+      }
+
+      .quote-item__stars .material-symbols-rounded {
+        font-size: 18px;
+        font-variation-settings: 'FILL' 1;
+      }
+
+      .quote-item__text {
+        font-family: var(--font-display);
+        font-size: 1.0625rem;
+        line-height: 1.5;
+        color: var(--color-text);
+      }
+
+      .quote-item__author {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .quote-item__monogram {
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-pill);
+        background-color: var(--color-accent-muted);
+        border: 1px solid var(--color-border);
+        color: var(--color-accent);
+        font-family: var(--font-display);
+        font-size: 0.875rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .quote-item__name {
+        font-weight: 700;
+        font-size: 0.9375rem;
+      }
+
+      .quote-item__role {
+        font-size: 0.8125rem;
+        color: var(--color-text-muted);
+      }
+
+      /* Pricing - 3 Tiers, Middle Featured */
+      .pricing-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+        align-items: stretch;
+      }
+
+      @media (min-width: 768px) {
+        .pricing-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 1.5rem;
+          align-items: center;
+        }
+      }
+
+      .tier {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        padding: 1.75rem 1.5rem;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+        background-color: var(--color-surface);
+        background-image: var(--silk-sheen);
+        box-shadow: var(--lacquer-bar), var(--shadow-sm);
+      }
+
+      .tier--featured {
+        border-color: var(--color-primary);
+        box-shadow: var(--lacquer-bar-strong), var(--shadow-lg);
+      }
+
+      @media (min-width: 768px) {
+        .tier--featured {
+          transform: scale(1.02);
+        }
+      }
+
+      .tier__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+
+      .tier__name {
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        font-weight: 700;
+      }
+
+      .tier__price-row {
+        display: flex;
+        align-items: baseline;
+        gap: 0.375rem;
+      }
+
+      .tier__price {
+        font-family: var(--font-display);
+        font-size: 2.25rem;
+        font-weight: 700;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .tier__period {
+        font-size: 0.875rem;
+        color: var(--color-text-muted);
+      }
+
+      .tier__desc {
+        font-size: 0.9375rem;
+        color: var(--color-text-muted);
+      }
+
+      .tier__features {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        padding-block: 0.5rem;
+        border-top: 1px solid var(--color-border);
+      }
+
+      .tier__feature {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        font-size: 0.9375rem;
+      }
+
+      .tier__feature .material-symbols-rounded {
+        color: var(--color-accent);
+        font-size: 18px;
+        margin-top: 0.125rem;
+      }
+
+      .tier__cta {
+        margin-top: auto;
+        width: 100%;
+      }
+
+      /* FAQ - Native details/summary */
+      .faq-list {
+        max-width: 48rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+      }
+
+      .faq-item {
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        background-color: var(--color-surface);
+        background-image: var(--silk-sheen);
+        box-shadow: var(--lacquer-bar), var(--shadow-sm);
+      }
+
+      .faq-item__toggle {
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.125rem 1.25rem;
+        font-family: var(--font-display);
+        font-size: 1.0625rem;
+        font-weight: 600;
+        cursor: pointer;
+        min-height: 48px;
+      }
+
+      .faq-item__toggle::-webkit-details-marker {
+        display: none;
+      }
+
+      .faq-item__icon {
+        transition: transform var(--transition-fast) var(--ease-out);
+        color: var(--color-primary);
+      }
+
+      .faq-item[open] .faq-item__icon {
+        transform: rotate(180deg);
+      }
+
+      .faq-item__panel {
+        padding: 0 1.25rem 1.25rem;
+        color: var(--color-text-muted);
+        font-size: 0.9375rem;
+      }
+
+      /* Final CTA Band */
+      .cta-band {
+        background-color: var(--color-lacquer);
+        background-image: var(--silk-sheen);
+        color: var(--on-lacquer);
+        padding-block: clamp(3.5rem, 6vw, 5rem);
+        border-block: 1px solid var(--color-border);
+      }
+
+      .cta-band__grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+        align-items: center;
+      }
+
+      @media (min-width: 768px) {
+        .cta-band__grid {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+          gap: 3rem;
+        }
+      }
+
+      .cta-band__title {
+        font-family: var(--font-display);
+        font-size: clamp(1.75rem, 3vw, 2.375rem);
+        font-weight: 700;
+        line-height: 1.15;
+        margin-bottom: 0.75rem;
+        color: var(--on-lacquer);
+      }
+
+      .cta-band__copy {
+        color: var(--on-lacquer);
+        opacity: 0.92;
+        max-width: 44ch;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .form-group__label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--on-lacquer);
+      }
+
+      .form-group__row {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        align-items: stretch;
+      }
+
+      @media (min-width: 540px) {
+        .form-group__row {
+          flex-direction: row;
+          align-items: flex-start;
+        }
+      }
+
+      .input {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 44px;
+        padding: 0.625rem 0.875rem 0.625rem 1rem;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-sm);
+        background-color: var(--color-surface);
+        color: var(--color-text);
+        box-shadow: var(--lacquer-bar);
+        font-size: 1rem;
+      }
+
+      .input::placeholder {
+        color: var(--color-text-muted);
+      }
+
+      .input--valid {
+        border-color: var(--border-success);
+      }
+
+      .input--invalid {
+        border-color: var(--border-error);
+      }
+
+      .form__feedback {
+        min-height: 1.375rem;
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--on-lacquer);
+      }
+
+      /* Footer */
+      .footer {
+        background-color: var(--color-surface-strong);
+        border-top: 1px solid var(--color-border);
+        padding-block: 3.5rem 2.5rem;
+      }
+
+      .footer__grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+        margin-bottom: 2.5rem;
+      }
+
+      @media (min-width: 768px) {
+        .footer__grid {
+          grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr));
+          gap: 2rem;
+        }
+      }
+
+      .footer__brand-desc {
+        margin-top: 0.75rem;
+        color: var(--color-text-muted);
+        font-size: 0.9375rem;
+        max-width: 30ch;
+      }
+
+      .footer__col-title {
+        font-family: var(--font-display);
+        font-size: 0.9375rem;
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+      }
+
+      .footer__links {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .footer__link {
+        font-size: 0.875rem;
+        color: var(--color-text-muted);
+        display: inline-flex;
+        align-items: center;
+        min-height: 28px;
+      }
+
+      .footer__bottom {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--color-border);
+        font-size: 0.875rem;
+        color: var(--color-text-muted);
+      }
+    }
+
+    @layer utilities {
+      .js-reveal {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+        transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+      }
+
+      .js-reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 150ms !important;
+        }
+
+        .js-reveal {
+          transform: none;
+        }
+
+        .btn:hover:not([disabled]),
+        .btn:active:not([disabled]),
+        .card:hover,
+        .tier--featured {
+          transform: none;
+        }
+      }
+
+      @media (prefers-reduced-transparency: reduce) {
+        .nav {
+          backdrop-filter: none;
+          background-color: var(--color-surface);
+        }
+      }
+    }
+  </style>
+<style id="pd-icon-fix">.material-symbols-rounded{font-family:'Material Symbols Rounded'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to main content</a>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
 
-<header class="nav">
-  <div class="nav__inner">
-    <a class="nav__brand" href="#top" aria-label="Silkwind home">
-      <span class="material-symbols-rounded" aria-hidden="true">send</span>Silkwind
-    </a>
-    <button class="icon-btn nav__toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
-      <span class="material-symbols-rounded" aria-hidden="true">menu</span>
-    </button>
-    <button class="icon-btn" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
-      <span class="material-symbols-rounded" id="theme-icon" aria-hidden="true">dark_mode</span>
-    </button>
-    <ul class="nav__links" id="nav-links" hidden>
-      <li><a href="#features">Features</a></li>
-      <li><a href="#how">How it works</a></li>
-      <li><a href="#pricing">Pricing</a></li>
-      <li><a href="#faq">FAQ</a></li>
-      <li class="nav__cta"><a class="btn btn--primary" href="#cta">Start free</a></li>
-    </ul>
-  </div>
-</header>
+  <header class="nav">
+    <div class="container nav__inner">
+      <a class="nav__brand" href="#top">
+        <span class="nav__brand-mark" aria-hidden="true">
+          <span class="material-symbols-rounded">air</span>
+        </span>
+        <span>Silkwind</span>
+      </a>
 
-<main id="main">
-  <!-- Hero -->
-  <section class="hero" id="top">
-    <div class="container hero__grid">
-      <div class="hero__copy">
-        <span class="badge">Now unfurling</span>
-        <h1>Chart the winds of your work</h1>
-        <p class="hero__sub">Silkwind turns tangled workflows into kite-light automations that ride the current for you.</p>
-        <div class="hero__ctas">
-          <a class="btn btn--primary" href="#cta"><span class="material-symbols-rounded" aria-hidden="true">air</span>Start free</a>
-          <a class="btn" href="#how">See how it flies</a>
+      <nav id="nav-panel" class="nav__panel" aria-label="Primary navigation">
+        <ul class="nav__list">
+          <li><a class="nav__link" href="#features">Features</a></li>
+          <li><a class="nav__link" href="#workflow">Workflow</a></li>
+          <li><a class="nav__link" href="#testimonials">Reviews</a></li>
+          <li><a class="nav__link" href="#pricing">Pricing</a></li>
+        </ul>
+        <div class="nav__cta-wrap">
+          <a class="btn btn--primary" href="#cta-band">Start free trial</a>
         </div>
-        <div class="hero__stats">
-          <div class="hero__stat"><strong>12,400</strong><span>teams aloft</span></div>
-          <div class="hero__stat"><strong>38 hrs</strong><span>saved monthly per team</span></div>
-          <div class="hero__stat"><strong>99.98%</strong><span>fleet uptime</span></div>
-        </div>
-      </div>
-      <div class="hero__visual" aria-hidden="true">
-        <div class="kite">
-          <span class="kite__ring"></span>
-          <span class="kite__tail"></span>
-          <span class="kite__icon"><span class="material-symbols-rounded">sailing</span></span>
-        </div>
+      </nav>
+
+      <div class="nav__actions">
+        <button id="theme-toggle" class="btn btn--icon" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+          <span class="material-symbols-rounded" aria-hidden="true">dark_mode</span>
+        </button>
+        <button id="menu-toggle" class="btn btn--icon nav__menu-btn" type="button" aria-expanded="false" aria-controls="nav-panel" aria-label="Open navigation menu">
+          <span class="material-symbols-rounded" aria-hidden="true">menu</span>
+        </button>
       </div>
     </div>
-  </section>
+  </header>
 
-  <!-- Features -->
-  <section class="section features" id="features">
-    <div class="container">
-      <div class="section-head">
-        <h2>Built like bamboo, finished like lacquer</h2>
-        <p>Three disciplines from the shipyard, engineered into every automation you launch.</p>
-      </div>
-      <div class="card-row">
-        <article class="card reveal">
-          <span class="card__icon"><span class="material-symbols-rounded" aria-hidden="true">air</span></span>
-          <h3>Wind-powered automation</h3>
-          <p>Triggers catch every breeze across your tools. Work moves on its own while your team steers from the deck.</p>
-        </article>
-        <article class="card reveal">
-          <span class="card__icon card__icon--jade"><span class="material-symbols-rounded" aria-hidden="true">precision_manufacturing</span></span>
-          <h3>Bamboo-modular pipelines</h3>
-          <p>Snap steps together like bamboo joints. Swap, split, or extend any segment without grounding the fleet.</p>
-        </article>
-        <article class="card reveal">
-          <span class="card__icon"><span class="material-symbols-rounded" aria-hidden="true">verified</span></span>
-          <h3>Lacquer-grade reliability</h3>
-          <p>Sealed against failure with automatic retries, audit scrolls, and instant rollback on every flight path.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- How it works -->
-  <section class="section" id="how">
-    <div class="container">
-      <div class="section-head">
-        <h2>From ground to sky in three moves</h2>
-        <p>No rigging manuals required. Most crews launch their first kite before lunch.</p>
-      </div>
-      <div class="steps">
-        <div class="step reveal">
-          <span class="step__num">1</span>
-          <span class="material-symbols-rounded step__icon" aria-hidden="true">explore</span>
-          <h3>Chart the winds</h3>
-          <p>Connect your tools and Silkwind maps where work stalls, loops, and leaks across your current process.</p>
-        </div>
-        <div class="step reveal">
-          <span class="step__num">2</span>
-          <span class="material-symbols-rounded step__icon" aria-hidden="true">architecture</span>
-          <h3>Frame the kite</h3>
-          <p>Assemble automations from modular steps with a visual builder. Templates cover the common currents.</p>
-        </div>
-        <div class="step reveal">
-          <span class="step__num">3</span>
-          <span class="material-symbols-rounded step__icon" aria-hidden="true">send</span>
-          <h3>Ride the current</h3>
-          <p>Launch and watch. Live flight logs show every run, and alerts reach you before turbulence does.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Testimonials -->
-  <section class="section features" id="testimonials">
-    <div class="container">
-      <div class="section-head">
-        <h2>Crews already aloft</h2>
-        <p>Words from teams who traded ballast for lift.</p>
-      </div>
-      <div class="card-row">
-        <figure class="card reveal" style="margin:0">
-          <div class="stars" role="img" aria-label="Rated 5 out of 5 stars"><span class="material-symbols-rounded">star</span><span class="material-symbols-rounded">star</span><span class="material-symbols-rounded">star</span><span class="material-symbols-rounded">star</span><span class="material-symbols-rounded">star</span></div>
-          <blockquote class="quote">&ldquo;Our invoice approvals used to drift for days. Silkwind put them on a string, and now they land the same afternoon.&rdquo;</blockquote>
-          <figcaption class="person"><span class="monogram" aria-hidden="true">MW</span><span>Mei Whitfield<small>Operations Lead, Harborline Logistics</small></span></figcaption>
-        </figure>
-        <figure class="card reveal" style="margin:0">
-          <div class="stars" role="img" aria-label="Rated 5 out of 5 stars"><span class="material-symbols-rounded">star</span><span class="material-symbols-rounded">star</span><span class="material-symbols-rounded">star</span><span class="material-symbols-rounded">star</span><span class="material-symbols-rounded">star</span></div>
-          <blockquote class="quote">&ldquo;We rebuilt eleven brittle scripts as one bamboo pipeline. Maintenance went from a weekly chore to a quarterly glance.&rdquo;</blockquote>
-          <figcaption class="person"><span class="monogram" aria-hidden="true">TO</span><span>Tunde Okafor<small>Engineering Manager, Copperfin Systems</small></span></figcaption>
-        </figure>
-        <figure class="card reveal" style="margin:0">
-          <div class="stars" role="img" aria-label="Rated 5 out of 5 stars"><span class="material-symbols-rounded">star</span><span class="material-symbols-rounded">star</span><span class="material-symbols-rounded">star</span><span class="material-symbols-rounded">star</span><span class="material-symbols-rounded">star</span></div>
-          <blockquote class="quote">&ldquo;The audit scroll alone sold our compliance team. Every run is documented like a court record, without the paperwork.&rdquo;</blockquote>
-          <figcaption class="person"><span class="monogram" aria-hidden="true">SR</span><span>Sofia Reyes<small>Head of People Ops, Larkspur Health</small></span></figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <!-- Pricing -->
-  <section class="section pricing" id="pricing">
-    <div class="container">
-      <div class="section-head">
-        <h2>Choose your craft</h2>
-        <p>Every tier flies free for 14 days. No card required to leave the ground.</p>
-      </div>
-      <div class="card-row">
-        <article class="card reveal">
-          <h3>Paper</h3>
-          <p class="price">$0<small> /month</small></p>
-          <ul class="tier-list">
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>3 active automations</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>500 runs per month</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Community templates</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>7-day flight logs</li>
-          </ul>
-          <button class="btn tier-btn" type="button" data-plan="Paper">Start free</button>
-        </article>
-        <article class="card card--featured reveal">
-          <span class="badge tier-badge">Most popular</span>
-          <h3>Bamboo</h3>
-          <p class="price">$24<small> /user/month</small></p>
-          <ul class="tier-list">
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Unlimited automations</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>25,000 runs per month</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Branching and scheduling</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>90-day flight logs</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Priority wind support</li>
-          </ul>
-          <button class="btn btn--primary tier-btn" type="button" data-plan="Bamboo">Start free</button>
-        </article>
-        <article class="card reveal">
-          <h3>Lacquer</h3>
-          <p class="price">$79<small> /user/month</small></p>
-          <ul class="tier-list">
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Everything in Bamboo</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Unlimited runs</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Audit scrolls and SSO</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Dedicated flight engineer</li>
-          </ul>
-          <button class="btn tier-btn" type="button" data-plan="Lacquer">Start free</button>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section class="section" id="faq">
-    <div class="container">
-      <div class="section-head">
-        <h2>Questions from the dock</h2>
-        <p>Everything crews ask before their first launch.</p>
-      </div>
-      <div class="faq">
-        <details>
-          <summary>How long does it take to launch a first automation?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-          <p>Most teams connect their tools and fly a first template within an hour. The builder needs no code, and the wind chart highlights the best candidates for automation automatically.</p>
-        </details>
-        <details>
-          <summary>Which tools does Silkwind connect to?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-          <p>Over 240 native integrations cover email, spreadsheets, chat, CRMs, and databases. A webhook step and open API handle anything outside the harbor.</p>
-        </details>
-        <details>
-          <summary>What happens when a run fails mid-flight?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-          <p>Silkwind retries with backoff, logs the failure to the audit scroll, and alerts the owner. You can replay any run from the exact step where the line snapped.</p>
-        </details>
-        <details>
-          <summary>Can I migrate existing scripts and zaps?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-          <p>Yes. The import rig reads common automation formats and rebuilds them as bamboo pipelines, which you can then review and refine before launch.</p>
-        </details>
-        <details>
-          <summary>Is my data safe at altitude?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-          <p>All data is encrypted in transit and at rest, with regional storage options. Lacquer plans add SSO, role-based access, and full audit exports.</p>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <!-- Final CTA -->
-  <section class="section cta-band" id="cta">
-    <div class="container">
-      <h2>Unfurl your first kite today</h2>
-      <p>Leave your email and we will send a launch link. Fourteen days aloft, free.</p>
-      <form class="signup" id="signup-form" novalidate>
-        <div class="form-group">
-          <label for="email">Work email</label>
-          <div class="input-wrap">
-            <input class="input" id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" aria-describedby="email-feedback" required>
+  <main id="main-content">
+    <section id="top" class="hero" aria-labelledby="hero-title">
+      <div class="container hero__grid">
+        <div class="hero__copy">
+          <span class="badge">Now unfurling</span>
+          <h1 id="hero-title" class="hero__title">Chart the winds of your fleet</h1>
+          <p class="hero__subhead">Coordinate bamboo-frame airships, wind-stream telemetry, and silk-sail logistics in one calm engineering workspace.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#cta-band">
+              <span>Start free trial</span>
+              <span class="material-symbols-rounded" aria-hidden="true">send</span>
+            </a>
+            <a class="btn" href="#workflow">
+              <span>Explore workflow</span>
+            </a>
           </div>
-          <span class="form__feedback" id="email-feedback" role="status" aria-live="polite">We only send the launch link, nothing else.</span>
         </div>
-        <button class="btn btn--ghost" id="signup-btn" type="submit"><span class="material-symbols-rounded" aria-hidden="true">send</span>Send my link</button>
-      </form>
-      <p class="signup__done" id="signup-done" hidden><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>Your launch link is on the wind. Check your inbox.</p>
-    </div>
-  </section>
-</main>
 
-<footer class="footer">
-  <div class="container">
-    <div class="footer__grid">
-      <div class="footer__brand">
-        <a class="nav__brand" href="#top"><span class="material-symbols-rounded" aria-hidden="true">send</span>Silkwind</a>
-        <p style="margin-top:1rem;color:var(--text-secondary)">Workflow automation framed in bamboo, sealed in lacquer, and flown on the wind.</p>
+        <aside class="hero-visual" aria-label="Airship rigging telemetry schematic">
+          <div class="hero-visual__canvas">
+            <div class="hero-visual__header">
+              <span class="badge badge--lacquer">Bamboo Spar 04</span>
+              <span class="hero-visual__code">ALT 1,420 m</span>
+            </div>
+            <div class="hero-visual__kite">
+              <div class="hero-visual__wing">
+                <span class="material-symbols-rounded hero-visual__glyph" aria-hidden="true">sailing</span>
+                <span class="hero-visual__spar">Silk-Sail Array</span>
+              </div>
+            </div>
+          </div>
+          <div class="hero-visual__stats">
+            <div class="hero-stat">
+              <span class="hero-stat__val">42.8 kn</span>
+              <span class="hero-stat__lbl">Cruise vector</span>
+            </div>
+            <div class="hero-stat">
+              <span class="hero-stat__val">99.4%</span>
+              <span class="hero-stat__lbl">Rig integrity</span>
+            </div>
+            <div class="hero-stat">
+              <span class="hero-stat__val">14 ms</span>
+              <span class="hero-stat__lbl">Gust response</span>
+            </div>
+          </div>
+        </aside>
       </div>
-      <nav class="footer__col" aria-label="Product"><h3>Product</h3><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#how">How it works</a></nav>
-      <nav class="footer__col" aria-label="Company"><h3>Company</h3><a href="#top">About</a><a href="#top">Careers</a><a href="#top">Press kit</a></nav>
-      <nav class="footer__col" aria-label="Resources"><h3>Resources</h3><a href="#faq">FAQ</a><a href="#top">Documentation</a><a href="#top">Template harbor</a></nav>
-      <nav class="footer__col" aria-label="Legal"><h3>Legal</h3><a href="#top">Privacy</a><a href="#top">Terms</a><a href="#top">Security</a></nav>
+    </section>
+
+    <section id="features" class="section" aria-labelledby="features-title">
+      <div class="container">
+        <header class="section__header">
+          <h2 id="features-title" class="section__title">Built to ride the current</h2>
+          <p class="section__subtitle">Every module combines lightweight bamboo elasticity with lacquer-grade structural discipline.</p>
+        </header>
+
+        <div class="features-grid">
+          <article class="card card--accent-tint" data-reveal>
+            <span class="card__icon" aria-hidden="true">
+              <span class="material-symbols-rounded">air</span>
+            </span>
+            <h3 class="card__title">Wind-powered automation</h3>
+            <p class="card__body">Route cargo kites along shifting jet streams using live pressure maps and automated sail trim triggers.</p>
+          </article>
+
+          <article class="card" data-reveal>
+            <span class="card__icon card__icon--jade" aria-hidden="true">
+              <span class="material-symbols-rounded">precision_manufacturing</span>
+            </span>
+            <h3 class="card__title">Bamboo-modular pipelines</h3>
+            <p class="card__body">Snap tension sensors, ballast schedules, and docking clearances into flexible stages that flex under heavy squalls.</p>
+          </article>
+
+          <article class="card" data-reveal>
+            <span class="card__icon" aria-hidden="true">
+              <span class="material-symbols-rounded">explore</span>
+            </span>
+            <h3 class="card__title">Lacquer-grade reliability</h3>
+            <p class="card__body">Keep every airship log sealed with deterministic replay, multi-relay fallbacks, and sub-second helm alerts.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow" class="section section--tinted" aria-labelledby="workflow-title">
+      <div class="container">
+        <header class="section__header">
+          <h2 id="workflow-title" class="section__title">From mooring mast to high altitude</h2>
+          <p class="section__subtitle">Unfurl a new flight pipeline in three measured steps without halting active hulls.</p>
+        </header>
+
+        <ol class="steps">
+          <li class="step" data-reveal>
+            <div class="step__head">
+              <span class="step__num">01</span>
+              <span class="material-symbols-rounded step__icon" aria-hidden="true">explore</span>
+            </div>
+            <h3 class="step__title">Survey the air currents</h3>
+            <p class="step__desc">Connect anemometers and barometric beacons to map shear layers across every coastal corridor.</p>
+          </li>
+
+          <li class="step" data-reveal>
+            <div class="step__head">
+              <span class="step__num">02</span>
+              <span class="material-symbols-rounded step__icon" aria-hidden="true">precision_manufacturing</span>
+            </div>
+            <h3 class="step__title">Tension the bamboo frame</h3>
+            <p class="step__desc">Define load thresholds and reefing rules that adjust silk-sail camber automatically before gusts strike.</p>
+          </li>
+
+          <li class="step" data-reveal>
+            <div class="step__head">
+              <span class="step__num">03</span>
+              <span class="material-symbols-rounded step__icon" aria-hidden="true">send</span>
+            </div>
+            <h3 class="step__title">Unfurl across the fleet</h3>
+            <p class="step__desc">Dispatch verified flight plans to every airship helm and monitor arrival windows from one deck.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="testimonials" class="section" aria-labelledby="testimonials-title">
+      <div class="container">
+        <header class="section__header">
+          <h2 id="testimonials-title" class="section__title">Trusted by flightwright guilds</h2>
+          <p class="section__subtitle">Teams moving freight across mountain passes rely on Silkwind every morning.</p>
+        </header>
+
+        <div class="quotes-grid">
+          <figure class="quote-item" data-reveal>
+            <div class="quote-item__stars" aria-label="Rated 5 out of 5 stars">
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+            </div>
+            <blockquote class="quote-item__text">&ldquo;We cut cross-ridge fuel ballast by a third after automating sail trim against Silkwind gust forecasts.&rdquo;</blockquote>
+            <figcaption class="quote-item__author">
+              <span class="quote-item__monogram" aria-hidden="true">LC</span>
+              <div>
+                <div class="quote-item__name">Linnea Cho</div>
+                <div class="quote-item__role">Chief Aerodynamicist, Kestrel Works</div>
+              </div>
+            </figcaption>
+          </figure>
+
+          <figure class="quote-item" data-reveal>
+            <div class="quote-item__stars" aria-label="Rated 5 out of 5 stars">
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+            </div>
+            <blockquote class="quote-item__text">&ldquo;Our dock masters can inspect twenty bamboo spars at once without digging through paper logbooks.&rdquo;</blockquote>
+            <figcaption class="quote-item__author">
+              <span class="quote-item__monogram" aria-hidden="true">MA</span>
+              <div>
+                <div class="quote-item__name">Mateo Alvarez</div>
+                <div class="quote-item__role">Fleet Lead, Monsoon Freight</div>
+              </div>
+            </figcaption>
+          </figure>
+
+          <figure class="quote-item" data-reveal>
+            <div class="quote-item__stars" aria-label="Rated 5 out of 5 stars">
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+            </div>
+            <blockquote class="quote-item__text">&ldquo;The lacquer-finish audit trail settled every harbor inspection in minutes instead of afternoon delays.&rdquo;</blockquote>
+            <figcaption class="quote-item__author">
+              <span class="quote-item__monogram" aria-hidden="true">HS</span>
+              <div>
+                <div class="quote-item__name">Hannah Sato</div>
+                <div class="quote-item__role">Rigging Director, Aether Guild</div>
+              </div>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section section--tinted" aria-labelledby="pricing-title">
+      <div class="container">
+        <header class="section__header">
+          <h2 id="pricing-title" class="section__title">Plans weighted for your craft</h2>
+          <p class="section__subtitle">Start with a single kite hangar or scale across continental trade routes.</p>
+        </header>
+
+        <div class="pricing-grid">
+          <article class="tier" data-reveal>
+            <div class="tier__top">
+              <h3 class="tier__name">Paper</h3>
+            </div>
+            <div class="tier__price-row">
+              <span class="tier__price">$29</span>
+              <span class="tier__period">/ month</span>
+            </div>
+            <p class="tier__desc">For small ateliers testing single-wing telemetry.</p>
+            <ul class="tier__features">
+              <li class="tier__feature"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Up to 5 active airships</span></li>
+              <li class="tier__feature"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>14-day wind corridor history</span></li>
+              <li class="tier__feature"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Standard rigging alerts</span></li>
+            </ul>
+            <button class="btn tier__cta" type="button" data-plan-btn data-plan="Paper">Choose Paper</button>
+          </article>
+
+          <article class="tier tier--featured" data-reveal>
+            <div class="tier__top">
+              <h3 class="tier__name">Bamboo</h3>
+              <span class="badge badge--lacquer">Most popular</span>
+            </div>
+            <div class="tier__price-row">
+              <span class="tier__price">$79</span>
+              <span class="tier__period">/ month</span>
+            </div>
+            <p class="tier__desc">For busy fleets automating multi-corridor schedules.</p>
+            <ul class="tier__features">
+              <li class="tier__feature"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Up to 35 active airships</span></li>
+              <li class="tier__feature"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Automated sail-trim workflows</span></li>
+              <li class="tier__feature"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>90-day spar stress replay</span></li>
+              <li class="tier__feature"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Priority harbor relay sync</span></li>
+            </ul>
+            <button class="btn btn--primary tier__cta" type="button" data-plan-btn data-plan="Bamboo">Choose Bamboo</button>
+          </article>
+
+          <article class="tier" data-reveal>
+            <div class="tier__top">
+              <h3 class="tier__name">Lacquer</h3>
+            </div>
+            <div class="tier__price-row">
+              <span class="tier__price">$189</span>
+              <span class="tier__period">/ month</span>
+            </div>
+            <p class="tier__desc">For sovereign trade routes demanding full redundancy.</p>
+            <ul class="tier__features">
+              <li class="tier__feature"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Unlimited hulls and masts</span></li>
+              <li class="tier__feature"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Custom barometric webhooks</span></li>
+              <li class="tier__feature"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Dedicated flightwright support</span></li>
+            </ul>
+            <button class="btn tier__cta" type="button" data-plan-btn data-plan="Lacquer">Choose Lacquer</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section" aria-labelledby="faq-title">
+      <div class="container">
+        <header class="section__header">
+          <h2 id="faq-title" class="section__title">Questions from the hangar</h2>
+          <p class="section__subtitle">Clear answers on telemetry hardware, offline gusts, and guild licensing.</p>
+        </header>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary class="faq-item__toggle">
+              <span>How quickly can we connect existing bamboo-frame sensors?</span>
+              <span class="material-symbols-rounded faq-item__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-item__panel">
+              Most fleets stream tension and wind-shear packets within ten minutes using our lightweight serial bridge.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__toggle">
+              <span>What happens if an airship loses ground relay mid-flight?</span>
+              <span class="material-symbols-rounded faq-item__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-item__panel">
+              Onboard reefing rules run locally on the helm controller and sync buffered telemetry once signal returns.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__toggle">
+              <span>Can we export flight logs for harbor safety inspections?</span>
+              <span class="material-symbols-rounded faq-item__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-item__panel">
+              Yes. Every plan includes signed CSV and PDF manifests stamped with spar load curves and crew sign-offs.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__toggle">
+              <span>Do we need special hardware for automated sail trim?</span>
+              <span class="material-symbols-rounded faq-item__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-item__panel">
+              No proprietary hardware is required. Silkwind works with standard pneumatic winches and braided silk actuators.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__toggle">
+              <span>Can we switch tiers as seasonal trade winds shift?</span>
+              <span class="material-symbols-rounded faq-item__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-item__panel">
+              You can move between Paper, Bamboo, and Lacquer at any billing cycle without losing historical flight charts.
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="cta-band" class="cta-band" aria-labelledby="cta-title">
+      <div class="container cta-band__grid">
+        <div>
+          <h2 id="cta-title" class="cta-band__title">Unfurl your first wind corridor today</h2>
+          <p class="cta-band__copy">Enter your engineering email for an immediate 14-day sandbox with live airship telemetry.</p>
+        </div>
+
+        <form id="trial-form" class="form-group" novalidate>
+          <label class="form-group__label" for="trial-email">Engineering work email</label>
+          <div class="form-group__row">
+            <input id="trial-email" class="input" type="email" name="email" autocomplete="email" placeholder="pilot@guild.org" required>
+            <button id="trial-submit" class="btn btn--on-dark" type="submit">
+              <span>Start free trial</span>
+              <span class="material-symbols-rounded" aria-hidden="true">send</span>
+            </button>
+          </div>
+          <div id="trial-feedback" class="form__feedback" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div>
+          <a class="nav__brand" href="#top">
+            <span class="nav__brand-mark" aria-hidden="true">
+              <span class="material-symbols-rounded">air</span>
+            </span>
+            <span>Silkwind</span>
+          </a>
+          <p class="footer__brand-desc">Bio-mechanical kite and airship workflow automation crafted for calm coastal operations.</p>
+        </div>
+
+        <div>
+          <h3 class="footer__col-title">Product</h3>
+          <ul class="footer__links">
+            <li><a class="footer__link" href="#features">Features</a></li>
+            <li><a class="footer__link" href="#workflow">Workflow</a></li>
+            <li><a class="footer__link" href="#pricing">Pricing</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer__col-title">Company</h3>
+          <ul class="footer__links">
+            <li><a class="footer__link" href="#testimonials">Flight Guilds</a></li>
+            <li><a class="footer__link" href="#cta-band">Contact Hangar</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer__col-title">Resources</h3>
+          <ul class="footer__links">
+            <li><a class="footer__link" href="#faq">Documentation</a></li>
+            <li><a class="footer__link" href="#faq">Harbor Audits</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer__col-title">Legal</h3>
+          <ul class="footer__links">
+            <li><a class="footer__link" href="#cta-band">Privacy Policy</a></li>
+            <li><a class="footer__link" href="#cta-band">Terms of Flight</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer__bottom">
+        <span>&copy; <span id="copyright-year">2026</span> Silkwind Engineering. All rights reserved.</span>
+        <span>Built with bamboo, silk, and lacquer discipline.</span>
+      </div>
     </div>
-    <p class="footer__base">&copy; <span id="year">2026</span> Silkwind Aeronautics. All rights reserved.</p>
-  </div>
-</footer>
+  </footer>
 
-<script>
-(function(){
-  "use strict";
-  /* Theme toggle */
-  var root=document.documentElement;
-  var toggle=document.getElementById("theme-toggle");
-  var icon=document.getElementById("theme-icon");
-  function paint(){
-    var dark=root.dataset.theme==="dark";
-    toggle.setAttribute("aria-pressed",String(dark));
-    toggle.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode");
-    icon.textContent=dark?"light_mode":"dark_mode";
-  }
-  toggle.addEventListener("click",function(){
-    root.dataset.theme=root.dataset.theme==="dark"?"light":"dark";
-    localStorage.setItem("theme",root.dataset.theme);
-    paint();
-  });
-  paint();
+  <script>
+    (function () {
+      var yearEl = document.getElementById('copyright-year');
+      if (yearEl) {
+        yearEl.textContent = String(Math.max(2026, new Date().getFullYear()));
+      }
 
-  /* Mobile menu */
-  var menuBtn=document.getElementById("menu-toggle");
-  var links=document.getElementById("nav-links");
-  function setMenu(open){
-    menuBtn.setAttribute("aria-expanded",String(open));
-    menuBtn.setAttribute("aria-label",open?"Close menu":"Open menu");
-    menuBtn.querySelector(".material-symbols-rounded").textContent=open?"close":"menu";
-    if(window.innerWidth<768){links.hidden=!open;}else{links.hidden=false;}
-  }
-  menuBtn.addEventListener("click",function(){setMenu(menuBtn.getAttribute("aria-expanded")!=="true");});
-  links.addEventListener("click",function(e){if(e.target.closest("a")){setMenu(false);}});
-  document.addEventListener("keydown",function(e){if(e.key==="Escape"){setMenu(false);}});
-  window.addEventListener("resize",function(){setMenu(menuBtn.getAttribute("aria-expanded")==="true"&&window.innerWidth<768);});
-  setMenu(false);
+      var themeBtn = document.getElementById('theme-toggle');
+      var syncThemeBtn = function (theme) {
+        if (!themeBtn) return;
+        var isDark = theme === 'dark';
+        themeBtn.setAttribute('aria-pressed', String(isDark));
+        themeBtn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        var icon = themeBtn.querySelector('.material-symbols-rounded');
+        if (icon) icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+      };
 
-  /* Reveal on scroll */
-  var items=document.querySelectorAll(".reveal");
-  if("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-    var io=new IntersectionObserver(function(entries){
-      entries.forEach(function(en){
-        if(en.isIntersecting){
-          var el=en.target;
-          var idx=Array.prototype.indexOf.call(el.parentNode.children,el);
-          el.style.transitionDelay=(Math.max(idx,0)*70)+"ms";
-          el.classList.add("is-visible");
-          io.unobserve(el);
-        }
+      var currentTheme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+      syncThemeBtn(currentTheme);
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+          document.documentElement.dataset.theme = next;
+          document.documentElement.classList.toggle('dark', next === 'dark');
+          document.documentElement.classList.toggle('light', next === 'light');
+          try {
+            localStorage.setItem('theme', next);
+            localStorage.setItem('silkpunk-theme', next);
+          } catch (e) {}
+          syncThemeBtn(next);
+        });
+      }
+
+      var menuBtn = document.getElementById('menu-toggle');
+      var navPanel = document.getElementById('nav-panel');
+      var closeMenu = function (restoreFocus) {
+        if (!menuBtn || !navPanel) return;
+        navPanel.classList.remove('is-open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+        menuBtn.setAttribute('aria-label', 'Open navigation menu');
+        var icon = menuBtn.querySelector('.material-symbols-rounded');
+        if (icon) icon.textContent = 'menu';
+        if (restoreFocus) menuBtn.focus();
+      };
+
+      if (menuBtn && navPanel) {
+        menuBtn.addEventListener('click', function () {
+          var open = !navPanel.classList.contains('is-open');
+          navPanel.classList.toggle('is-open', open);
+          menuBtn.setAttribute('aria-expanded', String(open));
+          menuBtn.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+          var icon = menuBtn.querySelector('.material-symbols-rounded');
+          if (icon) icon.textContent = open ? 'close' : 'menu';
+        });
+
+        navPanel.addEventListener('click', function (e) {
+          if (e.target.closest('a')) closeMenu(false);
+        });
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && navPanel.classList.contains('is-open')) {
+            closeMenu(true);
+          }
+        });
+
+        document.addEventListener('click', function (e) {
+          if (navPanel.classList.contains('is-open') && !navPanel.contains(e.target) && !menuBtn.contains(e.target)) {
+            closeMenu(false);
+          }
+        });
+      }
+
+      var planButtons = document.querySelectorAll('[data-plan-btn]');
+      planButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (btn.classList.contains('btn--loading')) return;
+          var plan = btn.getAttribute('data-plan') || 'Plan';
+          btn.classList.add('btn--loading');
+          btn.innerHTML = '<span class="material-symbols-rounded btn__spinner" aria-hidden="true">progress_activity</span><span>Preparing ' + plan + '</span>';
+          window.setTimeout(function () {
+            btn.classList.remove('btn--loading');
+            btn.classList.add('btn--success');
+            btn.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">check_circle</span><span>' + plan + ' selected</span>';
+          }, 450);
+        });
       });
-    },{threshold:.15});
-    items.forEach(function(el){io.observe(el);});
-  }else{
-    items.forEach(function(el){el.classList.add("is-visible");});
-  }
 
-  /* Pricing buttons: loading -> success */
-  document.querySelectorAll(".tier-btn").forEach(function(btn){
-    btn.addEventListener("click",function(){
-      if(btn.classList.contains("btn--loading"))return;
-      var original=btn.innerHTML;
-      btn.classList.add("btn--loading");
-      btn.setAttribute("aria-busy","true");
-      btn.innerHTML='<span class="material-symbols-rounded" aria-hidden="true">progress_activity</span>Rigging';
-      setTimeout(function(){
-        btn.classList.remove("btn--loading");
-        btn.removeAttribute("aria-busy");
-        btn.classList.add("btn--success");
-        btn.innerHTML='<span class="material-symbols-rounded" aria-hidden="true">check_circle</span>'+btn.dataset.plan+" trial ready";
-        setTimeout(function(){btn.classList.remove("btn--success");btn.innerHTML=original;},2600);
-      },900);
-    });
-  });
+      var form = document.getElementById('trial-form');
+      var emailInput = document.getElementById('trial-email');
+      var submitBtn = document.getElementById('trial-submit');
+      var feedback = document.getElementById('trial-feedback');
 
-  /* Signup form */
-  var form=document.getElementById("signup-form");
-  var email=document.getElementById("email");
-  var feedback=document.getElementById("email-feedback");
-  var submitBtn=document.getElementById("signup-btn");
-  var done=document.getElementById("signup-done");
-  form.addEventListener("submit",function(e){
-    e.preventDefault();
-    var val=email.value.trim();
-    var ok=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val);
-    if(!ok){
-      email.classList.add("input--invalid");
-      email.classList.remove("input--valid");
-      email.setAttribute("aria-invalid","true");
-      feedback.className="form__feedback form__feedback--error";
-      feedback.innerHTML='<span class="material-symbols-rounded" aria-hidden="true">error</span>Enter a valid work email to launch.';
-      email.focus();
-      return;
-    }
-    email.classList.remove("input--invalid");
-    email.removeAttribute("aria-invalid");
-    email.classList.add("input--valid");
-    feedback.className="form__feedback form__feedback--ok";
-    feedback.innerHTML='<span class="material-symbols-rounded" aria-hidden="true">check_circle</span>Looks airworthy.';
-    submitBtn.classList.add("btn--loading");
-    submitBtn.setAttribute("aria-busy","true");
-    submitBtn.innerHTML='<span class="material-symbols-rounded" aria-hidden="true">progress_activity</span>Sending';
-    setTimeout(function(){
-      form.hidden=true;
-      done.hidden=false;
-    },900);
-  });
-  email.addEventListener("input",function(){
-    email.classList.remove("input--invalid");
-    email.removeAttribute("aria-invalid");
-    feedback.className="form__feedback";
-    feedback.textContent="We only send the launch link, nothing else.";
-  });
+      if (form && emailInput && submitBtn && feedback) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var val = emailInput.value.trim();
+          var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
 
-  document.getElementById("year").textContent="2026";
-})();
-</script>
+          emailInput.classList.remove('input--valid', 'input--invalid');
+          if (!valid) {
+            emailInput.classList.add('input--invalid');
+            feedback.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">error</span><span>Enter a valid work email address.</span>';
+            emailInput.focus();
+            return;
+          }
+
+          emailInput.classList.add('input--valid');
+          submitBtn.classList.add('btn--loading');
+          feedback.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">progress_activity</span><span>Charting your workspace...</span>';
+
+          window.setTimeout(function () {
+            submitBtn.classList.remove('btn--loading');
+            submitBtn.classList.add('btn--success');
+            submitBtn.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">check_circle</span><span>Invite sent</span>';
+            feedback.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">check_circle</span><span>Flight invite dispatched to ' + val + '.</span>';
+          }, 450);
+        });
+      }
+
+      var revealItems = document.querySelectorAll('[data-reveal]');
+      if ('IntersectionObserver' in window && revealItems.length) {
+        revealItems.forEach(function (el, idx) {
+          el.classList.add('js-reveal');
+          el.style.transitionDelay = ((idx % 3) * 55) + 'ms';
+        });
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        revealItems.forEach(function (el) { io.observe(el); });
+      }
+    })();
+  </script>
 </body>
 </html>

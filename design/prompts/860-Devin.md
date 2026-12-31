@@ -1,97 +1,37 @@
-# Coding-AI Prompt: Build a "Devin"-Style Landing Page
+# THEME: Devin
+> Extends `common.md`. Theme rules override `common.md` on conflict.
 
-## 1. Project Overview
-Build a complete, production-ready landing page for a **fictional** software product. Invent a fictional brand name, product name, and all copy. **Never use the real brand name "Devin", its logo, trademarks, or product names anywhere in the page.** Apply the visual style described below (electric ink on drafting paper: warm off-white canvas, near-black type, single electric violet-blue accent).
+## IDENTITY
+- vibe: electric ink on drafting paper; warm off-white technical canvas, near-black carbon typography, sharp 2px utility buttons, dark graphite bento cards, and a single electric violet-blue accent
+- brand: invent fictional software brand, product name, and English copy; never use "Devin", its logo, trademarks, or product names
 
-Deliverables: separate `index.html`, `style.css`, and `script.js` files. No inline `<script>` blocks beyond a single deferred entry-point reference. Use one consistent class-naming convention (BEM) across the entire deliverable.
+## TOKENS
+- light: `--color-paper:#f7f6f5` (default page bg, nav, footer; never `#ffffff` for page bg, use `#fefefe` only where near-white is needed), `--color-carbon:#141414` (primary text, dark buttons, 1px outlines), `--color-tile-gray:#efefef` (tiles, cards), `--color-mist:#e7e7e7` (inverse text on dark), `--color-graphite:#1f1f1f` (dark bento cards), `--color-steel:#7d7d7d` (eyebrows, muted labels), `--color-white:#ffffff` (text on dark/blue controls), `--color-electric-blue:#2200ff` (`--primary` accent)
+- dark: define under `.dark` & `@media (prefers-color-scheme: dark)` preserving light/dark contrast pairing
+- shape: 4px spacing base; section gap 36px, card padding 12px, element gap 4px; radius: cards 16px, links/buttons 2px, pills 200px, accented controls 7.2px; no shadows on `#efefef` Tile Gray or `#1f1f1f` Graphite cards
+- motion: `--transition-fast`, `--transition-normal`, `--ease-standard`; `--z-dropdown`, `--z-modal`, `--z-toast`
 
-## 2. Strict Architecture Rules
-- **CSS-First & Zero Inline CSS:** All styling lives in `style.css`. Forbid `style="..."` attributes. Target via class/ID selectors only. Keep HTML semantic and agnostic of visual styling.
-- **CSS Variables:** Store all tokens in `:root` and theme classes. Required tokens: `--primary`, `--secondary`, `--bg-primary`, `--bg-secondary`, `--text-primary`, `--text-secondary`, `--text-success`, `--text-error`, `--border-default`, `--border-error`, `--border-success`, `--radius-sm`, `--radius-md`, `--radius-lg`, `--shadow-sm`, `--shadow-md`, `--spacing-gap`, `--transition-fast`, `--transition-normal`, `--ease-standard`, `--z-dropdown`, `--z-modal`, `--z-toast`, `--font-base`. Enforce contrast pairing for every theme.
-- **Light Mode Background:** Use `#f7f6f5` (Paper) as the default page background, not pure white. Where near-white is needed, use `#fefefe`.
-- **Mandatory Dark Mode:** Define dark mode tokens under `@media (prefers-color-scheme: dark)` and a `.dark` class. Switch variables seamlessly. Persist user choice via `localStorage`, falling back to `prefers-color-scheme`. Include a visible toggle with correct `aria-pressed`/`aria-label`.
-- **Flexbox & Mobile-First:** All layouts use Flexbox. Every flex container defaults to `align-items: center` unless explicitly justified. Mobile-responsive, no horizontal scrolling.
-- **Framework:** Tailwind CSS (or clean custom CSS via `@layer`/`@apply`), mapping utilities to CSS variables or reusable classes (`.btn`, `.card`, `.input-group`).
-- **Typography & Icons:** Google Fonts only. Text: Inter (substitute for nbInternationalPro) and IBM Plex Mono (substitute for geistMono). Icons: Google Material Symbols. No inline SVGs or local icon files.
+## TYPOGRAPHY & ICONS
+- fonts: Google Fonts Inter (`--font-base`, nbInternationalPro substitute) + IBM Plex Mono (geistMono substitute)
+- scale: micro 11px/1.2; nav 14px/1.4; code IBM Plex Mono 15px/1.5; body-strong 15px/1.5 500; body 16px/1.5; body-large 17px/1.5; eyebrow 21px/1.5; heading-small 24px/1.27 500 -0.48px; heading-inverse 26px/1.25 500; display 64px/1.16 500 -2.56px; hero-display 70px/1.0 500 -2.8px
+- icons: Google Material Symbols only (no inline SVGs or local icon files); `#2200ff` stroke accent sparingly
 
-## 3. Theme Tokens (Devin Style)
-Colors: `--color-paper: #f7f6f5` (page bg, nav, footer); `--color-carbon: #141414` (primary text, dark buttons, outlines); `--color-tile-gray: #efefef` (tiles, cards); `--color-mist: #e7e7e7` (inverse text on dark); `--color-graphite: #1f1f1f` (dark bento cards); `--color-steel: #7d7d7d` (eyebrows, muted labels); `--color-white: #ffffff` (text on dark/blue controls); `--color-electric-blue: #2200ff` (accent).
+## COMPONENT OVERRIDES
+- btn: Carbon Compact (`#141414` fill, `#ffffff` text, 2px radius, `6px 12px 5px` padding); Outlined Utility (transparent, 1px `#141414` border, `#141414` text, 2px radius, `6px 8px 5px 12px` padding); Pill Filter (transparent, `#141414` text/border, 200px radius, `6px 8px 5px 12px` padding); Electric Blue Control (`#2200ff` fill, `#ffffff` text, 7.2px radius); Hero Action Pair (Carbon Compact + Outlined Utility, 8px gap, 16px body sizing)
+- card: Pale Logo Tile (`#efefef` Tile Gray, 16px radius, no shadow, `4px 0` padding, centered `#7d7d7d` Steel mark); Integration Tile (same, irregular skyline arrangement); Dark Bento Feature Card (`#1f1f1f` Graphite fill, 16px radius, no shadow, 0px outer padding, `#e7e7e7` Mist 26px/1.25 500 headings, inset pale module)
+- other: Tailwind CSS / `@layer`/`@apply` mapped to CSS vars
 
-Map to generic tokens: `--primary: var(--color-electric-blue)`, `--bg-primary: var(--color-paper)`, `--text-primary: var(--color-carbon)`, etc.
+## SECTIONS
+- header: `#f7f6f5` Paper nav, Inter 14px/1.4 links, Carbon Compact / Outlined Utility controls, theme toggle
+- hero: `#f7f6f5` Paper canvas; Inter 500 70px/1.0 -2.8px `#141414` display headline with sparse `#2200ff` emphasized fragment; Hero Action Pair (8px gap); Pale Logo Tiles / irregular skyline Integration Tiles
+- features: 3 Dark Bento Feature Cards (`#1f1f1f`, 16px radius, 0 outer padding, `#e7e7e7` 26px/1.25 500 headings, inset `#efefef` pale module)
+- how_it_works: 3 steps with `#7d7d7d` 21px/1.5 eyebrows and IBM Plex Mono 15px/1.5 code blocks
+- testimonials: `#efefef` Tile Gray cards (16px radius, no shadow)
+- pricing: 3 tiers with sharp 2px buttons and rare 7.2px `#2200ff` Electric Blue CTA
+- faq: keyboard-accessible accordion with Pill Filter or sharp 2px controls
+- cta: `#2200ff`-accented headline fragment + Hero Action Pair
+- footer: `#f7f6f5` Paper bg, secondary links, `#7d7d7d` muted labels, theme toggle
 
-Typography scale: micro 11px/1.2; nav 14px/1.4; code (IBM Plex Mono) 15px/1.5; body-strong 15px/1.5 w500; body 16px/1.5; body-large 17px/1.5; eyebrow 21px/1.5; heading-small 24px/1.27 w500 -0.48px; heading-inverse 26px/1.25 w500; display 64px/1.16 w500 -2.56px; hero-display 70px/1 w500 -2.8px. Use `--font-base` bound to Inter.
-
-Spacing base 4px. Radius: cards 16px, links 2px, pills 200px, buttons 2px, accented controls 7.2px. Section gap 36px, card padding 12px, element gap 4px.
-
-## 4. Components & States
-Implement all states via CSS classes:
-- **Buttons:** default (flex, align-items center, justify-content center, gap 0.5rem, min 44x44px), hover (brightness/shadow, cursor pointer), focus (focus ring via variables), active (scale 0.97), loading (spinner, disabled), disabled (opacity 0.5, greyscale, not-allowed), success/error (via `--text-success`/`--text-error`).
-  - Carbon Compact Button: Carbon fill, White text, 2px radius, padding 6px 12px 5px.
-  - Outlined Utility Button: transparent, 1px Carbon border, Carbon text, 2px radius, padding 6px 8px 5px 12px.
-  - Pill Filter Button: transparent, Carbon text/border, 200px radius, padding 6px 8px 5px 12px.
-  - Electric Blue Control: Electric Blue fill, White text, 7.2px radius.
-  - Hero Action Pair: Carbon Compact + Outlined Utility, 8px gap, 16px body sizing.
-- **Cards:** default (flex, subtle borders, elevation via variables), hover (translateY -2px), focus-within (border highlight), loading skeleton (shimmer), empty state (icon + text).
-  - Pale Logo Tile: Tile Gray, 16px radius, no shadow, 4px 0 padding, centered Steel mark.
-  - Integration Tile: same, irregular skyline arrangement.
-  - Dark Bento Feature Card: Graphite fill, 16px radius, no shadow, 0px outer padding; Mist headings 26px/1.25 w500; inset pale module.
-- **Forms/Inputs:** empty, focused, filled, valid, invalid, disabled, read-only. Flex container with label, input, error feedback.
-- **Modals:** opening/open/loading/success-error/closing animated; centered flex, backdrop, Google Icon close, focus trap, Esc/overlay close.
-
-## 5. UX & Accessibility
-Responsive, smooth transitions (`var(--transition-normal)`), respect `prefers-reduced-motion`. Sufficient contrast both modes. Never rely on color alone. Semantic HTML5, ARIA roles/labels, logical focus order, full keyboard operability, `aria-live` for dynamic feedback. Visual feedback on every interaction. Destructive actions visually distinct in both themes.
-
-## 6. Sections to Build
-Hero, Features (3 cards), How It Works (3 steps), Testimonials, Pricing (3 tiers), FAQ, Final CTA, Footer with secondary links. All copy in English (fictional brand/product). Use Electric Blue sparingly for emphasized headline fragments, product links, icon strokes, rare 7.2px control. No bright colors beyond Electric Blue. No shadows on Tile Gray/Graphite cards. Display headings w500 only, tight tracking on 64/70px.
-
-## 7. Dark Mode
-Define dark tokens under media query and `.dark` class. Persist via localStorage. Include toggle with aria state.
-
-Output only the finished prompt. No preamble. Mirror numbered structure.# Coding-AI Prompt: Build a "Devin"-Style Landing Page
-
-## 1. Project Overview
-Build a complete, production-ready landing page for a **fictional** software product. Invent a fictional brand name, product name, and all copy. **Never use the real brand name "Devin", its logo, trademarks, or product names anywhere in the page.** Apply the visual style described below (electric ink on drafting paper: warm off-white canvas, near-black type, single electric violet-blue accent).
-
-Deliverables: separate `index.html`, `style.css`, and `script.js` files. No inline `<script>` blocks beyond a single deferred entry-point reference. Use one consistent class-naming convention (BEM) across the entire deliverable.
-
-## 2. Strict Architecture Rules
-- **CSS-First & Zero Inline CSS:** All styling lives in `style.css`. Forbid `style="..."` attributes. Target via class/ID selectors only. Keep HTML semantic and agnostic of visual styling.
-- **CSS Variables:** Store all tokens in `:root` and theme classes. Required tokens: `--primary`, `--secondary`, `--bg-primary`, `--bg-secondary`, `--text-primary`, `--text-secondary`, `--text-success`, `--text-error`, `--border-default`, `--border-error`, `--border-success`, `--radius-sm`, `--radius-md`, `--radius-lg`, `--shadow-sm`, `--shadow-md`, `--spacing-gap`, `--transition-fast`, `--transition-normal`, `--ease-standard`, `--z-dropdown`, `--z-modal`, `--z-toast`, `--font-base`. Enforce contrast pairing for every theme.
-- **Light Mode Background:** Use `#f7f6f5` (Paper) as the default page background, not pure white. Where near-white is needed, use `#fefefe`.
-- **Mandatory Dark Mode:** Define dark mode tokens under `@media (prefers-color-scheme: dark)` and a `.dark` class. Switch variables seamlessly. Persist user choice via `localStorage`, falling back to `prefers-color-scheme`. Include a visible toggle with correct `aria-pressed`/`aria-label`.
-- **Flexbox & Mobile-First:** All layouts use Flexbox. Every flex container defaults to `align-items: center` unless explicitly justified. Mobile-responsive, no horizontal scrolling.
-- **Framework:** Tailwind CSS (or clean custom CSS via `@layer`/`@apply`), mapping utilities to CSS variables or reusable classes (`.btn`, `.card`, `.input-group`).
-- **Typography & Icons:** Google Fonts only. Text: Inter (substitute for nbInternationalPro) and IBM Plex Mono (substitute for geistMono). Icons: Google Material Symbols. No inline SVGs or local icon files.
-
-## 3. Theme Tokens (Devin Style)
-Colors: `--color-paper: #f7f6f5` (page bg, nav, footer); `--color-carbon: #141414` (primary text, dark buttons, outlines); `--color-tile-gray: #efefef` (tiles, cards); `--color-mist: #e7e7e7` (inverse text on dark); `--color-graphite: #1f1f1f` (dark bento cards); `--color-steel: #7d7d7d` (eyebrows, muted labels); `--color-white: #ffffff` (text on dark/blue controls); `--color-electric-blue: #2200ff` (accent).
-
-Map to generic tokens: `--primary: var(--color-electric-blue)`, `--bg-primary: var(--color-paper)`, `--text-primary: var(--color-carbon)`, etc.
-
-Typography scale: micro 11px/1.2; nav 14px/1.4; code (IBM Plex Mono) 15px/1.5; body-strong 15px/1.5 w500; body 16px/1.5; body-large 17px/1.5; eyebrow 21px/1.5; heading-small 24px/1.27 w500 -0.48px; heading-inverse 26px/1.25 w500; display 64px/1.16 w500 -2.56px; hero-display 70px/1 w500 -2.8px. Use `--font-base` bound to Inter.
-
-Spacing base 4px. Radius: cards 16px, links 2px, pills 200px, buttons 2px, accented controls 7.2px. Section gap 36px, card padding 12px, element gap 4px.
-
-## 4. Components & States
-Implement all states via CSS classes:
-- **Buttons:** default (flex, align-items center, justify-content center, gap 0.5rem, min 44x44px), hover (brightness/shadow, cursor pointer), focus (focus ring via variables), active (scale 0.97), loading (spinner, disabled), disabled (opacity 0.5, greyscale, not-allowed), success/error (via `--text-success`/`--text-error`).
-  - Carbon Compact Button: Carbon fill, White text, 2px radius, padding 6px 12px 5px.
-  - Outlined Utility Button: transparent, 1px Carbon border, Carbon text, 2px radius, padding 6px 8px 5px 12px.
-  - Pill Filter Button: transparent, Carbon text/border, 200px radius, padding 6px 8px 5px 12px.
-  - Electric Blue Control: Electric Blue fill, White text, 7.2px radius.
-  - Hero Action Pair: Carbon Compact + Outlined Utility, 8px gap, 16px body sizing.
-- **Cards:** default (flex, subtle borders, elevation via variables), hover (translateY -2px), focus-within (border highlight), loading skeleton (shimmer), empty state (icon + text).
-  - Pale Logo Tile: Tile Gray, 16px radius, no shadow, 4px 0 padding, centered Steel mark.
-  - Integration Tile: same, irregular skyline arrangement.
-  - Dark Bento Feature Card: Graphite fill, 16px radius, no shadow, 0px outer padding; Mist headings 26px/1.25 w500; inset pale module.
-- **Forms/Inputs:** empty, focused, filled, valid, invalid, disabled, read-only. Flex container with label, input, error feedback.
-- **Modals:** opening/open/loading/success-error/closing animated; centered flex, backdrop, Google Icon close, focus trap, Esc/overlay close.
-
-## 5. UX & Accessibility
-Responsive, smooth transitions (`var(--transition-normal)`), respect `prefers-reduced-motion`. Sufficient contrast both modes. Never rely on color alone. Semantic HTML5, ARIA roles/labels, logical focus order, full keyboard operability, `aria-live` for dynamic feedback. Visual feedback on every interaction. Destructive actions visually distinct in both themes.
-
-## 6. Sections to Build
-Hero, Features (3 cards), How It Works (3 steps), Testimonials, Pricing (3 tiers), FAQ, Final CTA, Footer with secondary links. All copy in English (fictional brand/product). Use Electric Blue sparingly for emphasized headline fragments, product links, icon strokes, rare 7.2px control. No bright colors beyond Electric Blue. No shadows on Tile Gray/Graphite cards. Display headings w500 only, tight tracking on 64/70px.
-
-## 7. Dark Mode
-Define dark tokens under media query and `.dark` class. Persist via localStorage. Include toggle with aria state.
+## DO / DONT
+- do: use `#2200ff` Electric Blue sparingly for emphasized headline fragments, product links, icon strokes, and rare 7.2px control; display headings weight 500 only with tight negative tracking on 64px/70px
+- dont: no bright colors beyond `#2200ff`; no shadows on `#efefef` Tile Gray or `#1f1f1f` Graphite cards; no pure `#ffffff` as light page background

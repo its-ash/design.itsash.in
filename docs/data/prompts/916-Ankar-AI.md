@@ -1,150 +1,37 @@
-You are an expert front-end engineer. Build a complete, responsive landing page using the "Ankar AI" editorial-monochrome design system described below. Output three separate files: `index.html`, `style.css`, and `script.js`. Do not use inline CSS. All styling must live in `style.css` using class/ID selectors only. Use Tailwind CSS utility classes in HTML only where they map to CSS variables or reusable generic class names (`.btn`, `.card`, `.input-group`); prefer clean custom CSS driven by Tailwind's `@layer`/`@apply` directives.
+# THEME: Ankar AI
+> Extends `common.md`. Theme rules override `common.md` on conflict.
 
-## Brand & Copy Rules
-- Invent a fictional brand name, product name, and all user-facing copy. Never use "Ankar", "Ankar AI", or any real trademark, logo, or product name from the source spec.
-- All user-facing copy must be in English.
-- Use realistic, non-placeholder content for all sections.
+## IDENTITY
+- vibe: editorial-monochrome, shadow-free, whisper-weight serif headings, dark surfaces for visual hierarchy
+- brand: fictional brand, product, and English copy only; never use "Ankar", "Ankar AI", or real trademarks
 
-## Design Tokens (define in `:root` as CSS variables)
-Colors:
-- `--color-obsidian: #000000` (primary text, hairline borders, icon strokes)
-- `--color-paper-white: #fefefe` (page canvas, card surfaces, text on dark)
-- `--color-ink: #171717` (filled button bg, dark card surfaces, hero base)
-- `--color-charcoal: #1f1f1f` (dark feature card surfaces, elevated dark panels)
-- `--color-graphite: #515151` (secondary text, muted labels)
-- `--color-slate: #979797` (muted helper text, disabled labels)
-- `--color-ash: #b9b9b9` (soft surface tint, placeholder backgrounds)
-- `--color-fog: #cfcfcf` (dividers, input borders, ghost button fills)
-- `--color-mist: #c5c5c5` (light borders on muted backgrounds)
+## TOKENS
+- light: `--color-obsidian:#000000` (primary text, hairline borders, icon strokes); `--color-paper-white:#fefefe` (canvas, cards, text on dark); `--color-ink:#171717` (filled btn bg, dark cards, hero base); `--color-charcoal:#1f1f1f` (dark feature cards, elevated dark panels); `--color-graphite:#515151` (secondary text, muted labels); `--color-slate:#979797` (helper text, disabled); `--color-ash:#b9b9b9` (soft tint, placeholder bg); `--color-fog:#cfcfcf` (dividers, input borders, ghost fills); `--color-mist:#c5c5c5` (light borders on muted bg); mapped to `--primary`, `--secondary`, `--bg-primary`, `--bg-secondary`, `--text-primary`, `--text-secondary`, `--text-success`, `--text-error`, `--border-default`, `--border-error`, `--border-success`
+- dark: `@media (prefers-color-scheme: dark)` + `.dark` (`localStorage` persisted); hero stays dark; page canvas switches to dark with light text; maintain contrast pairing
+- shape: `--radius-sm:4px`, `--radius-md:4px`, `--radius-lg:4px` (4px all rectangular UI; `100px` only for icon pill containers); `--shadow-sm`/`--shadow-md` defined as none; `--spacing-*` scale `4,5,6,8,10,12,14,16,20,24,26,32,40,48,64,200`px; `--spacing-gap`; max-width `1200px`; section gap `80px`; card pad `20px`; element gap `10px`; `--z-dropdown`, `--z-modal`, `--z-toast`
+- motion: `--transition-fast`, `--transition-normal`, `--ease-standard`
 
-Map these to the standard token set: `--primary`, `--secondary`, `--bg-primary`, `--bg-secondary`, `--text-primary`, `--text-secondary`, `--text-success`, `--text-error`, `--border-default`, `--border-error`, `--border-success`.
+## TYPOGRAPHY & ICONS
+- fonts: Google Fonts; `Cormorant Garamond` 300 (display serif); `Inter` 400, 500 (body sans, `--font-base`); `JetBrains Mono` 400 (monospace 12px/14px for labels/tags/metadata; `Space Mono` 12px for eyebrow prefix)
+- scale: `--text-caption:12px`, `--text-body:14px`, `--text-body-lg:16px`, `--text-subheading:18px`, `--text-heading-sm:24px`, `--text-heading:32px`, `--text-heading-lg:40px`, `--text-display:48px`, `--text-display-xl:64px`; serif 300 lh `0.98-1.06`, tracking `-0.01em` (`-0.24px` at 24px to `-0.64px` at 64px); sans 400 body / 500 nav & emphasis, lh `1.30-1.58`
+- icons: Google Material Symbols/Icons only; geometric nav mark, dropdown chevron-down, eyebrow prefix, FAQ plus/minus, carousel chevrons
 
-Typography (Google Fonts mandatory):
-- Text: Load Google Fonts. Use "Cormorant Garamond" (weight 300) as substitute for the display serif, "Inter" (weights 400, 500) as substitute for the body sans, "JetBrains Mono" (weight 400) as substitute for monospace. Bind primary font to `--font-base`.
-- Icons: Use Google Material Symbols/Icons. No raw inline SVGs or local icon files.
-- Type scale tokens: `--text-caption: 12px`, `--text-body: 14px`, `--text-body-lg: 16px`, `--text-subheading: 18px`, `--text-heading-sm: 24px`, `--text-heading: 32px`, `--text-heading-lg: 40px`, `--text-display: 48px`, `--text-display-xl: 64px`.
-- Display/heading serif: weight 300, line-height 0.98–1.06, letter-spacing -0.01em (-0.24px at 24px scaling to -0.64px at 64px).
-- Body sans: weight 400 for body, 500 for nav labels and emphasis. Line-height 1.30–1.58.
-- Monospace: weight 400, 12px/14px, for labels, tags, metadata.
+## COMPONENT OVERRIDES
+- btn: 4px corners only; `.btn-primary` `#171717` fill, white text, sans 500 14px, `10px 16px` pad; `.btn-ghost` transparent, 1px border (white on dark); `.btn-danger`
+- card: 4px radius, `20px` pad (`24px` on feature cards), no drop shadow; dark feature cards use `#1f1f1f` with subtle radial wash and no border
+- other: carousel arrows `32x32px` `#171717` square, white chevron, 4px radius, centered cluster
 
-Spacing & Shapes:
-- Spacing scale: 4, 5, 6, 8, 10, 12, 14, 16, 20, 24, 26, 32, 40, 48, 64, 200 (px) as `--spacing-*` tokens.
-- `--spacing-gap`, `--transition-fast`, `--transition-normal`, `--ease-standard`.
-- Border radius: 4px for all rectangular UI (buttons, nav, links, cards). 100px only for icon containers (pills).
-- `--radius-sm: 4px`, `--radius-md: 4px`, `--radius-lg: 4px`.
-- `--shadow-sm`, `--shadow-md` (define but use none per design rules — no drop shadows).
-- `--z-dropdown`, `--z-modal`, `--z-toast`.
-- Page max-width: 1200px. Section gap: 80px. Card padding: 20px. Element gap: 10px.
+## SECTIONS
+- header: 1200px centered, `16px` vertical pad, no border/shadow, non-sticky above fold; transparent over hero (white text) turning white with dark text on scroll; left logo (sans 500 16px + Material Symbol), center links (sans 400 14px, `24px` gap, chevron-down carets), right ghost CTA "Book a demo" (1px white border, `10px 16px` pad, 4px radius)
+- hero: full-bleed `100vw` `#000000` with soft radial light burst (warm white core -> muted orange -> red -> blue -> purple edges -> black corners); centered 1200px col; serif 300 64px white headline (lh `1.00`, tracking `-0.64px`); sans 400 16px `#cfcfcf` subtext; white filled CTA (`#fefefe` bg, `#171717` text, sans 500 14px, `10px 16px` pad, 4px radius)
+- features: 4-col desktop grid (`4 -> 2 -> 1`, `20px` gap) on white canvas using 3 cards (+ empty/4th slot); `#1f1f1f` dark surface with radial wash, `24px` pad, 4px radius, white 24px Material Symbol top-center, sans 500 16px white title; 2-line max sans 400 14px `#515151` description below outside card; no border/shadow
+- how_it_works: left-aligned header (optional mono 12px eyebrow + icon, serif 300 40px `#171717` lh `1.00` tracking `-0.40px`, sans 400 16px `#515151` max-w `640px`); 3-step flex row with mono step number, sans 500 16px title, sans 400 14px `#515151` body
+- testimonials: white cards, 16:9 top image, 4px radius; sans 400 16px `#171717` quote (lh `1.58`); 32px circular avatar, sans 500 14px `#171717` name, mono 12px `#979797` role; dark `#171717` "Learn more" btn; `32x32px` carousel arrow controls below
+- pricing: 3 cards in row; middle tier highlighted (`#171717` bg, white text) or `#000000` hairline border; mono 12px tier, serif 300 48px price, sans 14px list; filled CTA primary, ghost others
+- faq: CSS-transitioned accordion; sans 500 16px `#171717` Q, sans 400 14px `#515151` A, Material Symbol plus/minus
+- cta: dark `#171717`/`#000000` centered; serif 300 48px white headline, sans 16px `#cfcfcf` subtext, white filled btn
+- footer: white bg, hairline `#000000` top border; left logo; multi-col links (Product, Company, Resources, Legal) in sans 14px `#515151`; mono 12px `#979797` copyright
 
-## Mandatory Dark Mode
-- Provide dark mode tokens under `@media (prefers-color-scheme: dark)` and a `.dark` class selector.
-- In dark mode: invert backgrounds/texts appropriately. Hero stays dark; page canvas becomes dark with light text. Maintain contrast pairing (light bg → dark text, dark bg → light text).
-- Persist user theme choice via `localStorage`, falling back to `prefers-color-scheme` on first visit.
-- Include a visible theme toggle control with correct `aria-pressed`/`aria-label` state.
-
-## Layout & Responsive Rules
-- Mobile-first. Flexbox for all layouts (`display: flex`, default `align-items: center` unless justified exception).
-- Convert rows to columns on small viewports. Prevent horizontal scrolling.
-- Full-bleed hero (100vw) breaks the 1200px column; all other content constrained to 1200px centered column.
-- Feature grid: 4 columns desktop → 2 → 1.
-- Section rhythm: 80px gaps. Whitespace as dividers, no lines.
-
-## Component Specifications
-
-### Navigation Bar
-- Transparent over hero (white text on dark), turns white with dark text on scroll.
-- Logo left: brand name in sans 500 16px with small geometric mark (use a Material Symbol).
-- Centered nav items: sans 14px weight 400, 24px gap, chevron-down carets for dropdowns.
-- Right: ghost button "Book a demo" (1px white border, transparent bg, white text, 10px 16px padding, 4px radius).
-- Padding 16px vertical. Max-width 1200px centered. No border, no shadow.
-- No sticky behavior above the fold.
-
-### Hero Section
-- Full-bleed `#000000` background with soft radial light burst gradient: warm white core → muted orange → red → blue → purple at edges → black at corners.
-- Centered 1200px column. Headline in display serif weight 300 at 64px, white, line-height 1.00, letter-spacing -0.64px.
-- Subtext in sans 16px weight 400, `#cfcfcf`.
-- Filled white button below: white bg, `#171717` text, sans 500 14px, 10px 16px padding, 4px radius.
-
-### Feature Cards (3 cards)
-- 4-column grid (use 3 cards + empty or 4th placeholder), 20px gap, on white page.
-- Each card: `#1f1f1f` dark surface with subtle radial gradient wash, 4px radius, 24px padding.
-- White 24px icon top-center (Material Symbol).
-- Title in sans 500 16px white.
-- Description below the card (outside dark surface) in sans 400 14px `#515151`, max 2 lines.
-- No border, no shadow.
-
-### How It Works (3 steps)
-- Left-aligned section heading block: optional eyebrow (Space Mono 12px with icon prefix), title in serif 300 40px `#171717` line-height 1.00 letter-spacing -0.40px, subtext in sans 400 16px `#515151` max-width 640px.
-- 3 steps in a row (flex), each with a numbered indicator (monospace), title (sans 500 16px), description (sans 400 14px `#515151`).
-
-### Testimonials
-- White surface cards, contained 16:9 image at top, 4px radius.
-- Quote in sans 400 16px `#171717`, line-height 1.58.
-- Attribution row: 32px circular avatar, name in sans 500 14px `#171717`, role in mono 12px `#979797`.
-- Dark filled "Learn more" button below: `#171717` bg, white text, sans 500 14px, 10px 16px padding, 4px radius.
-- Carousel arrow controls: 32×32px square, `#171717` bg, white chevron, 4px radius, side-by-side centered cluster.
-
-### Pricing (3 tiers)
-- 3 cards in a row. Middle tier highlighted (e.g., subtle `#171717` bg with white text) or bordered with hairline `#000000`.
-- Each: tier name (mono 12px), price (serif 300 48px), feature list (sans 14px), CTA button.
-- Filled button for primary tier, ghost for others.
-
-### FAQ
-- Accordion-style. Question in sans 500 16px `#171717`. Answer in sans 400 14px `#515151`.
-- Expand/collapse via CSS transitions. Use `aria-expanded`, `aria-controls`.
-- Plus/minus icon (Material Symbol).
-
-### Final CTA
-- Dark section (`#171717` or `#000000`), centered. Headline in serif 300 48px white. Subtext in sans 16px `#cfcfcf`. White filled button.
-
-### Footer
-- White bg, hairline top border `#000000`. Multi-column links (Product, Company, Resources, Legal). Logo left. Copyright in mono 12px `#979797`. Secondary links in sans 14px `#515151`.
-
-## Button Component (all states via CSS classes)
-- Default: flex, `align-items: center`, `justify-content: center`, gap 0.5rem. Min touch target 44×44px.
-- Hover: brightness/shadow shift, `cursor: pointer`.
-- Focus: distinct focus ring using CSS variables.
-- Active: `transform: scale(0.97)`.
-- Loading: disabled interactions, CSS spinner or animated Material Icon, no dimension distortion.
-- Disabled: `opacity: 0.5`, greyscale, `cursor: not-allowed`.
-- Success/Error: temporary feedback via `--text-success`/`--text-error`.
-- `.btn-primary` (filled `#171717` bg, white text), `.btn-ghost` (transparent, 1px border), `.btn-danger`.
-
-## Card Component
-- Default: flex layout, subtle borders, elevation via `--bg-secondary` and CSS variables.
-- Hover: `transform: translateY(-2px)` or shadow shift.
-- Focus-within: highlight border when child link/button focused.
-- Loading skeleton: shimmer animation in CSS.
-- Empty state: Material Icon + guidance text.
-
-## Form & Input (if any)
-- States: empty, focused (outline ring), filled, valid (success border/icon), invalid (error border, red text, error icon), disabled, read-only.
-- Flex container wrapping label, input, error feedback.
-
-## Modal (if any)
-- States: opening, open, loading, success/error, closing (CSS transitions).
-- Centered flex, backdrop overlay, Material Icon close button, focus trapping, Esc/overlay close.
-
-## Global UX Rules
-- Smooth CSS transitions on all state changes (`transition: var(--transition-normal)`), respect `prefers-reduced-motion`.
-- Accessibility: sufficient contrast in both modes. Never rely solely on color. Semantic HTML5, correct ARIA roles/labels, logical DOM/focus order, full keyboard operability, `aria-live` regions for dynamic feedback.
-- Mandatory visual feedback on every click/hover/submission.
-- Destructive actions visually distinct in both themes.
-
-## File Structure
-- `index.html`, `style.css`, `script.js`. No inline `<script>` beyond a single deferred entry-point reference.
-- One consistent class-naming convention (BEM) across the entire deliverable.
-- No lorem-ipsum-only submissions; use realistic copy where the spec implies content.
-
-## Edit Mode
-Not applicable — this is a from-scratch build.
-
-## Additional Constraints
-- No chromatic accent colors — strictly monochrome.
-- No bold (600+) weights for the serif — whisper-weight 300 is the signature.
-- No line-height above 1.10 on display sizes.
-- No drop shadows on cards, buttons, or nav.
-- No pill-shaped (fully rounded) buttons — 4px corners only.
-- Don't use system sans-serif fallback for user-facing content beyond utility micro-copy.
-- Don't center-align body paragraphs or long-form descriptions — left-align with max-width column.
-- Let dark surfaces create hierarchy instead of shadows.
+## DO / DONT
+- do: use `80px` whitespace gaps as section dividers (no lines); left-align body copy in max-width column; use dark surfaces for hierarchy
+- dont: no chromatic accents; no bold (600+) serif weights; no display line-height > `1.10`; no drop shadows; no pill-shaped buttons (4px corners only); no system sans fallback for user copy; no centered long-form text

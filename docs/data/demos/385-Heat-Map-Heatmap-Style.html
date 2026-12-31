@@ -1,461 +1,2226 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HeatLens · Heat map analytics for data teams</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HeatLens | Divergent &amp; Thermal Heat Map Analytics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0&display=block" rel="stylesheet">
-<script>(function(){var t=null;try{t=localStorage.getItem('heatlens-theme')}catch(e){}if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.classList.add('dark')})();</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0">
+<script>
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem("theme"); } catch (e) {}
+  var dark = saved === "dark" || (!saved && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  var root = document.documentElement;
+  root.dataset.theme = dark ? "dark" : "light";
+  root.classList.toggle("dark", dark);
+})();
+</script>
 <style>
-:root{--primary:#0080FF;--bg:#F4F7FA;--bg2:#FEFEFE;--tx:#10202E;--tx2:#51637A;--bd:#D8E1EA;--ok:#0E8345;--err:#C81E1E;--cool:#0080FF;--mid:#FEFEFE;--hot:#FF0000;--seq1:#FEFEFE;--seq2:#FFD34D;--grad:linear-gradient(90deg,var(--cool),var(--mid) 50%,var(--hot));--fd:'Space Grotesk',sans-serif;--fb:'Inter',sans-serif;--fm:'IBM Plex Mono',monospace;--r:14px;--sh:0 2px 10px rgba(16,32,46,.07);--sh2:0 14px 34px rgba(16,32,46,.16);--tf:.15s ease;--tn:.4s ease;--accmid:#10202E}
-.dark{--bg:#0B1421;--bg2:#121E30;--tx:#E7EEF6;--tx2:#93A4B8;--bd:#243649;--ok:#3DCD7E;--err:#FF6B5E;--cool:#3D9BFF;--mid:#2E3E55;--hot:#FF4D42;--seq1:#2E3E55;--sh:0 2px 10px rgba(0,0,0,.45);--sh2:0 14px 34px rgba(0,0,0,.6);--accmid:#E7EEF6}
-*{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
-body{font:400 16px/1.6 var(--fb);color:var(--tx);background:var(--bg);overflow-x:clip}
-svg{max-width:100%}
-h1,h2,h3,h4{font-family:var(--fd);line-height:1.12}
-h1{font-size:clamp(2.1rem,5.5vw,3.5rem);letter-spacing:-.02em}
-h2{font-size:clamp(1.45rem,3vw,2rem)}
-a{color:inherit}
-:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-section:focus,main:focus{outline:0}
-.ms{font-family:'Material Symbols Outlined';font-size:1.15rem;line-height:1;display:inline-block}
-.wrap{max-width:1080px;margin:auto;padding:0 1rem}
-.sec{padding:4.2rem 0}
-.skip{position:fixed;left:-100px;top:0;z-index:99;background:var(--primary);color:#fff;padding:.75rem 1.1rem;border-radius:0 0 10px 0;font-weight:600}
-.skip:focus{left:0}
-.sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
-.hdr{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd)}
-.hdr__in{max-width:1080px;margin:auto;display:flex;align-items:center;gap:1rem;padding:.65rem 1rem;flex-wrap:wrap}
-/* flex exception: links wrap to a second row instead of a hidden mobile menu */
-.brand{display:flex;align-items:center;gap:.45rem;font:700 1.2rem var(--fd);text-decoration:none}
-.nav{display:flex;gap:1.15rem;margin-left:auto;flex-wrap:wrap;padding:.15rem 0}
-.nav a{font:600 .88rem var(--fb);color:var(--tx2);text-decoration:none;padding:.55rem .15rem;transition:color var(--tf)}
-.nav a:hover{color:var(--primary)}
-.tbtn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--bd);background:var(--bg2);border-radius:10px;color:var(--tx);cursor:pointer;font-size:1.25rem;transition:border-color var(--tf),color var(--tf)}
-.tbtn:hover{border-color:var(--primary);color:var(--primary)}
-.tbtn .il{display:none}
-.dark .tbtn .id{display:none}
-.dark .tbtn .il{display:block}
-.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.55rem 1.25rem;border-radius:11px;border:1px solid transparent;font:600 .95rem var(--fb);cursor:pointer;text-decoration:none;transition:filter var(--tf),box-shadow var(--tf),transform var(--tf),background var(--tf),color var(--tf)}
-.btn--p{background:var(--primary);color:#fff}
-.btn--p:hover{filter:brightness(1.12);box-shadow:0 6px 18px rgba(0,128,255,.35)}
-.btn--s{background:var(--bg2);color:var(--tx);border-color:var(--bd)}
-.btn--s:hover{border-color:var(--primary);color:var(--primary)}
-.btn--d{background:var(--bg2);color:var(--err);border-color:var(--err)}
-.btn--d:hover{background:var(--err);color:#fff}
-.btn:active{transform:scale(.97)}
-.btn:focus-visible{outline:0;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--primary)}
-.btn[disabled]{opacity:.5;filter:grayscale(1);cursor:not-allowed}
-.btn.is-loading{pointer-events:none;opacity:.75}
-.btn.is-success{background:var(--ok);color:#fff}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes fadein{from{opacity:0}}
-.sp{display:none;position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;font-size:20px;line-height:24px}
-.is-loading>.sp{display:block;animation:spin .9s linear infinite}
-.is-loading>.b0,.is-loading>.btn__lb{visibility:hidden}
-.hero{padding:4rem 0 1rem}
-.hero__tx{max-width:680px;margin:0 auto 2.4rem;text-align:center;display:flex;flex-direction:column;gap:1.1rem;align-items:center}
-.hero__tx p{color:var(--tx2);font-size:1.06rem;max-width:56ch}
-.hero__cta{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center}
-.panel{position:relative;background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r);box-shadow:var(--sh);padding:1.1rem 1rem 1rem;display:flex;flex-direction:column;gap:.85rem;max-width:760px;margin:auto}
-.panel__hd{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
-.panel__tt{font:600 .74rem var(--fm);color:var(--tx2);letter-spacing:.05em;text-transform:uppercase}
-.hmctl{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}
-.hmctl .btn{padding:.35rem .85rem;font-size:.83rem}
-.hmctl .btn[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff}
-.hm{display:grid;grid-template-columns:2.3em repeat(12,1fr);gap:3px}
-.hm__lb{font:600 .62rem var(--fm);color:var(--tx2);display:flex;align-items:center;justify-content:flex-end;padding-right:.35em}
-.hm__hours{grid-column:2/-1;display:flex;justify-content:space-between;font:400 .6rem var(--fm);color:var(--tx2);margin-top:2px}
-.heat-cell{position:relative;height:22px;min-width:0;border:0;border-radius:4px;background:var(--mid);padding:0;cursor:pointer;font:600 8px/22px var(--fm);color:transparent;outline:2px solid transparent;outline-offset:1px;transition:background-color var(--tn),outline-color var(--tf),transform var(--tf)}
-.heat-cell:hover{outline-color:var(--tx2);transform:scale(1.18);z-index:3}
-.heat-cell:focus-visible{outline-color:var(--primary)}
-.heat-cell[data-intensity="0"]{background:var(--cool)}
-.heat-cell[data-intensity="1"]{background:color-mix(in srgb,var(--cool) 80%,var(--mid))}
-.heat-cell[data-intensity="2"]{background:color-mix(in srgb,var(--cool) 60%,var(--mid))}
-.heat-cell[data-intensity="3"]{background:color-mix(in srgb,var(--cool) 40%,var(--mid))}
-.heat-cell[data-intensity="4"]{background:color-mix(in srgb,var(--cool) 20%,var(--mid))}
-.heat-cell[data-intensity="5"]{background:var(--mid)}
-.heat-cell[data-intensity="6"]{background:color-mix(in srgb,var(--hot) 20%,var(--mid))}
-.heat-cell[data-intensity="7"]{background:color-mix(in srgb,var(--hot) 40%,var(--mid))}
-.heat-cell[data-intensity="8"]{background:color-mix(in srgb,var(--hot) 60%,var(--mid))}
-.heat-cell[data-intensity="9"]{background:color-mix(in srgb,var(--hot) 80%,var(--mid))}
-.heat-cell[data-intensity="10"]{background:var(--hot)}
-.hm.acc .heat-cell{color:#fff}
-.hm.acc .heat-cell[data-intensity="3"],.hm.acc .heat-cell[data-intensity="4"],.hm.acc .heat-cell[data-intensity="5"],.hm.acc .heat-cell[data-intensity="6"],.hm.acc .heat-cell[data-intensity="7"]{color:var(--accmid)}
-.tip{position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%);z-index:30;background:var(--tx);color:var(--bg);padding:.45rem .65rem;border-radius:8px;font:600 .7rem/1.4 var(--fm);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity var(--tf)}
-.tip.show{opacity:1}
-.tip--flip{bottom:auto;top:calc(100% + 7px)}
-.tip--shl{left:0;transform:none}
-.tip--shift{left:auto;right:0;transform:none}
-.legend{display:grid;gap:4px}
-.legend__bar{height:10px;border-radius:5px;background:var(--grad)}
-.legend__tk{display:flex;justify-content:space-between;gap:.5rem;font:400 .64rem var(--fm);color:var(--tx2)}
-.trust{display:flex;gap:1.4rem;flex-wrap:wrap;justify-content:center;align-items:center;color:var(--tx2);font:600 .72rem var(--fd);letter-spacing:.14em;text-transform:uppercase;padding:1.8rem 0 0;text-align:center}
-.trust b{color:var(--tx);font-weight:600}
-.sec__hd{text-align:center;max-width:640px;margin:0 auto 2.4rem;display:flex;flex-direction:column;gap:.6rem;align-items:center}
-.sec__hd p{color:var(--tx2)}
-.cards{display:grid;gap:1.2rem}
-@media(min-width:820px){.cards{grid-template-columns:repeat(3,1fr)}}
-.card{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r);box-shadow:var(--sh);padding:1.4rem;display:flex;flex-direction:column;gap:.65rem;transition:box-shadow var(--tf),transform var(--tf),border-color var(--tf)}
-.card:hover{box-shadow:var(--sh2);transform:translateY(-2px)}
-.card:focus-within{border-color:var(--primary)}
-.card>.ms{font-size:1.5rem;color:var(--primary);width:44px;height:44px;border-radius:10px;background:color-mix(in srgb,var(--primary) 12%,var(--bg2));display:flex;align-items:center;justify-content:center}
-.card h3{font-size:1.1rem}
-.card p{color:var(--tx2);font-size:.92rem}
-.map{display:block;margin-top:.3rem}
-.rg{fill:var(--seq1);stroke:var(--bd);cursor:pointer;transition:fill var(--tn),stroke var(--tf)}
-.rg:hover{stroke:var(--primary);stroke-width:1.4}
-.rg[data-intensity="4"]{fill:color-mix(in srgb,var(--seq2) 20%,var(--seq1))}
-.rg[data-intensity="5"]{fill:color-mix(in srgb,var(--seq2) 45%,var(--seq1))}
-.rg[data-intensity="6"]{fill:color-mix(in srgb,var(--seq2) 75%,var(--seq1))}
-.rg[data-intensity="7"]{fill:color-mix(in srgb,var(--seq2) 65%,var(--hot))}
-.rg[data-intensity="8"]{fill:color-mix(in srgb,var(--seq2) 40%,var(--hot))}
-.rg[data-intensity="9"]{fill:var(--hot)}
-.mapcap{font:600 .72rem var(--fm);color:var(--tx2)}
-.steps{display:grid;gap:2.6rem;position:relative;list-style:none;padding:0}
-@media(min-width:820px){.steps{grid-template-columns:repeat(3,1fr);align-items:stretch}.steps::before{content:"";position:absolute;top:23px;left:9%;right:9%;height:3px;border-radius:2px;background:var(--grad)}}
-/* flex exception: step content aligns under its chip instead of centering */
-.step{display:flex;flex-direction:column;gap:.7rem;align-items:flex-start}
-.step__chip{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 1.15rem var(--fm);position:relative;z-index:1;box-shadow:var(--sh)}
-.step:nth-child(1) .step__chip{background:var(--cool);color:#fff}
-.step:nth-child(2) .step__chip{background:var(--seq2);color:#10202E}
-.step:nth-child(3) .step__chip{background:var(--hot);color:#fff}
-.step h3{font-size:1.05rem}
-.step h3 .ms{color:var(--primary);font-size:1.05rem;margin-right:.4rem;vertical-align:-3px}
-.step p{color:var(--tx2);font-size:.92rem}
-.quotes{display:grid;gap:1.2rem}
-@media(min-width:820px){.quotes{grid-template-columns:repeat(2,1fr);align-items:stretch}}
-.quotes blockquote{font-size:.98rem}
-.quote__ft{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin-top:.4rem}
-.ava{width:44px;height:44px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font:700 1.05rem var(--fd);flex:none}
-.who b{display:block;font-size:.93rem}.who span{font-size:.8rem;color:var(--tx2)}
-.metr{font:600 .88rem var(--fm);color:var(--primary);background:color-mix(in srgb,var(--primary) 10%,var(--bg2));border-radius:7px;padding:.25rem .55rem;margin-left:auto;white-space:nowrap}
-.seg{display:inline-flex;border:1px solid var(--bd);border-radius:11px;overflow:hidden;background:var(--bg2)}
-.seg button{min-height:44px;padding:0 1.1rem;border:0;background:transparent;color:var(--tx2);font:600 .88rem var(--fb);cursor:pointer;transition:background var(--tf),color var(--tf)}
-.seg button[aria-pressed="true"]{background:var(--primary);color:#fff}
-.seg small{font-size:.7rem;opacity:.85;margin-left:.3rem}
-.tiers{display:grid;gap:1.6rem;margin-top:2.2rem}
-@media(min-width:880px){.tiers{grid-template-columns:repeat(3,1fr);align-items:stretch}}
-.tier{position:relative;background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r);box-shadow:var(--sh);padding:1.7rem 1.4rem 1.4rem;display:flex;flex-direction:column;gap:.5rem;transition:box-shadow var(--tf),transform var(--tf)}
-.tier:hover{box-shadow:var(--sh2);transform:translateY(-2px)}
-.tier--feat{border:2px solid transparent;background:linear-gradient(var(--bg2),var(--bg2)) padding-box,var(--grad) border-box;box-shadow:var(--sh2)}
-.tier__badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--primary);color:#fff;font:600 .7rem var(--fb);letter-spacing:.06em;text-transform:uppercase;padding:.28rem .7rem;border-radius:99px;white-space:nowrap}
-.tier h3{font-size:1.2rem}
-.tier__pr{font:600 2.1rem/1.1 var(--fm)}
-.tier__pr small{font:400 .8rem var(--fb);color:var(--tx2)}
-.tier ul{list-style:none;display:flex;flex-direction:column;gap:.5rem;margin:.4rem 0 1.2rem;flex:1}
-.tier li{display:flex;gap:.5rem;align-items:flex-start;color:var(--tx2);font-size:.92rem}
-.tier li::before{content:"check_circle";font-family:'Material Symbols Outlined';font-size:1.1rem;color:var(--ok);line-height:1.3}
-.tier .btn{margin-top:auto;width:100%}
-.pr-a{display:none}
-.annual .pr-m{display:none}
-.annual .pr-a{display:inline}
-.pr-m,.pr-a{animation:fadein .35s}
-.faq{max-width:760px;margin:auto;display:grid;gap:.9rem}
-details{background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:0 1.2rem;transition:border-color var(--tf)}
-details[open]{border-color:var(--primary)}
-summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:56px;font:600 .98rem var(--fd)}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";font:400 1.4rem var(--fm);color:var(--tx2);transition:transform var(--tn)}
-details[open] summary::after{transform:rotate(45deg)}
-details p{color:var(--tx2);font-size:.92rem;padding-bottom:1.1rem;animation:fadein .3s}
-.cta{position:relative;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);background:var(--bg2);overflow:hidden}
-.cta::before{content:"";position:absolute;inset:0;background:var(--grad);opacity:.1}
-.dark .cta::before{opacity:.06}
-.cta .wrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:1rem;text-align:center;padding-top:3.8rem;padding-bottom:3.8rem}
-.cta p{color:var(--tx2);max-width:52ch}
-/* flex exception: stacked form group aligns to flex-start for tidy labels */
-.frm{width:100%;max-width:520px;display:flex;flex-direction:column;gap:.45rem;align-items:flex-start}
-.ig__row{display:flex;gap:.6rem;flex-wrap:wrap;width:100%}
-.ig input{flex:1;min-width:200px;min-height:44px;padding:.5rem .9rem;border:1px solid var(--bd);border-radius:11px;background:var(--bg);color:var(--tx);font:400 .95rem var(--fb);transition:border-color var(--tf),box-shadow var(--tf)}
-.ig label{font:600 .82rem var(--fb);color:var(--tx2)}
-.ig input:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 25%,transparent)}
-.ig.is-inv input{border-color:var(--err)}
-.ig.is-inv .ig__err::before{content:"error";font-family:'Material Symbols Outlined';font-size:1rem;vertical-align:-2px;margin-right:.3rem}
-.ig.is-val input{border-color:var(--ok)}
-.ig.is-val label::after{content:"check_circle";font-family:'Material Symbols Outlined';font-size:1rem;color:var(--ok);margin-left:.4rem;vertical-align:-2px}
-.ig__err{min-height:1.25rem;font:400 .82rem var(--fb);color:var(--err)}
-.toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,16px);z-index:60;display:flex;align-items:center;gap:.5rem;background:var(--tx);color:var(--bg);padding:.75rem 1.1rem;border-radius:11px;box-shadow:var(--sh2);font:600 .9rem var(--fb);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;max-width:calc(100vw - 2rem)}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-.toast .ms{color:var(--ok)}
-@media(min-width:768px){.toast{left:auto;right:24px;transform:translate(0,16px)}.toast.show{transform:none}}
-.ft{background:var(--bg2);border-top:1px solid var(--bd);padding:3rem 0 2rem;margin-top:4.2rem}
-.ft__cols{display:grid;gap:1.8rem;grid-template-columns:repeat(2,1fr)}
-@media(min-width:760px){.ft__cols{grid-template-columns:2fr 1fr 1fr 1fr 1fr}}
-.ft h4{font:600 .78rem var(--fd);letter-spacing:.1em;text-transform:uppercase;color:var(--tx2);margin-bottom:.6rem}
-.ft ul{list-style:none;display:flex;flex-direction:column;gap:.4rem;padding:0}
-.ft a{color:var(--tx2);text-decoration:none;font-size:.9rem;transition:color var(--tf)}
-.ft a:hover{color:var(--primary)}
-.ft__tag{font-size:.88rem;color:var(--tx2);max-width:26ch;margin-top:.6rem}
-.ft__bt{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;justify-content:space-between;margin-top:2.4rem;padding-top:1.4rem;border-top:1px solid var(--bd);color:var(--tx2);font-size:.85rem}
-.social{display:flex;gap:.5rem}
-.social a{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--bd);border-radius:10px;color:var(--tx2)}
-.social a:hover{border-color:var(--primary);color:var(--primary)}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+@layer tokens, base, layout, components, utilities;
+
+@layer tokens {
+  :root {
+    color-scheme: light;
+    --primary: #0080FF;
+    --primary-action: #0064CC;
+    --primary-hover: #0050A3;
+    --on-primary: #FEFEFE;
+    --secondary: #FF0000;
+    --danger-bg: #C81E1E;
+    --danger-hover: #A61717;
+    --on-danger: #FEFEFE;
+    --bg-primary: #F4F7FA;
+    --bg-secondary: #FEFEFE;
+    --bg-muted: #E9EFF6;
+    --bg-elevated: #FEFEFE;
+    --text-primary: #10202E;
+    --text-secondary: #485A70;
+    --text-success: #0E8345;
+    --text-error: #C81E1E;
+    --border-default: #D8E1EA;
+    --border-strong: #B4C4D4;
+    --border-success: #0E8345;
+    --border-error: #C81E1E;
+    --badge-bg: #E5F1FF;
+    --badge-text: #0056B3;
+    --heat-cool: #0080FF;
+    --heat-mid: #FEFEFE;
+    --heat-hot: #FF0000;
+    --heat-gradient: linear-gradient(90deg, #0080FF 0%, #FEFEFE 50%, #FF0000 100%);
+    --heat-gradient-wash: linear-gradient(135deg, rgba(0, 128, 255, 0.11) 0%, rgba(254, 254, 254, 0.72) 50%, rgba(255, 0, 0, 0.10) 100%);
+    --heat-gradient-sequential: linear-gradient(90deg, #FEFEFE 0%, #FFD34D 50%, #FF0000 100%);
+    --heat-gradient-mono: linear-gradient(90deg, #E5F1FF 0%, #5CAEFF 50%, #0052A8 100%);
+    --heat-0: #006CE0;
+    --heat-1: #1F8BFF;
+    --heat-2: #57AAFF;
+    --heat-3: #8EC7FF;
+    --heat-4: #C7E3FF;
+    --heat-5: #FEFEFE;
+    --heat-6: #FFD8D4;
+    --heat-7: #FFA49B;
+    --heat-8: #FF6B5E;
+    --heat-9: #F52E20;
+    --heat-10: #D90000;
+    --heat-ink-dark: #0A1724;
+    --heat-ink-light: #FEFEFE;
+    --a11y-0: #004E98;
+    --a11y-1: #006BB8;
+    --a11y-2: #2E8BC0;
+    --a11y-3: #6FB3D2;
+    --a11y-4: #B8DCEB;
+    --a11y-5: #F4F7FA;
+    --a11y-6: #FDE0A6;
+    --a11y-7: #F9B855;
+    --a11y-8: #EC8326;
+    --a11y-9: #C9520E;
+    --a11y-10: #992F00;
+    --shadow-sm: 0 1px 3px rgba(16, 32, 46, 0.06), 0 1px 2px rgba(16, 32, 46, 0.04);
+    --shadow-md: 0 12px 28px rgba(16, 32, 46, 0.10), 0 2px 6px rgba(16, 32, 46, 0.05);
+    --focus-ring: #0064CC;
+    --scrim: rgba(16, 32, 46, 0.56);
+    --shimmer-a: #E4ECF4;
+    --shimmer-b: #F2F6FA;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --spacing-gap: 1.5rem;
+    --transition-fast: 150ms;
+    --transition-normal: 220ms;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-standard: cubic-bezier(0.23, 1, 0.32, 1);
+    --z-header: 40;
+    --z-dropdown: 60;
+    --z-modal: 80;
+    --z-toast: 90;
+    --font-display: "Space Grotesk", system-ui, sans-serif;
+    --font-base: "Inter", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --primary: #3D9BFF;
+    --primary-action: #3D9BFF;
+    --primary-hover: #64B0FF;
+    --on-primary: #07121E;
+    --secondary: #FF4D42;
+    --danger-bg: #E04F44;
+    --danger-hover: #F06D63;
+    --on-danger: #07121E;
+    --bg-primary: #0B1421;
+    --bg-secondary: #121E30;
+    --bg-muted: #18273D;
+    --bg-elevated: #1B2C45;
+    --text-primary: #E7EEF6;
+    --text-secondary: #98AAC0;
+    --text-success: #45D483;
+    --text-error: #FF6B63;
+    --border-default: #24364F;
+    --border-strong: #395273;
+    --border-success: #45D483;
+    --border-error: #FF6B63;
+    --badge-bg: #173052;
+    --badge-text: #8CC5FF;
+    --heat-cool: #3D9BFF;
+    --heat-mid: #2E3E55;
+    --heat-hot: #FF4D42;
+    --heat-gradient: linear-gradient(90deg, #3D9BFF 0%, #2E3E55 50%, #FF4D42 100%);
+    --heat-gradient-wash: linear-gradient(135deg, rgba(61, 155, 255, 0.14) 0%, rgba(18, 30, 48, 0.88) 50%, rgba(255, 77, 66, 0.14) 100%);
+    --heat-gradient-sequential: linear-gradient(90deg, #2E3E55 0%, #E0A82E 50%, #FF4D42 100%);
+    --heat-gradient-mono: linear-gradient(90deg, #1B2D45 0%, #2C6EB5 50%, #5EB0FF 100%);
+    --heat-0: #1668C4;
+    --heat-1: #2982E3;
+    --heat-2: #4A9DF7;
+    --heat-3: #336BA6;
+    --heat-4: #2A4B73;
+    --heat-5: #2E3E55;
+    --heat-6: #573642;
+    --heat-7: #7D363B;
+    --heat-8: #B33B37;
+    --heat-9: #D9433B;
+    --heat-10: #FF4D42;
+    --heat-ink-dark: #07121E;
+    --heat-ink-light: #E7EEF6;
+    --a11y-0: #1660AD;
+    --a11y-1: #2B7BC9;
+    --a11y-2: #529EE0;
+    --a11y-3: #3B6C94;
+    --a11y-4: #314C66;
+    --a11y-5: #2E3E55;
+    --a11y-6: #635333;
+    --a11y-7: #9E7926;
+    --a11y-8: #D69722;
+    --a11y-9: #D9651E;
+    --a11y-10: #F07B3E;
+    --shadow-sm: 0 2px 6px rgba(3, 8, 15, 0.36);
+    --shadow-md: 0 14px 32px rgba(3, 8, 15, 0.52);
+    --focus-ring: #64B0FF;
+    --scrim: rgba(4, 10, 18, 0.72);
+    --shimmer-a: #18273D;
+    --shimmer-b: #243957;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --primary: #3D9BFF;
+      --primary-action: #3D9BFF;
+      --primary-hover: #64B0FF;
+      --on-primary: #07121E;
+      --secondary: #FF4D42;
+      --danger-bg: #E04F44;
+      --danger-hover: #F06D63;
+      --on-danger: #07121E;
+      --bg-primary: #0B1421;
+      --bg-secondary: #121E30;
+      --bg-muted: #18273D;
+      --bg-elevated: #1B2C45;
+      --text-primary: #E7EEF6;
+      --text-secondary: #98AAC0;
+      --text-success: #45D483;
+      --text-error: #FF6B63;
+      --border-default: #24364F;
+      --border-strong: #395273;
+      --border-success: #45D483;
+      --border-error: #FF6B63;
+      --badge-bg: #173052;
+      --badge-text: #8CC5FF;
+      --heat-cool: #3D9BFF;
+      --heat-mid: #2E3E55;
+      --heat-hot: #FF4D42;
+      --heat-gradient: linear-gradient(90deg, #3D9BFF 0%, #2E3E55 50%, #FF4D42 100%);
+      --heat-gradient-wash: linear-gradient(135deg, rgba(61, 155, 255, 0.14) 0%, rgba(18, 30, 48, 0.88) 50%, rgba(255, 77, 66, 0.14) 100%);
+      --heat-gradient-sequential: linear-gradient(90deg, #2E3E55 0%, #E0A82E 50%, #FF4D42 100%);
+      --heat-gradient-mono: linear-gradient(90deg, #1B2D45 0%, #2C6EB5 50%, #5EB0FF 100%);
+      --heat-0: #1668C4;
+      --heat-1: #2982E3;
+      --heat-2: #4A9DF7;
+      --heat-3: #336BA6;
+      --heat-4: #2A4B73;
+      --heat-5: #2E3E55;
+      --heat-6: #573642;
+      --heat-7: #7D363B;
+      --heat-8: #B33B37;
+      --heat-9: #D9433B;
+      --heat-10: #FF4D42;
+      --heat-ink-dark: #07121E;
+      --heat-ink-light: #E7EEF6;
+      --a11y-0: #1660AD;
+      --a11y-1: #2B7BC9;
+      --a11y-2: #529EE0;
+      --a11y-3: #3B6C94;
+      --a11y-4: #314C66;
+      --a11y-5: #2E3E55;
+      --a11y-6: #635333;
+      --a11y-7: #9E7926;
+      --a11y-8: #D69722;
+      --a11y-9: #D9651E;
+      --a11y-10: #F07B3E;
+      --shadow-sm: 0 2px 6px rgba(3, 8, 15, 0.36);
+      --shadow-md: 0 14px 32px rgba(3, 8, 15, 0.52);
+      --focus-ring: #64B0FF;
+      --scrim: rgba(4, 10, 18, 0.72);
+      --shimmer-a: #18273D;
+      --shimmer-b: #243957;
+    }
+  }
+}
+
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { overflow-x: hidden; max-width: 100%; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--font-base);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text-primary);
+    background-color: var(--bg-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4 {
+    margin: 0;
+    font-family: var(--font-display);
+    color: var(--text-primary);
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+    font-weight: 700;
+  }
+  p { margin: 0; color: var(--text-secondary); }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; }
+  svg, img, pre, code { max-width: 100%; }
+  section[id] { scroll-margin-top: 84px; }
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+@layer layout {
+  .container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .container { padding-inline: 2rem; }
+  }
+  .section {
+    padding-block: clamp(3.5rem, 6vw, 5.5rem);
+  }
+  .section__head {
+    max-width: 38rem;
+    margin-bottom: 2.25rem;
+  }
+  .section__title {
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    margin-bottom: 0.75rem;
+  }
+  .section__sub {
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+}
+
+@layer components {
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0.5rem;
+    z-index: var(--z-toast);
+    padding: 0.625rem 1rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--primary-action);
+    color: var(--on-primary);
+    font-weight: 600;
+    font-size: 0.875rem;
+  }
+  .skip-link:focus { left: 1rem; }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .material-symbols-outlined {
+    font-size: 1.25rem;
+    line-height: 1;
+    vertical-align: middle;
+    user-select: none;
+  }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    width: 100%;
+    height: 68px;
+    border-radius: 0;
+    background-color: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-default);
+  }
+  .site-header__inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.1875rem;
+    letter-spacing: -0.02em;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .brand__icon {
+    color: var(--primary);
+    font-size: 1.5rem;
+  }
+  .site-nav {
+    display: none;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  @media (min-width: 768px) {
+    .site-nav { display: flex; }
+  }
+  .site-nav__link {
+    padding: 0.5rem 0.875rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    transition: opacity var(--transition-fast) var(--ease-out), transform var(--transition-fast) var(--ease-out);
+  }
+  .site-nav__link:hover {
+    color: var(--text-primary);
+    background-color: var(--bg-muted);
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .header-cta { display: none; }
+  @media (min-width: 768px) {
+    .header-cta { display: inline-flex; }
+  }
+
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+  .theme-toggle:active { transform: scale(0.97); }
+  .theme-toggle__sun { display: none; }
+  .theme-toggle__moon { display: inline-flex; }
+  :root[data-theme="dark"] .theme-toggle__sun { display: inline-flex; }
+  :root[data-theme="dark"] .theme-toggle__moon { display: none; }
+
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+  @media (min-width: 768px) {
+    .menu-toggle { display: none !important; }
+  }
+
+  .mobile-nav {
+    position: absolute;
+    top: 68px;
+    left: 0;
+    right: 0;
+    z-index: var(--z-dropdown);
+    background-color: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-default);
+    box-shadow: var(--shadow-md);
+    padding: 1rem 1.25rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  @media (min-width: 768px) {
+    .mobile-nav { display: none !important; }
+  }
+  .mobile-nav__link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-sm);
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+  .mobile-nav__link:hover { background-color: var(--bg-muted); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 1.125rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+  .btn--primary {
+    background-color: var(--primary-action);
+    color: var(--on-primary);
+  }
+  .btn--secondary {
+    background-color: var(--bg-secondary);
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+  }
+  .btn--ghost {
+    background-color: transparent;
+    border-color: var(--border-default);
+    color: var(--text-primary);
+  }
+  .btn--danger {
+    background-color: var(--danger-bg);
+    color: var(--on-danger);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn--primary:hover:not([disabled]) { background-color: var(--primary-hover); }
+    .btn--secondary:hover:not([disabled]),
+    .btn--ghost:hover:not([disabled]) { background-color: var(--bg-muted); }
+    .btn--danger:hover:not([disabled]) { background-color: var(--danger-hover); }
+  }
+  .btn--sm {
+    min-height: 44px;
+    padding: 0 0.875rem;
+    font-size: 0.875rem;
+  }
+  .btn.is-loading { pointer-events: none; opacity: 0.85; }
+  .btn.is-loading .btn__spin { animation: spin 700ms linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Hero */
+  .hero {
+    padding-block: clamp(2.25rem, 4vw, 3.5rem);
+    border-bottom: 1px solid var(--border-default);
+  }
+  .hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    align-items: center;
+  }
+  @media (min-width: 960px) {
+    .hero__grid {
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 2.5rem;
+    }
+  }
+  .hero__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+  .hero__title {
+    font-size: clamp(2.25rem, 4.4vw, 3.625rem);
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    max-width: 14ch;
+  }
+  .hero__sub {
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    max-width: 44ch;
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .trust-strip {
+    margin-top: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-default);
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .trust-strip__label {
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+  }
+  .trust-strip__logos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.9375rem;
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+  }
+
+  /* Interactive Hero Heat Map Panel */
+  .matrix-card {
+    position: relative;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    box-shadow: var(--shadow-sm);
+    min-width: 0;
+  }
+  .matrix-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.875rem;
+  }
+  .matrix-card__title {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .matrix-card__meta {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .heat-matrix-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+  }
+  .heat-axis-x {
+    display: grid;
+    grid-template-columns: 2.25rem repeat(12, minmax(1.375rem, 1fr));
+    gap: 3px;
+    margin-bottom: 0.375rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  .heat-grid {
+    display: grid;
+    grid-template-columns: 2.25rem repeat(12, minmax(1.375rem, 1fr));
+    gap: 3px;
+    align-items: center;
+  }
+  .heat-day {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    text-align: left;
+  }
+  .heat-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    min-width: 0;
+    padding: 0;
+    border-radius: 4px;
+    border: 1px solid var(--border-default);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: transparent;
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-normal) var(--ease-out);
+  }
+  .heat-cell:hover { transform: scale(1.06); }
+  .heat-cell:active { transform: scale(0.96); }
+  .heat-cell.is-pulsing { opacity: 0.35; transform: scale(0.92); }
+
+  .heat-cell[data-intensity="0"], .geo-region[data-intensity="0"] { background-color: var(--heat-0); fill: var(--heat-0); }
+  .heat-cell[data-intensity="1"], .geo-region[data-intensity="1"] { background-color: var(--heat-1); fill: var(--heat-1); }
+  .heat-cell[data-intensity="2"], .geo-region[data-intensity="2"] { background-color: var(--heat-2); fill: var(--heat-2); }
+  .heat-cell[data-intensity="3"], .geo-region[data-intensity="3"] { background-color: var(--heat-3); fill: var(--heat-3); }
+  .heat-cell[data-intensity="4"], .geo-region[data-intensity="4"] { background-color: var(--heat-4); fill: var(--heat-4); }
+  .heat-cell[data-intensity="5"], .geo-region[data-intensity="5"] { background-color: var(--heat-5); fill: var(--heat-5); }
+  .heat-cell[data-intensity="6"], .geo-region[data-intensity="6"] { background-color: var(--heat-6); fill: var(--heat-6); }
+  .heat-cell[data-intensity="7"], .geo-region[data-intensity="7"] { background-color: var(--heat-7); fill: var(--heat-7); }
+  .heat-cell[data-intensity="8"], .geo-region[data-intensity="8"] { background-color: var(--heat-8); fill: var(--heat-8); }
+  .heat-cell[data-intensity="9"], .geo-region[data-intensity="9"] { background-color: var(--heat-9); fill: var(--heat-9); }
+  .heat-cell[data-intensity="10"], .geo-region[data-intensity="10"] { background-color: var(--heat-10); fill: var(--heat-10); }
+
+  .heat-grid--accessible .heat-cell[data-intensity="0"] { background-color: var(--a11y-0); color: var(--heat-ink-light); }
+  .heat-grid--accessible .heat-cell[data-intensity="1"] { background-color: var(--a11y-1); color: var(--heat-ink-light); }
+  .heat-grid--accessible .heat-cell[data-intensity="2"] { background-color: var(--a11y-2); color: var(--heat-ink-dark); }
+  .heat-grid--accessible .heat-cell[data-intensity="3"] { background-color: var(--a11y-3); color: var(--heat-ink-dark); }
+  .heat-grid--accessible .heat-cell[data-intensity="4"] { background-color: var(--a11y-4); color: var(--heat-ink-dark); }
+  .heat-grid--accessible .heat-cell[data-intensity="5"] { background-color: var(--a11y-5); color: var(--text-primary); }
+  .heat-grid--accessible .heat-cell[data-intensity="6"] { background-color: var(--a11y-6); color: var(--heat-ink-dark); }
+  .heat-grid--accessible .heat-cell[data-intensity="7"] { background-color: var(--a11y-7); color: var(--heat-ink-dark); }
+  .heat-grid--accessible .heat-cell[data-intensity="8"] { background-color: var(--a11y-8); color: var(--heat-ink-dark); }
+  .heat-grid--accessible .heat-cell[data-intensity="9"] { background-color: var(--a11y-9); color: var(--heat-ink-light); }
+  .heat-grid--accessible .heat-cell[data-intensity="10"] { background-color: var(--a11y-10); color: var(--heat-ink-dark); }
+  :root[data-theme="dark"] .heat-grid--accessible .heat-cell[data-intensity="2"],
+  :root[data-theme="dark"] .heat-grid--accessible .heat-cell[data-intensity="3"],
+  :root[data-theme="dark"] .heat-grid--accessible .heat-cell[data-intensity="4"],
+  :root[data-theme="dark"] .heat-grid--accessible .heat-cell[data-intensity="6"],
+  :root[data-theme="dark"] .heat-grid--accessible .heat-cell[data-intensity="7"] { color: var(--heat-ink-light); }
+  :root[data-theme="dark"] .heat-grid--accessible .heat-cell[data-intensity="8"],
+  :root[data-theme="dark"] .heat-grid--accessible .heat-cell[data-intensity="10"] { color: var(--heat-ink-dark); }
+
+  .heat-legend {
+    margin-top: 0.875rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+  .heat-legend__bar {
+    height: 10px;
+    border-radius: 999px;
+    background: var(--heat-gradient);
+    border: 1px solid var(--border-default);
+  }
+  .heat-legend__ticks {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .heat-legend__ticks span:nth-child(2) { text-align: center; }
+  .heat-legend__ticks span:nth-child(3) { text-align: right; }
+
+  .matrix-controls {
+    margin-top: 1rem;
+    padding-top: 0.875rem;
+    border-top: 1px solid var(--border-default);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .btn--toggle[aria-pressed="true"] {
+    background-color: var(--badge-bg);
+    border-color: var(--primary);
+    color: var(--badge-text);
+  }
+
+  /* Cell Tooltip */
+  .cell-tooltip {
+    position: absolute;
+    z-index: var(--z-dropdown);
+    top: 0.75rem;
+    right: 0.75rem;
+    width: min(260px, calc(100% - 1.5rem));
+    padding: 0.75rem 0.875rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .cell-tooltip.tooltip--flip { top: auto; bottom: 4.5rem; }
+  .cell-tooltip.tooltip--shift { right: auto; left: 0.75rem; }
+  .cell-tooltip__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .cell-tooltip__val {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .cell-tooltip__close {
+    min-width: 28px;
+    min-height: 28px;
+    padding: 0;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  /* Bento Features */
+  .bento-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  @media (min-width: 768px) {
+    .bento-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .bento-card--wide {
+      grid-column: span 2;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: 1.5rem;
+      align-items: center;
+    }
+  }
+  .card {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-normal) var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  }
+  .card__icon {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-sm);
+    background-color: var(--badge-bg);
+    color: var(--badge-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card__title { font-size: 1.25rem; }
+  .card__body { font-size: 0.9375rem; line-height: 1.55; }
+
+  .mini-corr {
+    display: grid;
+    grid-template-columns: 3.5rem repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    padding: 0.75rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .mini-corr__lbl {
+    display: flex;
+    align-items: center;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+  .mini-corr__cell {
+    height: 30px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    border: 1px solid var(--border-default);
+  }
+  .mini-corr__cell[data-intensity="10"] { background-color: var(--heat-10); color: var(--heat-ink-light); }
+  .mini-corr__cell[data-intensity="8"] { background-color: var(--heat-8); color: var(--heat-ink-dark); }
+  .mini-corr__cell[data-intensity="5"] { background-color: var(--heat-5); color: var(--text-primary); }
+  .mini-corr__cell[data-intensity="2"] { background-color: var(--heat-2); color: var(--heat-ink-dark); }
+  .mini-corr__cell[data-intensity="0"] { background-color: var(--heat-0); color: var(--heat-ink-light); }
+  :root[data-theme="dark"] .mini-corr__cell[data-intensity="8"] { color: var(--heat-ink-light); }
+
+  .geo-wrap {
+    position: relative;
+    padding: 0.75rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .geo-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .geo-region {
+    stroke: var(--border-strong);
+    stroke-width: 1.5;
+    cursor: pointer;
+    transition: opacity var(--transition-fast) var(--ease-out);
+  }
+  .geo-region:hover { opacity: 0.85; }
+  .geo-legend {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--heat-gradient-sequential);
+    border: 1px solid var(--border-default);
+  }
+  .geo-readout {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .scale-swatches {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding: 0.75rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-muted);
+  }
+  .scale-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .scale-row__label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+  }
+  .scale-bar {
+    height: 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-default);
+  }
+  .scale-bar--div { background: var(--heat-gradient); }
+  .scale-bar--seq { background: var(--heat-gradient-sequential); }
+  .scale-bar--mono { background: var(--heat-gradient-mono); }
+
+  /* How it works */
+  .steps-section {
+    background-color: var(--bg-secondary);
+    border-block: 1px solid var(--border-default);
+  }
+  .steps-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+  @media (min-width: 768px) {
+    .steps-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2rem;
+    }
+    .steps-grid::before {
+      content: "";
+      position: absolute;
+      top: 22px;
+      left: 2.5rem;
+      right: 2.5rem;
+      height: 2px;
+      background: var(--heat-gradient);
+      z-index: 0;
+    }
+  }
+  .step {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+  .step__top {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .step__num {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-sm);
+    background-color: var(--primary-action);
+    color: var(--on-primary);
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .step__icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-muted);
+    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .step__title { font-size: 1.1875rem; }
+
+  /* Testimonials */
+  .quotes-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  @media (min-width: 768px) {
+    .quotes-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .quote-card {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+  .quote-card__metric {
+    align-self: flex-start;
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--badge-bg);
+    color: var(--badge-text);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .quote-card__text {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--text-primary);
+  }
+  .quote-card__author {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .avatar-monogram {
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    background-color: var(--bg-muted);
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 0.875rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .quote-card__name { font-weight: 600; font-size: 0.9375rem; color: var(--text-primary); }
+  .quote-card__role { font-size: 0.8125rem; color: var(--text-secondary); }
+
+  /* Pricing */
+  .pricing-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin-bottom: 2.25rem;
+  }
+  .pricing-head .section__head { margin-bottom: 0; }
+  .segmented {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-muted);
+    border: 1px solid var(--border-default);
+    gap: 4px;
+  }
+  .segmented__btn {
+    min-height: 40px;
+    padding: 0 0.875rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+  }
+  .segmented__btn[aria-pressed="true"] {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-sm);
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1875rem 0.5rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--badge-bg);
+    color: var(--badge-text);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: stretch;
+  }
+  @media (min-width: 900px) {
+    .pricing-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .plan {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+    min-width: 0;
+  }
+  .plan--featured,
+  :root[data-theme="dark"] .plan--featured {
+    border: 1px solid var(--primary);
+    box-shadow: var(--shadow-md);
+  }
+  .plan__top { display: flex; flex-direction: column; gap: 0.75rem; }
+  .plan__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .plan__name { font-size: 1.25rem; }
+  .plan__price {
+    font-family: var(--font-mono);
+    font-size: 2.25rem;
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+  .plan__period {
+    font-family: var(--font-base);
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--text-secondary);
+  }
+  .plan__list {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+  .plan__item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+    color: var(--text-primary);
+  }
+  .plan__check { color: var(--text-success); font-size: 1.125rem; }
+
+  /* FAQ */
+  .faq-list {
+    max-width: 48rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .faq-item {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+  }
+  .faq-item__q {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 52px;
+    padding: 0.875rem 1.25rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+  .faq-item__q::-webkit-details-marker { display: none; }
+  .faq-item__chev {
+    transition: transform var(--transition-fast) var(--ease-out);
+    flex-shrink: 0;
+  }
+  .faq-item[open] .faq-item__chev { transform: rotate(180deg); }
+  .faq-item__a {
+    padding: 0 1.25rem 1.125rem;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+  }
+
+  /* Final CTA Band */
+  .cta-band {
+    background: var(--heat-gradient-wash);
+    border-top: 1px solid var(--border-default);
+    border-bottom: 1px solid var(--border-default);
+  }
+  .cta-box {
+    max-width: 40rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .cta-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  .input-group {
+    flex: 1 1 260px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+  .input-group__label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .input-group__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  .input-group__control {
+    flex: 1 1 220px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 0.875rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 1rem;
+  }
+  .input-group__control.is-invalid { border-color: var(--border-error); }
+  .input-group__control.is-valid { border-color: var(--border-success); }
+  .input-group__msg {
+    min-height: 1.25rem;
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+  }
+  .input-group__msg.is-error { color: var(--text-error); }
+  .input-group__msg.is-success { color: var(--text-success); }
+
+  /* Footer */
+  .site-footer {
+    background-color: var(--bg-secondary);
+    padding-block: 3rem 2rem;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border-default);
+  }
+  @media (min-width: 768px) {
+    .footer-grid {
+      grid-template-columns: minmax(0, 1.4fr) repeat(4, minmax(0, 1fr));
+    }
+  }
+  .footer-col__title {
+    font-size: 0.875rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+  .footer-col__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .footer-col__link {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+  .footer-col__link:hover { color: var(--text-primary); }
+  .footer-bottom {
+    padding-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+  .social-links {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .social-link {
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-default);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+  }
+  .social-link:hover { color: var(--text-primary); background-color: var(--bg-muted); }
+
+  /* Demo Modal & Toast */
+  dialog.modal {
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-md);
+    padding: 1.5rem;
+    width: min(540px, calc(100vw - 2rem));
+    max-width: 100%;
+    z-index: var(--z-modal);
+  }
+  dialog.modal::backdrop { background-color: var(--scrim); }
+  .modal__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .skeleton {
+    height: 150px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(90deg, var(--shimmer-a) 25%, var(--shimmer-b) 50%, var(--shimmer-a) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.2s infinite;
+  }
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+  .modal-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+  .modal-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 4px;
+    padding: 0.75rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-muted);
+  }
+  .modal-mini-cell {
+    height: 24px;
+    border-radius: 3px;
+    border: 1px solid var(--border-default);
+  }
+
+  .toast {
+    position: fixed;
+    z-index: var(--z-toast);
+    bottom: 1.25rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    padding: 0.75rem 1rem;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    max-width: calc(100vw - 2rem);
+  }
+  @media (min-width: 768px) {
+    .toast {
+      left: auto;
+      right: 1.5rem;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer utilities {
+  [hidden] { display: none !important; }
+}
 </style>
+<style id="pd-icon-fix">.material-symbols-outlined{font-family:'Material Symbols Outlined'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="hdr">
- <div class="hdr__in">
-  <a class="brand" href="#hero"><span class="ms" aria-hidden="true">grid_on</span>HeatLens</a>
-  <nav class="nav" aria-label="Primary">
-   <a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="#top" aria-label="HeatLens home">
+      <span class="material-symbols-outlined brand__icon" aria-hidden="true">grid_on</span>
+      <span>HeatLens</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a class="site-nav__link" href="#features">Features</a>
+      <a class="site-nav__link" href="#how-it-works">How it works</a>
+      <a class="site-nav__link" href="#pricing">Pricing</a>
+      <a class="site-nav__link" href="#faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+        <span class="material-symbols-outlined theme-toggle__moon" aria-hidden="true">dark_mode</span>
+        <span class="material-symbols-outlined theme-toggle__sun" aria-hidden="true">light_mode</span>
+      </button>
+      <a class="btn btn--primary header-cta" href="#cta">Start free</a>
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open navigation menu">
+        <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+      </button>
+    </div>
+  </div>
+
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+    <a class="mobile-nav__link" href="#features">Features</a>
+    <a class="mobile-nav__link" href="#how-it-works">How it works</a>
+    <a class="mobile-nav__link" href="#pricing">Pricing</a>
+    <a class="mobile-nav__link" href="#faq">FAQ</a>
+    <a class="btn btn--primary" href="#cta">Start free</a>
   </nav>
-  <button class="tbtn" id="tbtn" type="button" aria-pressed="false" aria-label="Toggle dark mode"><span class="ms id" aria-hidden="true">dark_mode</span><span class="ms il" aria-hidden="true">light_mode</span></button>
-  <a class="btn btn--p" href="#pricing">Start free</a>
- </div>
 </header>
-<main id="main">
- <p class="sr" id="live" aria-live="polite"></p>
- <section class="hero wrap" id="hero" aria-label="HeatLens intro">
-  <div class="hero__tx">
-   <h1>See your data glow.</h1>
-   <p>HeatLens turns raw warehouse tables, spreadsheets and API streams into heat maps your whole team reads at a glance — exact values on hover, colorblind-safe by default.</p>
-   <div class="hero__cta">
-    <a class="btn btn--p" href="#pricing">Start free trial</a>
-    <a class="btn btn--s" href="#features">Explore features</a>
-   </div>
-  </div>
-  <div class="panel">
-   <div class="panel__hd">
-    <p class="panel__tt">Weekly activity · sessions vs baseline</p>
-    <div class="hmctl">
-     <button class="btn btn--s" id="sim" type="button"><span class="ms b0" aria-hidden="true">bolt</span><span class="ms sp" aria-hidden="true">progress_activity</span>Simulate live data</button>
-     <button class="btn btn--d" id="rst" type="button">Reset demo</button>
-     <button class="btn btn--s" id="acc" type="button" aria-pressed="false"><span class="ms b0" aria-hidden="true">palette</span>Colorblind-friendly</button>
+
+<main id="main-content">
+  <section id="top" class="hero" aria-labelledby="hero-title">
+    <div class="container hero__grid">
+      <div class="hero__copy">
+        <h1 id="hero-title" class="hero__title">See your data glow.</h1>
+        <p class="hero__sub">Turn warehouse tables, spreadsheets, and live APIs into divergent and thermal heat maps built for engineering teams.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="#cta">Start free trial</a>
+          <button id="watch-demo-btn" class="btn btn--secondary" type="button">Watch demo</button>
+        </div>
+        <div class="trust-strip">
+          <span class="trust-strip__label">Trusted by analytics and platform teams at</span>
+          <div class="trust-strip__logos">
+            <span>Northstar Bio</span>
+            <span>Kestrel Cloud</span>
+            <span>Vektor Ops</span>
+            <span>Bramble Pay</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="matrix-card" aria-label="Interactive weekly latency and throughput heat map">
+        <div class="matrix-card__head">
+          <span class="matrix-card__title">API Latency Delta (7d x 2h blocks)</span>
+          <span id="matrix-status" class="matrix-card__meta" aria-live="polite">84 cells active</span>
+        </div>
+
+        <div id="cell-tooltip" class="cell-tooltip" role="status" aria-live="polite" hidden>
+          <div class="cell-tooltip__top">
+            <span id="tooltip-slot">Mon 08:00</span>
+            <button id="tooltip-close" class="cell-tooltip__close" type="button" aria-label="Close cell details">
+              <span class="material-symbols-outlined" aria-hidden="true">close</span>
+            </button>
+          </div>
+          <span id="tooltip-val" class="cell-tooltip__val">+40% vs baseline</span>
+          <span id="tooltip-metric" class="matrix-card__meta">p95 response drift</span>
+        </div>
+
+        <div class="heat-matrix-scroll">
+          <div class="heat-axis-x" aria-hidden="true">
+            <span></span><span>00</span><span>02</span><span>04</span><span>06</span><span>08</span><span>10</span><span>12</span><span>14</span><span>16</span><span>18</span><span>20</span><span>22</span>
+          </div>
+          <div id="hero-heat-grid" class="heat-grid">
+            <span class="heat-day">Mon</span>
+            <button class="heat-cell" type="button" data-intensity="1" data-day="Mon" data-hour="00:00" aria-label="Mon 00:00, -80% vs baseline">-8</button>
+            <button class="heat-cell" type="button" data-intensity="0" data-day="Mon" data-hour="02:00" aria-label="Mon 02:00, -100% vs baseline">-10</button>
+            <button class="heat-cell" type="button" data-intensity="2" data-day="Mon" data-hour="04:00" aria-label="Mon 04:00, -60% vs baseline">-6</button>
+            <button class="heat-cell" type="button" data-intensity="4" data-day="Mon" data-hour="06:00" aria-label="Mon 06:00, -20% vs baseline">-2</button>
+            <button class="heat-cell" type="button" data-intensity="6" data-day="Mon" data-hour="08:00" aria-label="Mon 08:00, +20% vs baseline">+2</button>
+            <button class="heat-cell" type="button" data-intensity="8" data-day="Mon" data-hour="10:00" aria-label="Mon 10:00, +60% vs baseline">+6</button>
+            <button class="heat-cell" type="button" data-intensity="7" data-day="Mon" data-hour="12:00" aria-label="Mon 12:00, +40% vs baseline">+4</button>
+            <button class="heat-cell" type="button" data-intensity="9" data-day="Mon" data-hour="14:00" aria-label="Mon 14:00, +80% vs baseline">+8</button>
+            <button class="heat-cell" type="button" data-intensity="8" data-day="Mon" data-hour="16:00" aria-label="Mon 16:00, +60% vs baseline">+6</button>
+            <button class="heat-cell" type="button" data-intensity="5" data-day="Mon" data-hour="18:00" aria-label="Mon 18:00, 0% baseline">0</button>
+            <button class="heat-cell" type="button" data-intensity="3" data-day="Mon" data-hour="20:00" aria-label="Mon 20:00, -40% vs baseline">-4</button>
+            <button class="heat-cell" type="button" data-intensity="2" data-day="Mon" data-hour="22:00" aria-label="Mon 22:00, -60% vs baseline">-6</button>
+
+            <span class="heat-day">Tue</span>
+            <button class="heat-cell" type="button" data-intensity="1" data-day="Tue" data-hour="00:00" aria-label="Tue 00:00, -80% vs baseline">-8</button>
+            <button class="heat-cell" type="button" data-intensity="1" data-day="Tue" data-hour="02:00" aria-label="Tue 02:00, -80% vs baseline">-8</button>
+            <button class="heat-cell" type="button" data-intensity="3" data-day="Tue" data-hour="04:00" aria-label="Tue 04:00, -40% vs baseline">-4</button>
+            <button class="heat-cell" type="button" data-intensity="5" data-day="Tue" data-hour="06:00" aria-label="Tue 06:00, 0% baseline">0</button>
+            <button class="heat-cell" type="button" data-intensity="7" data-day="Tue" data-hour="08:00" aria-label="Tue 08:00, +40% vs baseline">+4</button>
+            <button class="heat-cell" type="button" data-intensity="9" data-day="Tue" data-hour="10:00" aria-label="Tue 10:00, +80% vs baseline">+8</button>
+            <button class="heat-cell" type="button" data-intensity="10" data-day="Tue" data-hour="12:00" aria-label="Tue 12:00, +100% vs baseline">+10</button>
+            <button class="heat-cell" type="button" data-intensity="8" data-day="Tue" data-hour="14:00" aria-label="Tue 14:00, +60% vs baseline">+6</button>
+            <button class="heat-cell" type="button" data-intensity="6" data-day="Tue" data-hour="16:00" aria-label="Tue 16:00, +20% vs baseline">+2</button>
+            <button class="heat-cell" type="button" data-intensity="4" data-day="Tue" data-hour="18:00" aria-label="Tue 18:00, -20% vs baseline">-2</button>
+            <button class="heat-cell" type="button" data-intensity="2" data-day="Tue" data-hour="20:00" aria-label="Tue 20:00, -60% vs baseline">-6</button>
+            <button class="heat-cell" type="button" data-intensity="1" data-day="Tue" data-hour="22:00" aria-label="Tue 22:00, -80% vs baseline">-8</button>
+
+            <span class="heat-day">Wed</span>
+            <button class="heat-cell" type="button" data-intensity="0" data-day="Wed" data-hour="00:00" aria-label="Wed 00:00, -100% vs baseline">-10</button>
+            <button class="heat-cell" type="button" data-intensity="2" data-day="Wed" data-hour="02:00" aria-label="Wed 02:00, -60% vs baseline">-6</button>
+            <button class="heat-cell" type="button" data-intensity="4" data-day="Wed" data-hour="04:00" aria-label="Wed 04:00, -20% vs baseline">-2</button>
+            <button class="heat-cell" type="button" data-intensity="6" data-day="Wed" data-hour="06:00" aria-label="Wed 06:00, +20% vs baseline">+2</button>
+            <button class="heat-cell" type="button" data-intensity="8" data-day="Wed" data-hour="08:00" aria-label="Wed 08:00, +60% vs baseline">+6</button>
+            <button class="heat-cell" type="button" data-intensity="10" data-day="Wed" data-hour="10:00" aria-label="Wed 10:00, +100% vs baseline">+10</button>
+            <button class="heat-cell" type="button" data-intensity="9" data-day="Wed" data-hour="12:00" aria-label="Wed 12:00, +80% vs baseline">+8</button>
+            <button class="heat-cell" type="button" data-intensity="7" data-day="Wed" data-hour="14:00" aria-label="Wed 14:00, +40% vs baseline">+4</button>
+            <button class="heat-cell" type="button" data-intensity="7" data-day="Wed" data-hour="16:00" aria-label="Wed 16:00, +40% vs baseline">+4</button>
+            <button class="heat-cell" type="button" data-intensity="5" data-day="Wed" data-hour="18:00" aria-label="Wed 18:00, 0% baseline">0</button>
+            <button class="heat-cell" type="button" data-intensity="3" data-day="Wed" data-hour="20:00" aria-label="Wed 20:00, -40% vs baseline">-4</button>
+            <button class="heat-cell" type="button" data-intensity="2" data-day="Wed" data-hour="22:00" aria-label="Wed 22:00, -60% vs baseline">-6</button>
+
+            <span class="heat-day">Thu</span>
+            <button class="heat-cell" type="button" data-intensity="2" data-day="Thu" data-hour="00:00" aria-label="Thu 00:00, -60% vs baseline">-6</button>
+            <button class="heat-cell" type="button" data-intensity="1" data-day="Thu" data-hour="02:00" aria-label="Thu 02:00, -80% vs baseline">-8</button>
+            <button class="heat-cell" type="button" data-intensity="3" data-day="Thu" data-hour="04:00" aria-label="Thu 04:00, -40% vs baseline">-4</button>
+            <button class="heat-cell" type="button" data-intensity="5" data-day="Thu" data-hour="06:00" aria-label="Thu 06:00, 0% baseline">0</button>
+            <button class="heat-cell" type="button" data-intensity="7" data-day="Thu" data-hour="08:00" aria-label="Thu 08:00, +40% vs baseline">+4</button>
+            <button class="heat-cell" type="button" data-intensity="8" data-day="Thu" data-hour="10:00" aria-label="Thu 10:00, +60% vs baseline">+6</button>
+            <button class="heat-cell" type="button" data-intensity="9" data-day="Thu" data-hour="12:00" aria-label="Thu 12:00, +80% vs baseline">+8</button>
+            <button class="heat-cell" type="button" data-intensity="10" data-day="Thu" data-hour="14:00" aria-label="Thu 14:00, +100% vs baseline">+10</button>
+            <button class="heat-cell" type="button" data-intensity="8" data-day="Thu" data-hour="16:00" aria-label="Thu 16:00, +60% vs baseline">+6</button>
+            <button class="heat-cell" type="button" data-intensity="6" data-day="Thu" data-hour="18:00" aria-label="Thu 18:00, +20% vs baseline">+2</button>
+            <button class="heat-cell" type="button" data-intensity="4" data-day="Thu" data-hour="20:00" aria-label="Thu 20:00, -20% vs baseline">-2</button>
+            <button class="heat-cell" type="button" data-intensity="1" data-day="Thu" data-hour="22:00" aria-label="Thu 22:00, -80% vs baseline">-8</button>
+
+            <span class="heat-day">Fri</span>
+            <button class="heat-cell" type="button" data-intensity="1" data-day="Fri" data-hour="00:00" aria-label="Fri 00:00, -80% vs baseline">-8</button>
+            <button class="heat-cell" type="button" data-intensity="0" data-day="Fri" data-hour="02:00" aria-label="Fri 02:00, -100% vs baseline">-10</button>
+            <button class="heat-cell" type="button" data-intensity="2" data-day="Fri" data-hour="04:00" aria-label="Fri 04:00, -60% vs baseline">-6</button>
+            <button class="heat-cell" type="button" data-intensity="4" data-day="Fri" data-hour="06:00" aria-label="Fri 06:00, -20% vs baseline">-2</button>
+            <button class="heat-cell" type="button" data-intensity="6" data-day="Fri" data-hour="08:00" aria-label="Fri 08:00, +20% vs baseline">+2</button>
+            <button class="heat-cell" type="button" data-intensity="7" data-day="Fri" data-hour="10:00" aria-label="Fri 10:00, +40% vs baseline">+4</button>
+            <button class="heat-cell" type="button" data-intensity="8" data-day="Fri" data-hour="12:00" aria-label="Fri 12:00, +60% vs baseline">+6</button>
+            <button class="heat-cell" type="button" data-intensity="6" data-day="Fri" data-hour="14:00" aria-label="Fri 14:00, +20% vs baseline">+2</button>
+            <button class="heat-cell" type="button" data-intensity="5" data-day="Fri" data-hour="16:00" aria-label="Fri 16:00, 0% baseline">0</button>
+            <button class="heat-cell" type="button" data-intensity="3" data-day="Fri" data-hour="18:00" aria-label="Fri 18:00, -40% vs baseline">-4</button>
+            <button class="heat-cell" type="button" data-intensity="2" data-day="Fri" data-hour="20:00" aria-label="Fri 20:00, -60% vs baseline">-6</button>
+            <button class="heat-cell" type="button" data-intensity="1" data-day="Fri" data-hour="22:00" aria-label="Fri 22:00, -80% vs baseline">-8</button>
+
+            <span class="heat-day">Sat</span>
+            <button class="heat-cell" type="button" data-intensity="0" data-day="Sat" data-hour="00:00" aria-label="Sat 00:00, -100% vs baseline">-10</button>
+            <button class="heat-cell" type="button" data-intensity="0" data-day="Sat" data-hour="02:00" aria-label="Sat 02:00, -100% vs baseline">-10</button>
+            <button class="heat-cell" type="button" data-intensity="1" data-day="Sat" data-hour="04:00" aria-label="Sat 04:00, -80% vs baseline">-8</button>
+            <button class="heat-cell" type="button" data-intensity="2" data-day="Sat" data-hour="06:00" aria-label="Sat 06:00, -60% vs baseline">-6</button>
+            <button class="heat-cell" type="button" data-intensity="3" data-day="Sat" data-hour="08:00" aria-label="Sat 08:00, -40% vs baseline">-4</button>
+            <button class="heat-cell" type="button" data-intensity="5" data-day="Sat" data-hour="10:00" aria-label="Sat 10:00, 0% baseline">0</button>
+            <button class="heat-cell" type="button" data-intensity="6" data-day="Sat" data-hour="12:00" aria-label="Sat 12:00, +20% vs baseline">+2</button>
+            <button class="heat-cell" type="button" data-intensity="5" data-day="Sat" data-hour="14:00" aria-label="Sat 14:00, 0% baseline">0</button>
+            <button class="heat-cell" type="button" data-intensity="4" data-day="Sat" data-hour="16:00" aria-label="Sat 16:00, -20% vs baseline">-2</button>
+            <button class="heat-cell" type="button" data-intensity="3" data-day="Sat" data-hour="18:00" aria-label="Sat 18:00, -40% vs baseline">-4</button>
+            <button class="heat-cell" type="button" data-intensity="2" data-day="Sat" data-hour="20:00" aria-label="Sat 20:00, -60% vs baseline">-6</button>
+            <button class="heat-cell" type="button" data-intensity="1" data-day="Sat" data-hour="22:00" aria-label="Sat 22:00, -80% vs baseline">-8</button>
+
+            <span class="heat-day">Sun</span>
+            <button class="heat-cell" type="button" data-intensity="0" data-day="Sun" data-hour="00:00" aria-label="Sun 00:00, -100% vs baseline">-10</button>
+            <button class="heat-cell" type="button" data-intensity="1" data-day="Sun" data-hour="02:00" aria-label="Sun 02:00, -80% vs baseline">-8</button>
+            <button class="heat-cell" type="button" data-intensity="1" data-day="Sun" data-hour="04:00" aria-label="Sun 04:00, -80% vs baseline">-8</button>
+            <button class="heat-cell" type="button" data-intensity="2" data-day="Sun" data-hour="06:00" aria-label="Sun 06:00, -60% vs baseline">-6</button>
+            <button class="heat-cell" type="button" data-intensity="3" data-day="Sun" data-hour="08:00" aria-label="Sun 08:00, -40% vs baseline">-4</button>
+            <button class="heat-cell" type="button" data-intensity="4" data-day="Sun" data-hour="10:00" aria-label="Sun 10:00, -20% vs baseline">-2</button>
+            <button class="heat-cell" type="button" data-intensity="5" data-day="Sun" data-hour="12:00" aria-label="Sun 12:00, 0% baseline">0</button>
+            <button class="heat-cell" type="button" data-intensity="4" data-day="Sun" data-hour="14:00" aria-label="Sun 14:00, -20% vs baseline">-2</button>
+            <button class="heat-cell" type="button" data-intensity="3" data-day="Sun" data-hour="16:00" aria-label="Sun 16:00, -40% vs baseline">-4</button>
+            <button class="heat-cell" type="button" data-intensity="2" data-day="Sun" data-hour="18:00" aria-label="Sun 18:00, -60% vs baseline">-6</button>
+            <button class="heat-cell" type="button" data-intensity="1" data-day="Sun" data-hour="20:00" aria-label="Sun 20:00, -80% vs baseline">-8</button>
+            <button class="heat-cell" type="button" data-intensity="0" data-day="Sun" data-hour="22:00" aria-label="Sun 22:00, -100% vs baseline">-10</button>
+          </div>
+        </div>
+
+        <div class="heat-legend">
+          <div class="heat-legend__bar" aria-hidden="true"></div>
+          <div class="heat-legend__ticks">
+            <span>-100% · Below baseline</span>
+            <span>0 · Baseline</span>
+            <span>+100% · Above baseline</span>
+          </div>
+        </div>
+
+        <div class="matrix-controls">
+          <button id="a11y-toggle" class="btn btn--ghost btn--sm btn--toggle" type="button" aria-pressed="false">Colorblind-friendly mode</button>
+          <button id="sim-btn" class="btn btn--secondary btn--sm" type="button">
+            <span class="material-symbols-outlined btn__spin" aria-hidden="true">bolt</span>
+            <span class="btn__label">Simulate live data</span>
+          </button>
+          <button id="reset-btn" class="btn btn--danger btn--sm" type="button">Reset demo</button>
+        </div>
+      </div>
     </div>
-   </div>
-   <div class="hm" id="hm" role="group" aria-label="Weekly activity heat map: 7 days by 12 two-hour blocks; values as percent vs baseline"></div>
-   <div class="legend">
-    <span class="legend__bar" aria-hidden="true"></span>
-    <div class="legend__tk"><span>−100% · Below baseline</span><span>0 · Baseline</span><span>+100% · Above baseline</span></div>
-   </div>
-   <span class="tip" id="tip" role="status"></span>
-  </div>
-  <p class="trust"><span>Trusted by data teams at</span><b>Nordvault</b><b>Fjordata</b><b>Paneliq</b><b>Brickfield</b></p>
- </section>
- <section class="sec wrap" id="features" aria-labelledby="fh">
-  <div class="sec__hd"><h2 id="fh">Built for dense, decision-ready grids</h2><p>Three ways HeatLens turns numbers into patterns — without a single unreadable rainbow table.</p></div>
-  <div class="cards">
-   <article class="card">
-    <span class="ms" aria-hidden="true">grid_on</span>
-    <h3>Matrix &amp; correlation heat maps</h3>
-    <p>Render correlation matrices as dense, cell-based grids. Cluster rows by similarity, sort by intensity, annotate outliers, and hover any cell for exact values — no more squinting at spreadsheet conditional formatting.</p>
-   </article>
-   <article class="card">
-    <span class="ms" aria-hidden="true">map</span>
-    <h3>Geographic heat maps</h3>
-    <p>Plot unsigned magnitude by region on a sequential thermal scale — sign-ups by country, latency by edge node, revenue by territory. Intensity reads instantly.</p>
-    <svg class="map" viewBox="0 0 220 120" role="img" aria-label="Stylized world map shaded by session density: Europe +64%, North America +48%, Asia +31%, Africa +21%, South America +18%, Oceania +12%">
-     <path class="rg" data-intensity="8" d="M22 30q14-16 30-6t2 24-16 12-14-10z"><title>North America +48%</title></path>
-     <path class="rg" data-intensity="9" d="M96 24q12-10 20-2t4 18-14 8-10-9z"><title>Europe +64%</title></path>
-     <path class="rg" data-intensity="7" d="M100 48q14 4 10 18t-18 8-6-14z"><title>Africa +21%</title></path>
-     <path class="rg" data-intensity="6" d="M150 32q18-8 26 6t-6 22-20-4z"><title>Asia +31%</title></path>
-     <path class="rg" data-intensity="5" d="M56 66q10-4 12 6t-10 10-8-6z"><title>South America +18%</title></path>
-     <path class="rg" data-intensity="4" d="M182 84q10-6 14 2t-6 12-8-2z"><title>Oceania +12%</title></path>
-    </svg>
-    <p class="mapcap">Live: EU +64% · NA +48% · APAC +31%</p>
-   </article>
-   <article class="card">
-    <span class="ms" aria-hidden="true">palette</span>
-    <h3>Accessible divergent scales</h3>
-    <p>Divergent, sequential and monochromatic palettes with WCAG-conscious defaults, value labels and a one-click colorblind-safe mode — so no insight ever hides behind a hue.</p>
-   </article>
-  </div>
- </section>
- <section class="sec wrap" id="how" aria-labelledby="hh">
-  <div class="sec__hd"><h2 id="hh">From warehouse to insight in three steps</h2><p>No BI team required — connect, pick a scale, and read.</p></div>
-  <ol class="steps">
-   <li class="step"><span class="step__chip">1</span><h3><span class="ms" aria-hidden="true">storage</span>Connect your data</h3><p>Point HeatLens at Snowflake, BigQuery, Postgres, plain spreadsheets or streaming APIs. Schemas map in minutes.</p></li>
-   <li class="step"><span class="step__chip">2</span><h3><span class="ms" aria-hidden="true">tune</span>Choose your scale</h3><p>Divergent for deltas against baseline, sequential for magnitude, monochromatic for density. Baselines are computed for you.</p></li>
-   <li class="step"><span class="step__chip">3</span><h3><span class="ms" aria-hidden="true">insights</span>Watch patterns emerge</h3><p>Tooltips with exact values, annotations for the story, and one-click PNG, SVG or CSV exports your whole team can share.</p></li>
-  </ol>
- </section>
- <section class="sec wrap" id="pricing" aria-labelledby="ph">
-  <div class="sec__hd">
-   <h2 id="ph">Pricing that scales with your grids</h2>
-   <div class="seg" role="group" aria-label="Billing period">
-    <button type="button" id="bm" aria-pressed="true">Monthly</button>
-    <button type="button" id="ba" aria-pressed="false">Annual<small>Save 20%</small></button>
-   </div>
-  </div>
-  <div class="tiers" id="tiers">
-   <article class="tier">
-    <h3>Explorer</h3>
-    <p class="tier__pr">$0 <small>forever</small></p>
-    <ul><li>1 dashboard</li><li>10K cells per map</li><li>Community support</li></ul>
-    <a class="btn btn--s" href="#cta">Start free</a>
-   </article>
-   <article class="tier tier--feat">
-    <p class="tier__badge">Most popular</p>
-    <h3>Analyst</h3>
-    <p class="tier__pr"><span class="pr-m">$29</span><span class="pr-a">$23</span> <small>/user/mo</small></p>
-    <ul><li>Unlimited dashboards</li><li>5M cells per map</li><li>Geographic maps</li><li>PNG / SVG / CSV exports</li><li>Priority support</li></ul>
-    <a class="btn btn--p" href="#cta">Start 14-day trial</a>
-   </article>
-   <article class="tier">
-    <h3>Scale</h3>
-    <p class="tier__pr">Custom</p>
-    <ul><li>SSO / SAML</li><li>On-prem option</li><li>99.9% SLA</li><li>Audit logs</li></ul>
-    <a class="btn btn--s" href="#cta">Talk to sales</a>
-   </article>
-  </div>
- </section>
- <section class="sec wrap" id="testimonials" aria-labelledby="th">
-  <div class="sec__hd"><h2 id="th">Data teams read the room faster</h2><p>From funnel debugging to incident triage, heat is the fastest signal.</p></div>
-  <div class="quotes">
-   <figure class="card">
-    <blockquote>“We replaced three dashboards with one correlation matrix. Funnel anomalies used to take an afternoon to find — now the hot cells practically shout at you.”</blockquote>
-    <figcaption class="quote__ft"><span class="ava" aria-hidden="true">M</span><span class="who"><b>Mara Ellison</b><span>Head of Analytics, Nordvault</span></span><span class="metr">−38% time-to-insight</span></figcaption>
-   </figure>
-   <figure class="card">
-    <blockquote>“The colorblind-safe mode sold it to our whole eng org. Everyone reads the same map, the same values — so meetings start at the decision, not the legend.”</blockquote>
-    <figcaption class="quote__ft"><span class="ava" aria-hidden="true">D</span><span class="who"><b>Dev Kapoor</b><span>Staff Data Engineer, Fjordata</span></span><span class="metr">3× faster incident triage</span></figcaption>
-   </figure>
-  </div>
- </section>
- <section class="sec wrap" id="faq" aria-labelledby="qh">
-  <div class="sec__hd"><h2 id="qh">Frequently asked questions</h2></div>
-  <div class="faq">
-   <details><summary>Which data sources can I connect?</summary><p>HeatLens connects to major warehouses (Snowflake, BigQuery, Redshift, Postgres), CSV and Excel uploads, and REST or streaming APIs. Dashboards can mix sources, and paid plans sync as often as every 60 seconds.</p></details>
-   <details><summary>Is it usable for colorblind teammates?</summary><p>Yes. Every value is available as text via tooltips and labels, and the colorblind-friendly mode replaces hue with signed numbers on each cell. Palettes are tested against deuteranopia and protanopia by default.</p></details>
-   <details><summary>What are the cell, export and security limits?</summary><p>Explorer maps hold 10K cells; Analyst scales to 5M with client-side rendering. Paid plans export PNG, SVG and CSV. Data is encrypted in transit and at rest, with on-prem deployment and audit logs available on Scale.</p></details>
-  </div>
- </section>
- <section class="cta" id="cta" aria-labelledby="ch">
-  <div class="wrap">
-   <h2 id="ch">Make your next pattern impossible to miss.</h2>
-   <p>Spin up a workspace, connect a sample source, and ship your first heat map today. Free 14-day Analyst trial — no credit card required.</p>
-   <form class="frm" id="frm" novalidate>
-    <div class="ig" id="ig">
-     <label for="em">Work email</label>
-     <div class="ig__row">
-      <input id="em" type="email" name="email" placeholder="you@company.com" autocomplete="email" aria-describedby="em-err">
-      <button class="btn btn--p" id="sub" type="submit"><span class="btn__lb">Get started</span><span class="ms sp" aria-hidden="true">progress_activity</span></button>
-     </div>
-     <p class="ig__err" id="em-err" aria-live="polite"></p>
+  </section>
+
+  <section id="features" class="section" aria-labelledby="features-title">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="features-title" class="section__title">Built for dense thermal precision</h2>
+        <p class="section__sub">Explore multi-million-cell matrices, regional maps, and calibrated color scales without writing plotting boilerplate.</p>
+      </div>
+
+      <div class="bento-grid">
+        <article class="card bento-card--wide">
+          <div>
+            <div class="card__icon"><span class="material-symbols-outlined" aria-hidden="true">grid_on</span></div>
+            <h3 class="card__title">Matrix &amp; correlation heat maps</h3>
+            <p class="card__body">Cluster rows automatically, sort columns by variance, and pin annotations directly on correlation cells to isolate bottlenecks.</p>
+          </div>
+          <div class="mini-corr" aria-label="Sample 4 by 4 correlation matrix">
+            <span></span><span class="mini-corr__lbl">CPU</span><span class="mini-corr__lbl">IO</span><span class="mini-corr__lbl">QPS</span><span class="mini-corr__lbl">ERR</span>
+            <span class="mini-corr__lbl">CPU</span><span class="mini-corr__cell" data-intensity="10">1.0</span><span class="mini-corr__cell" data-intensity="8">0.8</span><span class="mini-corr__cell" data-intensity="8">0.7</span><span class="mini-corr__cell" data-intensity="2">-0.4</span>
+            <span class="mini-corr__lbl">IO</span><span class="mini-corr__cell" data-intensity="8">0.8</span><span class="mini-corr__cell" data-intensity="10">1.0</span><span class="mini-corr__cell" data-intensity="5">0.1</span><span class="mini-corr__cell" data-intensity="0">-0.9</span>
+            <span class="mini-corr__lbl">QPS</span><span class="mini-corr__cell" data-intensity="8">0.7</span><span class="mini-corr__cell" data-intensity="5">0.1</span><span class="mini-corr__cell" data-intensity="10">1.0</span><span class="mini-corr__cell" data-intensity="2">-0.5</span>
+            <span class="mini-corr__lbl">ERR</span><span class="mini-corr__cell" data-intensity="2">-0.4</span><span class="mini-corr__cell" data-intensity="0">-0.9</span><span class="mini-corr__cell" data-intensity="2">-0.5</span><span class="mini-corr__cell" data-intensity="10">1.0</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card__icon"><span class="material-symbols-outlined" aria-hidden="true">map</span></div>
+          <h3 class="card__title">Geographic heat maps</h3>
+          <p class="card__body">Shade regions with sequential thermal ramps and inspect exact regional totals on click or keyboard focus.</p>
+          <div class="geo-wrap">
+            <svg class="geo-svg" viewBox="0 0 320 150" role="img" aria-label="Regional demand heat map across five territories">
+              <polygon class="geo-region" tabindex="0" data-region="West" data-value="92,400 req/s" data-delta="+34% vs baseline" data-intensity="10" points="14,22 92,16 86,84 22,92" />
+              <polygon class="geo-region" tabindex="0" data-region="Central" data-value="64,120 req/s" data-delta="+12% vs baseline" data-intensity="7" points="98,16 176,20 172,96 92,86" />
+              <polygon class="geo-region" tabindex="0" data-region="Northeast" data-value="81,900 req/s" data-delta="+27% vs baseline" data-intensity="9" points="182,18 258,12 252,72 178,76" />
+              <polygon class="geo-region" tabindex="0" data-region="South" data-value="48,300 req/s" data-delta="0% baseline" data-intensity="5" points="178,80 264,76 254,134 166,130" />
+              <polygon class="geo-region" tabindex="0" data-region="Pacific" data-value="31,800 req/s" data-delta="-18% vs baseline" data-intensity="3" points="264,26 308,34 302,126 260,122" />
+            </svg>
+            <div class="geo-legend" aria-hidden="true"></div>
+            <div id="geo-readout" class="geo-readout" aria-live="polite">Select a region: West 92,400 req/s (+34%)</div>
+            <table class="sr-only">
+              <caption>Regional demand metrics</caption>
+              <thead><tr><th>Region</th><th>Throughput</th><th>Delta</th></tr></thead>
+              <tbody>
+                <tr><td>West</td><td>92,400 req/s</td><td>+34% vs baseline</td></tr>
+                <tr><td>Central</td><td>64,120 req/s</td><td>+12% vs baseline</td></tr>
+                <tr><td>Northeast</td><td>81,900 req/s</td><td>+27% vs baseline</td></tr>
+                <tr><td>South</td><td>48,300 req/s</td><td>0% baseline</td></tr>
+                <tr><td>Pacific</td><td>31,800 req/s</td><td>-18% vs baseline</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card__icon"><span class="material-symbols-outlined" aria-hidden="true">palette</span></div>
+          <h3 class="card__title">Accessible divergent scales</h3>
+          <p class="card__body">Switch between divergent, sequential, and monochromatic palettes with WCAG-verified inline numeric labels.</p>
+          <div class="scale-swatches">
+            <div class="scale-row">
+              <span class="scale-row__label">Divergent (cool to hot)</span>
+              <div class="scale-bar scale-bar--div"></div>
+            </div>
+            <div class="scale-row">
+              <span class="scale-row__label">Sequential (neutral to peak)</span>
+              <div class="scale-bar scale-bar--seq"></div>
+            </div>
+            <div class="scale-row">
+              <span class="scale-row__label">Monochromatic (single hue)</span>
+              <div class="scale-bar scale-bar--mono"></div>
+            </div>
+          </div>
+        </article>
+      </div>
     </div>
-   </form>
-  </div>
- </section>
+  </section>
+
+  <section id="how-it-works" class="section steps-section" aria-labelledby="how-title">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="how-title" class="section__title">From raw query to luminous grid</h2>
+        <p class="section__sub">Connect live tables once and publish interactive heat maps across engineering and executive dashboards.</p>
+      </div>
+
+      <div class="steps-grid">
+        <article class="step">
+          <div class="step__top">
+            <span class="step__num">01</span>
+            <span class="step__icon"><span class="material-symbols-outlined" aria-hidden="true">storage</span></span>
+          </div>
+          <h3 class="step__title">Connect your data</h3>
+          <p>Point HeatLens at Postgres, Snowflake, BigQuery, CSV files, or REST endpoints with read-only credentials.</p>
+        </article>
+
+        <article class="step">
+          <div class="step__top">
+            <span class="step__num">02</span>
+            <span class="step__icon"><span class="material-symbols-outlined" aria-hidden="true">tune</span></span>
+          </div>
+          <h3 class="step__title">Choose your scale</h3>
+          <p>Bind a baseline midpoint, pick divergent or sequential ramps, and enable contrast-safe value overlays.</p>
+        </article>
+
+        <article class="step">
+          <div class="step__top">
+            <span class="step__num">03</span>
+            <span class="step__icon"><span class="material-symbols-outlined" aria-hidden="true">insights</span></span>
+          </div>
+          <h3 class="step__title">Watch patterns emerge</h3>
+          <p>Spot tail spikes, regional shifts, and weekly seasonality instantly, then export crisp SVG or CSV snapshots.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="testimonials" class="section" aria-labelledby="testimonials-title">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="testimonials-title" class="section__title">Proven by high-throughput teams</h2>
+        <p class="section__sub">Engineering leads and data analysts rely on HeatLens to surface anomalies before alerts fire.</p>
+      </div>
+
+      <div class="quotes-grid">
+        <article class="quote-card">
+          <span class="quote-card__metric">-38% time-to-insight</span>
+          <p class="quote-card__text">&ldquo;Our weekly latency reviews dropped from forty minutes of SQL pivoting to one shared divergent matrix.&rdquo;</p>
+          <div class="quote-card__author">
+            <span class="avatar-monogram" aria-hidden="true">NP</span>
+            <div>
+              <div class="quote-card__name">Nadia Patel</div>
+              <div class="quote-card__role">VP of Data, Kestrel Cloud</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="quote-card">
+          <span class="quote-card__metric">3x faster incident triage</span>
+          <p class="quote-card__text">&ldquo;Seeing correlated queue depth beside regional error rates exposed a shard imbalance we missed for weeks.&rdquo;</p>
+          <div class="quote-card__author">
+            <span class="avatar-monogram" aria-hidden="true">MR</span>
+            <div>
+              <div class="quote-card__name">Marcus Reid</div>
+              <div class="quote-card__role">Staff SRE, Vektor Ops</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="quote-card">
+          <span class="quote-card__metric">100% WCAG AA matrices</span>
+          <p class="quote-card__text">&ldquo;Colorblind mode with inline baseline deltas let our entire clinical ops group read dense assay grids accurately.&rdquo;</p>
+          <div class="quote-card__author">
+            <span class="avatar-monogram" aria-hidden="true">HC</span>
+            <div>
+              <div class="quote-card__name">Hannah Cho</div>
+              <div class="quote-card__role">Analytics Lead, Northstar Bio</div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" class="section" aria-labelledby="pricing-title">
+    <div class="container">
+      <div class="pricing-head">
+        <div class="section__head">
+          <h2 id="pricing-title" class="section__title">Predictable pricing at any scale</h2>
+          <p class="section__sub">Start free with real warehouse connectors and upgrade when your team needs millions of cells.</p>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Billing interval">
+          <button id="bill-monthly" class="segmented__btn" type="button" aria-pressed="true">Monthly</button>
+          <button id="bill-annual" class="segmented__btn" type="button" aria-pressed="false">Annual <span class="badge">Save 20%</span></button>
+        </div>
+      </div>
+
+      <div class="pricing-grid">
+        <article class="plan">
+          <div class="plan__top">
+            <div class="plan__header">
+              <h3 class="plan__name">Explorer</h3>
+            </div>
+            <div class="plan__price">$0 <span class="plan__period">/ forever</span></div>
+            <p>Ideal for solo analysts prototyping divergent grids and CSV reports.</p>
+            <ul class="plan__list">
+              <li class="plan__item"><span class="material-symbols-outlined plan__check" aria-hidden="true">check_circle</span>1 interactive dashboard</li>
+              <li class="plan__item"><span class="material-symbols-outlined plan__check" aria-hidden="true">check_circle</span>10,000 cells per map</li>
+              <li class="plan__item"><span class="material-symbols-outlined plan__check" aria-hidden="true">check_circle</span>Community forum support</li>
+            </ul>
+          </div>
+          <a class="btn btn--secondary" href="#cta">Start free</a>
+        </article>
+
+        <article class="plan plan--featured">
+          <div class="plan__top">
+            <div class="plan__header">
+              <h3 class="plan__name">Analyst</h3>
+              <span class="badge">Most popular</span>
+            </div>
+            <div class="plan__price"><span id="analyst-price">$29</span> <span class="plan__period">/ user / mo</span></div>
+            <p>Built for product and engineering teams tracking live service metrics.</p>
+            <ul class="plan__list">
+              <li class="plan__item"><span class="material-symbols-outlined plan__check" aria-hidden="true">check_circle</span>Unlimited dashboards</li>
+              <li class="plan__item"><span class="material-symbols-outlined plan__check" aria-hidden="true">check_circle</span>5M cells per matrix</li>
+              <li class="plan__item"><span class="material-symbols-outlined plan__check" aria-hidden="true">check_circle</span>Geographic maps &amp; exports</li>
+              <li class="plan__item"><span class="material-symbols-outlined plan__check" aria-hidden="true">check_circle</span>Priority engineering support</li>
+            </ul>
+          </div>
+          <a class="btn btn--primary" href="#cta">Start 14-day trial</a>
+        </article>
+
+        <article class="plan">
+          <div class="plan__top">
+            <div class="plan__header">
+              <h3 class="plan__name">Scale</h3>
+            </div>
+            <div class="plan__price">Custom <span class="plan__period">/ org</span></div>
+            <p>Dedicated deployment, governance controls, and uptime guarantees.</p>
+            <ul class="plan__list">
+              <li class="plan__item"><span class="material-symbols-outlined plan__check" aria-hidden="true">check_circle</span>SSO &amp; SAML provisioning</li>
+              <li class="plan__item"><span class="material-symbols-outlined plan__check" aria-hidden="true">check_circle</span>On-prem VPC deployment</li>
+              <li class="plan__item"><span class="material-symbols-outlined plan__check" aria-hidden="true">check_circle</span>99.9% uptime SLA &amp; audit logs</li>
+            </ul>
+          </div>
+          <a class="btn btn--secondary" href="#cta">Talk to sales</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="section" aria-labelledby="faq-title">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="faq-title" class="section__title">Frequently asked questions</h2>
+        <p class="section__sub">Clear answers on connectors, accessibility compliance, cell limits, and data security.</p>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary class="faq-item__q">
+            <span>Which data sources can HeatLens connect to?</span>
+            <span class="material-symbols-outlined faq-item__chev" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__a">HeatLens connects natively to PostgreSQL, Snowflake, BigQuery, ClickHouse, Google Sheets, CSV uploads, and JSON REST APIs with scheduled refresh intervals.</div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-item__q">
+            <span>How does colorblind-friendly mode work?</span>
+            <span class="material-symbols-outlined faq-item__chev" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__a">Enabling colorblind-friendly mode swaps red-green or blue-red ramps for a blue-to-amber scale and renders signed numeric values inside every cell with WCAG AA contrast.</div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-item__q">
+            <span>How many cells can a single heat map render smoothly?</span>
+            <span class="material-symbols-outlined faq-item__chev" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__a">Explorer supports up to 10,000 cells per map, while Analyst streams and tiles up to 5 million cells via automatic server-side binning.</div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-item__q">
+            <span>Can we export heat maps for reports and slides?</span>
+            <span class="material-symbols-outlined faq-item__chev" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__a">Yes. Analyst and Scale plans export crisp high-DPI PNG images, clean vector SVGs, and raw aggregated CSV tables with legend metadata included.</div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-item__q">
+            <span>How is warehouse data secured in transit and at rest?</span>
+            <span class="material-symbols-outlined faq-item__chev" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__a">All queries run over TLS 1.3 using read-only tokens, aggregated results are encrypted with AES-256, and Scale customers can deploy inside their own VPC.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="cta" class="section cta-band" aria-labelledby="cta-title">
+    <div class="container">
+      <div class="cta-box">
+        <h2 id="cta-title" class="section__title">Ship your first heat map today</h2>
+        <p class="section__sub">Create a free workspace in under two minutes with sample warehouse datasets ready out of the box.</p>
+        <form id="cta-form" class="cta-form" novalidate>
+          <div class="input-group">
+            <label class="input-group__label" for="cta-email">Work email</label>
+            <div class="input-group__row">
+              <input id="cta-email" class="input-group__control" type="email" name="email" autocomplete="email" placeholder="alex@company.com" aria-describedby="cta-msg" required>
+              <button class="btn btn--primary" type="submit">Get started</button>
+            </div>
+            <span id="cta-msg" class="input-group__msg" aria-live="polite">No credit card required. Instant sandbox included.</span>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
 </main>
-<footer class="ft">
- <div class="wrap">
-  <div class="ft__cols">
-   <div><a class="brand" href="#hero"><span class="ms" aria-hidden="true">grid_on</span>HeatLens</a><p class="ft__tag">Heat maps that make metrics legible — from warehouse to whiteboard.</p></div>
-   <div><h4>Product</h4><ul><li><a href="#features">Features</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#">Changelog</a></li><li><a href="#">Roadmap</a></li></ul></div>
-   <div><h4>Resources</h4><ul><li><a href="#">Documentation</a></li><li><a href="#">API reference</a></li><li><a href="#">Guides</a></li><li><a href="#">Status</a></li></ul></div>
-   <div><h4>Company</h4><ul><li><a href="#">About</a></li><li><a href="#">Careers</a></li><li><a href="#">Blog</a></li><li><a href="#">Contact</a></li></ul></div>
-   <div><h4>Legal</h4><ul><li><a href="#">Privacy</a></li><li><a href="#">Terms</a></li><li><a href="#">Security</a></li><li><a href="#">DPA</a></li></ul></div>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="#top">
+          <span class="material-symbols-outlined brand__icon" aria-hidden="true">grid_on</span>
+          <span>HeatLens</span>
+        </a>
+        <p class="section__sub">Divergent and thermal heat map analytics for data and engineering teams.</p>
+      </div>
+
+      <div>
+        <h3 class="footer-col__title">Product</h3>
+        <ul class="footer-col__list">
+          <li><a class="footer-col__link" href="#features">Features</a></li>
+          <li><a class="footer-col__link" href="#pricing">Pricing</a></li>
+          <li><a class="footer-col__link" href="#">Changelog</a></li>
+          <li><a class="footer-col__link" href="#">Roadmap</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-col__title">Resources</h3>
+        <ul class="footer-col__list">
+          <li><a class="footer-col__link" href="#">Documentation</a></li>
+          <li><a class="footer-col__link" href="#">API reference</a></li>
+          <li><a class="footer-col__link" href="#">Guides</a></li>
+          <li><a class="footer-col__link" href="#">Status</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-col__title">Company</h3>
+        <ul class="footer-col__list">
+          <li><a class="footer-col__link" href="#">About</a></li>
+          <li><a class="footer-col__link" href="#">Careers</a></li>
+          <li><a class="footer-col__link" href="#">Blog</a></li>
+          <li><a class="footer-col__link" href="#">Contact</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-col__title">Legal</h3>
+        <ul class="footer-col__list">
+          <li><a class="footer-col__link" href="#">Privacy</a></li>
+          <li><a class="footer-col__link" href="#">Terms</a></li>
+          <li><a class="footer-col__link" href="#">Security</a></li>
+          <li><a class="footer-col__link" href="#">DPA</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; <span id="copyright-year">2026</span> HeatLens Inc. All rights reserved.</span>
+      <div class="social-links">
+        <a class="social-link" href="#" aria-label="HeatLens community">
+          <span class="material-symbols-outlined" aria-hidden="true">public</span>
+        </a>
+        <a class="social-link" href="#" aria-label="HeatLens developer portal">
+          <span class="material-symbols-outlined" aria-hidden="true">code</span>
+        </a>
+        <a class="social-link" href="#" aria-label="Contact HeatLens">
+          <span class="material-symbols-outlined" aria-hidden="true">alternate_email</span>
+        </a>
+      </div>
+    </div>
   </div>
-  <div class="ft__bt">
-   <p>© 2026 HeatLens, Inc. All rights reserved.</p>
-   <div class="social">
-    <a href="#" aria-label="HeatLens community"><span class="ms" aria-hidden="true">alternate_email</span></a>
-    <a href="#" aria-label="HeatLens blog feed"><span class="ms" aria-hidden="true">rss_feed</span></a>
-    <a href="#" aria-label="HeatLens forum"><span class="ms" aria-hidden="true">forum</span></a>
-   </div>
-  </div>
- </div>
 </footer>
-<div class="toast" id="toast" role="status"><span class="ms" aria-hidden="true">check_circle</span><span id="ttx"></span></div>
+
+<dialog id="demo-modal" class="modal" aria-labelledby="demo-modal-title">
+  <div class="modal__head">
+    <h2 id="demo-modal-title">Live Matrix Preview</h2>
+    <button id="demo-close" class="btn btn--ghost btn--sm" type="button" aria-label="Close demo preview">
+      <span class="material-symbols-outlined" aria-hidden="true">close</span>
+    </button>
+  </div>
+  <div id="demo-skeleton" class="skeleton" aria-hidden="true"></div>
+  <div id="demo-content" class="modal-preview" hidden>
+    <p>Streaming 24-hour checkout latency across 32 edge clusters against a 7-day rolling median.</p>
+    <div id="demo-mini-grid" class="modal-mini-grid" aria-label="Simulated cluster matrix"></div>
+    <p class="matrix-card__meta">Sample stream active. Press Escape or Close to return.</p>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden>
+  <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+  <span id="toast-text">Workspace invite queued.</span>
+</div>
+
 <script>
-(function(){
-"use strict";
-var $=function(i){return document.getElementById(i)};
-var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-var live=$('live');
-/* theme toggle */
-var tb=$('tbtn');
-var sync=function(){tb.setAttribute('aria-pressed',document.documentElement.classList.contains('dark'))};
-tb.addEventListener('click',function(){var d=document.documentElement.classList.toggle('dark');try{localStorage.setItem('heatlens-theme',d?'dark':'light')}catch(e){}sync()});
-sync();
-/* anchor links: smooth scroll + move focus to target */
-document.querySelectorAll('a[href^="#"]').forEach(function(a){
- a.addEventListener('click',function(){var el=document.querySelector(a.getAttribute('href'));if(el){el.setAttribute('tabindex','-1');el.focus({preventScroll:true})}});
-});
-/* toast */
-var toast=$('toast'),ttx=$('ttx'),tt;
-function toastMsg(m){ttx.textContent=m;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('show')},4000)}
-/* heat map: 7 days x 12 two-hour blocks; colors come only from CSS [data-intensity] rules */
-var hm=$('hm'),tip=$('tip'),open=null;
-var DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-var HB=[2,3,3,5,7,8,7,5,6,8,9,7],DB=[0,1,1,2,2,0,-2];
-var cells=[];
-function val(r,c,k){return Math.max(0,Math.min(10,HB[c]+DB[r]+((r*31+c*17+k)%3)-1))}
-function setCell(b,r,c,i){
- var d=(i-5)*20,s=(d>0?'+':'')+d;
- b.dataset.intensity=i;b.textContent=s;
- b.setAttribute('aria-label',DAYS[r]+' '+(c*2)+':00 to '+((c*2)+2)+':00, '+s+'% vs baseline, '+(400+i*145)+' sessions');
-}
-DAYS.forEach(function(d,r){
- var l=document.createElement('div');l.className='hm__lb';l.textContent=d;hm.appendChild(l);
- cells.push([]);
- for(let c=0;c<12;c++){
-  var b=document.createElement('button');b.type='button';b.className='heat-cell';
-  setCell(b,r,c,val(r,c,0));
-  b.addEventListener('click',function(){
-   var i=+b.dataset.intensity,dd=(i-5)*20,ss=(dd>0?'+':'')+dd;
-   tip.textContent=DAYS[r]+' '+(c*2)+':00–'+(c*2+2)+':00 · '+(400+i*145)+' sessions · '+ss+'% vs baseline';
-   tip.className='tip';
-   if(r<2)tip.classList.add('tip--flip');
-   if(c<1)tip.classList.add('tip--shl');else if(c>10)tip.classList.add('tip--shift');
-   b.appendChild(tip);
-   requestAnimationFrame(function(){tip.classList.add('show')});
-   open=b;
+(function () {
+  var root = document.documentElement;
+  var toggle = document.getElementById("theme-toggle");
+  function syncThemeUI() {
+    var isDark = root.dataset.theme === "dark";
+    toggle.setAttribute("aria-pressed", String(isDark));
+    toggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+  }
+  syncThemeUI();
+  toggle.addEventListener("click", function () {
+    var next = root.dataset.theme === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    root.classList.toggle("dark", next === "dark");
+    try { localStorage.setItem("theme", next); } catch (e) {}
+    syncThemeUI();
   });
-  hm.appendChild(b);cells[r].push(b);
- }
-});
-var hr=document.createElement('div');hr.className='hm__hours';hr.innerHTML='<span>00</span><span>04</span><span>08</span><span>12</span><span>16</span><span>20</span><span>24</span>';hm.appendChild(hr);
-function hideTip(){tip.classList.remove('show');open=null}
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&open)hideTip()});
-document.addEventListener('click',function(e){if(open&&!open.contains(e.target)&&!e.target.closest('.heat-cell'))hideTip()});
-function wave(k,instant){
- for(let c=0;c<12;c++){
-  var go=function(){for(let r=0;r<7;r++)setCell(cells[r][c],r,c,val(r,c,k))};
-  (instant||c===0)?go():setTimeout(go,c*60);
- }
-}
-$('sim').addEventListener('click',function(){
- var b=this;b.classList.add('is-loading');b.setAttribute('aria-busy','true');
- wave(Math.floor(Math.random()*90)+3,rm);
- setTimeout(function(){b.classList.remove('is-loading');b.removeAttribute('aria-busy');live.textContent='Heat map updated';toastMsg('Heat map updated with live data')},rm?50:760);
-});
-$('rst').addEventListener('click',function(){wave(0,true);live.textContent='Demo restored to baseline';toastMsg('Demo restored to baseline')});
-$('acc').addEventListener('click',function(){
- var on=hm.classList.toggle('acc');
- this.setAttribute('aria-pressed',on);
- live.textContent=on?'Colorblind-friendly values shown on each cell':'Colorblind-friendly mode off';
-});
-/* pricing toggle */
-var bm=$('bm'),ba=$('ba'),tiers=$('tiers');
-function bill(a){(a?ba:bm).setAttribute('aria-pressed','true');(a?bm:ba).setAttribute('aria-pressed','false');tiers.classList.toggle('annual',a)}
-bm.addEventListener('click',function(){bill(false)});
-ba.addEventListener('click',function(){bill(true)});
-/* email capture */
-var em=$('em'),ig=$('ig'),err=$('em-err'),sub=$('sub'),lb=sub.querySelector('.btn__lb');
-function valid(){return /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(em.value.trim())}
-function markErr(){ig.classList.add('is-inv');ig.classList.remove('is-val');err.textContent='Enter a valid work email address.';em.setAttribute('aria-invalid','true')}
-function clearErr(){ig.classList.remove('is-inv');err.textContent='';em.removeAttribute('aria-invalid')}
-em.addEventListener('blur',function(){if(em.value.trim()&&!valid())markErr()});
-em.addEventListener('input',function(){if(valid()){clearErr();ig.classList.add('is-val')}});
-$('frm').addEventListener('submit',function(e){
- e.preventDefault();
- if(!valid()){markErr();em.focus();return}
- clearErr();ig.classList.add('is-val');
- sub.classList.add('is-loading');sub.setAttribute('aria-busy','true');
- setTimeout(function(){
-  sub.classList.remove('is-loading');sub.classList.add('is-success');
-  lb.textContent='You\u2019re in';
-  live.textContent='Signup received';
-  toastMsg('Thanks! Your demo workspace invite is on its way.');
- },rm?50:900);
-});
+})();
+
+(function () {
+  var btn = document.getElementById("menu-toggle");
+  var panel = document.getElementById("mobile-nav");
+  function closeMenu(returnFocus) {
+    panel.hidden = true;
+    btn.setAttribute("aria-expanded", "false");
+    if (returnFocus) btn.focus();
+  }
+  btn.addEventListener("click", function () {
+    var open = btn.getAttribute("aria-expanded") === "true";
+    panel.hidden = open;
+    btn.setAttribute("aria-expanded", String(!open));
+  });
+  panel.addEventListener("click", function (e) {
+    if (e.target.closest("a")) closeMenu(false);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !panel.hidden) closeMenu(true);
+  });
+  document.addEventListener("click", function (e) {
+    if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) closeMenu(false);
+  });
+})();
+
+(function () {
+  var grid = document.getElementById("hero-heat-grid");
+  var cells = Array.prototype.slice.call(grid.querySelectorAll(".heat-cell"));
+  var initial = cells.map(function (c) { return c.dataset.intensity; });
+  var tooltip = document.getElementById("cell-tooltip");
+  var tipSlot = document.getElementById("tooltip-slot");
+  var tipVal = document.getElementById("tooltip-val");
+  var tipClose = document.getElementById("tooltip-close");
+  var status = document.getElementById("matrix-status");
+  var a11yBtn = document.getElementById("a11y-toggle");
+  var simBtn = document.getElementById("sim-btn");
+  var resetBtn = document.getElementById("reset-btn");
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function formatDelta(level) {
+    var pct = (Number(level) - 5) * 20;
+    if (pct === 0) return "0% baseline";
+    return (pct > 0 ? "+" : "") + pct + "% vs baseline";
+  }
+
+  function formatShort(level) {
+    var step = (Number(level) - 5) * 2;
+    return (step > 0 ? "+" : "") + String(step);
+  }
+
+  function showTooltip(cell) {
+    var idx = cells.indexOf(cell);
+    var row = Math.floor(idx / 12);
+    var col = idx % 12;
+    tooltip.classList.toggle("tooltip--flip", row < 2);
+    tooltip.classList.toggle("tooltip--shift", col >= 8);
+    tipSlot.textContent = cell.dataset.day + " " + cell.dataset.hour;
+    tipVal.textContent = formatDelta(cell.dataset.intensity);
+    tooltip.hidden = false;
+  }
+
+  grid.addEventListener("click", function (e) {
+    var cell = e.target.closest(".heat-cell");
+    if (cell) showTooltip(cell);
+  });
+
+  tipClose.addEventListener("click", function () { tooltip.hidden = true; });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !tooltip.hidden) tooltip.hidden = true;
+  });
+
+  a11yBtn.addEventListener("click", function () {
+    var active = a11yBtn.getAttribute("aria-pressed") === "true";
+    a11yBtn.setAttribute("aria-pressed", String(!active));
+    grid.classList.toggle("heat-grid--accessible", !active);
+    status.textContent = !active ? "Colorblind-friendly scale active" : "Divergent thermal scale active";
+  });
+
+  simBtn.addEventListener("click", function () {
+    simBtn.classList.add("is-loading");
+    simBtn.setAttribute("aria-busy", "true");
+    simBtn.disabled = true;
+    var delay = reduced ? 10 : 750;
+    setTimeout(function () {
+      cells.forEach(function (cell, idx) {
+        var col = idx % 12;
+        var nextLevel = String(Math.floor(Math.random() * 11));
+        var apply = function () {
+          cell.dataset.intensity = nextLevel;
+          cell.textContent = formatShort(nextLevel);
+          cell.setAttribute("aria-label", cell.dataset.day + " " + cell.dataset.hour + ", " + formatDelta(nextLevel));
+          cell.classList.remove("is-pulsing");
+        };
+        if (reduced) {
+          apply();
+        } else {
+          setTimeout(function () {
+            cell.classList.add("is-pulsing");
+            setTimeout(apply, 90);
+          }, col * 32);
+        }
+      });
+      setTimeout(function () {
+        simBtn.classList.remove("is-loading");
+        simBtn.removeAttribute("aria-busy");
+        simBtn.disabled = false;
+        status.textContent = "Heat map updated";
+      }, reduced ? 20 : 480);
+    }, delay);
+  });
+
+  resetBtn.addEventListener("click", function () {
+    cells.forEach(function (cell, idx) {
+      var val = initial[idx];
+      cell.dataset.intensity = val;
+      cell.textContent = formatShort(val);
+      cell.setAttribute("aria-label", cell.dataset.day + " " + cell.dataset.hour + ", " + formatDelta(val));
+    });
+    tooltip.hidden = true;
+    status.textContent = "Heat map reset to baseline";
+  });
+})();
+
+(function () {
+  var readout = document.getElementById("geo-readout");
+  var regions = document.querySelectorAll(".geo-region");
+  function selectRegion(el) {
+    readout.textContent = "Select a region: " + el.dataset.region + " " + el.dataset.value + " (" + el.dataset.delta + ")";
+  }
+  regions.forEach(function (el) {
+    el.addEventListener("click", function () { selectRegion(el); });
+    el.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        selectRegion(el);
+      }
+    });
+  });
+})();
+
+(function () {
+  var monthly = document.getElementById("bill-monthly");
+  var annual = document.getElementById("bill-annual");
+  var price = document.getElementById("analyst-price");
+  function setBilling(isAnnual) {
+    monthly.setAttribute("aria-pressed", String(!isAnnual));
+    annual.setAttribute("aria-pressed", String(isAnnual));
+    price.textContent = isAnnual ? "$23" : "$29";
+  }
+  monthly.addEventListener("click", function () { setBilling(false); });
+  annual.addEventListener("click", function () { setBilling(true); });
+})();
+
+(function () {
+  var modal = document.getElementById("demo-modal");
+  var openBtn = document.getElementById("watch-demo-btn");
+  var closeBtn = document.getElementById("demo-close");
+  var skel = document.getElementById("demo-skeleton");
+  var content = document.getElementById("demo-content");
+  var miniGrid = document.getElementById("demo-mini-grid");
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var built = false;
+
+  function buildMini() {
+    if (built) return;
+    built = true;
+    var levels = [2, 3, 5, 7, 9, 8, 4, 2, 1, 4, 6, 8, 10, 9, 6, 3, 0, 2, 5, 7, 8, 6, 3, 1, 1, 3, 4, 6, 7, 5, 2, 0];
+    levels.forEach(function (lvl) {
+      var cell = document.createElement("div");
+      cell.className = "modal-mini-cell heat-cell";
+      cell.dataset.intensity = String(lvl);
+      miniGrid.appendChild(cell);
+    });
+  }
+
+  openBtn.addEventListener("click", function () {
+    buildMini();
+    skel.hidden = false;
+    content.hidden = true;
+    modal.showModal();
+    setTimeout(function () {
+      skel.hidden = true;
+      content.hidden = false;
+    }, reduced ? 0 : 420);
+  });
+  closeBtn.addEventListener("click", function () { modal.close(); });
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) modal.close();
+  });
+  modal.addEventListener("close", function () { openBtn.focus(); });
+})();
+
+(function () {
+  var form = document.getElementById("cta-form");
+  var input = document.getElementById("cta-email");
+  var msg = document.getElementById("cta-msg");
+  var toast = document.getElementById("toast");
+  var toastText = document.getElementById("toast-text");
+  var yearEl = document.getElementById("copyright-year");
+  var timer = null;
+
+  yearEl.textContent = String(new Date().getFullYear());
+
+  function showToast(text) {
+    toastText.textContent = text;
+    toast.hidden = false;
+    clearTimeout(timer);
+    timer = setTimeout(function () { toast.hidden = true; }, 4000);
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var val = input.value.trim();
+    var ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+    input.classList.toggle("is-invalid", !ok);
+    input.classList.toggle("is-valid", ok);
+    msg.classList.toggle("is-error", !ok);
+    msg.classList.toggle("is-success", ok);
+    if (!ok) {
+      msg.textContent = "Enter a valid work email address.";
+      input.focus();
+      return;
+    }
+    msg.textContent = "Sandbox invite sent to " + val + ".";
+    showToast("Workspace ready for " + val);
+    form.reset();
+  });
 })();
 </script>
 </body>

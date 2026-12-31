@@ -8,7 +8,7 @@ const PUBLIC = path.resolve('public');
 const THUMBS = path.resolve('design/thumbs');
 const SVG = fs.readFileSync(path.join(PUBLIC, 'favicon.svg'), 'utf8');
 const PICKS = ['002-Aurora-UI', '008-Art-Nouveau-Florido', '140-Risograph-Zine-Aesthetic', '005-Grunge-Rock-dos-Anos-90', '001-Minimalism-Swiss-Style', '006-Psicodelico-Anos-60'];
-const COUNT = fs.readdirSync(path.resolve('design/prompts')).filter((f) => f.endsWith('.md')).length;
+const COUNT = fs.readdirSync(path.resolve('design/prompts')).filter((f) => f.endsWith('.md') && f !== 'common.md').length;
 
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const thumbs = PICKS.map((id) => path.join(THUMBS, `${id}.jpg`)).filter((f) => fs.existsSync(f));
@@ -24,7 +24,7 @@ p{font:500 18px 'Geist Mono',monospace;color:#a0a4ad}
 .g{display:grid;grid-template-columns:repeat(2,330px);gap:18px;padding:36px;transform:rotate(-6deg) translate(20px,-40px)}
 .g img{width:330px;height:206px;object-fit:cover;object-position:top;border-radius:12px;border:1px solid #2d2f35;box-shadow:0 20px 40px -12px #000}
 </style></head><body>
-<div class="l"><div class="b">${SVG}<span>UI-Prompt</span></div><h1>${COUNT} UI theme prompts with live demos.</h1><p>design.itsash.in</p></div>
+<div class="l"><div class="b">${SVG}<span>design-x</span></div><h1>${COUNT} UI theme prompts with live demos.</h1><p>design.itsash.in</p></div>
 <div class="g">${thumbs.map((t) => `<img src="file://${esc(t)}">`).join('')}</div>
 </body></html>`;
 

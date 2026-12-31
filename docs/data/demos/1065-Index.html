@@ -1,367 +1,1852 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nimbus - Workflow Infrastructure</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Truss | Parametric CAD Wireframe Specifications</title>
+<meta name="description" content="Truss turns structural CAD assemblies into versioned wireframe specs with deterministic tolerance checks and zero layout drift.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;900&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0,0">
 <script>
-(function(){var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;})();
+(function () {
+  var saved = null;
+  try {
+    saved = localStorage.getItem('theme');
+  } catch (err) {
+    saved = null;
+  }
+  var resolved = (saved === 'dark' || saved === 'light')
+    ? saved
+    : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.dataset.theme = resolved;
+})();
 </script>
 <style>
-:root{
-  --color-void:#000000;
-  --color-carbon:#1c1c1c;
-  --color-graphite:#4d4d4d;
-  --color-steel:#808080;
-  --color-ash:#ababab;
-  --color-paper:#ffffff;
-  --color-periwinkle-annotation:#7089ba;
-  --color-bg:#fefefe;
-  --color-surface:#fefefe;
-  --color-text:#1c1c1c;
-  --color-text-muted:#4d4d4d;
-  --color-border:#1c1c1c;
-  --color-on-dark:#ffffff;
-  --text-success:#7089ba;
-  --text-error:#7089ba;
-  --radius-sm:4px;
-  --radius-md:8px;
-  --radius-lg:12px;
-  --shadow-sm:none;
-  --shadow-md:none;
-  --spacing-gap:10px;
-  --transition-fast:150ms ease;
-  --transition-normal:250ms ease;
-  --ease-standard:cubic-bezier(.4,0,.2,1);
-  --z-dropdown:100;
-  --z-modal:200;
-  --z-toast:300;
-  --font-base:'Inter',system-ui,sans-serif;
-  --font-mono:'JetBrains Mono',monospace;
+@layer tokens, base, layout, components, utilities;
+
+@layer tokens {
+  :root {
+    color-scheme: light;
+    --color-void: #f3f4f6;
+    --color-carbon: #fefefe;
+    --color-elevated: #eceef2;
+    --color-graphite: #c2c6ce;
+    --color-steel: #545861;
+    --color-ash: #2e3036;
+    --color-paper: #141518;
+    --color-periwinkle-annotation: #7089ba;
+    --color-periwinkle-text: #455b87;
+
+    --primary: var(--color-paper);
+    --secondary: var(--color-periwinkle-annotation);
+    --bg-primary: var(--color-void);
+    --bg-secondary: var(--color-carbon);
+    --bg-elevated: var(--color-elevated);
+    --text-primary: var(--color-paper);
+    --text-secondary: var(--color-steel);
+    --text-muted: var(--color-ash);
+    --on-primary: var(--color-carbon);
+    --text-success: var(--color-periwinkle-text);
+    --text-error: var(--color-paper);
+
+    --border-default: var(--color-paper);
+    --border-dashed: var(--color-ash);
+    --border-inner: var(--color-graphite);
+    --border-success: var(--color-periwinkle-annotation);
+    --border-error: var(--color-paper);
+
+    --btn-bg-hover: rgba(20, 21, 24, 0.06);
+    --chip-bg: rgba(20, 21, 24, 0.03);
+    --accent-tint: rgba(112, 137, 186, 0.14);
+    --hero-radial: radial-gradient(circle at 50% 35%, var(--color-carbon) 0%, var(--color-void) 82%);
+
+    --radius-sm: 4px;
+    --radius-md: 20px;
+    --radius-lg: 100px;
+
+    --shadow-sm: none;
+    --shadow-md: none;
+
+    --spacing-gap: 10px;
+    --space-24: 24px;
+    --space-80: 80px;
+    --max-width: 1200px;
+
+    --fs-9: 9px;
+    --fs-12: 12px;
+    --fs-14: 14px;
+    --fs-16: 16px;
+    --fs-24: 24px;
+    --fs-32: 32px;
+    --fs-70: 70px;
+
+    --transition-fast: 150ms;
+    --transition-normal: 240ms;
+    --ease-standard: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+    --z-header: 50;
+    --z-dropdown: 60;
+    --z-modal: 70;
+    --z-toast: 80;
+
+    --font-base: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-void: #000000;
+    --color-carbon: #1c1c1c;
+    --color-elevated: #242424;
+    --color-graphite: #4d4d4d;
+    --color-steel: #9e9e9e;
+    --color-ash: #ababab;
+    --color-paper: #ffffff;
+    --color-periwinkle-annotation: #7089ba;
+    --color-periwinkle-text: #8ba3d1;
+
+    --primary: var(--color-paper);
+    --secondary: var(--color-periwinkle-annotation);
+    --bg-primary: var(--color-void);
+    --bg-secondary: var(--color-carbon);
+    --bg-elevated: var(--color-elevated);
+    --text-primary: var(--color-paper);
+    --text-secondary: var(--color-steel);
+    --text-muted: var(--color-ash);
+    --on-primary: var(--color-void);
+    --text-success: var(--color-periwinkle-text);
+    --text-error: var(--color-paper);
+
+    --border-default: var(--color-paper);
+    --border-dashed: var(--color-graphite);
+    --border-inner: var(--color-graphite);
+    --border-success: var(--color-periwinkle-annotation);
+    --border-error: var(--color-paper);
+
+    --btn-bg-hover: rgba(255, 255, 255, 0.08);
+    --chip-bg: rgba(255, 255, 255, 0.04);
+    --accent-tint: rgba(112, 137, 186, 0.16);
+    --hero-radial: radial-gradient(circle at 50% 35%, var(--color-carbon) 0%, var(--color-void) 76%);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --color-void: #000000;
+      --color-carbon: #1c1c1c;
+      --color-elevated: #242424;
+      --color-graphite: #4d4d4d;
+      --color-steel: #9e9e9e;
+      --color-ash: #ababab;
+      --color-paper: #ffffff;
+      --color-periwinkle-annotation: #7089ba;
+      --color-periwinkle-text: #8ba3d1;
+
+      --primary: var(--color-paper);
+      --secondary: var(--color-periwinkle-annotation);
+      --bg-primary: var(--color-void);
+      --bg-secondary: var(--color-carbon);
+      --bg-elevated: var(--color-elevated);
+      --text-primary: var(--color-paper);
+      --text-secondary: var(--color-steel);
+      --text-muted: var(--color-ash);
+      --on-primary: var(--color-void);
+      --text-success: var(--color-periwinkle-text);
+      --text-error: var(--color-paper);
+
+      --border-default: var(--color-paper);
+      --border-dashed: var(--color-graphite);
+      --border-inner: var(--color-graphite);
+      --border-success: var(--color-periwinkle-annotation);
+      --border-error: var(--color-paper);
+
+      --btn-bg-hover: rgba(255, 255, 255, 0.08);
+      --chip-bg: rgba(255, 255, 255, 0.04);
+      --accent-tint: rgba(112, 137, 186, 0.16);
+      --hero-radial: radial-gradient(circle at 50% 35%, var(--color-carbon) 0%, var(--color-void) 76%);
+    }
+  }
 }
-:root[data-theme="dark"]{
-  --color-bg:#000000;
-  --color-surface:#1c1c1c;
-  --color-text:#ffffff;
-  --color-text-muted:#808080;
-  --color-border:#ffffff;
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    margin: 0;
+    max-width: 100%;
+    overflow-x: hidden;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-base);
+    font-size: var(--fs-16);
+    font-weight: 400;
+    line-height: 1.55;
+    font-feature-settings: "tnum" 1, "ss01" 1;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, p, ul, ol, figure, blockquote {
+    margin: 0;
+  }
+
+  ul, ol {
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+
+  svg, img, pre, code {
+    max-width: 100%;
+  }
+
+  [id] {
+    scroll-margin-top: 84px;
+  }
+
+  :focus-visible {
+    outline: 2px dashed var(--color-periwinkle-text);
+    outline-offset: 3px;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 16px;
+    top: -100px;
+    z-index: var(--z-toast);
+    padding: 10px 18px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: var(--fs-14);
+    font-weight: 500;
+  }
+
+  .skip-link:focus {
+    top: 12px;
+  }
+
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+    line-height: 1;
+    user-select: none;
+  }
 }
-*{box-sizing:border-box;margin:0;padding:0;}
-html{scroll-behavior:smooth;}
-body{font-family:var(--font-base);background:var(--color-bg);color:var(--color-text);line-height:1.5;font-feature-settings:"tnum" on,"ss01" on;-webkit-font-smoothing:antialiased;}
-a{color:inherit;text-decoration:none;}
-button{font-family:inherit;border:none;background:none;cursor:pointer;}
-img{max-width:100%;display:block;}
-.container{max-width:1200px;margin:0 auto;padding:0 2rem;}
-@media(max-width:768px){.container{padding:0 1.25rem;}}
-.section{padding:80px 0;}
-.dashed{border:1px dashed var(--color-border);border-radius:var(--radius-md);}
-.dashed--carbon{border:1px dashed #000000;}
-.dashed--light{border:1px dashed #1c1c1c;}
-.flex{display:flex;}
-.flex-col{flex-direction:column;}
-.items-center{align-items:center;}
-.justify-center{justify-content:center;}
-.gap-10{gap:10px;}
-.gap-24{gap:24px;}
-.text-mono{font-family:var(--font-mono);font-size:9px;font-weight:500;letter-spacing:.02em;text-transform:uppercase;}
-.text-display{font-size:70px;font-weight:1000;line-height:1.1;letter-spacing:-.04em;}
-.text-32{font-size:32px;font-weight:1000;line-height:1.1;letter-spacing:-.04em;}
-.text-24{font-size:24px;font-weight:500;line-height:1.2;}
-.text-16{font-size:16px;font-weight:400;line-height:1.5;}
-.text-14{font-size:14px;font-weight:400;line-height:1.5;}
-.text-12{font-size:12px;font-weight:400;}
-.text-9{font-size:9px;font-weight:500;letter-spacing:.02em;text-transform:uppercase;}
-@media(max-width:768px){.text-display{font-size:48px;}.text-32{font-size:24px;}}
-.nav{position:sticky;top:0;z-index:var(--z-dropdown);background:var(--color-bg);border-bottom:1px dashed var(--color-border);height:72px;display:flex;align-items:center;}
-.nav__inner{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:1200px;margin:0 auto;padding:0 2rem;}
-.nav__links{display:flex;align-items:center;gap:24px;}
-.nav__link{font-size:14px;font-weight:500;}
-.nav__toggle{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:1px dashed var(--color-border);border-radius:100px;}
-.nav__menu-btn{display:none;width:44px;height:44px;align-items:center;justify-content:center;border:1px dashed var(--color-border);border-radius:100px;}
-@media(max-width:768px){.nav__links{display:none;}.nav__menu-btn{display:flex;}.nav__links.open{display:flex;flex-direction:column;position:absolute;top:72px;left:0;right:0;background:var(--color-bg);padding:16px 2rem;border-bottom:1px dashed var(--color-border);}}
-.btn{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:8px 18px;border:1px solid var(--color-border);border-radius:100px;font-size:14px;font-weight:500;transition:transform var(--transition-fast),opacity var(--transition-fast);cursor:pointer;}
-.btn:hover{opacity:.8;}
-.btn:active{transform:scale(.97);}
-.btn:focus-visible{outline:2px solid var(--color-periwinkle-annotation);outline-offset:2px;}
-.btn--pill{border-radius:100px;}
-.btn:disabled{opacity:.5;filter:grayscale(1);cursor:not-allowed;}
-.hero{background:radial-gradient(circle at center,var(--color-carbon) 0%,var(--color-void) 100%);padding:80px 0;text-align:center;}
-.hero__content{max-width:720px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:24px;}
-.hero__eyebrow{display:inline-flex;padding:4px 12px;border:1px dashed #ffffff;border-radius:100px;font-family:var(--font-mono);font-size:9px;font-weight:500;letter-spacing:.02em;text-transform:uppercase;color:#ffffff;}
-.hero__title{font-size:70px;font-weight:1000;line-height:1.1;letter-spacing:-.04em;color:#ffffff;}
-.hero__sub{font-size:16px;font-weight:400;color:var(--color-steel);max-width:520px;}
-.hero__btn{border:1px solid #ffffff;color:#ffffff;}
-.section__head{text-align:center;margin-bottom:40px;}
-.section__title{font-size:32px;font-weight:1000;line-height:1.1;letter-spacing:-.04em;}
-.section__sub{font-size:16px;font-weight:400;color:var(--color-text-muted);max-width:520px;margin:10px auto 0;}
-.features__grid{display:flex;gap:24px;}
-.features__card{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px;text-align:center;}
-.features__icon{font-size:32px;color:var(--color-periwinkle-annotation);}
-.features__label{font-size:16px;font-weight:500;}
-.features__desc{font-size:14px;font-weight:400;color:var(--color-text-muted);}
-@media(max-width:768px){.features__grid{flex-direction:column;}}
-.steps__grid{display:flex;gap:24px;}
-.steps__item{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;}
-.steps__icon-wrap{width:40px;height:40px;border-radius:50%;background:var(--color-carbon);display:flex;align-items:center;justify-content:center;border:1px solid var(--color-periwinkle-annotation);}
-.steps__icon{color:var(--color-periwinkle-annotation);font-size:20px;}
-.steps__label{font-size:16px;font-weight:500;}
-.steps__desc{font-size:14px;font-weight:400;color:var(--color-text-muted);}
-@media(max-width:768px){.steps__grid{flex-direction:column;}}
-.testimonials__grid{display:flex;gap:24px;}
-.testimonials__card{flex:1;background:var(--color-carbon);padding:24px;border-radius:var(--radius-md);border:1px dashed var(--color-border);}
-.testimonials__quote{font-size:14px;font-weight:400;color:var(--color-on-dark);margin-bottom:16px;}
-.testimonials__author{font-size:14px;font-weight:500;color:#ffffff;}
-.testimonials__role{font-size:12px;color:var(--color-steel);}
-.testimonials__accent{color:var(--color-periwinkle-annotation);font-size:24px;}
-@media(max-width:768px){.testimonials__grid{flex-direction:column;}}
-.pricing__grid{display:flex;gap:24px;}
-.pricing__card{flex:1;display:flex;flex-direction:column;gap:16px;padding:24px;border:1px dashed var(--color-border);border-radius:var(--radius-md);}
-.pricing__card--featured{border:2px dashed var(--color-periwinkle-annotation);}
-.pricing__name{font-size:16px;font-weight:500;}
-.pricing__price{font-size:32px;font-weight:1000;letter-spacing:-.04em;}
-.pricing__features{list-style:none;display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--color-text-muted);}
-.pricing__features li::before{content:", ";color:var(--color-periwinkle-annotation);}
-@media(max-width:768px){.pricing__grid{flex-direction:column;}}
-.faq__list{display:flex;flex-direction:column;gap:10px;}
-.faq__item{border:1px dashed var(--color-border);border-radius:var(--radius-md);padding:16px;}
-.faq__q{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:500;cursor:pointer;}
-.faq__a{font-size:14px;color:var(--color-text-muted);margin-top:10px;display:none;}
-.faq__item.open .faq__a{display:block;}
-.cta-band{text-align:center;padding:80px 0;}
-.cta-band__title{font-size:32px;font-weight:1000;letter-spacing:-.04em;}
-.cta-band__sub{font-size:16px;color:var(--color-text-muted);margin:10px 0 24px;}
-.footer{border-top:1px dashed var(--color-border);padding:40px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;}
-.footer__brand{font-size:16px;font-weight:1000;}
-.footer__links{display:flex;gap:16px;font-size:14px;}
-@media(max-width:768px){.footer{flex-direction:column;text-align:center;}}
-.illustration{width:100%;max-width:400px;aspect-ratio:1/1;border:1px dashed var(--color-periwinkle-annotation);border-radius:20px;display:flex;align-items:center;justify-content:center;background:var(--color-carbon);}
-.illustration svg{width:60%;height:60%;}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
-@media(prefers-reduced-transparency:reduce){.dashed{background:var(--color-surface);}}
-.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);z-index:var(--z-modal);}
-.modal.open{display:flex;}
-.modal__box{background:var(--color-surface);padding:24px;border-radius:var(--radius-md);border:1px dashed var(--color-border);max-width:400px;width:90%;}
-.modal__close{position:absolute;top:16px;right:16px;}
-.skeleton{background:linear-gradient(90deg,var(--color-carbon),var(--color-graphite),var(--color-carbon));background-size:200% 100%;animation:shimmer 1.5s infinite;}
-@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
-.empty-state{text-align:center;padding:24px;color:var(--color-text-muted);}
-.spinner{width:16px;height:16px;border:2px solid var(--color-border);border-top-color:var(--color-periwinkle-annotation);border-radius:50%;animation:spin 1s linear infinite;}
-@keyframes spin{to{transform:rotate(360deg);}}
+
+@layer layout {
+  .container {
+    width: 100%;
+    max-width: var(--max-width);
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
+
+  .site-main {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+    padding-bottom: 72px;
+  }
+
+  .section-wrap {
+    width: 100%;
+  }
+
+  .section-frame {
+    border: 1px dashed var(--border-dashed);
+    padding: 36px 24px;
+    background-color: transparent;
+  }
+
+  .section-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+
+  .section-head--left {
+    align-items: flex-start;
+    text-align: left;
+    margin-bottom: 0;
+  }
+
+  .section-title {
+    font-size: var(--fs-32);
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+
+  .section-sub {
+    font-size: var(--fs-16);
+    font-weight: 400;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    max-width: 54ch;
+  }
+
+  @media (min-width: 768px) {
+    .container {
+      padding-inline: 32px;
+    }
+
+    .site-main {
+      gap: var(--space-80);
+      padding-bottom: 96px;
+    }
+
+    .section-frame {
+      padding: 56px 48px;
+    }
+  }
+}
+
+@layer components {
+  /* Header */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    width: 100%;
+    border-radius: 0;
+    background-color: var(--bg-primary);
+    border-bottom: 1px dashed var(--border-dashed);
+  }
+
+  .nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 68px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    min-width: 0;
+    flex-shrink: 0;
+  }
+
+  .brand__mark {
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed var(--border-dashed);
+    border-radius: var(--radius-sm);
+    color: var(--color-periwinkle-annotation);
+  }
+
+  .brand__name {
+    font-size: var(--fs-16);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+  }
+
+  .nav-links {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: var(--fs-14);
+    font-weight: 500;
+    color: var(--text-secondary);
+    border-radius: var(--radius-lg);
+    transition: color var(--transition-fast) var(--ease-out), background-color var(--transition-fast) var(--ease-out);
+    white-space: nowrap;
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .nav-cta {
+    display: none;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+    border: 1px dashed var(--border-dashed);
+    border-radius: var(--radius-lg);
+    color: var(--text-primary);
+    background-color: transparent;
+    transition: background-color var(--transition-fast) var(--ease-out), transform var(--transition-fast) var(--ease-out);
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+
+  .mobile-panel {
+    border-top: 1px dashed var(--border-dashed);
+    background-color: var(--bg-secondary);
+    padding: 16px 20px 24px;
+  }
+
+  .mobile-panel__list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 16px;
+  }
+
+  .mobile-panel__link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: var(--fs-16);
+    font-weight: 500;
+    color: var(--text-primary);
+    border-bottom: 1px dashed var(--border-inner);
+  }
+
+  @media (min-width: 768px) {
+    .nav-links {
+      display: flex;
+    }
+
+    .nav-cta {
+      display: inline-flex;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    .mobile-panel {
+      display: none !important;
+    }
+  }
+
+  /* Pill Buttons (Theme Spec: Outlined pills ONLY, zero fill) */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 8px 18px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    background-color: transparent;
+    color: var(--text-primary);
+    font-size: var(--fs-14);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    box-shadow: none;
+    transition: background-color var(--transition-fast) var(--ease-out), transform var(--transition-fast) var(--ease-out);
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn--full {
+    width: 100%;
+  }
+
+  /* Eyebrow Chip */
+  .eyebrow-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border: 1px dashed var(--border-default);
+    border-radius: var(--radius-lg);
+    background-color: var(--chip-bg);
+    font-family: var(--font-mono);
+    font-size: var(--fs-9);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+  }
+
+  /* Hero */
+  .hero {
+    background-image: var(--hero-radial);
+    border-bottom: 1px dashed var(--border-dashed);
+    padding: 40px 0 44px;
+  }
+
+  .hero__stack {
+    max-width: 720px;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 16px;
+  }
+
+  .hero__title {
+    font-size: var(--fs-32);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+
+  .hero__sub {
+    max-width: 520px;
+    font-size: var(--fs-16);
+    font-weight: 400;
+    line-height: 1.55;
+    color: var(--text-secondary);
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 4px;
+  }
+
+  .cad-bench {
+    width: 100%;
+    max-width: 720px;
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .cad-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 16px;
+    border-radius: var(--radius-md);
+    border: 1px dashed var(--border-inner);
+    background-color: var(--bg-secondary);
+    min-width: 0;
+  }
+
+  .cad-tile__svg {
+    width: 100%;
+    height: 112px;
+    display: block;
+    color: var(--color-periwinkle-annotation);
+  }
+
+  .cad-tile__label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-9);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+
+  @media (min-width: 768px) {
+    .hero {
+      padding: 44px 0 48px;
+    }
+
+    .hero__title {
+      font-size: var(--fs-70);
+    }
+
+    .cad-bench {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* Features: 3 borderless columns inside dashed frame */
+  .features-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .feature-item {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .feature-item__icon {
+    display: flex;
+    justify-content: center;
+    color: var(--color-periwinkle-annotation);
+  }
+
+  .feature-item__icon .material-symbols-outlined {
+    font-size: var(--fs-32);
+  }
+
+  .feature-item__title {
+    font-size: var(--fs-16);
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--text-primary);
+    text-align: left;
+  }
+
+  .feature-item__desc {
+    font-size: var(--fs-14);
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    text-align: left;
+  }
+
+  @media (min-width: 768px) {
+    .features-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-24);
+    }
+  }
+
+  /* How It Works: 3 steps with circular stroke containers */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-24);
+  }
+
+  .step-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+    padding-top: 20px;
+    border-top: 1px dashed var(--border-inner);
+  }
+
+  .step-item__top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .step-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-secondary);
+    border: 1px dashed var(--border-inner);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-periwinkle-annotation);
+    flex-shrink: 0;
+  }
+
+  .step-tag {
+    font-family: var(--font-mono);
+    font-size: var(--fs-9);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--color-periwinkle-text);
+  }
+
+  .step-item__title {
+    font-size: var(--fs-16);
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--text-primary);
+  }
+
+  .step-item__desc {
+    font-size: var(--fs-14);
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  .workflow-diagram {
+    margin-top: 32px;
+    padding: 20px 24px;
+    border-radius: var(--radius-md);
+    border: 1px dashed var(--border-inner);
+    background-color: var(--bg-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .workflow-diagram__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .workflow-diagram__caption {
+    font-family: var(--font-mono);
+    font-size: var(--fs-9);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+
+  .workflow-diagram__metric {
+    font-family: var(--font-mono);
+    font-size: var(--fs-12);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-periwinkle-text);
+  }
+
+  .workflow-diagram__svg {
+    width: 100%;
+    height: 76px;
+    display: block;
+    color: var(--color-periwinkle-annotation);
+  }
+
+  @media (min-width: 768px) {
+    .steps-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* Testimonials: Asymmetric 2-column split */
+  .proof-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+
+  .proof-aside {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    width: 100%;
+    margin-top: 8px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--border-inner);
+  }
+
+  .kpi-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .kpi-cell__val {
+    font-size: var(--fs-24);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+
+  .kpi-cell__lbl {
+    font-family: var(--font-mono);
+    font-size: var(--fs-9);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+
+  .quotes-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .quote-card {
+    background-color: var(--bg-secondary);
+    border: 1px dashed var(--border-inner);
+    border-radius: var(--radius-md);
+    padding: var(--space-24);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .quote-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .quote-card__mark {
+    font-family: var(--font-mono);
+    font-size: var(--fs-12);
+    font-weight: 500;
+    color: var(--color-periwinkle-text);
+  }
+
+  .quote-card__text {
+    font-size: var(--fs-14);
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--text-primary);
+  }
+
+  .quote-card__author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .monogram {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-lg);
+    border: 1px dashed var(--border-inner);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: var(--fs-12);
+    font-weight: 500;
+    color: var(--color-periwinkle-text);
+    flex-shrink: 0;
+  }
+
+  .author-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .author-meta__name {
+    font-size: var(--fs-14);
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .author-meta__role {
+    font-size: var(--fs-12);
+    font-weight: 400;
+    color: var(--text-secondary);
+  }
+
+  @media (min-width: 768px) {
+    .proof-split {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 40px;
+    }
+  }
+
+  /* Pricing: 3 tiers, middle featured */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-24);
+    align-items: stretch;
+  }
+
+  .tier-card {
+    background-color: var(--bg-secondary);
+    border: 1px dashed var(--border-inner);
+    border-radius: var(--radius-md);
+    padding: var(--space-24);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+    min-width: 0;
+  }
+
+  .tier-card--featured {
+    background-color: var(--bg-elevated);
+    border: 1px dashed var(--border-default);
+  }
+
+  :root[data-theme="dark"] .tier-card--featured {
+    background-color: var(--bg-elevated);
+    border-color: var(--border-default);
+  }
+
+  .tier-card__top {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .tier-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 24px;
+  }
+
+  .tier-card__name {
+    font-size: var(--fs-16);
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .tier-badge {
+    font-family: var(--font-mono);
+    font-size: var(--fs-9);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: var(--radius-lg);
+    background-color: var(--accent-tint);
+    border: 1px dashed var(--color-periwinkle-annotation);
+    color: var(--color-periwinkle-text);
+  }
+
+  .tier-card__price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .tier-card__price {
+    font-size: var(--fs-32);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+
+  .tier-card__unit {
+    font-family: var(--font-mono);
+    font-size: var(--fs-12);
+    font-weight: 400;
+    color: var(--text-secondary);
+  }
+
+  .tier-card__summary {
+    font-size: var(--fs-14);
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+
+  .tier-features {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--border-inner);
+  }
+
+  .tier-features__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--fs-14);
+    font-weight: 400;
+    color: var(--text-primary);
+  }
+
+  .tier-features__item .material-symbols-outlined {
+    font-size: var(--fs-16);
+    color: var(--color-periwinkle-annotation);
+    flex-shrink: 0;
+  }
+
+  @media (min-width: 768px) {
+    .pricing-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* FAQ: details/summary accordion */
+  .faq-list {
+    max-width: 760px;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .faq-item {
+    border-top: 1px dashed var(--border-inner);
+  }
+
+  .faq-item:last-child {
+    border-bottom: 1px dashed var(--border-inner);
+  }
+
+  .faq-item__trigger {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 56px;
+    padding: 16px 0;
+    font-size: var(--fs-16);
+    font-weight: 500;
+    color: var(--text-primary);
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .faq-item__trigger::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item__icon {
+    color: var(--color-periwinkle-annotation);
+    flex-shrink: 0;
+    transition: transform var(--transition-normal) var(--ease-out);
+  }
+
+  .faq-item[open] .faq-item__icon {
+    transform: rotate(180deg);
+  }
+
+  .faq-item__body {
+    padding-bottom: 20px;
+    font-size: var(--fs-14);
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    max-width: 65ch;
+  }
+
+  /* Final CTA Band */
+  .cta-band {
+    background-color: var(--bg-secondary);
+    border: 1px dashed var(--border-dashed);
+    padding: 48px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 20px;
+  }
+
+  .cta-band__sub {
+    font-size: var(--fs-16);
+    font-weight: 400;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    max-width: 48ch;
+  }
+
+  @media (min-width: 768px) {
+    .cta-band {
+      padding: 64px 48px;
+    }
+  }
+
+  /* Footer */
+  .site-footer {
+    border-top: 1px dashed var(--border-dashed);
+    padding: 36px 0 48px;
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .footer-top {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    justify-content: space-between;
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    font-size: var(--fs-14);
+    font-weight: 400;
+    color: var(--text-secondary);
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 20px;
+    border-top: 1px dashed var(--border-inner);
+    justify-content: space-between;
+  }
+
+  .footer-copy {
+    font-size: var(--fs-12);
+    font-weight: 400;
+    color: var(--text-secondary);
+  }
+
+  .social-links {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .social-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+    border: 1px dashed var(--border-inner);
+    border-radius: var(--radius-lg);
+    color: var(--text-secondary);
+    transition: color var(--transition-fast) var(--ease-out), border-color var(--transition-fast) var(--ease-out);
+  }
+
+  @media (min-width: 768px) {
+    .footer-top {
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .footer-bottom {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+
+  /* Hover gating */
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover {
+      background-color: var(--btn-bg-hover);
+    }
+
+    .icon-btn:hover {
+      background-color: var(--btn-bg-hover);
+    }
+
+    .nav-link:hover {
+      color: var(--text-primary);
+      background-color: var(--btn-bg-hover);
+    }
+
+    .footer-links a:hover {
+      color: var(--text-primary);
+    }
+
+    .social-link:hover {
+      color: var(--text-primary);
+      border-color: var(--border-default);
+    }
+
+    .quote-card:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  /* Reveal animation (opt-in via JS class only so content is visible without JS) */
+  .js-reveal [data-reveal] {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+    transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+  }
+
+  .js-reveal [data-reveal].is-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *, *::before, *::after {
+      transition-duration: 150ms !important;
+      animation-duration: 1ms !important;
+    }
+
+    .js-reveal [data-reveal] {
+      transform: none;
+    }
+
+    .btn:active,
+    .quote-card:hover {
+      transform: none;
+    }
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}
 </style>
 <style id="pd-icon-fix">.material-symbols-outlined{font-family:'Material Symbols Outlined'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
-<nav class="nav">
-  <div class="nav__inner">
-    <span class="footer__brand">Nimbus</span>
-    <div class="nav__links" id="nav-links">
-      <a class="nav__link" href="#features">Features</a>
-      <a class="nav__link" href="#how">How it works</a>
-      <a class="nav__link" href="#pricing">Pricing</a>
-      <a class="nav__link" href="#faq">FAQ</a>
-    </div>
-    <div style="display:flex;gap:10px;align-items:center;">
-      <button class="nav__toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
-        <span class="material-symbols-outlined" id="theme-icon">dark_mode</span>
-      </button>
-      <button class="nav__menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links">
-        <span class="material-symbols-outlined">menu</span>
-      </button>
-    </div>
-  </div>
-</nav>
+<a class="skip-link" href="#main">Skip to content</a>
 
-<section class="hero">
-  <div class="hero__content">
-    <span class="hero__eyebrow">v2.4, Workflow engine</span>
-    <h1 class="hero__title">Build flows that never break</h1>
-    <p class="hero__sub">Nimbus orchestrates your pipelines with deterministic replay, typed contracts, and zero-downtime deploys.</p>
-    <button class="btn btn--pill hero__btn">Start building</button>
-  </div>
-</section>
-
-<section class="section" id="features">
+<header class="site-header">
   <div class="container">
-    <div class="section__head">
-      <h2 class="section__title">Core capabilities</h2>
-      <p class="section__sub">Everything you need to ship reliable workflows at scale.</p>
-    </div>
-    <div class="features__grid">
-      <div class="features__card dashed">
-        <span class="material-symbols-outlined features__icon">hub</span>
-        <span class="features__label">Typed contracts</span>
-        <p class="features__desc">Schema-validated inputs and outputs across every step.</p>
-      </div>
-      <div class="features__card dashed">
-        <span class="material-symbols-outlined features__icon">replay</span>
-        <span class="features__label">Deterministic replay</span>
-        <p class="features__desc">Re-run any execution from any checkpoint.</p>
-      </div>
-      <div class="features__card dashed">
-        <span class="material-symbols-outlined features__icon">deployed_code</span>
-        <span class="features__label">Zero-downtime deploys</span>
-        <p class="features__desc">Ship new versions without pausing live runs.</p>
+    <div class="nav-bar">
+      <a class="brand" href="#hero" aria-label="Truss home">
+        <span class="brand__mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <rect x="1.5" y="1.5" width="13" height="13" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2"/>
+            <path d="M2 14L8 2L14 14" stroke="currentColor" stroke-width="1"/>
+          </svg>
+        </span>
+        <span class="brand__name">TRUSS</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a class="nav-link" href="#features">Features</a>
+        <a class="nav-link" href="#workflow">Workflow</a>
+        <a class="nav-link" href="#testimonials">Proof</a>
+        <a class="nav-link" href="#pricing">Pricing</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn nav-cta" href="#pricing">Start Drafting</a>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+          <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+        </button>
+        <button id="menu-toggle" class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open navigation menu">
+          <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+        </button>
       </div>
     </div>
   </div>
-</section>
 
-<section class="section" id="how">
+  <div id="mobile-nav" class="mobile-panel" hidden>
+    <nav aria-label="Mobile primary">
+      <ul class="mobile-panel__list">
+        <li><a class="mobile-panel__link" href="#features">Features</a></li>
+        <li><a class="mobile-panel__link" href="#workflow">Workflow</a></li>
+        <li><a class="mobile-panel__link" href="#testimonials">Proof</a></li>
+        <li><a class="mobile-panel__link" href="#pricing">Pricing</a></li>
+        <li><a class="mobile-panel__link" href="#faq">FAQ</a></li>
+      </ul>
+      <a class="btn btn--full" href="#pricing">Start Drafting</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="site-main">
+  <section id="hero" class="hero" aria-labelledby="hero-heading">
+    <div class="container">
+      <div class="hero__stack">
+        <span class="eyebrow-chip">PARAMETRIC CAD SPEC ENGINE</span>
+        <h1 id="hero-heading" class="hero__title">Wireframe specs built to ship</h1>
+        <p class="hero__sub">Convert raw structural assemblies into deterministic blueprint specs with verifiable tolerances and clean manufacturing diffs.</p>
+        <div class="hero__actions">
+          <a class="btn" href="#pricing">
+            <span>Start Drafting</span>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <div class="cad-bench" aria-label="CAD wireframe specification schematics">
+          <figure class="cad-tile">
+            <svg class="cad-tile__svg" viewBox="0 0 180 112" fill="none" role="img" aria-label="Isometric wireframe cube assembly">
+              <polygon points="90,14 134,38 134,76 90,100 46,76 46,38" stroke="currentColor" stroke-width="1"/>
+              <polyline points="46,38 90,62 134,38" stroke="currentColor" stroke-width="1"/>
+              <line x1="90" y1="62" x2="90" y2="100" stroke="currentColor" stroke-width="1"/>
+              <line x1="90" y1="14" x2="90" y2="62" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/>
+              <line x1="46" y1="76" x2="134" y2="76" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/>
+              <circle cx="90" cy="14" r="1.5" fill="var(--text-primary)"/>
+              <circle cx="134" cy="38" r="1.5" fill="var(--text-primary)"/>
+              <circle cx="46" cy="38" r="1.5" fill="var(--text-primary)"/>
+              <circle cx="90" cy="62" r="1.5" fill="var(--text-primary)"/>
+              <circle cx="90" cy="100" r="1.5" fill="var(--text-primary)"/>
+              <circle cx="30" cy="24" r="1" fill="var(--text-secondary)"/>
+              <circle cx="152" cy="84" r="1" fill="var(--text-secondary)"/>
+            </svg>
+            <figcaption class="cad-tile__label">ISOMETRIC MESH</figcaption>
+          </figure>
+
+          <figure class="cad-tile">
+            <svg class="cad-tile__svg" viewBox="0 0 180 112" fill="none" role="img" aria-label="Concentric datum projection rings">
+              <circle cx="90" cy="56" r="40" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4"/>
+              <circle cx="90" cy="56" r="24" stroke="currentColor" stroke-width="1"/>
+              <circle cx="90" cy="56" r="8" stroke="currentColor" stroke-width="1"/>
+              <line x1="34" y1="56" x2="146" y2="56" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/>
+              <line x1="90" y1="8" x2="90" y2="104" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/>
+              <circle cx="90" cy="16" r="1.5" fill="var(--text-primary)"/>
+              <circle cx="130" cy="56" r="1.5" fill="var(--text-primary)"/>
+              <circle cx="50" cy="56" r="1.5" fill="var(--text-primary)"/>
+              <circle cx="90" cy="96" r="1.5" fill="var(--text-primary)"/>
+              <circle cx="144" cy="22" r="1" fill="var(--text-secondary)"/>
+              <circle cx="36" cy="90" r="1" fill="var(--text-secondary)"/>
+            </svg>
+            <figcaption class="cad-tile__label">DATUM PROJECTION</figcaption>
+          </figure>
+
+          <figure class="cad-tile">
+            <svg class="cad-tile__svg" viewBox="0 0 180 112" fill="none" role="img" aria-label="Structural truss span envelope">
+              <polygon points="28,22 152,22 122,90 58,90" stroke="currentColor" stroke-width="1"/>
+              <line x1="28" y1="22" x2="122" y2="90" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/>
+              <line x1="152" y1="22" x2="58" y2="90" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/>
+              <line x1="43" y1="56" x2="137" y2="56" stroke="currentColor" stroke-width="1"/>
+              <circle cx="28" cy="22" r="1.5" fill="var(--text-primary)"/>
+              <circle cx="152" cy="22" r="1.5" fill="var(--text-primary)"/>
+              <circle cx="90" cy="56" r="1.5" fill="var(--text-primary)"/>
+              <circle cx="58" cy="90" r="1.5" fill="var(--text-primary)"/>
+              <circle cx="122" cy="90" r="1.5" fill="var(--text-primary)"/>
+              <circle cx="22" cy="78" r="1" fill="var(--text-secondary)"/>
+              <circle cx="158" cy="74" r="1" fill="var(--text-secondary)"/>
+            </svg>
+            <figcaption class="cad-tile__label">TRUSS ENVELOPE</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="section-wrap" aria-labelledby="features-heading">
+    <div class="container">
+      <div class="section-frame">
+        <div class="section-head">
+          <h2 id="features-heading" class="section-title">Precision geometry without file sprawl</h2>
+          <p class="section-sub">Every assembly compiles into flat, auditable wireframe constraints that hold across suppliers.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-item" data-reveal>
+            <div class="feature-item__icon">
+              <span class="material-symbols-outlined" aria-hidden="true">architecture</span>
+            </div>
+            <h3 class="feature-item__title">Constraint Solver</h3>
+            <p class="feature-item__desc">Lock datum planes, fastener spacing, and edge clearances with deterministic mathematical bounds before toolpath export.</p>
+          </article>
+
+          <article class="feature-item" data-reveal>
+            <div class="feature-item__icon">
+              <span class="material-symbols-outlined" aria-hidden="true">polyline</span>
+            </div>
+            <h3 class="feature-item__title">Semantic CAD Diffs</h3>
+            <p class="feature-item__desc">Inspect millimeter changes between revision tags in plain line-art overlays without opening heavy desktop assemblies.</p>
+          </article>
+
+          <article class="feature-item" data-reveal>
+            <div class="feature-item__icon">
+              <span class="material-symbols-outlined" aria-hidden="true">deployed_code</span>
+            </div>
+            <h3 class="feature-item__title">Vendor Export Packs</h3>
+            <p class="feature-item__desc">Emit STEP, DXF, and signed tolerance manifests from a single canonical source so machine shops build exact geometry.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="workflow" class="section-wrap" aria-labelledby="workflow-heading">
+    <div class="container">
+      <div class="section-frame">
+        <div class="section-head">
+          <h2 id="workflow-heading" class="section-title">From assembly upload to shop floor</h2>
+          <p class="section-sub">Three deterministic stages turn raw STEP assemblies into checked manufacturing packets.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-item" data-reveal>
+            <div class="step-item__top">
+              <span class="step-circle" aria-hidden="true">
+                <span class="material-symbols-outlined">upload_file</span>
+              </span>
+              <span class="step-tag">INGEST</span>
+            </div>
+            <h3 class="step-item__title">Import neutral geometry</h3>
+            <p class="step-item__desc">Drop STEP, IGES, or native parasolid files into a versioned workspace and map every part node automatically.</p>
+          </article>
+
+          <article class="step-item" data-reveal>
+            <div class="step-item__top">
+              <span class="step-circle" aria-hidden="true">
+                <span class="material-symbols-outlined">tune</span>
+              </span>
+              <span class="step-tag">SOLVE</span>
+            </div>
+            <h3 class="step-item__title">Verify stack tolerances</h3>
+            <p class="step-item__desc">Run worst-case and root-sum-square checks across mating faces to catch interference before prototype tooling.</p>
+          </article>
+
+          <article class="step-item" data-reveal>
+            <div class="step-item__top">
+              <span class="step-circle" aria-hidden="true">
+                <span class="material-symbols-outlined">download</span>
+              </span>
+              <span class="step-tag">EXPORT</span>
+            </div>
+            <h3 class="step-item__title">Publish locked packets</h3>
+            <p class="step-item__desc">Deliver immutable revision links with checksummed DXF profiles and inspection sheets straight to machinists.</p>
+          </article>
+        </div>
+
+        <div class="workflow-diagram">
+          <div class="workflow-diagram__meta">
+            <span class="workflow-diagram__caption">PIPELINE TELEMETRY // CHECKSUM VERIFIED</span>
+            <span class="workflow-diagram__metric">0.02 MM STACK BOUND</span>
+          </div>
+          <svg class="workflow-diagram__svg" viewBox="0 0 900 76" fill="none" role="img" aria-label="Three-stage pipeline schematic from geometry ingest through solver to packet export">
+            <rect x="8" y="14" width="176" height="48" rx="16" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4"/>
+            <line x1="184" y1="38" x2="362" y2="38" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/>
+            <rect x="362" y="14" width="176" height="48" rx="16" stroke="currentColor" stroke-width="1"/>
+            <line x1="538" y1="38" x2="716" y2="38" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/>
+            <rect x="716" y="14" width="176" height="48" rx="16" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4"/>
+            <circle cx="96" cy="38" r="10" stroke="currentColor" stroke-width="1"/>
+            <circle cx="450" cy="38" r="10" stroke="currentColor" stroke-width="1"/>
+            <circle cx="804" cy="38" r="10" stroke="currentColor" stroke-width="1"/>
+            <circle cx="273" cy="38" r="2" fill="var(--text-primary)"/>
+            <circle cx="627" cy="38" r="2" fill="var(--text-primary)"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="testimonials" class="section-wrap" aria-labelledby="testimonials-heading">
+    <div class="container">
+      <div class="section-frame">
+        <div class="proof-split">
+          <div class="proof-aside">
+            <span class="eyebrow-chip">FIELD VERIFIED</span>
+            <h2 id="testimonials-heading" class="section-title">Trusted by hardware engineering teams</h2>
+            <p class="section-sub">Mechanical leads use Truss to eliminate drawing drift across distributed machine shops and assembly lines.</p>
+
+            <div class="kpi-strip">
+              <div class="kpi-cell">
+                <span class="kpi-cell__val tabular">42%</span>
+                <span class="kpi-cell__lbl">FEWER ECO REVISIONS</span>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-cell__val tabular">1.8s</span>
+                <span class="kpi-cell__lbl">MEDIAN DIFF RENDER</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="quotes-stack">
+            <article class="quote-card" data-reveal>
+              <div class="quote-card__header">
+                <span class="quote-card__mark">SPEC NOTE</span>
+                <span class="eyebrow-chip">CHASSIS</span>
+              </div>
+              <blockquote class="quote-card__text">&ldquo;Our sheet-metal vendors stopped calling about conflicting callouts the week we switched revision handoffs to Truss.&rdquo;</blockquote>
+              <div class="quote-card__author">
+                <span class="monogram" aria-hidden="true">HK</span>
+                <div class="author-meta">
+                  <span class="author-meta__name">Hannah Kowalski</span>
+                  <span class="author-meta__role">Staff Mechanical Engineer, Kestrel Robotics</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="quote-card" data-reveal>
+              <div class="quote-card__header">
+                <span class="quote-card__mark">SPEC NOTE</span>
+                <span class="eyebrow-chip">OPTICS</span>
+              </div>
+              <blockquote class="quote-card__text">&ldquo;Seeing exact tolerance stack deltas in a browser link cut our design review cycle from three days to forty minutes.&rdquo;</blockquote>
+              <div class="quote-card__author">
+                <span class="monogram" aria-hidden="true">DM</span>
+                <div class="author-meta">
+                  <span class="author-meta__name">David Morales</span>
+                  <span class="author-meta__role">Lead Enclosure Architect, Northbeam Instruments</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="quote-card" data-reveal>
+              <div class="quote-card__header">
+                <span class="quote-card__mark">SPEC NOTE</span>
+                <span class="eyebrow-chip">TOOLING</span>
+              </div>
+              <blockquote class="quote-card__text">&ldquo;Every CNC fixture leaves our desk with one checksummed packet and zero ambiguous PDF markups.&rdquo;</blockquote>
+              <div class="quote-card__author">
+                <span class="monogram" aria-hidden="true">PS</span>
+                <div class="author-meta">
+                  <span class="author-meta__name">Priya Subramanian</span>
+                  <span class="author-meta__role">Manufacturing Director, Halcyon Precision</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" class="section-wrap" aria-labelledby="pricing-heading">
+    <div class="container">
+      <div class="section-frame">
+        <div class="section-head">
+          <h2 id="pricing-heading" class="section-title">Predictable licensing per drafting seat</h2>
+          <p class="section-sub">Start with individual specs and scale to multi-site supplier portals without per-export fees.</p>
+        </div>
+
+        <div class="pricing-grid">
+          <article class="tier-card" data-reveal>
+            <div class="tier-card__top">
+              <div class="tier-card__head">
+                <h3 class="tier-card__name">Starter</h3>
+              </div>
+              <div class="tier-card__price-row">
+                <span class="tier-card__price tabular">$0</span>
+                <span class="tier-card__unit">/ month</span>
+              </div>
+              <p class="tier-card__summary">For independent engineers validating single-part tolerances and DXF profiles.</p>
+              <ul class="tier-features">
+                <li class="tier-features__item">
+                  <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                  <span>Up to 5 active wireframe specs</span>
+                </li>
+                <li class="tier-features__item">
+                  <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                  <span>STEP and DXF geometry checks</span>
+                </li>
+                <li class="tier-features__item">
+                  <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                  <span>Public read-only revision links</span>
+                </li>
+              </ul>
+            </div>
+            <a class="btn btn--full" href="#cta">Start Drafting</a>
+          </article>
+
+          <article class="tier-card tier-card--featured" data-reveal>
+            <div class="tier-card__top">
+              <div class="tier-card__head">
+                <h3 class="tier-card__name">Studio</h3>
+                <span class="tier-badge">RECOMMENDED</span>
+              </div>
+              <div class="tier-card__price-row">
+                <span class="tier-card__price tabular">$48</span>
+                <span class="tier-card__unit">/ seat / month</span>
+              </div>
+              <p class="tier-card__summary">For hardware teams shipping multi-part assemblies with external machine shops.</p>
+              <ul class="tier-features">
+                <li class="tier-features__item">
+                  <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                  <span>Unlimited versioned assemblies</span>
+                </li>
+                <li class="tier-features__item">
+                  <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                  <span>Automated RSS tolerance solver</span>
+                </li>
+                <li class="tier-features__item">
+                  <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                  <span>Supplier access with checksum audit</span>
+                </li>
+              </ul>
+            </div>
+            <a class="btn btn--full" href="#cta">Start Trial</a>
+          </article>
+
+          <article class="tier-card" data-reveal>
+            <div class="tier-card__top">
+              <div class="tier-card__head">
+                <h3 class="tier-card__name">Enterprise</h3>
+              </div>
+              <div class="tier-card__price-row">
+                <span class="tier-card__price tabular">$190</span>
+                <span class="tier-card__unit">/ seat / month</span>
+              </div>
+              <p class="tier-card__summary">For regulated manufacturing orgs needing air-gapped runners and PLM sync.</p>
+              <ul class="tier-features">
+                <li class="tier-features__item">
+                  <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                  <span>Self-hosted geometry solver</span>
+                </li>
+                <li class="tier-features__item">
+                  <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                  <span>SAML SSO and immutable audit log</span>
+                </li>
+                <li class="tier-features__item">
+                  <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                  <span>Custom ERP and PLM webhooks</span>
+                </li>
+              </ul>
+            </div>
+            <a class="btn btn--full" href="#cta">Contact Sales</a>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="section-wrap" aria-labelledby="faq-heading">
+    <div class="container">
+      <div class="section-frame">
+        <div class="section-head">
+          <h2 id="faq-heading" class="section-title">Technical specification questions</h2>
+          <p class="section-sub">Common answers on geometry formats, security boundaries, and supplier handoffs.</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary class="faq-item__trigger">
+              <span>Which native CAD formats can Truss ingest directly?</span>
+              <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-item__body">
+              Truss ingests STEP AP214/AP242, IGES, Parasolid X_T, and 2D DXF files natively. Each upload normalizes units to millimeters and preserves assembly hierarchy names.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__trigger">
+              <span>Do external machine shops need a paid seat to inspect packets?</span>
+              <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-item__body">
+              No. Vendors receive scoped read-only links with cryptographic checksums so they can inspect wireframe projections and download signed export bundles at zero seat cost.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__trigger">
+              <span>How does the semantic diff engine track tolerance changes?</span>
+              <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-item__body">
+              Every datum surface and hole callout receives a deterministic geometric hash. When a revision updates, Truss highlights only displaced features and recalculated stack bounds.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-item__trigger">
+              <span>Can we run the geometry solver inside an isolated VPC?</span>
+              <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq-item__body">
+              Enterprise workspaces deploy as single-tenant container runners inside your own AWS or on-premise network so proprietary assemblies never leave your boundary.
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cta" class="section-wrap" aria-labelledby="cta-heading">
+    <div class="container">
+      <div class="cta-band">
+        <span class="eyebrow-chip">READY FOR PRODUCTION</span>
+        <h2 id="cta-heading" class="section-title">Ship your next hardware spec</h2>
+        <p class="cta-band__sub">Create a workspace in seconds, upload a STEP assembly, and share your first locked packet.</p>
+        <a class="btn" href="#pricing">
+          <span>Start Drafting</span>
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
   <div class="container">
-    <div class="section__head">
-      <h2 class="section__title">How it works</h2>
-    </div>
-    <div class="steps__grid dashed" style="padding:24px;">
-      <div class="steps__item">
-        <div class="steps__icon-wrap"><span class="material-symbols-outlined steps__icon">edit</span></div>
-        <span class="steps__label">Define</span>
-        <p class="steps__desc">Model your flow with typed nodes and edges.</p>
-      </div>
-      <div class="steps__item">
-        <div class="steps__icon-wrap"><span class="material-symbols-outlined steps__icon">play_arrow</span></div>
-        <span class="steps__label">Run</span>
-        <p class="steps__desc">Execute with full observability and retries.</p>
-      </div>
-      <div class="steps__item">
-        <div class="steps__icon-wrap"><span class="material-symbols-outlined steps__icon">monitoring</span></div>
-        <span class="steps__label">Observe</span>
-        <p class="steps__desc">Inspect traces, metrics, and replays.</p>
-      </div>
-    </div>
-  </div>
-</section>
+    <div class="footer-inner">
+      <div class="footer-top">
+        <a class="brand" href="#hero">
+          <span class="brand__mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <rect x="1.5" y="1.5" width="13" height="13" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2"/>
+              <path d="M2 14L8 2L14 14" stroke="currentColor" stroke-width="1"/>
+            </svg>
+          </span>
+          <span class="brand__name">TRUSS</span>
+        </a>
 
-<section class="section">
-  <div class="container">
-    <div class="section__head">
-      <h2 class="section__title">Loved by builders</h2>
-    </div>
-    <div class="testimonials__grid">
-      <div class="testimonials__card">
-        <span class="testimonials__accent">"</span>
-        <p class="testimonials__quote">Nimbus cut our incident rate by half in the first month.</p>
-        <div class="testimonials__author">Mira Chen</div>
-        <div class="testimonials__role">Staff Engineer, Lattice</div>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="#features">Features</a>
+          <a href="#workflow">Workflow</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#faq">FAQ</a>
+        </nav>
       </div>
-      <div class="testimonials__card">
-        <span class="testimonials__accent">"</span>
-        <p class="testimonials__quote">Replay debugging saved us dozens of hours every sprint.</p>
-        <div class="testimonials__author">Tomás Reyes</div>
-        <div class="testimonials__role">Tech Lead, Forma</div>
-      </div>
-    </div>
-  </div>
-</section>
 
-<section class="section" id="pricing">
-  <div class="container">
-    <div class="section__head">
-      <h2 class="section__title">Pricing</h2>
-    </div>
-    <div class="pricing__grid">
-      <div class="pricing__card">
-        <span class="pricing__name">Starter</span>
-        <span class="pricing__price">$0</span>
-        <ul class="pricing__features"><li>1k runs / month</li><li>Community support</li><li>Basic observability</li></ul>
-        <button class="btn btn--pill">Get started</button>
-      </div>
-      <div class="pricing__card pricing__card--featured">
-        <span class="pricing__name">Pro</span>
-        <span class="pricing__price">$49</span>
-        <ul class="pricing__features"><li>100k runs / month</li><li>Priority support</li><li>Full replay</li></ul>
-        <button class="btn btn--pill">Start trial</button>
-      </div>
-      <div class="pricing__card">
-        <span class="pricing__name">Enterprise</span>
-        <span class="pricing__price">Custom</span>
-        <ul class="pricing__features"><li>Unlimited runs</li><li>SSO &amp; SLA</li><li>Dedicated support</li></ul>
-        <button class="btn btn--pill">Contact sales</button>
+      <div class="footer-bottom">
+        <p class="footer-copy">&copy; 2026 Truss Systems Inc. All rights reserved.</p>
+        <div class="social-links" aria-label="Social links">
+          <a class="social-link" href="#hero" aria-label="Truss on GitHub">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.35 1.12 2.92.86.09-.66.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.31.1-2.73 0 0 .84-.28 2.75 1.05A9.3 9.3 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.6.69.49A10.27 10.27 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z"/>
+            </svg>
+          </a>
+          <a class="social-link" href="#hero" aria-label="Truss on X">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+            </svg>
+          </a>
+        </div>
       </div>
     </div>
   </div>
-</section>
-
-<section class="section" id="faq">
-  <div class="container">
-    <div class="section__head">
-      <h2 class="section__title">FAQ</h2>
-    </div>
-    <div class="faq__list dashed" style="padding:16px;">
-      <div class="faq__item">
-        <button class="faq__q" aria-expanded="false">What is Nimbus? <span class="material-symbols-outlined">expand_more</span></button>
-        <div class="faq__a">A workflow engine for reliable, observable pipelines.</div>
-      </div>
-      <div class="faq__item">
-        <button class="faq__q" aria-expanded="false">Is there a free tier? <span class="material-symbols-outlined">expand_more</span></button>
-        <div class="faq__a">Yes, Starter includes 1,000 runs per month.</div>
-      </div>
-      <div class="faq__item">
-        <button class="faq__q" aria-expanded="false">Can I self-host? <span class="material-symbols-outlined">expand_more</span></button>
-        <div class="faq__a">Enterprise plans support self-hosted deployments.</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="cta-band">
-  <div class="container">
-    <h2 class="cta-band__title">Ready to ship?</h2>
-    <p class="cta-band__sub">Start building reliable workflows today.</p>
-    <button class="btn btn--pill">Get started</button>
-  </div>
-</section>
-
-<footer class="footer container">
-  <span class="footer__brand">Nimbus</span>
-  <div class="footer__links">
-    <a href="#">Docs</a>
-    <a href="#">Status</a>
-    <a href="#">Privacy</a>
-  </div>
-  <span class="text-12">© 2026 Nimbus</span>
 </footer>
 
 <script>
-(function(){
-  var toggle=document.getElementById('theme-toggle');
-  var icon=document.getElementById('theme-icon');
-  var menuBtn=document.getElementById('menu-btn');
-  var navLinks=document.getElementById('nav-links');
-  function applyTheme(t){
-    document.documentElement.dataset.theme=t;
-    localStorage.setItem('theme',t);
-    toggle.setAttribute('aria-pressed',t==='dark'?'true':'false');
-    toggle.setAttribute('aria-label',t==='dark'?'Switch to light mode':'Switch to dark mode');
-    icon.textContent=t==='dark'?'light_mode':'dark_mode';
+(function () {
+  var root = document.documentElement;
+  var toggleBtn = document.getElementById('theme-toggle');
+
+  function syncToggle(theme) {
+    if (!toggleBtn) return;
+    var isDark = theme === 'dark';
+    toggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+    toggleBtn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+    var icon = toggleBtn.querySelector('.material-symbols-outlined');
+    if (icon) {
+      icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+    }
   }
-  toggle.addEventListener('click',function(){
-    var cur=document.documentElement.dataset.theme;
-    applyTheme(cur==='dark'?'light':'dark');
-  });
-  var initial=localStorage.getItem('theme');
-  if(initial!=='dark'&&initial!=='light'){initial=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
-  applyTheme(initial);
-  menuBtn.addEventListener('click',function(){
-    var open=navLinks.classList.toggle('open');
-    menuBtn.setAttribute('aria-expanded',open?'true':'false');
-  });
-  document.querySelectorAll('.faq__q').forEach(function(btn){
-    btn.addEventListener('click',function(){
-      var item=btn.parentElement;
-      var open=item.classList.toggle('open');
-      btn.setAttribute('aria-expanded',open?'true':'false');
+
+  syncToggle(root.dataset.theme === 'dark' ? 'dark' : 'light');
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', function () {
+      var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem('theme', next);
+      } catch (err) {
+        /* ignore storage restrictions */
+      }
+      syncToggle(next);
     });
+  }
+})();
+
+(function () {
+  var menuBtn = document.getElementById('menu-toggle');
+  var panel = document.getElementById('mobile-nav');
+  if (!menuBtn || !panel) return;
+
+  function setMenu(open) {
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    menuBtn.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+    var icon = menuBtn.querySelector('.material-symbols-outlined');
+    if (icon) {
+      icon.textContent = open ? 'close' : 'menu';
+    }
+    panel.hidden = !open;
+  }
+
+  menuBtn.addEventListener('click', function () {
+    var isOpen = menuBtn.getAttribute('aria-expanded') === 'true';
+    setMenu(!isOpen);
   });
-  navLinks.querySelectorAll('a').forEach(function(a){
-    a.addEventListener('click',function(){navLinks.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');});
+
+  panel.addEventListener('click', function (e) {
+    if (e.target && e.target.closest('a')) {
+      setMenu(false);
+    }
   });
-  document.addEventListener('keydown',function(e){
-    if(e.key==='Escape'){navLinks.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');}
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && menuBtn.getAttribute('aria-expanded') === 'true') {
+      setMenu(false);
+      menuBtn.focus();
+    }
+  });
+
+  document.addEventListener('click', function (e) {
+    if (menuBtn.getAttribute('aria-expanded') === 'true' && !panel.contains(e.target) && !menuBtn.contains(e.target)) {
+      setMenu(false);
+    }
+  });
+})();
+
+(function () {
+  var items = document.querySelectorAll('[data-reveal]');
+  if (!items.length || !('IntersectionObserver' in window)) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  document.documentElement.classList.add('js-reveal');
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      var el = entry.target;
+      var delay = Number(el.getAttribute('data-delay') || '0');
+      window.setTimeout(function () {
+        el.classList.add('is-visible');
+      }, delay);
+      observer.unobserve(el);
+    });
+  }, { threshold: 0.12 });
+
+  items.forEach(function (el, idx) {
+    el.setAttribute('data-delay', String((idx % 3) * 55));
+    observer.observe(el);
   });
 })();
 </script>

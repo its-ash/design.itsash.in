@@ -2,484 +2,1924 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nimbus — Living Fractal Design Engine</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Morphis | Fractal Bioluminescence Render Engine</title>
+<meta name="description" content="Grow living fractals, cellular filaments, and bio-inspired geometries in real time on WebGPU.">
+<script>
+(function(){
+  var t = null;
+  try { t = localStorage.getItem("theme"); } catch(e) {}
+  if (t !== "dark" && t !== "light") {
+    t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  document.documentElement.dataset.theme = t;
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;800&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,0&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0">
 <style>
-:root{--primary:#E040FB;--secondary:#00E676;--tertiary:#2979FF;--deep-purple:#4A148C;--bg-primary:#050005;--bg-secondary:#12031A;--bg-elevated:#1A0526;--text-primary:#FFFFFF;--text-secondary:rgba(255,255,255,.72);--text-success:#00E676;--text-error:#FF5252;--border-default:rgba(255,255,255,.12);--border-glow:rgba(224,64,251,.45);--border-success:rgba(0,230,118,.6);--border-error:rgba(255,82,82,.6);--glow-primary:0 0 20px rgba(224,64,251,.45),0 0 60px rgba(224,64,251,.15);--glow-secondary:0 0 20px rgba(0,230,118,.45),0 0 60px rgba(0,230,118,.15);--glow-tertiary:0 0 20px rgba(41,121,255,.45),0 0 60px rgba(41,121,255,.15);--radius-sm:8px;--radius-md:14px;--radius-lg:24px;--shadow-sm:0 4px 20px rgba(0,0,0,.55),0 0 1px rgba(74,20,140,.4);--shadow-md:0 16px 48px rgba(0,0,0,.6),0 0 32px rgba(74,20,140,.35);--spacing-gap:1.5rem;--transition-fast:150ms;--transition-normal:300ms;--ease-standard:cubic-bezier(.4,0,.2,1);--z-dropdown:1000;--z-modal:2000;--z-toast:3000;--font-base:'Montserrat',sans-serif}
-/* Dark-only theme (Light ✗ / Dark ✓): light scheme explicitly neutralized so the void can never render pale */
-@media(prefers-color-scheme:light){:root{--bg-primary:#050005;--text-primary:#FFFFFF;color-scheme:dark}}
-*{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{background-color:var(--bg-primary);color:var(--text-primary);font-family:var(--font-base);font-weight:300;line-height:1.6;overflow-x:hidden}
-h1,h2,h3{line-height:1.15;font-weight:600}
-ul{list-style:none}
-button{font-family:var(--font-base)}
-.material-symbols-rounded{font-size:22px;line-height:1;flex:none}
-:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-a:focus-visible,button:focus-visible{box-shadow:var(--glow-primary)}
-::placeholder{color:var(--text-secondary);opacity:.55}
-.skip-link{position:fixed;left:1rem;top:-100%;z-index:var(--z-toast);padding:.7rem 1.2rem;background:var(--bg-elevated);border:1px solid var(--border-glow);border-radius:var(--radius-sm);color:var(--text-primary);text-decoration:none;transition:top var(--transition-fast) var(--ease-standard)}
-.skip-link:focus{top:1rem}
-.container{width:min(1120px,92%);margin-inline:auto}
-.section{padding:clamp(3rem,8vw,5rem) 0;scroll-margin-top:5rem}
-.section__head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.8rem;margin-bottom:clamp(2rem,5vw,3.2rem)}
-.section__eyebrow{font-size:.72rem;font-weight:600;letter-spacing:.28em;text-transform:uppercase;color:var(--primary)}
-.section__title{font-size:clamp(1.7rem,3.5vw,2.4rem)}
-.section__sub{color:var(--text-secondary);max-width:58ch}
-/* Header */
-.header{position:sticky;top:0;z-index:var(--z-dropdown);background:rgba(5,0,5,.72);backdrop-filter:blur(12px);border-bottom:1px solid var(--border-default)}
-.header__inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;height:64px}
-.logo{display:flex;align-items:center;gap:.5rem;font-weight:800;letter-spacing:.16em;font-size:1rem;text-decoration:none;color:var(--text-primary)}
-.logo__icon{color:var(--primary);text-shadow:0 0 14px var(--border-glow)}
-.nav{display:none}
-.nav__link{position:relative;color:var(--text-secondary);text-decoration:none;font-size:.9rem;transition:color var(--transition-fast) var(--ease-standard)}
-.nav__link::after{content:"";position:absolute;left:0;bottom:-6px;width:100%;height:1px;background:linear-gradient(90deg,var(--primary),var(--secondary));transform:scaleX(0);transform-origin:left;transition:transform var(--transition-normal) var(--ease-standard);box-shadow:var(--glow-primary)}
-.nav__link:hover{color:var(--text-primary)}
-.nav__link:hover::after{transform:scaleX(1)}
-.nav-toggle{display:flex;align-items:center;justify-content:center;width:44px;height:44px;background:none;border:1px solid var(--border-default);border-radius:var(--radius-sm);color:var(--text-primary);cursor:pointer}
-.nav__panel{position:absolute;top:100%;left:0;right:0;z-index:var(--z-dropdown);display:flex;flex-direction:column;gap:.25rem;padding:1rem 4%;background:var(--bg-secondary);border-bottom:1px solid var(--border-default);opacity:0;transform:translateY(-8px);visibility:hidden;pointer-events:none;transition:opacity var(--transition-normal) var(--ease-standard),transform var(--transition-normal) var(--ease-standard),visibility var(--transition-normal)}
-.nav__panel.is-open{opacity:1;transform:none;visibility:visible;pointer-events:auto}
-.nav__panel .nav__link{display:flex;align-items:center;min-height:44px;padding:0 .5rem;border-radius:var(--radius-sm);font-size:1rem}
+:root {
+  color-scheme: light;
+  --primary: #9E14B8;
+  --primary-bright: #B517D4;
+  --secondary: #007A3D;
+  --tertiary: #1558D6;
+  --deep-purple: #F0E3FA;
+  --on-primary: #FDFBFF;
+  --on-featured: #160524;
+  --bg-primary: #F8F5FC;
+  --bg-secondary: #EFE8F8;
+  --bg-elevated: #FDFBFF;
+  --specimen-bg: #12031A;
+  --specimen-ink: #F8F5FC;
+  --header-bg: rgba(248, 245, 252, 0.88);
+  --text-primary: #160524;
+  --text-secondary: #4D3862;
+  --text-success: #006E36;
+  --text-error: #C62828;
+  --border-default: rgba(26, 5, 38, 0.14);
+  --border-glow: rgba(158, 20, 184, 0.50);
+  --border-success: rgba(0, 122, 61, 0.55);
+  --border-error: rgba(198, 40, 40, 0.55);
+  --tint-primary: rgba(158, 20, 184, 0.10);
+  --tint-secondary: rgba(0, 122, 61, 0.10);
+  --tint-tertiary: rgba(21, 88, 214, 0.10);
+  --tint-error: rgba(198, 40, 40, 0.10);
+  --btn-gradient: linear-gradient(135deg, #9E14B8, #1558D6);
+  --featured-border-gradient: linear-gradient(135deg, #9E14B8, #1558D6, #007A3D);
+  --glow-primary: 0 8px 24px rgba(158, 20, 184, 0.22);
+  --glow-secondary: 0 8px 24px rgba(0, 122, 61, 0.18);
+  --shadow-sm: 0 2px 10px rgba(22, 5, 36, 0.06);
+  --shadow-md: 0 12px 32px rgba(22, 5, 36, 0.12);
+  --focus-ring: 0 0 0 3px rgba(158, 20, 184, 0.38);
+  --grid-line: rgba(158, 20, 184, 0.08);
+  --radial-field-a: rgba(158, 20, 184, 0.16);
+  --radial-field-b: rgba(21, 88, 214, 0.12);
+  --radial-field-c: rgba(0, 122, 61, 0.10);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+  --spacing-gap: 1.5rem;
+  --transition-fast: 150ms;
+  --transition-normal: 240ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --z-header: 500;
+  --z-dropdown: 1000;
+  --font-base: "Montserrat", system-ui, -apple-system, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --primary: #E040FB;
+    --primary-bright: #EA80FC;
+    --secondary: #00E676;
+    --tertiary: #2979FF;
+    --deep-purple: #4A148C;
+    --on-primary: #FDFBFF;
+    --on-featured: #F8F5FC;
+    --bg-primary: #050005;
+    --bg-secondary: #12031A;
+    --bg-elevated: #1A0526;
+    --specimen-bg: #0A0110;
+    --specimen-ink: #F8F5FC;
+    --header-bg: rgba(5, 0, 5, 0.84);
+    --text-primary: #F8F5FC;
+    --text-secondary: #C8B8D8;
+    --text-success: #00E676;
+    --text-error: #FF6B6B;
+    --border-default: rgba(255, 255, 255, 0.14);
+    --border-glow: rgba(224, 64, 251, 0.50);
+    --border-success: rgba(0, 230, 118, 0.60);
+    --border-error: rgba(255, 107, 107, 0.60);
+    --tint-primary: rgba(224, 64, 251, 0.14);
+    --tint-secondary: rgba(0, 230, 118, 0.14);
+    --tint-tertiary: rgba(41, 121, 255, 0.16);
+    --tint-error: rgba(255, 107, 107, 0.14);
+    --btn-gradient: linear-gradient(135deg, #B517D4, #1D5CE0);
+    --featured-border-gradient: linear-gradient(135deg, #E040FB, #2979FF, #00E676);
+    --glow-primary: 0 0 22px rgba(224, 64, 251, 0.42), 0 0 56px rgba(224, 64, 251, 0.16);
+    --glow-secondary: 0 0 20px rgba(0, 230, 118, 0.28);
+    --shadow-sm: 0 4px 18px rgba(5, 0, 10, 0.55);
+    --shadow-md: 0 14px 40px rgba(5, 0, 10, 0.72), 0 0 28px rgba(224, 64, 251, 0.22);
+    --focus-ring: 0 0 0 3px rgba(224, 64, 251, 0.55);
+    --grid-line: rgba(224, 64, 251, 0.09);
+    --radial-field-a: rgba(224, 64, 251, 0.24);
+    --radial-field-b: rgba(41, 121, 255, 0.18);
+    --radial-field-c: rgba(0, 230, 118, 0.14);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --primary: #E040FB;
+  --primary-bright: #EA80FC;
+  --secondary: #00E676;
+  --tertiary: #2979FF;
+  --deep-purple: #4A148C;
+  --on-primary: #FDFBFF;
+  --on-featured: #F8F5FC;
+  --bg-primary: #050005;
+  --bg-secondary: #12031A;
+  --bg-elevated: #1A0526;
+  --specimen-bg: #0A0110;
+  --specimen-ink: #F8F5FC;
+  --header-bg: rgba(5, 0, 5, 0.84);
+  --text-primary: #F8F5FC;
+  --text-secondary: #C8B8D8;
+  --text-success: #00E676;
+  --text-error: #FF6B6B;
+  --border-default: rgba(255, 255, 255, 0.14);
+  --border-glow: rgba(224, 64, 251, 0.50);
+  --border-success: rgba(0, 230, 118, 0.60);
+  --border-error: rgba(255, 107, 107, 0.60);
+  --tint-primary: rgba(224, 64, 251, 0.14);
+  --tint-secondary: rgba(0, 230, 118, 0.14);
+  --tint-tertiary: rgba(41, 121, 255, 0.16);
+  --tint-error: rgba(255, 107, 107, 0.14);
+  --btn-gradient: linear-gradient(135deg, #B517D4, #1D5CE0);
+  --featured-border-gradient: linear-gradient(135deg, #E040FB, #2979FF, #00E676);
+  --glow-primary: 0 0 22px rgba(224, 64, 251, 0.42), 0 0 56px rgba(224, 64, 251, 0.16);
+  --glow-secondary: 0 0 20px rgba(0, 230, 118, 0.28);
+  --shadow-sm: 0 4px 18px rgba(5, 0, 10, 0.55);
+  --shadow-md: 0 14px 40px rgba(5, 0, 10, 0.72), 0 0 28px rgba(224, 64, 251, 0.22);
+  --focus-ring: 0 0 0 3px rgba(224, 64, 251, 0.55);
+  --grid-line: rgba(224, 64, 251, 0.09);
+  --radial-field-a: rgba(224, 64, 251, 0.24);
+  --radial-field-b: rgba(41, 121, 255, 0.18);
+  --radial-field-c: rgba(0, 230, 118, 0.14);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html, body {
+  overflow-x: hidden;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-base);
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+svg, img, pre, code, canvas {
+  max-width: 100%;
+}
+
+h1, h2, h3, p, ul, ol {
+  margin: 0;
+}
+
+ul, ol {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button, input {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.material-symbols-rounded {
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+  font-size: 20px;
+  line-height: 1;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 1rem;
+  z-index: 2000;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-sm);
+  background: var(--btn-gradient);
+  color: var(--on-primary);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .container {
+    padding-inline: 2rem;
+  }
+}
+
+.section {
+  padding-block: clamp(3.5rem, 7vw, 6rem);
+  scroll-margin-top: 72px;
+  position: relative;
+}
+
+.section__head {
+  max-width: 40rem;
+  margin-bottom: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 0.375rem 0.875rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--tint-primary);
+  border: 1px solid var(--border-glow);
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.section__title {
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+
+.section__sub {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  max-width: 58ch;
+}
+
 /* Buttons */
-.btn{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.7rem 1.5rem;border-radius:var(--radius-md);font-weight:600;font-size:.95rem;text-decoration:none;cursor:pointer;border:1px solid transparent;background:transparent;color:var(--text-primary);transition:transform var(--transition-fast) var(--ease-standard),box-shadow var(--transition-normal),filter var(--transition-fast),border-color var(--transition-normal),background var(--transition-normal)}
-.btn:hover{filter:brightness(1.15)}
-.btn:active{transform:scale(.97)}
-.btn--primary{background:linear-gradient(135deg,var(--primary),var(--tertiary));box-shadow:var(--glow-primary)}
-.btn--primary:hover{box-shadow:var(--glow-primary),var(--glow-primary)}
-.btn--secondary{border-color:var(--border-glow);color:var(--primary);text-shadow:0 0 12px var(--border-glow)}
-.btn--secondary:hover{box-shadow:0 0 20px var(--border-glow),inset 0 0 12px var(--border-glow)}
-.btn--danger{border-color:var(--border-error);color:var(--text-error)}
-.btn--danger:hover{box-shadow:0 0 20px var(--border-error)}
-.btn:disabled,.btn.is-disabled{opacity:.5;filter:grayscale(1);cursor:not-allowed}
-.btn.is-loading{pointer-events:none;position:relative}
-.btn.is-loading .btn__label{opacity:0}
-.btn.is-loading::after{content:"";position:absolute;top:0;bottom:0;left:0;right:0;margin:auto;width:18px;height:18px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
-.btn.is-success{background:transparent;border-color:var(--border-success);color:var(--text-success);box-shadow:var(--glow-secondary)}
-.btn.is-error{border-color:var(--border-error);color:var(--text-error);box-shadow:0 0 20px var(--border-error)}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.625rem 1.375rem;
+  border-radius: var(--radius-md);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+}
+
+.btn--primary {
+  background: var(--btn-gradient);
+  color: var(--on-primary);
+  box-shadow: var(--glow-primary);
+}
+
+.btn--secondary {
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-glow);
+}
+
+.btn--danger {
+  background-color: var(--tint-error);
+  color: var(--text-error);
+  border: 1px solid var(--border-error);
+}
+
+.btn--icon {
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+  .btn--primary:hover:not(:disabled) {
+    opacity: 0.94;
+  }
+  .btn--secondary:hover:not(:disabled),
+  .btn--icon:hover:not(:disabled) {
+    opacity: 0.88;
+  }
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn.is-loading {
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+.btn.is-success {
+  background: var(--secondary);
+  color: var(--bg-primary);
+  box-shadow: var(--glow-secondary);
+}
+
+/* Header */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  width: 100%;
+  min-height: 68px;
+  border-radius: 0;
+  background-color: var(--header-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-default);
+  display: flex;
+  align-items: center;
+}
+
+.header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 68px;
+  position: relative;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  flex-shrink: 0;
+}
+
+.brand__mark {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  background: var(--btn-gradient);
+  color: var(--on-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--glow-primary);
+}
+
+.nav-panel {
+  display: none;
+}
+
+.nav-panel.is-open {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  position: absolute;
+  top: calc(100% + 1px);
+  left: 0;
+  right: 0;
+  z-index: var(--z-dropdown);
+  padding: 1rem 1.25rem 1.25rem;
+  background-color: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-glow);
+  box-shadow: var(--shadow-md);
+}
+
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover {
+    color: var(--text-primary);
+    background-color: var(--tint-primary);
+  }
+}
+
+.nav-panel__mobile-cta {
+  margin-top: 0.5rem;
+  width: 100%;
+}
+
+.header__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  flex-shrink: 0;
+}
+
+.header__cta {
+  display: none;
+}
+
+.menu-toggle {
+  display: inline-flex;
+}
+
+@media (min-width: 768px) {
+  .nav-panel {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    position: static;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .nav-list {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .nav-link {
+    min-height: 40px;
+    padding: 0.5rem 0.875rem;
+  }
+
+  .nav-panel__mobile-cta {
+    display: none;
+  }
+
+  .header__cta {
+    display: inline-flex;
+  }
+
+  .menu-toggle {
+    display: none;
+  }
+}
+
 /* Hero */
-.hero{position:relative;isolation:isolate;overflow:hidden;min-height:calc(100vh - 64px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:clamp(3rem,8vw,5rem) 4% 4.5rem}
-.hero::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.35;background:repeating-linear-gradient(90deg,var(--border-default) 0 1px,transparent 1px 64px),repeating-linear-gradient(0deg,var(--border-default) 0 1px,transparent 1px 64px)}
-.glow{position:absolute;z-index:0;border-radius:50%;pointer-events:none;opacity:.16;background:radial-gradient(circle,var(--primary) 0%,transparent 70%);animation:drift 14s ease-in-out infinite alternate}
-.glow--primary{width:55vmax;height:55vmax;top:-12vmax;left:-14vmax}
-.glow--secondary{width:45vmax;height:45vmax;bottom:-10vmax;right:-12vmax;opacity:.1;background:radial-gradient(circle,var(--secondary) 0%,transparent 70%);animation-delay:-5s}
-.glow--tertiary{width:38vmax;height:38vmax;top:32%;left:56%;opacity:.1;background:radial-gradient(circle,var(--tertiary) 0%,transparent 70%);animation-delay:-9s}
-.spiral{position:absolute;z-index:0;pointer-events:none;border-radius:50%;-webkit-mask:radial-gradient(circle,var(--text-primary) 0%,transparent 70%);mask:radial-gradient(circle,var(--text-primary) 0%,transparent 70%)}
-.spiral--a{width:64vmax;height:64vmax;top:50%;left:50%;translate:-50% -50%;opacity:.5;background:repeating-conic-gradient(from 0deg,var(--border-glow) 0 1.2deg,transparent 1.2deg 8deg);animation:spin 20s linear infinite}
-.spiral--b{width:34vmax;height:34vmax;top:5%;right:-9vmax;opacity:.45;background:repeating-conic-gradient(from 45deg,color-mix(in srgb,var(--secondary) 40%,transparent) 0 1deg,transparent 1deg 6deg);animation:spin 18s linear infinite reverse}
-.hero__inner{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:1.1rem}
-.hero__title{font-size:clamp(2.2rem,6vw,4.1rem);font-weight:800;max-width:16ch;background:linear-gradient(120deg,var(--primary),var(--tertiary),var(--secondary));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 18px var(--border-glow));animation:flow 12s ease-in-out infinite alternate}
-.hero__sub{max-width:56ch;color:var(--text-secondary);font-size:clamp(1rem,1.5vw,1.15rem)}
-.hero__actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1rem;margin-top:1rem}
-.hero__cue{position:absolute;z-index:1;bottom:1.2rem;left:50%;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:.1rem;color:var(--text-secondary);font-size:.68rem;letter-spacing:.24em;text-transform:uppercase;text-decoration:none}
-.hero__cue .material-symbols-rounded{animation:cue 2.4s ease-in-out infinite}
-.badge{display:inline-flex;align-items:center;gap:.4rem;padding:.35rem .9rem;border-radius:999px;font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--secondary);border:1px solid var(--border-success);background:linear-gradient(135deg,var(--deep-purple),var(--bg-elevated))}
-.badge .material-symbols-rounded{font-size:15px}
-.badge--primary{color:var(--primary);border-color:var(--border-glow)}
-/* Cards */
-.grid-3{display:flex;flex-wrap:wrap;align-items:stretch;/* exception: equal-height cards */gap:var(--spacing-gap)}
-.grid-3>*{flex:1 1 300px;min-width:0}
-.card{display:flex;flex-direction:column;align-items:flex-start;/* exception: multi-line copy aligns flex-start */gap:.9rem;padding:1.8rem;background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);transition:transform var(--transition-normal) var(--ease-standard),box-shadow var(--transition-normal),border-color var(--transition-normal)}
-.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md),var(--glow-primary);border-color:var(--border-glow)}
-.card:focus-within{border-color:var(--border-glow)}
-.card__icon{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle,var(--deep-purple) 0%,var(--bg-elevated) 70%);border:1px solid var(--border-glow);color:var(--primary);box-shadow:var(--glow-primary)}
-.card__icon .material-symbols-rounded{font-size:28px}
-.card__title{font-size:1.08rem}
-.card__text{color:var(--text-secondary);font-size:.95rem}
-.card .btn{margin-top:auto;align-self:stretch}
-.card--quote{gap:1rem}
-.card__quote{font-size:1rem;line-height:1.55}
-.stars{display:flex;align-items:center;gap:2px;color:var(--primary)}
-.stars .material-symbols-rounded{font-size:16px;font-variation-settings:'FILL' 1}
-.star--dim{font-variation-settings:'FILL' 0;color:var(--text-secondary)}
-.card__author{display:flex;align-items:center;gap:.8rem}
-.avatar{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border-radius:50%;background:conic-gradient(from 180deg,var(--primary),var(--tertiary),var(--secondary),var(--primary));color:var(--bg-primary);font-weight:800;font-size:.85rem;box-shadow:var(--glow-primary)}
-.card__who{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem}
-.card__name{font-weight:600;font-size:.95rem}
-.card__role{color:var(--text-secondary);font-size:.82rem}
-.card--featured{position:relative;background:linear-gradient(var(--bg-elevated),var(--bg-elevated)) padding-box,linear-gradient(135deg,var(--primary),var(--tertiary),var(--secondary)) border-box;border:1px solid transparent;box-shadow:var(--shadow-md),var(--glow-primary);transform:scale(1.03)}
-.card--featured:hover{transform:scale(1.03) translateY(-2px)}
-.card--featured .badge{position:absolute;top:-13px;left:50%;translate:-50% 0}
-.price{display:flex;align-items:center;gap:.4rem}
-.price__amount{font-size:2rem;font-weight:800}
-.price__period{color:var(--text-secondary);font-size:.9rem}
-.card__list{display:flex;flex-direction:column;gap:.6rem}
-.card__list li{display:flex;align-items:center;gap:.55rem;color:var(--text-secondary);font-size:.93rem}
-.card__list .material-symbols-rounded{font-size:18px;color:var(--secondary)}
-/* Steps */
-.steps{position:relative;display:flex;flex-direction:column;align-items:center;gap:2.2rem;padding:1rem 0}
-.steps::before{content:"";position:absolute;top:48px;bottom:48px;left:24px;width:2px;background:repeating-linear-gradient(180deg,var(--border-glow) 0 10px,transparent 10px 20px);box-shadow:var(--glow-primary);opacity:.55}
-.step{display:flex;align-items:flex-start;/* exception: icon spine stays top-aligned along filament */gap:1rem;width:100%;max-width:480px}
-.step__icon{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:48px;height:48px;flex:none;border-radius:50%;background:radial-gradient(circle,var(--deep-purple) 0%,var(--bg-elevated) 70%);border:1px solid var(--border-glow);color:var(--primary)}
-.step__num{position:absolute;top:-8px;right:-10px;padding:.1rem .4rem;border-radius:999px;background:var(--bg-elevated);border:1px solid var(--border-glow);color:var(--tertiary);font-size:.72rem;font-weight:800}
-.step__body{display:flex;flex-direction:column;align-items:flex-start;gap:.35rem}
-.step__title{font-size:1.05rem}
-/* FAQ */
-.faq{display:flex;flex-direction:column;align-items:stretch;gap:.9rem;max-width:760px;margin-inline:auto}
-.faq__heading{font-size:1rem}
-.faq__item{border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--bg-secondary);transition:border-color var(--transition-normal),box-shadow var(--transition-normal)}
-.faq__item:hover{border-color:var(--border-glow)}
-.faq__item.is-open{border-color:var(--border-glow);box-shadow:var(--glow-primary)}
-.faq__question{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;min-height:44px;padding:1rem 1.2rem;background:none;border:0;color:var(--text-primary);font-weight:600;font-size:.98rem;text-align:left;cursor:pointer}
-.faq__chev{color:var(--primary);transition:transform var(--transition-normal) var(--ease-standard)}
-.faq__item.is-open .faq__chev{transform:rotate(180deg)}
-.faq__answer{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--transition-normal) var(--ease-standard)}
-.faq__item.is-open .faq__answer{grid-template-rows:1fr}
-.faq__answer-inner{overflow:hidden;min-height:0}
-.faq__answer p{padding:0 1.2rem 1.1rem;color:var(--text-secondary);font-size:.94rem}
-/* CTA band + form */
-.cta-band{padding:clamp(2.4rem,6vw,4rem);text-align:center;border-radius:var(--radius-lg);background:radial-gradient(circle at 50% 0%,var(--deep-purple) 0%,var(--bg-secondary) 70%) padding-box,linear-gradient(135deg,var(--primary),var(--tertiary),var(--secondary)) border-box;border:1px solid transparent;box-shadow:var(--shadow-md),var(--glow-primary)}
-.input-group{display:flex;flex-direction:column;align-items:stretch;/* exception: input must span full width */gap:.5rem;max-width:440px;margin:1.6rem auto 0;text-align:left}
-.input-group__label{font-size:.85rem;font-weight:600;color:var(--text-secondary)}
-.input-group__field{position:relative;display:flex;align-items:center}
-.input-group input{width:100%;min-height:44px;padding:.7rem 2.4rem .7rem 1rem;background:var(--bg-primary);border:1px solid var(--border-default);border-radius:var(--radius-md);color:var(--text-primary);font-family:var(--font-base);font-size:1rem;transition:border-color var(--transition-normal),box-shadow var(--transition-normal)}
-.input-group input:focus{outline:none;border-color:var(--primary);box-shadow:var(--glow-primary)}
-.input-group input:not(:placeholder-shown){border-color:var(--border-glow)}
-.input-group input:disabled{opacity:.5;cursor:not-allowed}
-.input-group input[readonly]{border-style:dashed}
-.input-group input:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-.input-group__icon{position:absolute;right:.8rem;color:var(--text-success);opacity:0;transition:opacity var(--transition-fast) var(--ease-standard)}
-.input-group.is-valid input{border-color:var(--border-success);box-shadow:var(--glow-secondary)}
-.input-group.is-valid .input-group__icon{opacity:1}
-.input-group.is-invalid input{border-color:var(--border-error);box-shadow:0 0 20px var(--border-error)}
-.input-group__error{display:none;align-items:center;gap:.4rem;color:var(--text-error);font-size:.85rem}
-.input-group__error .material-symbols-rounded{font-size:18px}
-.input-group.is-invalid .input-group__error{display:flex}
+.hero {
+  padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(3rem, 6vw, 5rem);
+  position: relative;
+  overflow: hidden;
+  background-image:
+    radial-gradient(circle at 14% 22%, var(--radial-field-a) 0%, transparent 45%),
+    radial-gradient(circle at 86% 30%, var(--radial-field-b) 0%, transparent 48%),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+}
+
+.hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: center;
+}
+
+@media (min-width: 960px) {
+  .hero__grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 3rem;
+  }
+}
+
+.hero__content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.hero__title {
+  font-size: clamp(2.25rem, 4.4vw, 3.625rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.hero__sub {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  max-width: 48ch;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.875rem;
+  padding-top: 0.25rem;
+}
+
+/* Hero Specimen Visual */
+.specimen {
+  position: relative;
+  min-width: 0;
+  border-radius: var(--radius-lg);
+  background-color: var(--specimen-bg);
+  border: 1px solid var(--border-glow);
+  box-shadow: var(--shadow-md);
+  padding: 1rem;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  max-height: 440px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.specimen__field {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-image:
+    radial-gradient(circle at 50% 50%, var(--radial-field-a) 0%, transparent 62%),
+    radial-gradient(circle at 28% 72%, var(--radial-field-c) 0%, transparent 50%),
+    repeating-conic-gradient(from 0deg at 50% 50%, transparent 0deg 14deg, var(--grid-line) 14deg 15deg);
+}
+
+.specimen__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0.85;
+}
+
+.specimen__svg {
+  position: relative;
+  z-index: 2;
+  width: min(82%, 340px);
+  height: auto;
+  pointer-events: none;
+  animation: spiral-breathe 14s ease-in-out infinite;
+}
+
+@keyframes spiral-breathe {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: rotate(12deg) scale(1.04);
+    opacity: 1;
+  }
+}
+
+/* Features Grid */
+.features-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-gap);
+}
+
+@media (min-width: 768px) {
+  .features-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1.5rem;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-normal) var(--ease-out), opacity var(--transition-normal) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.card__ring {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-glow);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary);
+  box-shadow: var(--glow-primary);
+}
+
+.card__ring--bio {
+  color: var(--secondary);
+  border-color: var(--border-success);
+  box-shadow: var(--glow-secondary);
+}
+
+.card__ring--blue {
+  color: var(--tertiary);
+}
+
+.card__title {
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+.card__body {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* How It Works Timeline */
+.process-track {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  position: relative;
+}
+
+@media (min-width: 768px) {
+  .process-track {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+  }
+
+  .process-track::before {
+    content: "";
+    position: absolute;
+    top: 24px;
+    left: 24px;
+    right: 24px;
+    height: 1px;
+    background: var(--featured-border-gradient);
+    opacity: 0.55;
+    z-index: 0;
+  }
+}
+
+.step {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.step__head {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.step__num {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-glow);
+  color: var(--primary);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--glow-primary);
+  flex-shrink: 0;
+}
+
+.step__icon {
+  color: var(--secondary);
+}
+
+/* Testimonials */
+.quotes-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-gap);
+}
+
+@media (min-width: 768px) {
+  .quotes-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.quote-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-width: 0;
+  padding: 1.5rem;
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+}
+
+.quote-card__stars {
+  display: inline-flex;
+  gap: 0.25rem;
+  color: var(--secondary);
+}
+
+.quote-card__text {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--text-primary);
+}
+
+.quote-card__author {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.avatar-monogram {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  background: var(--btn-gradient);
+  color: var(--on-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.author__name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.author__role {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+/* Pricing */
+.pricing-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-gap);
+  align-items: stretch;
+}
+
+@media (min-width: 768px) {
+  .pricing-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+  }
+}
+
+.price-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+  padding: 1.75rem;
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-sm);
+}
+
+.price-card--featured {
+  background:
+    linear-gradient(var(--bg-elevated), var(--bg-elevated)) padding-box,
+    var(--featured-border-gradient) border-box;
+  border: 2px solid transparent;
+  box-shadow: var(--shadow-md);
+}
+
+:root[data-theme="dark"] .price-card--featured {
+  background:
+    linear-gradient(var(--bg-elevated), var(--bg-elevated)) padding-box,
+    var(--featured-border-gradient) border-box;
+}
+
+@media (min-width: 768px) {
+  .price-card--featured {
+    padding-block: 2.25rem;
+  }
+}
+
+.price-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--tint-primary);
+  border: 1px solid var(--border-glow);
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.price-card__amount {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+}
+
+.price-card__num {
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+
+.price-card__period {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border-default);
+}
+
+.check-list__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+
+.check-list__item .material-symbols-rounded {
+  color: var(--secondary);
+  margin-top: 2px;
+}
+
+.price-card__cta {
+  margin-top: auto;
+  width: 100%;
+}
+
+/* FAQ Accordion */
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  max-width: 48rem;
+}
+
+.faq-item {
+  border-radius: var(--radius-md);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+  overflow: hidden;
+}
+
+.faq-item[open] {
+  border-color: var(--border-glow);
+}
+
+.faq-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.125rem 1.25rem;
+  min-height: 52px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.faq-summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-chevron {
+  color: var(--primary);
+  transition: transform var(--transition-fast) var(--ease-out);
+}
+
+.faq-item[open] .faq-chevron {
+  transform: rotate(180deg);
+}
+
+.faq-answer {
+  padding: 0 1.25rem 1.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+/* CTA Band */
+.cta-band {
+  padding: clamp(2.25rem, 5vw, 3.5rem);
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-elevated);
+  background-image:
+    radial-gradient(circle at 85% 20%, var(--radial-field-a) 0%, transparent 55%),
+    radial-gradient(circle at 15% 85%, var(--radial-field-c) 0%, transparent 50%);
+  border: 1px solid var(--border-glow);
+  box-shadow: var(--shadow-md);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  align-items: center;
+}
+
+@media (min-width: 768px) {
+  .cta-band {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  }
+}
+
+.cta-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.cta-form__label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.cta-form__row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+@media (min-width: 480px) {
+  .cta-form__row {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+}
+
+.cta-form__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0.625rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 1rem;
+}
+
+.cta-form__input[aria-invalid="true"] {
+  border-color: var(--border-error);
+}
+
+.cta-form__status {
+  min-height: 1.5rem;
+  font-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--text-secondary);
+}
+
+.cta-form__status.is-error {
+  color: var(--text-error);
+}
+
+.cta-form__status.is-success {
+  color: var(--text-success);
+}
+
 /* Footer */
-.footer{margin-top:clamp(3rem,8vw,5rem);padding:3rem 0 1.5rem;background:var(--bg-secondary);border-top:1px solid var(--border-default)}
-.footer__grid{display:flex;flex-wrap:wrap;align-items:flex-start;/* exception: columns of unequal content */gap:2.5rem}
-.footer__brand{flex:1 1 240px;display:flex;flex-direction:column;align-items:flex-start;gap:.7rem}
-.footer__tagline{color:var(--text-secondary);font-size:.9rem;max-width:26ch}
-.footer__social{display:flex;align-items:center;gap:1rem}
-.footer__social-link{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--border-default);border-radius:50%;color:var(--text-secondary);text-decoration:none;transition:color var(--transition-fast),border-color var(--transition-fast),box-shadow var(--transition-normal)}
-.footer__social-link:hover{color:var(--primary);border-color:var(--border-glow);box-shadow:var(--glow-primary)}
-.footer__col{flex:1 1 130px;display:flex;flex-direction:column;align-items:flex-start;/* exception: stacked link column reads left-aligned */gap:.5rem}
-.footer__col h3{font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--text-primary)}
-.footer__link{color:var(--text-secondary);text-decoration:none;font-size:.9rem;transition:color var(--transition-fast)}
-.footer__link:hover{color:var(--primary)}
-.footer__bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--border-default);color:var(--text-secondary);font-size:.85rem}
-.footer__top{display:flex;align-items:center;gap:.3rem;color:var(--text-primary);text-decoration:none;font-weight:600}
-.footer__top:hover{color:var(--primary)}
-/* Skeleton / empty state / toast */
-.skeleton{position:relative;overflow:hidden;color:transparent!important;background:var(--bg-elevated);border-radius:var(--radius-sm)}
-.skeleton::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,var(--border-default) 50%,transparent 70%);transform:translateX(-100%);animation:shimmer 1.6s infinite}
-.empty-state{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.6rem;padding:2.5rem;color:var(--text-secondary);border:1px dashed var(--border-default);border-radius:var(--radius-lg)}
-.empty-state .material-symbols-rounded{font-size:42px;color:var(--tertiary)}
-.toast{position:fixed;left:50%;bottom:1.5rem;z-index:var(--z-toast);display:flex;align-items:center;gap:.5rem;max-width:92%;padding:.8rem 1.2rem;background:var(--bg-elevated);border:1px solid var(--border-success);border-radius:var(--radius-md);color:var(--text-success);box-shadow:var(--glow-secondary),var(--shadow-md);opacity:0;transform:translate(-50%,8px);pointer-events:none;transition:opacity var(--transition-normal) var(--ease-standard),transform var(--transition-normal) var(--ease-standard)}
-.toast.is-visible{opacity:1;transform:translate(-50%,0)}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes drift{to{transform:translate(4vw,3vh) scale(1.08)}}
-@keyframes flow{to{background-position:100% 50%}}
-@keyframes shimmer{to{transform:translateX(100%)}}
-@keyframes cue{50%{transform:translateY(6px)}}
-@media(min-width:900px){.nav{display:flex;align-items:center;gap:1.75rem}.nav-toggle{display:none}.steps{flex-direction:row;align-items:flex-start;gap:var(--spacing-gap);padding:0}.steps::before{top:24px;left:8%;right:8%;bottom:auto;width:auto;height:2px;background:repeating-linear-gradient(90deg,var(--border-glow) 0 10px,transparent 10px 20px)}.step{flex-direction:column;align-items:center;text-align:center;width:auto;max-width:none;gap:.8rem}.step__body{align-items:center}}
-@media(max-width:520px){.header__cta{display:none}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition-duration:1ms!important}}
+.site-footer {
+  border-top: 1px solid var(--border-default);
+  padding-block: 3.5rem 2.5rem;
+  background-color: var(--bg-secondary);
+}
+
+.footer__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+  padding-bottom: 2.5rem;
+  border-bottom: 1px solid var(--border-default);
+}
+
+@media (min-width: 768px) {
+  .footer__top {
+    grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+  }
+}
+
+.footer__brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  max-width: 28ch;
+}
+
+.footer__tag {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.footer__col-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 0.875rem;
+}
+
+.footer__links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.footer__link {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .footer__link:hover {
+    color: var(--primary);
+  }
+}
+
+.footer__bottom {
+  padding-top: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.footer__social {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.social-link {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .social-link:hover {
+    color: var(--primary);
+    transform: translateY(-1px);
+  }
+}
+
+.back-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Progressive Scroll Reveal */
+.js-reveal .reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+}
+
+.js-reveal .reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .specimen__svg {
+    animation: none;
+  }
+  .js-reveal .reveal {
+    opacity: 1;
+    transform: none;
+    transition: opacity 150ms linear;
+  }
+  .btn, .card, .faq-chevron, .nav-link, .social-link {
+    transition: opacity 150ms linear;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .site-header {
+    background-color: var(--bg-primary);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
 </style>
+<style id="pd-icon-fix">.material-symbols-rounded{font-family:'Material Symbols Rounded'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="header">
+
+<header class="site-header" id="top">
   <div class="container header__inner">
-    <a class="logo" href="#main"><span class="material-symbols-rounded logo__icon" aria-hidden="true">blur_on</span>NIMBUS</a>
-    <nav class="nav" aria-label="Primary">
-      <a class="nav__link" href="#features">Features</a>
-      <a class="nav__link" href="#how">How It Works</a>
-      <a class="nav__link" href="#testimonials">Testimonials</a>
-      <a class="nav__link" href="#pricing">Pricing</a>
-      <a class="nav__link" href="#faq">FAQ</a>
+    <a class="brand" href="#top">
+      <span class="brand__mark" aria-hidden="true">
+        <span class="material-symbols-rounded">functions</span>
+      </span>
+      <span>Morphis</span>
+    </a>
+
+    <nav class="nav-panel" id="primary-nav" aria-label="Primary navigation">
+      <ul class="nav-list">
+        <li><a class="nav-link" href="#features">Features</a></li>
+        <li><a class="nav-link" href="#process">Process</a></li>
+        <li><a class="nav-link" href="#pricing">Pricing</a></li>
+        <li><a class="nav-link" href="#faq">FAQ</a></li>
+      </ul>
+      <a class="btn btn--primary nav-panel__mobile-cta" href="#cta">Start Growing</a>
     </nav>
-    <a class="btn btn--primary header__cta" href="#pricing">Start free</a>
-    <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation menu"><span class="material-symbols-rounded" aria-hidden="true">menu</span></button>
+
+    <div class="header__controls">
+      <button
+        id="theme-toggle"
+        class="btn btn--icon"
+        type="button"
+        aria-pressed="false"
+        aria-label="Switch to dark mode"
+      >
+        <span id="theme-icon" class="material-symbols-rounded" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="btn btn--primary header__cta" href="#cta">Start Growing</a>
+      <button
+        id="menu-toggle"
+        class="btn btn--icon menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="primary-nav"
+        aria-label="Open navigation menu"
+      >
+        <span id="menu-icon" class="material-symbols-rounded" aria-hidden="true">menu</span>
+      </button>
+    </div>
   </div>
-  <nav class="nav__panel" id="site-nav" aria-label="Mobile">
-    <a class="nav__link" href="#features">Features</a>
-    <a class="nav__link" href="#how">How It Works</a>
-    <a class="nav__link" href="#testimonials">Testimonials</a>
-    <a class="nav__link" href="#pricing">Pricing</a>
-    <a class="nav__link" href="#faq">FAQ</a>
-  </nav>
 </header>
-<main id="main" tabindex="-1">
-  <section class="hero" aria-label="Introduction">
-    <div class="glow glow--primary" aria-hidden="true"></div>
-    <div class="glow glow--secondary" aria-hidden="true"></div>
-    <div class="glow glow--tertiary" aria-hidden="true"></div>
-    <div class="spiral spiral--a" aria-hidden="true"></div>
-    <div class="spiral spiral--b" aria-hidden="true"></div>
-    <div class="hero__inner">
-      <p class="badge"><span class="material-symbols-rounded" aria-hidden="true">science</span>Nimbus v3 · real-time fractal growth</p>
-      <h1 class="hero__title">Grow living light from a mathematical seed</h1>
-      <p class="hero__sub">Nimbus turns complex-number seeds into bioluminescent fractal worlds — spirals, corals and glowing filaments, rendered live in your browser at 120 frames per second.</p>
-      <div class="hero__actions">
-        <a class="btn btn--primary" href="#pricing"><span class="material-symbols-rounded" aria-hidden="true">play_arrow</span>Grow your first fractal</a>
-        <a class="btn btn--secondary" href="#how">Watch the algorithm</a>
-      </div>
-    </div>
-    <a class="hero__cue" href="#features" aria-label="Scroll down to features"><span class="material-symbols-rounded" aria-hidden="true">keyboard_double_arrow_down</span>Descend</a>
-  </section>
-  <section class="section" id="features">
-    <div class="container">
-      <div class="section__head">
-        <p class="section__eyebrow">Capabilities</p>
-        <h2 class="section__title">An engine tuned like an organism</h2>
-        <p class="section__sub">Three systems working as one metabolism — pure math, living pigment, and raw GPU growth.</p>
-      </div>
-      <div class="grid-3">
-        <article class="card">
-          <span class="card__icon"><span class="material-symbols-rounded" aria-hidden="true">functions</span></span>
-          <h3 class="card__title">Recursive seed engine</h3>
-          <p class="card__text">Feed it a single z → z² + c constant and the escape-time field resolves into nautili, vortices and branching corals in under 8 milliseconds per frame.</p>
-        </article>
-        <article class="card">
-          <span class="card__icon"><span class="material-symbols-rounded" aria-hidden="true">eco</span></span>
-          <h3 class="card__title">Bioluminescent materials</h3>
-          <p class="card__text">A metabolic shader layer breathes pigment into geometry — chlorophyll greens and abyssal violets that pulse in sync with your frame rate.</p>
-        </article>
-        <article class="card">
-          <span class="card__icon"><span class="material-symbols-rounded" aria-hidden="true">bolt</span></span>
-          <h3 class="card__title">GPU colony growth</h3>
-          <p class="card__text">Every iteration runs on WebGPU compute. Ten million points of your Mandelbrot garden grow live — no baking, no overnight renders.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-  <section class="section" id="how">
-    <div class="container">
-      <div class="section__head">
-        <p class="section__eyebrow">Process</p>
-        <h2 class="section__title">From seed to organism in three moves</h2>
-        <p class="section__sub">No timelines, no keyframes — just a constant, a metabolism, and light.</p>
-      </div>
-      <div class="steps">
-        <div class="step">
-          <div class="step__icon"><span class="material-symbols-rounded" aria-hidden="true">scatter_plot</span><span class="step__num">01</span></div>
-          <div class="step__body"><h3 class="step__title">Plant a seed</h3><p class="card__text">Pick a complex constant and a lattice resolution. The Julia set morphs the instant you nudge a slider.</p></div>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero__grid">
+      <div class="hero__content">
+        <span class="eyebrow">Morphogenetic Render Engine</span>
+        <h1 class="hero__title" id="hero-title">Grow living fractals from seed equations</h1>
+        <p class="hero__sub">
+          Compile recursive botanical shaders, cellular filaments, and bio-inspired topologies at 120 frames per second.
+        </p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="#cta">
+            <span>Start Growing</span>
+            <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+          </a>
+          <a class="btn btn--secondary" href="#features">Explore Kernels</a>
         </div>
-        <div class="step">
-          <div class="step__icon"><span class="material-symbols-rounded" aria-hidden="true">tune</span><span class="step__num">02</span></div>
-          <div class="step__body"><h3 class="step__title">Grow the colony</h3><p class="card__text">Dial recursion depth, glow decay and pigment metabolism while the structure branches in front of you.</p></div>
-        </div>
-        <div class="step">
-          <div class="step__icon"><span class="material-symbols-rounded" aria-hidden="true">share</span><span class="step__num">03</span></div>
-          <div class="step__body"><h3 class="step__title">Publish the organism</h3><p class="card__text">Export 4K loops and vector paths, or ship a live seed link that anyone can remix in their browser.</p></div>
+      </div>
+
+      <div class="specimen" aria-hidden="true">
+        <div class="specimen__field">
+          <canvas id="fractal-canvas" class="specimen__canvas" width="480" height="360"></canvas>
+          <svg class="specimen__svg" viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="160" cy="160" r="132" stroke="var(--primary)" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="4 6"/>
+            <circle cx="160" cy="160" r="96" stroke="var(--tertiary)" stroke-opacity="0.5" stroke-width="1"/>
+            <circle cx="160" cy="160" r="58" stroke="var(--secondary)" stroke-opacity="0.7" stroke-width="1.25"/>
+            <g stroke="var(--primary)" stroke-width="1.2" stroke-opacity="0.85">
+              <path d="M160 160 C180 120, 224 116, 248 148 C272 180, 244 236, 194 248"/>
+              <path d="M160 160 C200 180, 204 224, 172 248 C140 272, 84 244, 72 194"/>
+              <path d="M160 160 C140 200, 96 204, 72 172 C48 140, 76 84, 126 72"/>
+              <path d="M160 160 C120 140, 116 96, 148 72 C180 48, 236 76, 248 126"/>
+            </g>
+            <g stroke="var(--secondary)" stroke-width="1.25" stroke-opacity="0.8">
+              <path d="M160 160 C190 138, 214 146, 226 174"/>
+              <path d="M160 160 C182 190, 174 214, 146 226"/>
+              <path d="M160 160 C130 182, 106 174, 94 146"/>
+              <path d="M160 160 C138 130, 146 106, 174 94"/>
+            </g>
+            <circle cx="160" cy="160" r="8" fill="var(--secondary)"/>
+            <circle cx="248" cy="148" r="4" fill="var(--primary)"/>
+            <circle cx="172" cy="248" r="4" fill="var(--primary)"/>
+            <circle cx="72" cy="172" r="4" fill="var(--primary)"/>
+            <circle cx="148" cy="72" r="4" fill="var(--primary)"/>
+          </svg>
         </div>
       </div>
     </div>
   </section>
-  <section class="section" id="testimonials">
+
+  <section class="section" id="features" aria-labelledby="features-title">
     <div class="container">
-      <div class="section__head">
-        <p class="section__eyebrow">Field notes</p>
-        <h2 class="section__title">Grown, not rendered</h2>
-        <p class="section__sub">What happens when studios trade keyframes for constants.</p>
+      <div class="section__head reveal">
+        <h2 class="section__title" id="features-title">Built for organic precision</h2>
+        <p class="section__sub">
+          Every curve, recursive branch, and spectral emission computes natively on WebGPU.
+        </p>
       </div>
-      <div class="grid-3">
-        <figure class="card card--quote">
-          <div class="stars" role="img" aria-label="Rated 5 out of 5"><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span></div>
-          <blockquote class="card__quote">“We replaced an entire motion-graphics pipeline with one seed. Our clients assume we hired a marine biologist.”</blockquote>
-          <figcaption class="card__author">
-            <span class="avatar" aria-hidden="true">ME</span>
-            <span class="card__who"><span class="card__name">Mara Ellison</span><span class="card__role">Creative Director, Halide Studio</span></span>
-          </figcaption>
-        </figure>
-        <figure class="card card--quote">
-          <div class="stars" role="img" aria-label="Rated 5 out of 5"><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span></div>
-          <blockquote class="card__quote">“The glow-decay shader alone is worth the subscription. Our album-launch visuals were grown, not rendered.”</blockquote>
-          <figcaption class="card__author">
-            <span class="avatar" aria-hidden="true">DO</span>
-            <span class="card__who"><span class="card__name">Dev Okafor</span><span class="card__role">Audiovisual Artist, Waveform Collective</span></span>
-          </figcaption>
-        </figure>
-        <figure class="card card--quote">
-          <div class="stars" role="img" aria-label="Rated 4 out of 5"><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded" aria-hidden="true">star</span><span class="material-symbols-rounded star--dim" aria-hidden="true">star</span></div>
-          <blockquote class="card__quote">“I typed four characters, got a coral reef of light, and put it on a 40-meter LED wall. Zero dropped frames.”</blockquote>
-          <figcaption class="card__author">
-            <span class="avatar" aria-hidden="true">LZ</span>
-            <span class="card__who"><span class="card__name">Lin Zhao</span><span class="card__role">Immersive Producer, Nocturne Labs</span></span>
-          </figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-  <section class="section" id="pricing">
-    <div class="container">
-      <div class="section__head">
-        <p class="section__eyebrow">Pricing</p>
-        <h2 class="section__title">Pick your habitat</h2>
-        <p class="section__sub">Every tier grows the same living math — the reef just gets bigger.</p>
-      </div>
-      <div class="grid-3">
-        <article class="card">
-          <h3 class="card__title">Spore</h3>
-          <p class="card__text">For curious organisms.</p>
-          <p class="price"><span class="price__amount">$0</span><span class="price__period">forever</span></p>
-          <ul class="card__list">
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>3 live seeds</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>1080p PNG & WebM export</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Community lattice gallery</li>
-          </ul>
-          <a class="btn btn--secondary" href="#cta">Sprout a seed</a>
-        </article>
-        <article class="card card--featured">
-          <p class="badge badge--primary">Most popular</p>
-          <h3 class="card__title">Colony</h3>
-          <p class="card__text">For daily growers and studios.</p>
-          <p class="price"><span class="price__amount">$24</span><span class="price__period">per month</span></p>
-          <ul class="card__list">
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Unlimited seeds & mutations</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>4K export with alpha channel</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>WebGPU colony presets</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Versioned seed lineage</li>
-          </ul>
-          <a class="btn btn--primary" href="#cta">Grow with Colony</a>
-        </article>
-        <article class="card">
-          <h3 class="card__title">Ecosystem</h3>
-          <p class="card__text">For teams tending shared reefs.</p>
-          <p class="price"><span class="price__amount">$79</span><span class="price__period">per month</span></p>
-          <ul class="card__list">
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Everything in Colony</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Real-time multiplayer reefs</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Custom pigment compilers</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Priority GPU pods</li>
-          </ul>
-          <a class="btn btn--secondary" href="#cta">Scale the reef</a>
-        </article>
-      </div>
-    </div>
-  </section>
-  <section class="section" id="faq">
-    <div class="container">
-      <div class="section__head">
-        <p class="section__eyebrow">Questions</p>
-        <h2 class="section__title">Before you descend</h2>
-        <p class="section__sub">Pricing, technology and access — answered.</p>
-      </div>
-      <div class="faq">
-        <div class="faq__item">
-          <h3 class="faq__heading"><button class="faq__question" id="q1" aria-expanded="false" aria-controls="a1">How is Nimbus different from a static fractal generator?<span class="material-symbols-rounded faq__chev" aria-hidden="true">expand_more</span></button></h3>
-          <div class="faq__answer" id="a1" role="region" aria-labelledby="q1"><div class="faq__answer-inner"><p>Nothing is pre-rendered. Every frame re-evaluates your seed on the GPU, so you can zoom fourteen orders of magnitude, mutate constants and relight the scene live.</p></div></div>
-        </div>
-        <div class="faq__item">
-          <h3 class="faq__heading"><button class="faq__question" id="q2" aria-expanded="false" aria-controls="a2">Do I need to know the math?<span class="material-symbols-rounded faq__chev" aria-hidden="true">expand_more</span></button></h3>
-          <div class="faq__answer" id="a2" role="region" aria-labelledby="q2"><div class="faq__answer-inner"><p>No — seeds are sliders and swatches. If you can tune a synthesizer, you can grow a reef. Raw complex expressions are there whenever you want them.</p></div></div>
-        </div>
-        <div class="faq__item">
-          <h3 class="faq__heading"><button class="faq__question" id="q3" aria-expanded="false" aria-controls="a3">Which plan should I choose?<span class="material-symbols-rounded faq__chev" aria-hidden="true">expand_more</span></button></h3>
-          <div class="faq__answer" id="a3" role="region" aria-labelledby="q3"><div class="faq__answer-inner"><p>Spore if you are exploring, Colony once you export daily, Ecosystem when a whole team grows on shared reefs. Switch at any time — your seeds travel with you.</p></div></div>
-        </div>
-        <div class="faq__item">
-          <h3 class="faq__heading"><button class="faq__question" id="q4" aria-expanded="false" aria-controls="a4">What hardware does it need?<span class="material-symbols-rounded faq__chev" aria-hidden="true">expand_more</span></button></h3>
-          <div class="faq__answer" id="a4" role="region" aria-labelledby="q4"><div class="faq__answer-inner"><p>Any WebGPU-capable browser from 2023 onward. On older machines we fall back to WebGL2 with lighter recursion depth — still live, just fewer filaments.</p></div></div>
-        </div>
-        <div class="faq__item">
-          <h3 class="faq__heading"><button class="faq__question" id="q5" aria-expanded="false" aria-controls="a5">Can I cancel, and is my work mine?<span class="material-symbols-rounded faq__chev" aria-hidden="true">expand_more</span></button></h3>
-          <div class="faq__answer" id="a5" role="region" aria-labelledby="q5"><div class="faq__answer-inner"><p>Cancel any time — no filament attached. Every seed, preset and export you have grown stays yours and downloadable forever.</p></div></div>
-        </div>
-      </div>
-    </div>
-  </section>
-  <section class="section" id="cta">
-    <div class="container">
-      <div class="cta-band">
-        <h2 class="section__title">Your reef is one seed away</h2>
-        <p class="section__sub">Join 12,000 designers growing bioluminescent systems. Early access opens this quarter.</p>
-        <form class="input-group" id="cta-form" novalidate>
-          <label class="input-group__label" for="email">Email address</label>
-          <span class="input-group__field">
-            <input id="email" name="email" type="email" placeholder="ada@reef.studio" autocomplete="email" required aria-describedby="email-error">
-            <span class="material-symbols-rounded input-group__icon" aria-hidden="true">check</span>
+      <div class="features-grid">
+        <article class="card reveal">
+          <span class="card__ring" aria-hidden="true">
+            <span class="material-symbols-rounded">functions</span>
           </span>
-          <p class="input-group__error" id="email-error" aria-live="polite"><span class="material-symbols-rounded" aria-hidden="true">error</span><span id="email-msg"></span></p>
-          <button class="btn btn--primary" id="cta-btn" type="submit"><span class="btn__label" id="cta-label">Claim early access</span></button>
+          <h3 class="card__title">Recursive Seed Kernels</h3>
+          <p class="card__body">
+            Author L-systems, Julia sets, and reaction-diffusion fields using compact mathematical expressions.
+          </p>
+        </article>
+        <article class="card reveal">
+          <span class="card__ring card__ring--bio" aria-hidden="true">
+            <span class="material-symbols-rounded">eco</span>
+          </span>
+          <h3 class="card__title">Cellular Topology Mesh</h3>
+          <p class="card__body">
+            Export watertight procedural geometry with manifold branching for WebGPU, Three.js, and physical fabrication.
+          </p>
+        </article>
+        <article class="card reveal">
+          <span class="card__ring card__ring--blue" aria-hidden="true">
+            <span class="material-symbols-rounded">bolt</span>
+          </span>
+          <h3 class="card__title">Sub-Millisecond Shaders</h3>
+          <p class="card__body">
+            Preview parameter mutations at 120Hz with deterministic frame timing and zero main-thread stalls.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="process" aria-labelledby="process-title">
+    <div class="container">
+      <div class="section__head reveal">
+        <h2 class="section__title" id="process-title">From equation to organism</h2>
+        <p class="section__sub">
+          Three deterministic stages turn compact formulas into interactive bioluminescent forms.
+        </p>
+      </div>
+      <ol class="process-track">
+        <li class="step reveal">
+          <div class="step__head">
+            <span class="step__num tabular">01</span>
+            <span class="material-symbols-rounded step__icon" aria-hidden="true">functions</span>
+          </div>
+          <h3 class="card__title">Seed the Axiom</h3>
+          <p class="card__body">
+            Choose an initial symmetry group, golden-angle offset, and recursive branching decay constant.
+          </p>
+        </li>
+        <li class="step reveal">
+          <div class="step__head">
+            <span class="step__num tabular">02</span>
+            <span class="material-symbols-rounded step__icon" aria-hidden="true">eco</span>
+          </div>
+          <h3 class="card__title">Evolve Filaments</h3>
+          <p class="card__body">
+            Modulate nutrient flow, curl turbulence, and spectral falloff across eight live iteration layers.
+          </p>
+        </li>
+        <li class="step reveal">
+          <div class="step__head">
+            <span class="step__num tabular">03</span>
+            <span class="material-symbols-rounded step__icon" aria-hidden="true">bolt</span>
+          </div>
+          <h3 class="card__title">Export Runtime</h3>
+          <p class="card__body">
+            Compile directly to standalone WGSL compute kernels, GLSL fragments, or layered vector geometry.
+          </p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="testimonials" aria-labelledby="testimonials-title">
+    <div class="container">
+      <div class="section__head reveal">
+        <h2 class="section__title" id="testimonials-title">Trusted by computational studios</h2>
+        <p class="section__sub">
+          Creative technologists, visual architects, and research labs build living visuals with Morphis.
+        </p>
+      </div>
+      <div class="quotes-grid">
+        <article class="quote-card reveal">
+          <div class="quote-card__stars" aria-label="5 out of 5 stars">
+            <span class="material-symbols-rounded" aria-hidden="true">star</span>
+            <span class="material-symbols-rounded" aria-hidden="true">star</span>
+            <span class="material-symbols-rounded" aria-hidden="true">star</span>
+            <span class="material-symbols-rounded" aria-hidden="true">star</span>
+            <span class="material-symbols-rounded" aria-hidden="true">star</span>
+          </div>
+          <p class="quote-card__text">
+            &#8220;Morphis replaced three separate shader utilities in our exhibition pipeline. Parameter sweeps stay locked at 120 frames.&#8221;
+          </p>
+          <div class="quote-card__author">
+            <span class="avatar-monogram" aria-hidden="true">NL</span>
+            <div>
+              <p class="author__name">Nadia Lindholm</p>
+              <p class="author__role">Creative Director, Kinetika Lab</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="quote-card reveal">
+          <div class="quote-card__stars" aria-label="5 out of 5 stars">
+            <span class="material-symbols-rounded" aria-hidden="true">star</span>
+            <span class="material-symbols-rounded" aria-hidden="true">star</span>
+            <span class="material-symbols-rounded" aria-hidden="true">star</span>
+            <span class="material-symbols-rounded" aria-hidden="true">star</span>
+            <span class="material-symbols-rounded" aria-hidden="true">star</span>
+          </div>
+          <p class="quote-card__text">
+            &#8220;Exporting clean manifold meshes straight from recursive distance fields saved our fabrication team four weeks.&#8221;
+          </p>
+          <div class="quote-card__author">
+            <span class="avatar-monogram" aria-hidden="true">DK</span>
+            <div>
+              <p class="author__name">Devansh Kulkarni</p>
+              <p class="author__role">Computational Architect, Formworks</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="quote-card reveal">
+          <div class="quote-card__stars" aria-label="5 out of 5 stars">
+            <span class="material-symbols-rounded" aria-hidden="true">star</span>
+            <span class="material-symbols-rounded" aria-hidden="true">star</span>
+            <span class="material-symbols-rounded" aria-hidden="true">star</span>
+            <span class="material-symbols-rounded" aria-hidden="true">star</span>
+            <span class="material-symbols-rounded" aria-hidden="true">star</span>
+          </div>
+          <p class="quote-card__text">
+            &#8220;The spectral controls let us tune bioluminescent falloff without clipping highlight detail on wide OLED walls.&#8221;
+          </p>
+          <div class="quote-card__author">
+            <span class="avatar-monogram" aria-hidden="true">HC</span>
+            <div>
+              <p class="author__name">Hannah Cho</p>
+              <p class="author__role">Visual Systems Lead, Atelier Nord</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="pricing" aria-labelledby="pricing-title">
+    <div class="container">
+      <div class="section__head reveal">
+        <span class="eyebrow">Studio Licensing</span>
+        <h2 class="section__title" id="pricing-title">Predictable plans for every scale</h2>
+        <p class="section__sub">
+          Experiment in the browser for free, or unlock multi-node compute and lossless studio exports.
+        </p>
+      </div>
+
+      <div class="pricing-grid">
+        <article class="price-card reveal">
+          <div class="price-card__top">
+            <h3 class="card__title">Seedling</h3>
+          </div>
+          <div class="price-card__amount">
+            <span class="price-card__num tabular">$0</span>
+            <span class="price-card__period">/ month</span>
+          </div>
+          <p class="card__body">For solo experiments and browser shader sketching.</p>
+          <ul class="check-list">
+            <li class="check-list__item">
+              <span class="material-symbols-rounded" aria-hidden="true">check</span>
+              <span>3 active fractal workspaces</span>
+            </li>
+            <li class="check-list__item">
+              <span class="material-symbols-rounded" aria-hidden="true">check</span>
+              <span>WebGPU real-time viewport</span>
+            </li>
+            <li class="check-list__item">
+              <span class="material-symbols-rounded" aria-hidden="true">check</span>
+              <span>SVG and PNG snapshot export</span>
+            </li>
+            <li class="check-list__item">
+              <span class="material-symbols-rounded" aria-hidden="true">check</span>
+              <span>Community seed registry</span>
+            </li>
+          </ul>
+          <a class="btn btn--secondary price-card__cta" href="#cta">Begin Free</a>
+        </article>
+
+        <article class="price-card price-card--featured reveal">
+          <div class="price-card__top">
+            <h3 class="card__title">Bio-Lab</h3>
+            <span class="badge">Most Popular</span>
+          </div>
+          <div class="price-card__amount">
+            <span class="price-card__num tabular">$29</span>
+            <span class="price-card__period">/ month</span>
+          </div>
+          <p class="card__body">For studios shipping interactive installations.</p>
+          <ul class="check-list">
+            <li class="check-list__item">
+              <span class="material-symbols-rounded" aria-hidden="true">check</span>
+              <span>Unlimited recursive workspaces</span>
+            </li>
+            <li class="check-list__item">
+              <span class="material-symbols-rounded" aria-hidden="true">check</span>
+              <span>4K EXR and WGSL shader export</span>
+            </li>
+            <li class="check-list__item">
+              <span class="material-symbols-rounded" aria-hidden="true">check</span>
+              <span>Custom spectral LUT editor</span>
+            </li>
+            <li class="check-list__item">
+              <span class="material-symbols-rounded" aria-hidden="true">check</span>
+              <span>Priority compute queue</span>
+            </li>
+          </ul>
+          <a class="btn btn--primary price-card__cta" href="#cta">Start Growing</a>
+        </article>
+
+        <article class="price-card reveal">
+          <div class="price-card__top">
+            <h3 class="card__title">Cluster</h3>
+          </div>
+          <div class="price-card__amount">
+            <span class="price-card__num tabular">$99</span>
+            <span class="price-card__period">/ month</span>
+          </div>
+          <p class="card__body">For teams running multi-node render walls.</p>
+          <ul class="check-list">
+            <li class="check-list__item">
+              <span class="material-symbols-rounded" aria-hidden="true">check</span>
+              <span>Shared studio seed library</span>
+            </li>
+            <li class="check-list__item">
+              <span class="material-symbols-rounded" aria-hidden="true">check</span>
+              <span>Headless CLI batch renderer</span>
+            </li>
+            <li class="check-list__item">
+              <span class="material-symbols-rounded" aria-hidden="true">check</span>
+              <span>8K lossless frame sequences</span>
+            </li>
+            <li class="check-list__item">
+              <span class="material-symbols-rounded" aria-hidden="true">check</span>
+              <span>Dedicated engineering support</span>
+            </li>
+          </ul>
+          <a class="btn btn--secondary price-card__cta" href="#cta">Contact Sales</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <div class="container">
+      <div class="section__head reveal">
+        <h2 class="section__title" id="faq-title">Common technical questions</h2>
+        <p class="section__sub">
+          Hardware compatibility, shader exports, and licensing details.
+        </p>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item" name="morphis-faq" open>
+          <summary class="faq-summary">
+            <span>Which browsers support the WebGPU viewport?</span>
+            <span class="material-symbols-rounded faq-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-answer">
+            Morphis runs natively on Chrome, Edge, Safari, and Firefox Nightly with WebGPU enabled, and automatically drops back to WebGL 2 on older GPUs.
+          </p>
+        </details>
+
+        <details class="faq-item" name="morphis-faq">
+          <summary class="faq-summary">
+            <span>Can I export raw GLSL or WGSL shader code?</span>
+            <span class="material-symbols-rounded faq-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-answer">
+            Yes. Bio-Lab and Cluster workspaces export clean, dependency-free WGSL compute modules and GLSL fragment shaders with uniform bindings documented inline.
+          </p>
+        </details>
+
+        <details class="faq-item" name="morphis-faq">
+          <summary class="faq-summary">
+            <span>How does offline deterministic rendering work?</span>
+            <span class="material-symbols-rounded faq-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-answer">
+            Every seed graph hashes its floating-point precision mode and pseudo-random basis, ensuring identical frames across macOS, Linux, and headless Linux nodes.
+          </p>
+        </details>
+
+        <details class="faq-item" name="morphis-faq">
+          <summary class="faq-summary">
+            <span>Are exported meshes watertight for 3D printing?</span>
+            <span class="material-symbols-rounded faq-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-answer">
+            Our marching-tetrahedra extractor guarantees closed, manifold STL and OBJ surfaces with configurable wall thickness for resin and SLS printers.
+          </p>
+        </details>
+
+        <details class="faq-item" name="morphis-faq">
+          <summary class="faq-summary">
+            <span>Can I switch plans or cancel anytime?</span>
+            <span class="material-symbols-rounded faq-chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-answer">
+            You can upgrade, downgrade, or cancel at any point from workspace billing. Existing exported shaders and geometry remain yours permanently.
+          </p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="cta" aria-labelledby="cta-title">
+    <div class="container">
+      <div class="cta-band reveal">
+        <div class="section__head" style="margin-bottom: 0;">
+          <h2 class="section__title" id="cta-title">Request studio beta access</h2>
+          <p class="section__sub">
+            Receive an instant workspace key and our starter library of 40 recursive bio-seeds.
+          </p>
+        </div>
+
+        <form class="cta-form" id="beta-form" novalidate>
+          <label class="cta-form__label" for="beta-email">Work email</label>
+          <div class="cta-form__row">
+            <input
+              id="beta-email"
+              class="cta-form__input"
+              type="email"
+              name="email"
+              autocomplete="email"
+              placeholder="you@studio.org"
+              aria-describedby="beta-status"
+              required
+            >
+            <button id="beta-submit" class="btn btn--primary" type="submit">
+              <span id="beta-btn-label">Request Key</span>
+            </button>
+          </div>
+          <div id="beta-status" class="cta-form__status" aria-live="polite">
+            No card required. Key arrives within 60 seconds.
+          </div>
         </form>
       </div>
     </div>
   </section>
 </main>
-<footer class="footer">
+
+<footer class="site-footer">
   <div class="container">
-    <div class="footer__grid">
+    <div class="footer__top">
       <div class="footer__brand">
-        <a class="logo" href="#main"><span class="material-symbols-rounded logo__icon" aria-hidden="true">blur_on</span>NIMBUS</a>
-        <p class="footer__tagline">Living geometry from mathematical seeds.</p>
-        <div class="footer__social">
-          <a class="footer__social-link" href="#cta" aria-label="Newsletter"><span class="material-symbols-rounded" aria-hidden="true">mail</span></a>
-          <a class="footer__social-link" href="#cta" aria-label="Community forum"><span class="material-symbols-rounded" aria-hidden="true">forum</span></a>
-          <a class="footer__social-link" href="#cta" aria-label="Public gallery"><span class="material-symbols-rounded" aria-hidden="true">public</span></a>
-        </div>
+        <a class="brand" href="#top">
+          <span class="brand__mark" aria-hidden="true">
+            <span class="material-symbols-rounded">functions</span>
+          </span>
+          <span>Morphis</span>
+        </a>
+        <p class="footer__tag">
+          Algorithmic bio-design engine for recursive light, shaders, and manifold geometry.
+        </p>
       </div>
-      <nav class="footer__col" aria-label="Product">
-        <h3>Product</h3>
-        <a class="footer__link" href="#features">Features</a>
-        <a class="footer__link" href="#pricing">Pricing</a>
-        <a class="footer__link" href="#how">How it works</a>
-        <a class="footer__link" href="#cta">Changelog</a>
-      </nav>
-      <nav class="footer__col" aria-label="Company">
-        <h3>Company</h3>
-        <a class="footer__link" href="#main">About</a>
-        <a class="footer__link" href="#main">Careers</a>
-        <a class="footer__link" href="#main">Press</a>
-        <a class="footer__link" href="#main">Contact</a>
-      </nav>
-      <nav class="footer__col" aria-label="Resources">
-        <h3>Resources</h3>
-        <a class="footer__link" href="#faq">Documentation</a>
-        <a class="footer__link" href="#testimonials">Seed gallery</a>
-        <a class="footer__link" href="#main">Community</a>
-        <a class="footer__link" href="#main">API</a>
-      </nav>
-      <nav class="footer__col" aria-label="Legal">
-        <h3>Legal</h3>
-        <a class="footer__link" href="#main">Privacy</a>
-        <a class="footer__link" href="#main">Terms</a>
-        <a class="footer__link" href="#main">Licenses</a>
-        <a class="footer__link" href="#main">Security</a>
-      </nav>
+
+      <div>
+        <h3 class="footer__col-title">Product</h3>
+        <ul class="footer__links">
+          <li><a class="footer__link" href="#features">Kernel Engine</a></li>
+          <li><a class="footer__link" href="#process">Pipeline</a></li>
+          <li><a class="footer__link" href="#pricing">Licensing</a></li>
+          <li><a class="footer__link" href="#cta">Beta Access</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer__col-title">Resources</h3>
+        <ul class="footer__links">
+          <li><a class="footer__link" href="#faq">WebGPU Guide</a></li>
+          <li><a class="footer__link" href="#faq">WGSL Reference</a></li>
+          <li><a class="footer__link" href="#testimonials">Case Studies</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer__col-title">Legal</h3>
+        <ul class="footer__links">
+          <li><a class="footer__link" href="#top">Privacy Policy</a></li>
+          <li><a class="footer__link" href="#top">Terms of Service</a></li>
+          <li><a class="footer__link" href="#top">Security</a></li>
+        </ul>
+      </div>
     </div>
+
     <div class="footer__bottom">
-      <p>© <span id="year">2026</span> Nimbus Fractal Systems. Grown in the dark.</p>
-      <a class="footer__top" href="#main">Back to top<span class="material-symbols-rounded" aria-hidden="true">arrow_upward</span></a>
+      <p>Copyright 2026 Morphis Labs. All rights reserved.</p>
+      <div class="footer__social">
+        <a class="social-link" href="#top" aria-label="Morphis on GitHub">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05A9.3 9.3 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z"/>
+          </svg>
+        </a>
+        <a class="social-link" href="#top" aria-label="Morphis on X">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23Zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64Z"/>
+          </svg>
+        </a>
+        <a class="back-top" href="#top">
+          <span>Back to top</span>
+          <span class="material-symbols-rounded" aria-hidden="true">arrow_upward</span>
+        </a>
+      </div>
     </div>
   </div>
 </footer>
-<div class="toast" id="toast" role="status" aria-live="polite"><span class="material-symbols-rounded" aria-hidden="true">check_circle</span><span id="toast-msg"></span></div>
+
 <script>
-const $=(s,c=document)=>c.querySelector(s),$$=(s,c=document)=>[...c.querySelectorAll(s)];
-const navToggle=$('.nav-toggle'),navPanel=$('.nav__panel');
-const closeNav=()=>{navPanel.classList.remove('is-open');navToggle.setAttribute('aria-expanded','false')};
-navToggle.addEventListener('click',()=>{const o=navPanel.classList.toggle('is-open');navToggle.setAttribute('aria-expanded',o)});
-navPanel.addEventListener('click',e=>{if(e.target.closest('.nav__link'))closeNav()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeNav()});
-$$('.faq__question').forEach(b=>b.addEventListener('click',()=>{
-  const item=b.closest('.faq__item'),was=item.classList.contains('is-open');
-  $$('.faq__item').forEach(i=>{i.classList.remove('is-open');$('.faq__question',i).setAttribute('aria-expanded','false')});
-  if(!was){item.classList.add('is-open');b.setAttribute('aria-expanded','true')}
-}));
-$$('.avatar').forEach((a,i)=>{a.classList.add('skeleton');setTimeout(()=>a.classList.remove('skeleton'),700+i*350)});
-const form=$('#cta-form'),input=$('#email'),msg=$('#email-msg'),btn=$('#cta-btn'),label=$('#cta-label'),toast=$('#toast'),toastMsg=$('#toast-msg');
-const emailOK=()=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(input.value.trim());
-const mark=(state,text)=>{form.classList.remove('is-valid','is-invalid');msg.textContent=text||'';input.setAttribute('aria-invalid',state==='invalid');if(state)form.classList.add('is-'+state)};
-form.addEventListener('submit',e=>{
-  e.preventDefault();
-  if(btn.classList.contains('is-loading'))return;
-  if(!emailOK()){mark('invalid','That address will not parse — enter a valid email to receive your seed code.');btn.classList.add('is-error');setTimeout(()=>btn.classList.remove('is-error'),1800);return}
-  mark('valid');btn.classList.add('is-loading');btn.setAttribute('aria-busy','true');
-  setTimeout(()=>{
-    btn.classList.replace('is-loading','is-success');
-    label.innerHTML='<span class="material-symbols-rounded" aria-hidden="true">check</span>Seed claimed';
-    toastMsg.textContent='Welcome to the colony — your access code is germinating in your inbox.';
-    toast.classList.add('is-visible');
-    setTimeout(()=>{toast.classList.remove('is-visible');btn.classList.remove('is-success');btn.removeAttribute('aria-busy');label.textContent='Claim early access';input.value='';form.classList.remove('is-valid')},4200)
-  },1400)
-});
-input.addEventListener('blur',()=>{if(input.value)mark(emailOK()?'valid':'invalid',emailOK()?'':'That address will not parse — enter a valid email.')});
-$('#year').textContent=new Date().getFullYear();
+(function(){
+  var btn = document.getElementById("theme-toggle");
+  var icon = document.getElementById("theme-icon");
+  if (!btn || !icon) return;
+
+  function syncToggle() {
+    var dark = document.documentElement.dataset.theme === "dark";
+    btn.setAttribute("aria-pressed", dark ? "true" : "false");
+    btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+    icon.textContent = dark ? "light_mode" : "dark_mode";
+  }
+
+  syncToggle();
+
+  btn.addEventListener("click", function() {
+    var next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch(e) {}
+    syncToggle();
+  });
+})();
+
+(function(){
+  var toggle = document.getElementById("menu-toggle");
+  var icon = document.getElementById("menu-icon");
+  var panel = document.getElementById("primary-nav");
+  if (!toggle || !icon || !panel) return;
+
+  function setOpen(open) {
+    panel.classList.toggle("is-open", open);
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    toggle.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+    icon.textContent = open ? "close" : "menu";
+  }
+
+  toggle.addEventListener("click", function() {
+    setOpen(!panel.classList.contains("is-open"));
+  });
+
+  panel.addEventListener("click", function(e) {
+    if (e.target.closest("a")) setOpen(false);
+  });
+
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape" && panel.classList.contains("is-open")) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+
+  document.addEventListener("click", function(e) {
+    if (panel.classList.contains("is-open") && !panel.contains(e.target) && !toggle.contains(e.target)) {
+      setOpen(false);
+    }
+  });
+
+  window.addEventListener("resize", function() {
+    if (window.innerWidth >= 768 && panel.classList.contains("is-open")) {
+      setOpen(false);
+    }
+  });
+})();
+
+(function(){
+  var els = document.querySelectorAll(".reveal");
+  if (!els.length || !("IntersectionObserver" in window)) return;
+  document.documentElement.classList.add("js-reveal");
+  var io = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  els.forEach(function(el) { io.observe(el); });
+})();
+
+(function(){
+  var form = document.getElementById("beta-form");
+  var input = document.getElementById("beta-email");
+  var btn = document.getElementById("beta-submit");
+  var label = document.getElementById("beta-btn-label");
+  var status = document.getElementById("beta-status");
+  if (!form || !input || !btn || !label || !status) return;
+
+  form.addEventListener("submit", function(e) {
+    e.preventDefault();
+    var val = input.value.trim();
+    var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+    if (!valid) {
+      input.setAttribute("aria-invalid", "true");
+      status.className = "cta-form__status is-error";
+      status.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">error</span><span>Enter a valid work email address.</span>';
+      input.focus();
+      return;
+    }
+
+    input.setAttribute("aria-invalid", "false");
+    btn.classList.add("is-loading");
+    btn.setAttribute("aria-busy", "true");
+    label.textContent = "Generating...";
+    status.className = "cta-form__status";
+    status.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">progress_activity</span><span>Provisioning studio seed key...</span>';
+
+    window.setTimeout(function() {
+      btn.classList.remove("is-loading");
+      btn.classList.add("is-success");
+      btn.removeAttribute("aria-busy");
+      label.textContent = "Key Sent";
+      status.className = "cta-form__status is-success";
+      status.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">check</span><span>Workspace key dispatched to ' + val.replace(/[<>&"]/g, "") + '.</span>';
+      form.reset();
+    }, 350);
+  });
+})();
+
+(function(){
+  var canvas = document.getElementById("fractal-canvas");
+  if (!canvas || !canvas.getContext) return;
+  var ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var visible = true;
+  var rafId = 0;
+  var t = 0;
+
+  function drawFrame(phase) {
+    var w = canvas.width;
+    var h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    var cx = w * 0.5;
+    var cy = h * 0.5;
+    var count = 84;
+    var golden = 2.39996323;
+    for (var i = 1; i <= count; i++) {
+      var a = i * golden + phase * 0.25;
+      var r = Math.sqrt(i / count) * (Math.min(w, h) * 0.44);
+      var x = cx + Math.cos(a) * r;
+      var y = cy + Math.sin(a) * r;
+      var sz = 1.6 + (i / count) * 2.6;
+      ctx.beginPath();
+      ctx.arc(x, y, sz, 0, Math.PI * 2);
+      ctx.fillStyle = i % 3 === 0 ? "rgba(0, 230, 118, 0.72)" : (i % 2 === 0 ? "rgba(224, 64, 251, 0.75)" : "rgba(41, 121, 255, 0.72)");
+      ctx.fill();
+    }
+  }
+
+  drawFrame(0);
+  if (reduced) return;
+
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function(entries) {
+      visible = entries[0].isIntersecting;
+      if (visible && !rafId) loop();
+    }, { threshold: 0.05 });
+    io.observe(canvas);
+  }
+
+  function loop() {
+    if (!visible) {
+      rafId = 0;
+      return;
+    }
+    t += 0.016;
+    drawFrame(t);
+    rafId = window.requestAnimationFrame(loop);
+  }
+
+  rafId = window.requestAnimationFrame(loop);
+})();
 </script>
 </body>
 </html>

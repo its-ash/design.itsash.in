@@ -1,242 +1,1672 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nimbus - Objects for Daily Life</title>
+<title>takt - Modular Architectural Objects</title>
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    var theme = saved === "dark" || saved === "light" ? saved : (prefersDark ? "dark" : "light");
+    document.documentElement.dataset.theme = theme;
+  } catch (e) {
+    document.documentElement.dataset.theme = "light";
+  }
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
-<script>
-(function(){var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;})();
-</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap">
 <style>
-:root{
-  --primary:#000000;--secondary:#d7ff66;--bg-primary:#ffffff;--bg-secondary:#fefefe;
-  --text-primary:#000000;--text-secondary:#3a3a3a;--text-success:#1a7f37;--text-error:#b00020;
-  --border-default:#000000;--border-error:#ff1313;--border-success:#1a7f37;
-  --color-canvas-white:#ffffff;--color-ink-black:#000000;--color-terminal-lime:#d7ff66;--color-signal-red:#ff1313;
-  --radius-sm:0px;--radius-md:0px;--radius-lg:0px;--shadow-sm:none;--shadow-md:none;
-  --spacing-gap:1.5rem;--transition-fast:150ms ease-out;--transition-normal:220ms ease-out;--ease-standard:ease-out;
-  --z-dropdown:10;--z-modal:50;--z-toast:100;
-  --font-base:'Inter',sans-serif;--font-helveticaneuepro:'Inter',sans-serif;
+@layer tokens, base, layout, components, utilities;
+
+@layer tokens {
+  :root {
+    color-scheme: light;
+    --color-canvas-white: #ffffff;
+    --color-ink-black: #000000;
+    --color-terminal-lime: #d7ff66;
+    --color-signal-red: #ff1313;
+
+    --bg-primary: #ffffff;
+    --bg-secondary: #f4f4f2;
+    --bg-elevated: #ecece9;
+    --text-primary: #000000;
+    --text-secondary: #4a4a46;
+    --text-success: #165b28;
+    --text-error: #b30e0e;
+
+    --primary: #000000;
+    --on-primary: #ffffff;
+    --secondary: #ffffff;
+    --on-secondary: #000000;
+    --on-terminal-lime: #000000;
+
+    --border-default: #000000;
+    --border-subtle: #c8c8c3;
+    --border-success: #165b28;
+    --border-error: #b30e0e;
+
+    --radius-sm: 0px;
+    --radius-md: 0px;
+    --radius-lg: 0px;
+    --shadow-sm: none;
+    --shadow-md: none;
+
+    --spacing-gap: 24px;
+    --transition-fast: 140ms;
+    --transition-normal: 220ms;
+    --ease-standard: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+    --z-header: 50;
+    --z-dropdown: 60;
+    --z-modal: 70;
+    --z-toast: 80;
+
+    --font-base: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-helveticaneuepro: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg-primary: #0c0c0c;
+    --bg-secondary: #171716;
+    --bg-elevated: #222220;
+    --text-primary: #f5f5f2;
+    --text-secondary: #b8b8b2;
+    --text-success: #7ee295;
+    --text-error: #ff7b7b;
+
+    --primary: #f5f5f2;
+    --on-primary: #0c0c0c;
+    --secondary: #171716;
+    --on-secondary: #f5f5f2;
+    --on-terminal-lime: #0c0c0c;
+
+    --border-default: #f5f5f2;
+    --border-subtle: #3a3a37;
+    --border-success: #7ee295;
+    --border-error: #ff7b7b;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg-primary: #0c0c0c;
+      --bg-secondary: #171716;
+      --bg-elevated: #222220;
+      --text-primary: #f5f5f2;
+      --text-secondary: #b8b8b2;
+      --text-success: #7ee295;
+      --text-error: #ff7b7b;
+
+      --primary: #f5f5f2;
+      --on-primary: #0c0c0c;
+      --secondary: #171716;
+      --on-secondary: #f5f5f2;
+      --on-terminal-lime: #0c0c0c;
+
+      --border-default: #f5f5f2;
+      --border-subtle: #3a3a37;
+      --border-success: #7ee295;
+      --border-error: #ff7b7b;
+    }
+  }
 }
-:root[data-theme="dark"]{
-  --primary:#ffffff;--secondary:#d7ff66;--bg-primary:#0a0a0a;--bg-secondary:#141414;
-  --text-primary:#ffffff;--text-secondary:#b3b3b3;--text-success:#5fd38a;--text-error:#ff6b6b;
-  --border-default:#ffffff;--border-error:#ff1313;--border-success:#5fd38a;
-  --color-canvas-white:#0a0a0a;--color-ink-black:#ffffff;
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+    border-radius: var(--radius-sm);
+  }
+
+  html {
+    font-family: var(--font-base);
+    font-weight: 400;
+    font-size: 16px;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-base);
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 1.45;
+    letter-spacing: 0.014em;
+    overflow-x: hidden;
+    max-width: 100%;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, p, ul, ol, figure, blockquote {
+    margin: 0;
+    font-weight: 400;
+    font-style: normal;
+  }
+
+  ul, ol {
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button, input {
+    font-family: var(--font-base);
+    font-weight: 400;
+    font-size: 16px;
+    border-radius: var(--radius-sm);
+  }
+
+  img, svg, pre, code {
+    max-width: 100%;
+    display: block;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--text-primary);
+    outline-offset: 2px;
+  }
+
+  .material-symbols-sharp {
+    font-family: "Material Symbols Sharp";
+    font-weight: 400;
+    font-style: normal;
+    font-size: 20px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    user-select: none;
+  }
 }
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:var(--font-base);font-weight:400;font-size:18px;line-height:1.12;letter-spacing:.014em;color:var(--text-primary);background:var(--bg-primary);-webkit-font-smoothing:antialiased}
-img{display:block;max-width:100%;height:auto;border-radius:0}
-a{color:inherit;text-decoration:none}
-button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
-[hidden]{display:none!important}
-.container{max-width:1200px;margin:0 auto;padding:0 1.25rem}
-@media(min-width:768px){.container{padding:0 2rem}}
-.section{padding:clamp(4rem,8vw,7rem) 0;border-top:1px solid var(--border-default)}
-.section--flush{border-top:0}
-.nav{display:flex;align-items:center;justify-content:space-between;padding:17px 1.25rem;gap:32px;flex-wrap:wrap}
-@media(min-width:768px){.nav{padding:17px 2rem;flex-wrap:nowrap}}
-.nav__logo{font-size:19px;letter-spacing:.014em;text-transform:lowercase}
-.nav__links{display:flex;align-items:center;gap:11px;flex-wrap:wrap;font-size:14px;letter-spacing:.022em;text-transform:uppercase}
-.nav__right{display:flex;align-items:center;gap:11px;font-size:14px;letter-spacing:.022em;text-transform:uppercase}
-.nav__toggle{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border-default)}
-.hero{display:grid;grid-template-columns:1fr;gap:0}
-@media(min-width:768px){.hero{grid-template-columns:1fr 1fr}}
-.hero__img{width:100%;aspect-ratio:4/5;object-fit:cover;border-bottom:1px solid var(--border-default)}
-@media(min-width:768px){.hero__img{aspect-ratio:3/4;border-bottom:0;border-right:1px solid var(--border-default)}}
-.hero__meta{padding:2rem 1.25rem;display:flex;flex-direction:column;gap:1rem;justify-content:flex-end;min-height:40vh}
-@media(min-width:768px){.hero__meta{padding:2rem}}
-.hero__title{font-size:clamp(2rem,5vw,3rem);line-height:1.05;letter-spacing:.024em;text-transform:uppercase}
-.hero__sub{font-size:18px;max-width:40ch;color:var(--text-secondary)}
-.hero__arrows{display:flex;gap:.5rem;margin-top:1rem}
-.hero__arrow{width:44px;height:44px;border:1px solid var(--border-default);display:inline-flex;align-items:center;justify-content:center;font-size:18px}
-.cards{display:grid;grid-template-columns:1fr;gap:1.5rem}
-@media(min-width:768px){.cards{grid-template-columns:repeat(3,1fr)}}
-.card{border:1px solid var(--border-default);padding:1.5rem;display:flex;flex-direction:column;gap:.75rem;transition:transform var(--transition-normal)}
-.card:hover{transform:translateY(-2px)}
-.card__img{width:100%;aspect-ratio:3/2;object-fit:cover;border-bottom:1px solid var(--border-default);margin:-1.5rem -1.5rem 0;width:calc(100% + 3rem)}
-.card__title{font-size:20px;letter-spacing:.02em;text-transform:uppercase}
-.card__body{font-size:16px;line-height:1.4;color:var(--text-secondary)}
-.steps{display:grid;grid-template-columns:1fr;gap:1.5rem}
-@media(min-width:768px){.steps{grid-template-columns:repeat(3,1fr)}}
-.step{border-top:2px solid var(--color-signal-red);padding-top:1rem;display:flex;flex-direction:column;gap:.5rem}
-.step__num{font-size:14px;letter-spacing:.022em;text-transform:uppercase;color:var(--text-secondary)}
-.step__title{font-size:20px;letter-spacing:.02em;text-transform:uppercase}
-.step__body{font-size:16px;line-height:1.4;color:var(--text-secondary)}
-.testimonials{display:grid;grid-template-columns:1fr;gap:1.5rem}
-@media(min-width:768px){.testimonials{grid-template-columns:1fr 1fr}}
-.quote{border:1px solid var(--border-default);padding:1.5rem;display:flex;flex-direction:column;gap:.75rem}
-.quote__text{font-size:18px;line-height:1.3}
-.quote__attr{font-size:14px;letter-spacing:.022em;text-transform:uppercase;color:var(--text-secondary)}
-.pricing{display:grid;grid-template-columns:1fr;gap:1.5rem}
-@media(min-width:768px){.pricing{grid-template-columns:repeat(3,1fr)}}
-.tier{border:1px solid var(--border-default);padding:1.5rem;display:flex;flex-direction:column;gap:.75rem}
-.tier--featured{background:var(--bg-secondary);border:2px solid var(--border-default)}
-.tier__name{font-size:20px;letter-spacing:.02em;text-transform:uppercase}
-.tier__price{font-size:32px;letter-spacing:.024em}
-.tier__list{list-style:none;display:flex;flex-direction:column;gap:.25rem;font-size:16px;color:var(--text-secondary)}
-.tier__list li::before{content:", ";color:var(--color-signal-red)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.5rem 1.25rem;border:1px solid var(--border-default);font-size:14px;letter-spacing:.022em;text-transform:uppercase;transition:transform var(--transition-fast),filter var(--transition-fast)}
-.btn:hover{filter:brightness(.92)}
-.btn:active{transform:scale(.97)}
-.btn--primary{background:var(--text-primary);color:var(--bg-primary)}
-.btn--ghost{background:transparent}
-.faq details{border-top:1px solid var(--border-default);padding:1rem 0}
-.faq summary{cursor:pointer;font-size:18px;letter-spacing:.02em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
-.faq summary::-webkit-details-marker{display:none}
-.faq__a{margin-top:.75rem;font-size:16px;line-height:1.4;color:var(--text-secondary);max-width:65ch}
-.cta-band{background:var(--color-terminal-lime);color:#000;padding:clamp(3rem,6vw,5rem) 0;text-align:center}
-.cta-band__title{font-size:clamp(2rem,5vw,3rem);letter-spacing:.024em;text-transform:uppercase;line-height:1.05}
-.cta-band__sub{margin-top:.75rem;font-size:18px;max-width:50ch;margin-left:auto;margin-right:auto}
-.cta-band .btn{border-color:#000;color:#000;background:#000;color:#d7ff66;margin-top:1.5rem}
-.footer-links{padding:2rem 0;border-top:1px solid var(--border-default);display:flex;flex-direction:column;gap:29px}
-.footer-row{display:flex;flex-wrap:wrap;gap:11px;font-size:18px;letter-spacing:.022em;text-transform:uppercase}
-.footer-band{height:28px;background:var(--color-terminal-lime);width:100%}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-@media(prefers-reduced-transparency:reduce){.nav__toggle,.btn{backdrop-filter:none}}
-@media(max-width:767px){.nav__links{display:none}.nav__links.open{display:flex;flex-direction:column;align-items:flex-start;width:100%}}
+
+@layer layout {
+  .container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
+
+  @media (min-width: 768px) {
+    .container {
+      padding-inline: 32px;
+    }
+  }
+
+  .section {
+    padding-block: clamp(3.5rem, 6vw, 5.5rem);
+    border-bottom: 1px solid var(--border-default);
+    scroll-margin-top: 72px;
+  }
+
+  .section-head {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+    max-width: 640px;
+  }
+
+  .section-title {
+    font-size: clamp(1.5rem, 2.5vw, 2rem);
+    line-height: 1.12;
+    letter-spacing: 0.024em;
+    text-wrap: balance;
+  }
+
+  .section-sub {
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    letter-spacing: 0.014em;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  @media (min-width: 768px) {
+    .grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .grid-3 > *, .mosaic-grid > *, .hero-grid > *, .cta-band > * {
+    min-width: 0;
+  }
+}
+
+@layer components {
+  .skip-link {
+    position: fixed;
+    top: -120px;
+    left: 20px;
+    z-index: var(--z-toast);
+    padding: 12px 16px;
+    background-color: var(--primary);
+    color: var(--on-primary);
+    border: 1px solid var(--border-default);
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.022em;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .skip-link:focus {
+    top: 12px;
+  }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    width: 100%;
+    background-color: var(--bg-primary);
+    border-bottom: 1px solid var(--border-default);
+    border-radius: 0;
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 68px;
+    padding-block: 12px;
+  }
+
+  .site-logo {
+    font-size: 20px;
+    line-height: 1;
+    letter-spacing: 0.016em;
+    text-transform: lowercase;
+    color: var(--text-primary);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .desktop-nav {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .desktop-nav {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+  }
+
+  .nav-list {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+  }
+
+  .nav-item:not(:last-child)::after {
+    content: ",";
+    color: var(--text-primary);
+    margin-left: 2px;
+    font-size: 14px;
+  }
+
+  .nav-link {
+    font-size: 14px;
+    line-height: 1.2;
+    letter-spacing: 0.022em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    padding-block: 10px;
+    white-space: nowrap;
+    transition: opacity var(--transition-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nav-link:hover {
+      opacity: 0.65;
+    }
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 20px;
+    border: 1px solid var(--border-default);
+    font-size: 14px;
+    line-height: 1;
+    letter-spacing: 0.022em;
+    text-transform: uppercase;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn--primary {
+    background-color: var(--primary);
+    color: var(--on-primary);
+    border-color: var(--border-default);
+  }
+
+  .btn--secondary {
+    background-color: var(--secondary);
+    color: var(--on-secondary);
+    border-color: var(--border-default);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn--primary:hover {
+      opacity: 0.85;
+    }
+    .btn--secondary:hover {
+      transform: translateY(-1px);
+    }
+  }
+
+  .nav-cta {
+    padding: 0 14px;
+  }
+
+  @media (min-width: 768px) {
+    .nav-cta {
+      padding: 0 20px;
+    }
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .icon-btn:active {
+    transform: scale(0.96);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .icon-btn:hover {
+      opacity: 0.72;
+    }
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+
+  @media (min-width: 768px) {
+    .menu-toggle {
+      display: none;
+    }
+  }
+
+  .mobile-nav {
+    border-top: 1px solid var(--border-default);
+    background-color: var(--bg-primary);
+    padding-block: 12px;
+  }
+
+  @media (min-width: 768px) {
+    .mobile-nav {
+      display: none !important;
+    }
+  }
+
+  .mobile-nav-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mobile-nav-link {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    font-size: 16px;
+    letter-spacing: 0.022em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .mobile-nav-item:last-child .mobile-nav-link {
+    border-bottom: 0;
+  }
+
+  /* Hero */
+  .hero {
+    padding-block: clamp(2rem, 4vw, 3.5rem);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    align-items: center;
+  }
+
+  @media (min-width: 768px) {
+    .hero-grid {
+      grid-template-columns: 5fr 7fr;
+      gap: 40px;
+    }
+  }
+
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .hero-title {
+    font-size: 32px;
+    line-height: 1.12;
+    letter-spacing: 0.024em;
+    color: var(--text-primary);
+    max-width: 18ch;
+  }
+
+  .hero-sub {
+    font-size: 18px;
+    line-height: 1.45;
+    color: var(--text-secondary);
+    max-width: 38ch;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 4px;
+  }
+
+  .hero-visual {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .hero-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    max-height: 460px;
+    overflow: hidden;
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+  }
+
+  .hero-slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--transition-normal) var(--ease-out);
+  }
+
+  .hero-slide.is-active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .hero-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hero-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 12px;
+  }
+
+  .hero-caption {
+    font-size: 14px;
+    line-height: 1.2;
+    letter-spacing: 0.022em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .carousel-arrows {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .carousel-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    background-color: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--border-subtle);
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .carousel-arrow .material-symbols-sharp {
+    font-size: 18px;
+  }
+
+  .carousel-arrow:active {
+    transform: scale(0.96);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .carousel-arrow:hover {
+      opacity: 0.7;
+    }
+  }
+
+  /* Editorial Mosaic */
+  .signal-rule {
+    width: 100%;
+    height: 1px;
+    background-color: var(--color-signal-red);
+    margin-bottom: 24px;
+  }
+
+  .mosaic-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  @media (min-width: 768px) {
+    .mosaic-grid {
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+  }
+
+  .mosaic-tile {
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+    overflow: hidden;
+  }
+
+  .mosaic-tile img {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  @media (min-width: 768px) {
+    .mosaic-tile--wide img {
+      aspect-ratio: 16 / 10;
+    }
+    .mosaic-tile--square img {
+      aspect-ratio: 4 / 5;
+    }
+  }
+
+  /* Feature Cards */
+  .card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 24px;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-default);
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .card-spec {
+    font-size: 14px;
+    line-height: 1.2;
+    letter-spacing: 0.022em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card-title {
+    font-size: 20px;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    color: var(--text-primary);
+  }
+
+  .card-body {
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+
+  /* How It Works Rows */
+  .process-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--border-default);
+  }
+
+  .process-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding-block: 24px;
+    border-bottom: 1px solid var(--border-default);
+    align-items: baseline;
+  }
+
+  @media (min-width: 768px) {
+    .process-row {
+      grid-template-columns: 80px minmax(0, 1.2fr) minmax(0, 2fr) 160px;
+      gap: 24px;
+    }
+  }
+
+  .process-index {
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    color: var(--text-secondary);
+  }
+
+  .process-title {
+    font-size: 20px;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    color: var(--text-primary);
+  }
+
+  .process-desc {
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+
+  .process-meta {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.022em;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (min-width: 768px) {
+    .process-meta {
+      text-align: right;
+    }
+  }
+
+  /* Pricing Tiers */
+  .pricing-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 24px;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-default);
+  }
+
+  .pricing-card--featured,
+  :root[data-theme="dark"] .pricing-card--featured {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+  }
+
+  .pricing-head {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .pricing-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pricing-tier {
+    font-size: 18px;
+    text-transform: uppercase;
+    letter-spacing: 0.022em;
+    color: var(--text-primary);
+  }
+
+  .pricing-badge {
+    padding: 4px 8px;
+    background-color: var(--primary);
+    color: var(--on-primary);
+    font-size: 12px;
+    line-height: 1;
+    letter-spacing: 0.022em;
+    text-transform: uppercase;
+  }
+
+  .pricing-price {
+    font-size: 32px;
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+
+  .pricing-unit {
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+
+  .pricing-features {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .pricing-feature {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--text-secondary);
+  }
+
+  .pricing-feature .material-symbols-sharp {
+    font-size: 18px;
+    color: var(--text-primary);
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  /* Testimonials */
+  .quote-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border-top: 1px solid var(--border-default);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  @media (min-width: 768px) {
+    .quote-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .quote-item {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .quote-item:last-child {
+    border-bottom: 0;
+  }
+
+  @media (min-width: 768px) {
+    .quote-item {
+      padding: 32px 24px;
+      border-bottom: 0;
+      border-right: 1px solid var(--border-default);
+    }
+    .quote-item:first-child {
+      padding-left: 0;
+    }
+    .quote-item:last-child {
+      padding-right: 0;
+      border-right: 0;
+    }
+  }
+
+  .quote-text {
+    font-size: 18px;
+    line-height: 1.45;
+    color: var(--text-primary);
+  }
+
+  .quote-author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .monogram {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+    font-size: 14px;
+    letter-spacing: 0.022em;
+    color: var(--text-primary);
+    flex-shrink: 0;
+  }
+
+  .author-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .author-name {
+    font-size: 16px;
+    line-height: 1.2;
+    color: var(--text-primary);
+  }
+
+  .author-role {
+    font-size: 14px;
+    line-height: 1.2;
+    color: var(--text-secondary);
+  }
+
+  /* FAQ */
+  .faq-list {
+    border-top: 1px solid var(--border-default);
+  }
+
+  .faq-item {
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .faq-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 60px;
+    padding-block: 16px;
+    font-size: 20px;
+    line-height: 1.3;
+    letter-spacing: 0.016em;
+    color: var(--text-primary);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-icon {
+    transition: transform var(--transition-fast) var(--ease-out);
+    flex-shrink: 0;
+  }
+
+  .faq-item[open] .faq-icon {
+    transform: rotate(180deg);
+  }
+
+  .faq-answer {
+    padding-bottom: 20px;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    max-width: 68ch;
+  }
+
+  /* CTA Band */
+  .cta-band {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+
+  @media (min-width: 768px) {
+    .cta-band {
+      grid-template-columns: 1.2fr 1fr;
+      gap: 48px;
+    }
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .input-label {
+    font-size: 14px;
+    line-height: 1.2;
+    letter-spacing: 0.022em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+  }
+
+  .input-row {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  @media (min-width: 640px) {
+    .input-row {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+  }
+
+  .text-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 14px;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+    font-size: 16px;
+    line-height: 1.2;
+  }
+
+  .text-input::placeholder {
+    color: var(--text-secondary);
+  }
+
+  .text-input.is-invalid {
+    border-color: var(--border-error);
+  }
+
+  .text-input.is-valid {
+    border-color: var(--border-success);
+  }
+
+  .input-feedback {
+    min-height: 22px;
+    font-size: 14px;
+    line-height: 1.3;
+    color: var(--text-secondary);
+  }
+
+  .input-feedback.is-error {
+    color: var(--text-error);
+  }
+
+  .input-feedback.is-success {
+    color: var(--text-success);
+  }
+
+  /* Footer */
+  .site-footer {
+    background-color: var(--bg-primary);
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding-top: 36px;
+    padding-bottom: 32px;
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+  }
+
+  .footer-link-item {
+    display: flex;
+    align-items: center;
+  }
+
+  .footer-link-item:not(:last-child)::after {
+    content: ",";
+    color: var(--text-primary);
+    margin-left: 2px;
+    font-size: 18px;
+  }
+
+  .footer-link {
+    font-size: 18px;
+    line-height: 1.2;
+    letter-spacing: 0.022em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    padding-block: 6px;
+  }
+
+  .footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+    letter-spacing: 0.022em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .terminal-lime-band {
+    width: 100%;
+    height: 28px;
+    background-color: var(--color-terminal-lime);
+    color: var(--on-terminal-lime);
+  }
+}
+
+@layer utilities {
+  [hidden] {
+    display: none !important;
+  }
+
+  .js-reveal-ready .reveal {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+  }
+
+  .js-reveal-ready .reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      transition-duration: 150ms !important;
+    }
+    .js-reveal-ready .reveal {
+      transform: none;
+    }
+    .btn:active, .icon-btn:active, .card:hover, .btn--secondary:hover {
+      transform: none;
+    }
+  }
+}
 </style>
-<style id="pd-icon-fix">.material-symbols-outlined{font-family:'Material Symbols Outlined'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
+<style id="pd-icon-fix">.material-symbols-sharp{font-family:'Material Symbols Sharp'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
-<body>
-<nav class="nav">
-  <a class="nav__logo" href="#">nimbus</a>
-  <div class="nav__links" id="nav-links">
-    <a href="#features">PRODUCTS</a>
-    <a href="#features">STORES</a>
-    <a href="#about">ABOUT</a>
-    <a href="#news">NEWS</a>
-    <a href="#contact">CONTACTS</a>
-  </div>
-  <div class="nav__right">
-    <span>EN</span>
-    <span>CART (0)</span>
-    <button class="nav__toggle" id="menu-btn" aria-expanded="false" aria-controls="nav-links">MENU</button>
-    <button class="nav__toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
-      <span class="material-symbols-outlined" id="theme-icon">dark_mode</span>
-    </button>
-  </div>
-</nav>
+<body id="top">
+<a href="#main-content" class="skip-link">SKIP TO CONTENT</a>
 
-<section class="hero section--flush">
-  <img class="hero__img" src="https://picsum.photos/seed/nimbus-hero/900/1200" alt="Nimbus product on a neutral surface">
-  <div class="hero__meta">
-    <h1 class="hero__title">Objects for daily life, made to last</h1>
-    <p class="hero__sub">A small collection of tools and homeware designed in Porto and built to be used every day.</p>
-    <div class="hero__arrows">
-      <button class="hero__arrow" aria-label="Previous image">←</button>
-      <button class="hero__arrow" aria-label="Next image">→</button>
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="#top" class="site-logo">takt</a>
+
+    <nav class="desktop-nav" aria-label="Primary navigation">
+      <ul class="nav-list">
+        <li class="nav-item"><a href="#features" class="nav-link">OBJECTS</a></li>
+        <li class="nav-item"><a href="#how-it-works" class="nav-link">PROCESS</a></li>
+        <li class="nav-item"><a href="#pricing" class="nav-link">EDITIONS</a></li>
+        <li class="nav-item"><a href="#faq" class="nav-link">FAQ</a></li>
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <a href="#cta" class="btn btn--primary nav-cta">INQUIRE</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+        <span id="theme-icon" class="material-symbols-sharp" aria-hidden="true">dark_mode</span>
+      </button>
+      <button id="menu-toggle" class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+        <span id="menu-icon" class="material-symbols-sharp" aria-hidden="true">menu</span>
+      </button>
     </div>
   </div>
-</section>
 
-<section class="section" id="features">
-  <div class="container">
-    <h2 style="font-size:24px;letter-spacing:.022em;text-transform:uppercase;margin-bottom:1.5rem">Features</h2>
-    <div class="cards">
-      <article class="card">
-        <img class="card__img" src="https://picsum.photos/seed/nimbus-card1/600/400" alt="Hand tools arranged on a bench">
-        <h3 class="card__title">Made to repair</h3>
-        <p class="card__body">Every part is replaceable. We publish spare parts and repair guides for the full range.</p>
-      </article>
-      <article class="card">
-        <img class="card__img" src="https://picsum.photos/seed/nimbus-card2/600/400" alt="Material samples in neutral tones">
-        <h3 class="card__title">Honest materials</h3>
-        <p class="card__body">Solid oak, stainless steel, cotton canvas. No coatings that hide what the object is.</p>
-      </article>
-      <article class="card">
-        <img class="card__img" src="https://picsum.photos/seed/nimbus-card3/600/400" alt="Workshop with finished goods">
-        <h3 class="card__title">Small batches</h3>
-        <p class="card__body">We make in runs of a few hundred. When it is gone, we restock rather than overproduce.</p>
-      </article>
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+    <div class="container">
+      <ul class="mobile-nav-list">
+        <li class="mobile-nav-item"><a href="#features" class="mobile-nav-link">OBJECTS</a></li>
+        <li class="mobile-nav-item"><a href="#how-it-works" class="mobile-nav-link">PROCESS</a></li>
+        <li class="mobile-nav-item"><a href="#pricing" class="mobile-nav-link">EDITIONS</a></li>
+        <li class="mobile-nav-item"><a href="#faq" class="mobile-nav-link">FAQ</a></li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<main id="main-content">
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <h1 id="hero-heading" class="hero-title">Architectural instruments for quiet workspaces</h1>
+        <p class="hero-sub">Precision milled aluminum lamps, acoustic baffles, and modular studio tables built in Zurich.</p>
+        <div class="hero-actions">
+          <a href="#pricing" class="btn btn--primary">EXPLORE EDITIONS</a>
+          <a href="#features" class="btn btn--secondary">SPECIFICATIONS</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-frame" role="region" aria-label="Studio object gallery">
+          <figure class="hero-slide is-active" data-caption="SERIES 01: KANT DESK LAMP IN RAW ALUMINUM" aria-hidden="false">
+            <img src="https://picsum.photos/seed/takt-lamp-01/1200/800" width="1200" height="800" alt="Minimalist anodized aluminum desk lamp on a concrete studio table" fetchpriority="high" decoding="async">
+          </figure>
+          <figure class="hero-slide" data-caption="SERIES 02: RASTER ACOUSTIC WALL SYSTEM" aria-hidden="true">
+            <img src="https://picsum.photos/seed/takt-desk-02/1200/800" width="1200" height="800" alt="Architectural acoustic panels mounted along a daylight studio wall" decoding="async">
+          </figure>
+          <figure class="hero-slide" data-caption="SERIES 03: PLINTH MODULAR WORKBENCH" aria-hidden="true">
+            <img src="https://picsum.photos/seed/takt-panel-03/1200/800" width="1200" height="800" alt="Modular architectural worktable in brushed steel and mineral top" decoding="async">
+          </figure>
+        </div>
+
+        <div class="hero-controls">
+          <span id="hero-caption" class="hero-caption" aria-live="polite">SERIES 01: KANT DESK LAMP IN RAW ALUMINUM</span>
+          <div class="carousel-arrows">
+            <button id="hero-prev" class="carousel-arrow" type="button" aria-label="Previous gallery image">
+              <span class="material-symbols-sharp" aria-hidden="true">arrow_back</span>
+            </button>
+            <button id="hero-next" class="carousel-arrow" type="button" aria-label="Next gallery image">
+              <span class="material-symbols-sharp" aria-hidden="true">arrow_forward</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gallery" class="section" aria-labelledby="gallery-heading">
+    <div class="container">
+      <div class="signal-rule" aria-hidden="true"></div>
+      <div class="section-head">
+        <h2 id="gallery-heading" class="section-title">Studio installation archive</h2>
+        <p class="section-sub">Three interior studies showing daylight integration, exposed joinery, and zero visual ornament.</p>
+      </div>
+      <div class="mosaic-grid">
+        <div class="mosaic-tile mosaic-tile--wide reveal">
+          <img src="https://picsum.photos/seed/takt-atelier-wide/960/600" width="960" height="600" alt="Open plan architectural office fitted with modular luminaires" loading="lazy" decoding="async">
+        </div>
+        <div class="mosaic-tile mosaic-tile--square reveal">
+          <img src="https://picsum.photos/seed/takt-detail-alum/640/800" width="640" height="800" alt="Close view of machined aluminum hinge and tension rail" loading="lazy" decoding="async">
+        </div>
+        <div class="mosaic-tile mosaic-tile--square reveal">
+          <img src="https://picsum.photos/seed/takt-studio-wall/640/800" width="640" height="800" alt="Gallery corridor displaying matte acoustic modules" loading="lazy" decoding="async">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="section" aria-labelledby="features-heading">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="features-heading" class="section-title">Engineered tolerance across every surface</h2>
+        <p class="section-sub">Each object is machined from solid stock for silent operation and decades of field service.</p>
+      </div>
+      <div class="grid-3">
+        <article class="card reveal">
+          <div class="card-top">
+            <span class="material-symbols-sharp" aria-hidden="true">architecture</span>
+            <span class="card-spec">1.8 MM ALLOY</span>
+          </div>
+          <div>
+            <h3 class="card-title">Extruded aluminum chassis</h3>
+            <p class="card-body">Milled from recycled architectural billet with dry bead-blasted finish and concealed stainless fasteners.</p>
+          </div>
+        </article>
+
+        <article class="card reveal">
+          <div class="card-top">
+            <span class="material-symbols-sharp" aria-hidden="true">tune</span>
+            <span class="card-spec">97 CRI OPTICS</span>
+          </div>
+          <div>
+            <h3 class="card-title">Flicker-free task optics</h3>
+            <p class="card-body">Precision micro-louver optics deliver uniform 2700K to 4000K illumination without screen glare.</p>
+          </div>
+        </article>
+
+        <article class="card reveal">
+          <div class="card-top">
+            <span class="material-symbols-sharp" aria-hidden="true">layers</span>
+            <span class="card-spec">0 DB COOLING</span>
+          </div>
+          <div>
+            <h3 class="card-title">Passive thermal mass</h3>
+            <p class="card-body">Zero moving fans or exposed power bricks. Heat dissipates silently through the main structural column.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="how-it-works" class="section" aria-labelledby="process-heading">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="process-heading" class="section-title">From room plan to studio assembly</h2>
+        <p class="section-sub">A direct three-stage production sequence with transparent lead times and zero distributor markups.</p>
+      </div>
+      <ol class="process-list">
+        <li class="process-row reveal">
+          <span class="process-index">01</span>
+          <h3 class="process-title">Dimension audit</h3>
+          <p class="process-desc">Share floor drawings or desk span measurements. Our engineers map luminaire density and power routing.</p>
+          <span class="process-meta">2 DAYS</span>
+        </li>
+        <li class="process-row reveal">
+          <span class="process-index">02</span>
+          <h3 class="process-title">Small-batch milling</h3>
+          <p class="process-desc">Components are CNC-machined, anodized, and optically calibrated in numbered weekly production runs.</p>
+          <span class="process-meta">14 DAYS</span>
+        </li>
+        <li class="process-row reveal">
+          <span class="process-index">03</span>
+          <h3 class="process-title">Tool-free installation</h3>
+          <p class="process-desc">Units ship flat in molded pulp crates with indexed magnetic couplings ready for ten-minute setup.</p>
+          <span class="process-meta">3 DAYS</span>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="pricing" class="section" aria-labelledby="pricing-heading">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="pricing-heading" class="section-title">Numbered editions for solo desks and studios</h2>
+        <p class="section-sub">Transparent single-purchase pricing including ten-year structural hardware coverage.</p>
+      </div>
+      <div class="grid-3">
+        <article class="pricing-card reveal">
+          <div>
+            <div class="pricing-head">
+              <div class="pricing-label-row">
+                <h3 class="pricing-tier">SOLO OBJECT</h3>
+              </div>
+              <p class="pricing-price">$480 <span class="pricing-unit">/ single unit</span></p>
+            </div>
+            <ul class="pricing-features">
+              <li class="pricing-feature"><span class="material-symbols-sharp" aria-hidden="true">check</span><span>One Kant aluminum task lamp</span></li>
+              <li class="pricing-feature"><span class="material-symbols-sharp" aria-hidden="true">check</span><span>Weighted clamp or plinth base</span></li>
+              <li class="pricing-feature"><span class="material-symbols-sharp" aria-hidden="true">check</span><span>2.5m braided textile power lead</span></li>
+            </ul>
+          </div>
+          <a href="#cta" class="btn btn--secondary">SELECT SOLO</a>
+        </article>
+
+        <article class="pricing-card pricing-card--featured reveal">
+          <div>
+            <div class="pricing-head">
+              <div class="pricing-label-row">
+                <h3 class="pricing-tier">STUDIO SYSTEM</h3>
+                <span class="pricing-badge">POPULAR</span>
+              </div>
+              <p class="pricing-price">$1,920 <span class="pricing-unit">/ 4 stations</span></p>
+            </div>
+            <ul class="pricing-features">
+              <li class="pricing-feature"><span class="material-symbols-sharp" aria-hidden="true">check</span><span>Four calibrated desk luminaires</span></li>
+              <li class="pricing-feature"><span class="material-symbols-sharp" aria-hidden="true">check</span><span>Eight acoustic mineral wall baffles</span></li>
+              <li class="pricing-feature"><span class="material-symbols-sharp" aria-hidden="true">check</span><span>Unified under-desk power rail</span></li>
+            </ul>
+          </div>
+          <a href="#cta" class="btn btn--primary">ORDER SYSTEM</a>
+        </article>
+
+        <article class="pricing-card reveal">
+          <div>
+            <div class="pricing-head">
+              <div class="pricing-label-row">
+                <h3 class="pricing-tier">GALLERY SPEC</h3>
+              </div>
+              <p class="pricing-price">$6,400 <span class="pricing-unit">/ full floor</span></p>
+            </div>
+            <ul class="pricing-features">
+              <li class="pricing-feature"><span class="material-symbols-sharp" aria-hidden="true">check</span><span>Twelve custom span luminaires</span></li>
+              <li class="pricing-feature"><span class="material-symbols-sharp" aria-hidden="true">check</span><span>Custom anodize color matching</span></li>
+              <li class="pricing-feature"><span class="material-symbols-sharp" aria-hidden="true">check</span><span>On-site commissioning in Europe</span></li>
+            </ul>
+          </div>
+          <a href="#cta" class="btn btn--secondary">BOOK SPEC</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="testimonials" class="section" aria-labelledby="testimonials-heading">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="testimonials-heading" class="section-title">Installed in working architectural practices</h2>
+      </div>
+      <div class="quote-grid">
+        <blockquote class="quote-item reveal">
+          <p class="quote-text">“Zero visual noise above our drafting tables. The light sits strictly on the paper and never hits our monitors.”</p>
+          <footer class="quote-author">
+            <span class="monogram" aria-hidden="true">MK</span>
+            <div class="author-meta">
+              <span class="author-name">Martin Keller</span>
+              <span class="author-role">Partner, Keller &amp; Baum Architects</span>
+            </div>
+          </footer>
+        </blockquote>
+
+        <blockquote class="quote-item reveal">
+          <p class="quote-text">“Replacing overhead fluorescent grids with takt task lamps cut ambient studio fatigue within the first week.”</p>
+          <footer class="quote-author">
+            <span class="monogram" aria-hidden="true">SL</span>
+            <div class="author-meta">
+              <span class="author-name">Sofia Lindqvist</span>
+              <span class="author-role">Design Director, Nordform Press</span>
+            </div>
+          </footer>
+        </blockquote>
+
+        <blockquote class="quote-item reveal">
+          <p class="quote-text">“Every joint locks with mechanical finality. We reconfigured fourteen workstations in one afternoon without tools.”</p>
+          <footer class="quote-author">
+            <span class="monogram" aria-hidden="true">TH</span>
+            <div class="author-meta">
+              <span class="author-name">Tomasz Horvat</span>
+              <span class="author-role">Principal, Studio Vektor Vienna</span>
+            </div>
+          </footer>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="section" aria-labelledby="faq-heading">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="faq-heading" class="section-title">Technical documentation and logistics</h2>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Are replacement LED cartridges serviceable after ten years?</span>
+            <span class="material-symbols-sharp faq-icon" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-answer">Yes. Every luminaire uses a modular optical bar held by two standard hex screws. Replacement bars ship directly from Zurich and install in under three minutes.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Which voltage and plug standards ship with studio orders?</span>
+            <span class="material-symbols-sharp faq-icon" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-answer">Internal drivers accept 100V to 240V AC at 50Hz or 60Hz. We ship country-matched Type F, Type J, Type G, or Type B power leads based on delivery address.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Do acoustic wall panels require masonry drilling?</span>
+            <span class="material-symbols-sharp faq-icon" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-answer">Panels mount onto an extruded aluminum cleat rail compatible with drywall anchors, timber studs, or concrete masonry, as well as desk-edge clamps.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span>Can architectural firms request CAD files and finish samples?</span>
+            <span class="material-symbols-sharp faq-icon" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-answer">Yes. Submit your studio email below to receive DWG/STEP geometry, IES photometric files, and a sample box of anodized aluminum swatches.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="cta" class="section" aria-labelledby="cta-heading">
+    <div class="container cta-band">
+      <div class="section-head">
+        <h2 id="cta-heading" class="section-title">Request the 2026 specification dossier</h2>
+        <p class="section-sub">Receive CAD files, photometric data, and current Zurich production batch availability.</p>
+      </div>
+
+      <form id="inquiry-form" class="input-group" novalidate>
+        <label for="studio-email" class="input-label">WORK EMAIL ADDRESS</label>
+        <div class="input-row">
+          <input id="studio-email" name="email" type="email" class="text-input" placeholder="name@studio.ch" autocomplete="email" required>
+          <button id="inquiry-submit" type="submit" class="btn btn--primary">SEND DOSSIER</button>
+        </div>
+        <p id="inquiry-feedback" class="input-feedback" aria-live="polite">Includes CAD models, IES light profiles, and trade pricing.</p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <ul class="footer-links" aria-label="Footer links">
+      <li class="footer-link-item"><a href="#features" class="footer-link">PRODUCTS</a></li>
+      <li class="footer-link-item"><a href="#gallery" class="footer-link">ATELIER</a></li>
+      <li class="footer-link-item"><a href="#how-it-works" class="footer-link">PROCESS</a></li>
+      <li class="footer-link-item"><a href="#pricing" class="footer-link">EDITIONS</a></li>
+      <li class="footer-link-item"><a href="#cta" class="footer-link">CONTACTS</a></li>
+    </ul>
+
+    <div class="footer-meta">
+      <span>LIMMATSTRASSE 214, 8005 ZURICH</span>
+      <span>© 2026 TAKT STUDIO</span>
     </div>
   </div>
-</section>
-
-<section class="section" id="how">
-  <div class="container">
-    <h2 style="font-size:24px;letter-spacing:.022em;text-transform:uppercase;margin-bottom:1.5rem">How it works</h2>
-    <div class="steps">
-      <div class="step"><span class="step__num">Step 01</span><h3 class="step__title">Choose</h3><p class="step__body">Browse the collection and pick the object that fits your routine.</p></div>
-      <div class="step"><span class="step__num">Step 02</span><h3 class="step__title">Receive</h3><p class="step__body">Shipped in recycled packaging with a care card and spare parts list.</p></div>
-      <div class="step"><span class="step__num">Step 03</span><h3 class="step__title">Use</h3><p class="step__body">Use it daily. When something wears, order the part and keep going.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="testimonials">
-  <div class="container">
-    <h2 style="font-size:24px;letter-spacing:.022em;text-transform:uppercase;margin-bottom:1.5rem">Testimonials</h2>
-    <div class="testimonials">
-      <blockquote class="quote"><p class="quote__text">"The kitchen knife is the first tool I have owned that feels like it will outlast me."</p><cite class="quote__attr">Marta L., Lisbon</cite></blockquote>
-      <blockquote class="quote"><p class="quote__text">"Quiet design, no branding shouting at you. Just a good object that does its job."</p><cite class="quote__attr">Jonas K., Copenhagen</cite></blockquote>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="pricing">
-  <div class="container">
-    <h2 style="font-size:24px;letter-spacing:.022em;text-transform:uppercase;margin-bottom:1.5rem">Pricing</h2>
-    <div class="pricing">
-      <div class="tier"><h3 class="tier__name">Starter</h3><div class="tier__price">€48</div><ul class="tier__list"><li>One object</li><li>Care card</li><li>Standard shipping</li></ul><button class="btn btn--ghost">Choose</button></div>
-      <div class="tier tier--featured"><h3 class="tier__name">Everyday</h3><div class="tier__price">€120</div><ul class="tier__list"><li>Three objects</li><li>Priority shipping</li><li>Spare parts kit</li></ul><button class="btn btn--primary">Choose</button></div>
-      <div class="tier"><h3 class="tier__name">Workshop</h3><div class="tier__price">€260</div><ul class="tier__list"><li>Full set</li><li>Workshop visit</li><li>Lifetime repairs</li></ul><button class="btn btn--ghost">Choose</button></div>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="faq">
-  <div class="container">
-    <h2 style="font-size:24px;letter-spacing:.022em;text-transform:uppercase;margin-bottom:1.5rem">FAQ</h2>
-    <div class="faq">
-      <details><summary>Do you ship internationally?</summary><p class="faq__a">Yes, we ship to most of Europe and North America. Rates are calculated at checkout.</p></details>
-      <details><summary>What is the warranty?</summary><p class="faq__a">Two years on manufacturing defects, plus lifetime repair support for all objects.</p></details>
-      <details><summary>Can I return an item?</summary><p class="faq__a">Returns are accepted within 30 days of delivery in original condition.</p></details>
-    </div>
-  </div>
-</section>
-
-<section class="cta-band" id="contact">
-  <div class="container">
-    <h2 class="cta-band__title">Start with one good object</h2>
-    <p class="cta-band__sub">Join the list for restock alerts and workshop notes.</p>
-    <button class="btn">Join the list</button>
-  </div>
-</section>
-
-<footer>
-  <div class="container footer-links">
-    <div class="footer-row"><a href="#">PRODUCTS</a><a href="#">STORES</a><a href="#">ABOUT</a><a href="#">NEWS</a><a href="#">CONTACTS</a></div>
-    <div class="footer-row"><a href="#">TERMS</a><a href="#">PRIVACY</a><a href="#">SHIPPING</a></div>
-  </div>
-  <div class="footer-band" role="presentation"></div>
-  <div class="container" style="padding:1rem 1.25rem;font-size:14px;letter-spacing:.022em;text-transform:uppercase;color:var(--text-secondary)">© 2026 Nimbus. All rights reserved.</div>
+  <div class="terminal-lime-band" aria-hidden="true"></div>
 </footer>
 
 <script>
-(function(){
-  var btn=document.getElementById('theme-toggle');
-  var icon=document.getElementById('theme-icon');
-  function apply(t){
-    document.documentElement.dataset.theme=t;
-    localStorage.setItem('theme',t);
-    var dark=t==='dark';
-    btn.setAttribute('aria-pressed',String(dark));
-    btn.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');
-    icon.textContent=dark?'light_mode':'dark_mode';
+(function () {
+  var root = document.documentElement;
+  root.classList.add("js-reveal-ready");
+
+  var themeBtn = document.getElementById("theme-toggle");
+  var themeIcon = document.getElementById("theme-icon");
+
+  function syncThemeUI(theme) {
+    if (!themeBtn || !themeIcon) return;
+    var isDark = theme === "dark";
+    themeBtn.setAttribute("aria-pressed", String(isDark));
+    themeBtn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+    themeIcon.textContent = isDark ? "light_mode" : "dark_mode";
   }
-  apply(document.documentElement.dataset.theme);
-  btn.addEventListener('click',function(){apply(document.documentElement.dataset.theme==='dark'?'light':'dark');});
-  var menu=document.getElementById('menu-btn');
-  var links=document.getElementById('nav-links');
-  menu.addEventListener('click',function(){var o=links.classList.toggle('open');menu.setAttribute('aria-expanded',String(o));});
-  links.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){links.classList.remove('open');menu.setAttribute('aria-expanded','false');});});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){links.classList.remove('open');menu.setAttribute('aria-expanded','false');}});
+
+  syncThemeUI(root.dataset.theme === "dark" ? "dark" : "light");
+
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem("theme", next);
+      } catch (e) {}
+      syncThemeUI(next);
+    });
+  }
+
+  var menuBtn = document.getElementById("menu-toggle");
+  var menuIcon = document.getElementById("menu-icon");
+  var mobileNav = document.getElementById("mobile-nav");
+
+  function setMenuOpen(open) {
+    if (!menuBtn || !mobileNav || !menuIcon) return;
+    mobileNav.hidden = !open;
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    menuIcon.textContent = open ? "close" : "menu";
+  }
+
+  if (menuBtn && mobileNav) {
+    menuBtn.addEventListener("click", function () {
+      var isOpen = menuBtn.getAttribute("aria-expanded") === "true";
+      setMenuOpen(!isOpen);
+    });
+
+    mobileNav.addEventListener("click", function (event) {
+      if (event.target && event.target.closest("a")) {
+        setMenuOpen(false);
+      }
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && menuBtn.getAttribute("aria-expanded") === "true") {
+        setMenuOpen(false);
+        menuBtn.focus();
+      }
+    });
+
+    document.addEventListener("click", function (event) {
+      if (
+        menuBtn.getAttribute("aria-expanded") === "true" &&
+        !mobileNav.contains(event.target) &&
+        !menuBtn.contains(event.target)
+      ) {
+        setMenuOpen(false);
+      }
+    });
+  }
+
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".hero-slide"));
+  var captionEl = document.getElementById("hero-caption");
+  var prevBtn = document.getElementById("hero-prev");
+  var nextBtn = document.getElementById("hero-next");
+  var activeIndex = 0;
+
+  function showSlide(index) {
+    if (!slides.length) return;
+    activeIndex = (index + slides.length) % slides.length;
+    slides.forEach(function (slide, idx) {
+      var active = idx === activeIndex;
+      slide.classList.toggle("is-active", active);
+      slide.setAttribute("aria-hidden", String(!active));
+    });
+    if (captionEl) {
+      captionEl.textContent = slides[activeIndex].getAttribute("data-caption") || "";
+    }
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener("click", function () {
+      showSlide(activeIndex - 1);
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener("click", function () {
+      showSlide(activeIndex + 1);
+    });
+  }
+
+  var form = document.getElementById("inquiry-form");
+  var emailInput = document.getElementById("studio-email");
+  var feedbackEl = document.getElementById("inquiry-feedback");
+
+  if (form && emailInput && feedbackEl) {
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var value = emailInput.value.trim();
+      var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+      emailInput.classList.remove("is-invalid", "is-valid");
+      feedbackEl.classList.remove("is-error", "is-success");
+
+      if (!valid) {
+        emailInput.classList.add("is-invalid");
+        feedbackEl.classList.add("is-error");
+        feedbackEl.textContent = "Enter a valid studio email address.";
+        emailInput.focus();
+        return;
+      }
+
+      emailInput.classList.add("is-valid");
+      feedbackEl.classList.add("is-success");
+      feedbackEl.textContent = "Specification dossier queued for " + value + ".";
+    });
+  }
+
+  var reveals = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (!reduced && "IntersectionObserver" in window && reveals.length) {
+    var observer = new IntersectionObserver(function (entries) {
+      var delay = 0;
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.style.transitionDelay = delay + "ms";
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+          delay = Math.min(delay + 45, 180);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    reveals.forEach(function (el) {
+      observer.observe(el);
+    });
+  } else {
+    reveals.forEach(function (el) {
+      el.classList.add("is-visible");
+    });
+  }
 })();
 </script>
 </body>

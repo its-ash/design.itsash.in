@@ -1,581 +1,2095 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nimbus Compare | Side-by-Side Analytics</title>
-<script>
-(function(){var t=localStorage.getItem("theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;})();
-</script>
+<title>PeriodGrid | Comparative Analytics Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0">
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("theme");
+    var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    var theme = saved === "dark" || saved === "light" ? saved : (dark ? "dark" : "light");
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.classList.toggle("dark", theme === "dark");
+  } catch (e) {}
+})();
+</script>
 <style>
-:root{
-  --primary:#2563eb;--primary-strong:#1d4ed8;--on-primary:#ffffff;
-  --secondary:#f97316;--on-secondary:#ffffff;
-  --bg-primary:#f6f8fb;--bg-secondary:#fefefe;--bg-tertiary:#eef2f8;
-  --text-primary:#1a2332;--text-secondary:#4b5a6e;--text-muted:#64748b;
-  --text-success:#15803d;--text-error:#dc2626;
-  --bg-success:#dcfce7;--bg-error:#fee2e2;
-  --border-default:#dde4ee;--border-success:#86efac;--border-error:#fca5a5;
-  --radius-sm:8px;--radius-md:12px;--radius-lg:18px;
-  --shadow-sm:0 1px 3px rgba(30,45,80,.08);--shadow-md:0 10px 28px rgba(30,45,80,.14);
-  --spacing-gap:1.5rem;
-  --transition-fast:140ms;--transition-normal:240ms;--ease-standard:cubic-bezier(.22,.61,.36,1);
-  --z-dropdown:50;--z-modal:100;--z-toast:200;
-  --font-base:'Inter',system-ui,sans-serif;--font-mono:'Roboto Mono',monospace;
-  --nav-bg:rgba(246,248,251,.85);
-}
-:root[data-theme="dark"]{
-  --primary:#5b8cff;--primary-strong:#7ba2ff;--on-primary:#0b1220;
-  --secondary:#fb923c;--on-secondary:#1a0e02;
-  --bg-primary:#0e1420;--bg-secondary:#161f30;--bg-tertiary:#1c2740;
-  --text-primary:#e8edf6;--text-secondary:#a8b4c8;--text-muted:#7d8aa0;
-  --text-success:#4ade80;--text-error:#f87171;
-  --bg-success:rgba(34,197,94,.14);--bg-error:rgba(248,113,113,.14);
-  --border-default:#2a3852;--border-success:#166534;--border-error:#7f1d1d;
-  --shadow-sm:0 1px 3px rgba(0,0,0,.4);--shadow-md:0 10px 28px rgba(0,0,0,.5);
-  --nav-bg:rgba(14,20,32,.85);
-}
-*{margin:0;padding:0;box-sizing:border-box}
-[hidden]{display:none!important}
-html{scroll-behavior:smooth}
-body{font-family:var(--font-base);background:var(--bg-primary);color:var(--text-primary);line-height:1.6;font-size:1rem;overflow-x:hidden;transition:background var(--transition-normal) var(--ease-standard),color var(--transition-normal) var(--ease-standard)}
-img{max-width:100%;display:block}
-a{color:var(--primary);text-decoration:none}
-.container{max-width:1200px;margin:0 auto;padding:0 1.25rem}
-@media(min-width:768px){.container{padding:0 2rem}}
-section{padding:clamp(4rem,8vw,7rem) 0}
-.mono{font-family:var(--font-mono)}
-.material-symbols-rounded{font-size:1.25rem;line-height:1;vertical-align:middle}
-
-/* ---------- Buttons ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;min-width:44px;padding:.7rem 1.5rem;border-radius:var(--radius-md);border:1px solid transparent;font-family:var(--font-base);font-size:.95rem;font-weight:600;cursor:pointer;transition:filter var(--transition-fast) var(--ease-standard),box-shadow var(--transition-fast) var(--ease-standard),transform var(--transition-fast) var(--ease-standard),background var(--transition-fast) var(--ease-standard);white-space:nowrap}
-.btn:active{transform:scale(.97)}
-.btn:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
-.btn-primary{background:var(--primary);color:var(--on-primary)}
-.btn-outline{background:transparent;color:var(--primary);border-color:var(--primary)}
-.btn-danger{background:var(--text-error);color:#fff}
-.btn:disabled,.btn.is-disabled{opacity:.5;filter:grayscale(.6);cursor:not-allowed;pointer-events:none}
-.btn.is-loading{opacity:.7;pointer-events:none;position:relative}
-.btn.is-loading .btn__label{visibility:hidden}
-.btn.is-loading::after{content:"";position:absolute;width:1.1rem;height:1.1rem;border:2.5px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-@media(hover:hover) and (pointer:fine){
-  .btn-primary:hover{filter:brightness(1.1);box-shadow:var(--shadow-md)}
-  .btn-outline:hover{background:var(--primary);color:var(--on-primary)}
-  .btn-danger:hover{filter:brightness(1.1)}
+:root {
+  color-scheme: light;
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+  --primary-accent: #1d4ed8;
+  --primary-tint: #e8effd;
+  --on-primary: #fcfdff;
+  --secondary: #c2410c;
+  --secondary-tint: #ffedd5;
+  --on-secondary: #fcfdff;
+  --bg-primary: #f4f6fa;
+  --bg-secondary: #fcfdff;
+  --bg-muted: #eaeff7;
+  --bg-zebra: #f7f9fc;
+  --bg-header: rgba(252, 253, 255, 0.92);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #526075;
+  --text-success: #047857;
+  --bg-success: #ecfdf5;
+  --border-success: #a7f3d0;
+  --text-error: #b91c1c;
+  --bg-error: #fef2f2;
+  --border-error: #fecaca;
+  --border-default: #d8e0ec;
+  --border-strong: #94a3b8;
+  --focus-ring: #1d4ed8;
+  --shadow-color: rgba(15, 23, 42, 0.06);
+  --shadow-md-color: rgba(15, 23, 42, 0.11);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 3px var(--shadow-color);
+  --shadow-md: 0 10px 26px var(--shadow-md-color);
+  --spacing-gap: 1.5rem;
+  --transition-fast: 150ms;
+  --transition-normal: 240ms;
+  --ease-standard: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --z-header: 40;
+  --z-dropdown: 50;
+  --z-modal: 60;
+  --z-toast: 70;
+  --font-base: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, monospace;
 }
 
-/* ---------- Nav ---------- */
-.nav{position:sticky;top:0;z-index:var(--z-dropdown);background:var(--nav-bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border-default)}
-.nav__inner{display:flex;align-items:center;justify-content:space-between;height:68px;gap:1rem}
-.nav__brand{display:flex;align-items:center;gap:.55rem;font-weight:800;font-size:1.1rem;color:var(--text-primary);letter-spacing:-.02em}
-.nav__logo{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;color:#fff}
-.nav__logo .material-symbols-rounded{font-size:1.15rem;color:#fff}
-.nav__links{display:flex;align-items:center;gap:1.75rem;list-style:none}
-.nav__links a{color:var(--text-secondary);font-weight:500;font-size:.92rem;transition:color var(--transition-fast)}
-@media(hover:hover) and (pointer:fine){.nav__links a:hover{color:var(--primary)}}
-.nav__actions{display:flex;align-items:center;gap:.6rem}
-.theme-toggle{width:44px;height:44px;border-radius:var(--radius-md);border:1px solid var(--border-default);background:var(--bg-secondary);color:var(--text-primary);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color var(--transition-fast),background var(--transition-fast)}
-.theme-toggle:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
-@media(hover:hover) and (pointer:fine){.theme-toggle:hover{border-color:var(--primary)}}
-.theme-toggle .icon-sun{display:none}
-:root[data-theme="dark"] .theme-toggle .icon-sun{display:block}
-:root[data-theme="dark"] .theme-toggle .icon-moon{display:none}
-.nav__menu-btn{display:none;width:44px;height:44px;border-radius:var(--radius-md);border:1px solid var(--border-default);background:var(--bg-secondary);color:var(--text-primary);align-items:center;justify-content:center;cursor:pointer}
-@media(max-width:767px){
-  .nav__menu-btn{display:flex}
-  .nav__links{position:absolute;top:68px;left:0;right:0;flex-direction:column;align-items:stretch;background:var(--bg-secondary);border-bottom:1px solid var(--border-default);padding:1rem 1.25rem;gap:.25rem;box-shadow:var(--shadow-md)}
-  .nav__links[hidden]{display:none}
-  .nav__links a{display:block;padding:.7rem .5rem;min-height:44px}
-  .nav__cta{display:none}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-accent: #60a5fa;
+    --primary-tint: #172554;
+    --on-primary: #f8fafc;
+    --secondary: #fb923c;
+    --secondary-tint: #431407;
+    --on-secondary: #0b111e;
+    --bg-primary: #0b111e;
+    --bg-secondary: #131c2e;
+    --bg-muted: #1b273f;
+    --bg-zebra: #101829;
+    --bg-header: rgba(11, 17, 30, 0.92);
+    --text-primary: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --text-success: #34d399;
+    --bg-success: #064e3b;
+    --border-success: #059669;
+    --text-error: #fca5a5;
+    --bg-error: #450a0a;
+    --border-error: #b91c1c;
+    --border-default: #26334d;
+    --border-strong: #475569;
+    --focus-ring: #60a5fa;
+    --shadow-color: rgba(2, 6, 23, 0.45);
+    --shadow-md-color: rgba(2, 6, 23, 0.65);
+  }
 }
 
-/* ---------- Hero ---------- */
-.hero{padding:clamp(3rem,6vw,5.5rem) 0 clamp(4rem,7vw,6rem)}
-.hero__grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,4vw,4rem);align-items:center}
-.hero__eyebrow{display:inline-flex;align-items:center;gap:.4rem;font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--primary);margin-bottom:1rem}
-.hero__title{font-size:clamp(2.25rem,4.6vw,3.6rem);font-weight:800;line-height:1.08;letter-spacing:-.03em;margin-bottom:1.1rem}
-.hero__title em{font-style:italic;color:var(--primary)}
-.hero__sub{color:var(--text-secondary);font-size:1.08rem;max-width:44ch;margin-bottom:1.75rem}
-.hero__ctas{display:flex;gap:.8rem;flex-wrap:wrap}
-/* Comparison widget */
-.widget{background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);padding:1.4rem}
-.widget__head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.1rem}
-.widget__title{font-weight:700;font-size:.95rem}
-.widget__range{font-family:var(--font-mono);font-size:.72rem;color:var(--text-muted);background:var(--bg-tertiary);padding:.25rem .6rem;border-radius:999px}
-.widget__cards{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:1.2rem}
-.metric{background:var(--bg-tertiary);border:1px solid var(--border-default);border-radius:var(--radius-md);padding:.9rem 1rem}
-.metric--win{border-color:var(--border-success)}
-.metric__label{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:.3rem}
-.metric__value{font-family:var(--font-mono);font-size:1.45rem;font-weight:700;letter-spacing:-.02em}
-.delta{display:inline-flex;align-items:center;gap:.2rem;font-family:var(--font-mono);font-size:.75rem;font-weight:700;padding:.2rem .5rem;border-radius:999px;margin-top:.45rem}
-.delta--up{color:var(--text-success);background:var(--bg-success)}
-.delta--down{color:var(--text-error);background:var(--bg-error)}
-.delta .material-symbols-rounded{font-size:.95rem}
-/* Bar chart */
-.chart{display:flex;flex-direction:column;gap:.7rem}
-.chart__row{display:grid;grid-template-columns:86px 1fr 52px;align-items:center;gap:.7rem}
-.chart__label{font-size:.75rem;font-weight:600;color:var(--text-secondary)}
-.chart__track{height:14px;background:var(--bg-tertiary);border-radius:999px;overflow:hidden;position:relative}
-.chart__bar{height:100%;border-radius:999px;width:0;animation:grow 1s var(--ease-standard) forwards}
-.chart__bar--a{background:var(--primary)}
-.chart__bar--b{background:var(--secondary)}
-.chart__val{font-family:var(--font-mono);font-size:.72rem;font-weight:600;color:var(--text-secondary);text-align:right}
-@keyframes grow{from{width:0}to{width:var(--w)}}
-.widget__legend{display:flex;gap:1.2rem;margin-top:1rem;font-size:.72rem;color:var(--text-muted)}
-.widget__legend span{display:flex;align-items:center;gap:.35rem}
-.dot{width:9px;height:9px;border-radius:3px}
-.dot--a{background:var(--primary)}.dot--b{background:var(--secondary)}
-
-/* ---------- Section headers ---------- */
-.section-head{max-width:640px;margin-bottom:2.75rem}
-.section-head h2{font-size:clamp(1.7rem,3.2vw,2.4rem);font-weight:800;letter-spacing:-.025em;line-height:1.15;margin-bottom:.7rem}
-.section-head p{color:var(--text-secondary);max-width:60ch}
-
-/* ---------- Cards ---------- */
-.card{background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);padding:1.6rem;transition:transform var(--transition-normal) var(--ease-standard),box-shadow var(--transition-normal) var(--ease-standard),border-color var(--transition-normal)}
-.card:focus-within{border-color:var(--primary)}
-@media(hover:hover) and (pointer:fine){.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}}
-.card.is-loading{pointer-events:none}
-.card.is-loading .skel{display:block;height:.9rem;border-radius:6px;background:linear-gradient(90deg,var(--bg-tertiary) 25%,var(--border-default) 50%,var(--bg-tertiary) 75%);background-size:200% 100%;animation:shimmer 1.2s linear infinite}
-@keyframes shimmer{to{background-position:-200% 0}}
-.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--spacing-gap)}
-@media(max-width:900px){.grid-3{grid-template-columns:1fr}}
-.feature__icon{width:44px;height:44px;border-radius:var(--radius-md);background:var(--bg-tertiary);color:var(--primary);display:flex;align-items:center;justify-content:center;margin-bottom:1rem}
-.feature h3{font-size:1.1rem;font-weight:700;margin-bottom:.45rem;letter-spacing:-.01em}
-.feature p{color:var(--text-secondary);font-size:.92rem;margin-bottom:1.1rem}
-.feature__viz{border-top:1px dashed var(--border-default);padding-top:1rem}
-.ab-badge{display:flex;align-items:center;gap:.5rem;font-family:var(--font-mono);font-size:.72rem;font-weight:700}
-.ab-badge .ab{padding:.25rem .55rem;border-radius:6px}
-.ab--a{background:var(--primary);color:var(--on-primary)}
-.ab--b{background:var(--bg-tertiary);color:var(--text-secondary);border:1px solid var(--border-default)}
-.bench{position:relative;height:34px;background:var(--bg-tertiary);border-radius:8px;overflow:hidden}
-.bench__fill{position:absolute;inset:0 auto 0 0;width:64%;background:color-mix(in srgb,var(--primary) 22%,transparent)}
-.bench__line{position:absolute;top:0;bottom:0;left:78%;border-left:2px dashed var(--secondary)}
-.bench__tag{position:absolute;top:50%;left:78%;transform:translate(6px,-50%);font-size:.62rem;font-weight:700;color:var(--secondary);font-family:var(--font-mono)}
-
-/* ---------- Steps ---------- */
-.steps{display:flex;gap:var(--spacing-gap);counter-reset:step}
-.step{flex:1;background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-lg);padding:1.6rem;position:relative}
-.step__num{font-family:var(--font-mono);font-size:.8rem;font-weight:700;color:var(--on-primary);background:var(--primary);width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:1rem}
-.step h3{font-size:1.05rem;font-weight:700;margin-bottom:.4rem}
-.step p{color:var(--text-secondary);font-size:.92rem}
-@media(max-width:767px){.steps{flex-direction:column}}
-
-/* ---------- Testimonials ---------- */
-.testimonial{display:flex;flex-direction:column;gap:1rem}
-.testimonial__quote{font-size:1rem;line-height:1.6;color:var(--text-primary)}
-.testimonial__quote::before{content:"\201C";color:var(--primary);font-weight:800}
-.testimonial__quote::after{content:"\201D";color:var(--primary);font-weight:800}
-.testimonial__foot{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:auto}
-.testimonial__who{display:flex;align-items:center;gap:.7rem}
-.avatar{width:42px;height:42px;border-radius:50%;background:var(--primary);color:var(--on-primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;flex-shrink:0}
-.avatar--alt{background:var(--secondary);color:var(--on-secondary)}
-.testimonial__name{font-weight:700;font-size:.9rem}
-.testimonial__role{font-size:.78rem;color:var(--text-muted)}
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:var(--spacing-gap)}
-@media(max-width:767px){.grid-2{grid-template-columns:1fr}}
-
-/* ---------- Pricing ---------- */
-.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--spacing-gap);align-items:stretch}
-@media(max-width:900px){.pricing-grid{grid-template-columns:1fr;max-width:440px;margin:0 auto}}
-.pricing-card{display:flex;flex-direction:column;position:relative}
-:root[data-theme="dark"] .pricing-card--featured,.pricing-card--featured{border:2px solid var(--primary);box-shadow:var(--shadow-md)}
-.pricing-card__badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--primary);color:var(--on-primary);font-size:.72rem;font-weight:700;padding:.3rem .9rem;border-radius:999px;white-space:nowrap}
-.pricing-card__tier{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);margin-bottom:.5rem}
-.pricing-card__price{font-family:var(--font-mono);font-size:2.3rem;font-weight:700;letter-spacing:-.03em}
-.pricing-card__price small{font-size:.85rem;font-weight:500;color:var(--text-muted);font-family:var(--font-base)}
-.pricing-card__desc{font-size:.88rem;color:var(--text-secondary);margin:.6rem 0 1.2rem}
-.pricing-card__list{list-style:none;display:flex;flex-direction:column;gap:.6rem;margin-bottom:1.5rem;font-size:.9rem;color:var(--text-secondary)}
-.pricing-card__list li{display:flex;align-items:center;gap:.55rem}
-.pricing-card__list .material-symbols-rounded{color:var(--text-success);font-size:1.1rem}
-.pricing-card .btn{margin-top:auto;width:100%}
-
-/* ---------- FAQ ---------- */
-.faq{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:.8rem}
-.faq details{background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-md);overflow:hidden;transition:border-color var(--transition-fast)}
-.faq details[open]{border-color:var(--primary)}
-.faq summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.05rem 1.25rem;font-weight:600;font-size:.98rem;cursor:pointer;list-style:none;min-height:44px}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary:focus-visible{outline:3px solid var(--primary);outline-offset:-3px}
-.faq summary .material-symbols-rounded{transition:transform var(--transition-normal) var(--ease-standard);color:var(--text-muted)}
-.faq details[open] summary .material-symbols-rounded{transform:rotate(180deg)}
-.faq__body{padding:0 1.25rem 1.1rem;color:var(--text-secondary);font-size:.92rem;animation:fadeIn var(--transition-normal) var(--ease-standard)}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-
-/* ---------- CTA band ---------- */
-.cta-band{background:linear-gradient(120deg,var(--primary),var(--primary-strong));border-radius:var(--radius-lg);padding:clamp(2.5rem,5vw,4rem);text-align:center;color:var(--on-primary)}
-.cta-band h2{font-size:clamp(1.6rem,3vw,2.3rem);font-weight:800;letter-spacing:-.025em;margin-bottom:.7rem}
-.cta-band p{opacity:.9;max-width:52ch;margin:0 auto 1.6rem}
-.cta-band .btn-primary{background:var(--bg-secondary);color:var(--primary)}
-@media(hover:hover) and (pointer:fine){.cta-band .btn-primary:hover{filter:none;transform:translateY(-1px)}}
-
-/* ---------- Footer ---------- */
-.footer{border-top:1px solid var(--border-default);padding:2.5rem 0;color:var(--text-muted);font-size:.88rem}
-.footer__inner{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap}
-.footer__links{display:flex;gap:1.5rem;list-style:none;flex-wrap:wrap}
-.footer__links a{color:var(--text-muted);transition:color var(--transition-fast)}
-@media(hover:hover) and (pointer:fine){.footer__links a:hover{color:var(--primary)}}
-
-/* ---------- Reveal ---------- */
-.reveal{opacity:0;transform:translateY(14px);transition:opacity .5s var(--ease-standard),transform .5s var(--ease-standard)}
-.reveal.is-visible{opacity:1;transform:none}
-
-@media(max-width:900px){.hero__grid{grid-template-columns:1fr}.hero{padding-top:2.5rem}}
-@media (prefers-reduced-motion: reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.15s!important}
-  .chart__bar{animation:none;width:var(--w)}
-  .reveal{opacity:1;transform:none}
-  html{scroll-behavior:auto}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-accent: #60a5fa;
+  --primary-tint: #172554;
+  --on-primary: #f8fafc;
+  --secondary: #fb923c;
+  --secondary-tint: #431407;
+  --on-secondary: #0b111e;
+  --bg-primary: #0b111e;
+  --bg-secondary: #131c2e;
+  --bg-muted: #1b273f;
+  --bg-zebra: #101829;
+  --bg-header: rgba(11, 17, 30, 0.92);
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-success: #34d399;
+  --bg-success: #064e3b;
+  --border-success: #059669;
+  --text-error: #fca5a5;
+  --bg-error: #450a0a;
+  --border-error: #b91c1c;
+  --border-default: #26334d;
+  --border-strong: #475569;
+  --focus-ring: #60a5fa;
+  --shadow-color: rgba(2, 6, 23, 0.45);
+  --shadow-md-color: rgba(2, 6, 23, 0.65);
 }
-@media (prefers-reduced-transparency: reduce){
-  .nav{background:var(--bg-primary);backdrop-filter:none;-webkit-backdrop-filter:none}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+  max-width: 100%;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-base);
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+img, svg, pre, code {
+  max-width: 100%;
+}
+
+h1, h2, h3, p, ul, ol {
+  margin: 0;
+}
+
+ul, ol {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.material-symbols-rounded {
+  font-family: "Material Symbols Rounded";
+  font-weight: normal;
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0.5rem;
+  z-index: var(--z-toast);
+  padding: 0.625rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  left: 1rem;
+}
+
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .container {
+    padding-inline: 2rem;
+  }
+}
+
+.section {
+  padding-block: clamp(3.5rem, 6.5vw, 5.5rem);
+  scroll-margin-top: 72px;
+}
+
+.section__header {
+  max-width: 40rem;
+  margin-bottom: 2.25rem;
+}
+
+.section__eyebrow {
+  display: inline-block;
+  margin-bottom: 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary-accent);
+}
+
+.section__title {
+  font-size: clamp(1.75rem, 3.2vw, 2.375rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+
+.section__subtitle {
+  margin-top: 0.75rem;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  max-width: 58ch;
+}
+
+/* Header */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  width: 100%;
+  border-radius: 0;
+  background-color: var(--bg-header);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-default);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .site-header {
+    background-color: var(--bg-secondary);
+    backdrop-filter: none;
+  }
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 68px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-weight: 700;
+  font-size: 1.0625rem;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  flex-shrink: 0;
+}
+
+.brand__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  background-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.site-nav {
+  display: none;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.site-nav__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+}
+
+.site-nav__link:active {
+  transform: scale(0.98);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.header-cta {
+  display: none;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+}
+
+.icon-btn:active {
+  transform: scale(0.97);
+}
+
+.menu-toggle {
+  display: inline-flex;
+}
+
+@media (min-width: 768px) {
+  .site-nav {
+    display: flex;
+  }
+  .header-cta {
+    display: inline-flex;
+  }
+  .menu-toggle {
+    display: none;
+  }
+}
+
+.mobile-nav {
+  border-top: 1px solid var(--border-default);
+  background-color: var(--bg-secondary);
+  padding: 1rem 1.25rem 1.25rem;
+}
+
+.mobile-nav__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.mobile-nav__link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.mobile-nav__cta {
+  margin-top: 0.75rem;
+  width: 100%;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.625rem 1.125rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-family: var(--font-base);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn--primary {
+  background-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.btn--outline {
+  background-color: var(--bg-secondary);
+  border-color: var(--border-default);
+  color: var(--text-primary);
+}
+
+.btn--danger {
+  background-color: var(--bg-error);
+  border-color: var(--border-error);
+  color: var(--text-error);
+}
+
+.btn.is-loading {
+  pointer-events: none;
+  opacity: 0.75;
+}
+
+.btn.is-loading::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  animation: spin 650ms linear infinite;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-nav__link:hover {
+    background-color: var(--bg-muted);
+    color: var(--text-primary);
+  }
+  .btn--primary:hover {
+    background-color: var(--primary-hover);
+    transform: translateY(-1px);
+  }
+  .btn--outline:hover,
+  .icon-btn:hover {
+    background-color: var(--bg-muted);
+    border-color: var(--border-strong);
+  }
+}
+
+/* Badges & Deltas */
+.delta-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.delta-badge .material-symbols-rounded {
+  font-size: 16px;
+}
+
+.delta-badge--up,
+.diff-up {
+  background-color: var(--bg-success);
+  color: var(--text-success);
+  border-color: var(--border-success);
+}
+
+.delta-badge--down,
+.diff-down {
+  background-color: var(--bg-error);
+  color: var(--text-error);
+  border-color: var(--border-error);
+}
+
+/* Cards */
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-normal) var(--ease-out), opacity var(--transition-normal) var(--ease-out);
+}
+
+.card:focus-within {
+  border-color: var(--primary-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+}
+
+/* Hero */
+.hero {
+  padding-block: clamp(2.25rem, 4.5vw, 3.75rem);
+}
+
+.hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.25rem;
+  align-items: center;
+}
+
+@media (min-width: 960px) {
+  .hero__grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 2.5rem;
+  }
+  .hero__content {
+    grid-column: span 6;
+  }
+  .hero__visual {
+    grid-column: span 6;
+  }
+}
+
+.hero__content {
+  min-width: 0;
+}
+
+.hero__title {
+  font-size: clamp(2.25rem, 4.2vw, 3.375rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.hero__subtitle {
+  margin-top: 1.125rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  max-width: 48ch;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+.hero__visual {
+  min-width: 0;
+}
+
+/* Hero Widget */
+.compare-widget {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-md);
+}
+
+.compare-widget__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.compare-widget__title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.segmented {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-muted);
+  gap: 2px;
+}
+
+.segmented__btn {
+  min-height: 32px;
+  padding: 0.25rem 0.75rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-base);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+}
+
+.segmented__btn:active {
+  transform: scale(0.97);
+}
+
+.segmented__btn[aria-pressed="true"] {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.compare-widget__cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 479px) {
+  .compare-widget__cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.period-tile {
+  min-width: 0;
+  padding: 0.875rem 1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-muted);
+}
+
+.period-tile__label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  flex-shrink: 0;
+}
+
+.swatch--a {
+  background-color: var(--primary-accent);
+}
+
+.swatch--b {
+  background-color: var(--secondary);
+}
+
+.period-tile__value {
+  margin-top: 0.375rem;
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.period-tile__meta {
+  margin-top: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.bar-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding: 0.875rem 1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-muted);
+}
+
+.bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.bar-row__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+}
+
+.bar-row__name {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.bar-row__nums {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.bar-track {
+  position: relative;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-secondary);
+  overflow: hidden;
+}
+
+.bar-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  transform-origin: left center;
+  transform: scaleX(var(--scale, 1));
+  animation: barGrow 260ms var(--ease-out) both;
+  transition: transform 240ms var(--ease-out);
+}
+
+.bar-fill--a {
+  background-color: var(--primary-accent);
+}
+
+.bar-fill--b {
+  background-color: var(--secondary);
+}
+
+/* Features Grid */
+.features-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-gap);
+}
+
+@media (min-width: 768px) {
+  .features-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.feature-card {
+  gap: 1rem;
+}
+
+.feature-card__viz {
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.feature-card__title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+.feature-card__desc {
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+
+.ab-pills {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.cohort-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.benchmark-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-block: 0.25rem;
+}
+
+.benchmark-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 72%;
+  width: 0;
+  border-left: 1px dashed var(--text-secondary);
+  pointer-events: none;
+}
+
+.benchmark-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.mini-ledger-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-secondary);
+  font-size: 0.8125rem;
+}
+
+/* Workflow + Table */
+.steps-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-bottom: 2.5rem;
+}
+
+@media (min-width: 768px) {
+  .steps-row {
+    flex-direction: row;
+    gap: 1.5rem;
+  }
+}
+
+.step-item {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+}
+
+.step-item__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background-color: var(--primary-tint);
+  color: var(--primary-accent);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.step-item__title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.step-item__desc {
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+
+.table-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  min-width: 560px;
+}
+
+.compare-table th,
+.compare-table td {
+  padding: 0.875rem 1.25rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.compare-table th {
+  background-color: var(--bg-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+
+.compare-table th.num,
+.compare-table td.num {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.compare-table tbody tr:nth-child(even) {
+  background-color: var(--bg-zebra);
+}
+
+.compare-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Testimonials */
+.testimonials-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-gap);
+}
+
+@media (min-width: 768px) {
+  .testimonials-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.testimonial-card {
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.testimonial-card__quote {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+
+.testimonial-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.author {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.author__initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  background-color: var(--primary-tint);
+  color: var(--primary-accent);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.author__name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.author__role {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Pricing */
+.pricing-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-bottom: 2.25rem;
+}
+
+.pricing-head .section__header {
+  margin-bottom: 0;
+}
+
+.pricing-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-gap);
+  align-items: stretch;
+}
+
+@media (min-width: 768px) {
+  .pricing-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.pricing-card {
+  gap: 1.25rem;
+  position: relative;
+}
+
+.pricing-card--featured {
+  border-color: var(--primary-accent);
+  box-shadow: var(--shadow-md);
+}
+
+:root[data-theme="dark"] .pricing-card--featured {
+  border-color: var(--primary-accent);
+  box-shadow: var(--shadow-md);
+}
+
+.pricing-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.pricing-card__name {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.pricing-card__badge {
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--primary-tint);
+  color: var(--primary-accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.pricing-card__price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+
+.pricing-card__amount {
+  font-family: var(--font-mono);
+  font-size: 2.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+
+.pricing-card__period {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.pricing-card__desc {
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+
+.pricing-card__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin-bottom: auto;
+}
+
+.pricing-card__item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+
+.pricing-card__item .material-symbols-rounded {
+  color: var(--text-success);
+  font-size: 18px;
+}
+
+.pricing-card__btn {
+  width: 100%;
+}
+
+/* FAQ */
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 52rem;
+}
+
+.faq-item {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.faq-item[open] {
+  border-color: var(--border-strong);
+}
+
+.faq-item__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 56px;
+  padding: 1rem 1.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq-item__summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item__icon {
+  color: var(--text-secondary);
+  transition: transform var(--transition-fast) var(--ease-out);
+  flex-shrink: 0;
+}
+
+.faq-item[open] .faq-item__icon {
+  transform: rotate(180deg);
+}
+
+.faq-item__body {
+  padding: 0 1.25rem 1.125rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* Final CTA Band */
+.cta-band {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  padding: clamp(2rem, 4vw, 3.25rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  align-items: center;
+  box-shadow: var(--shadow-sm);
+}
+
+@media (min-width: 900px) {
+  .cta-band {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .cta-band__copy {
+    grid-column: span 7;
+  }
+  .cta-band__form {
+    grid-column: span 5;
+  }
+}
+
+.cta-band__title {
+  font-size: clamp(1.5rem, 2.8vw, 2.125rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+
+.cta-band__sub {
+  margin-top: 0.625rem;
+  font-size: 1rem;
+  color: var(--text-secondary);
+  max-width: 48ch;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.input-group__label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.input-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  align-items: stretch;
+}
+
+.input-field {
+  flex: 1 1 14rem;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-base);
+  font-size: 1rem;
+}
+
+.input-field::placeholder {
+  color: var(--text-muted);
+}
+
+.input-field.is-invalid {
+  border-color: var(--border-error);
+}
+
+.input-field.is-valid {
+  border-color: var(--border-success);
+}
+
+.form-feedback {
+  min-height: 1.25rem;
+  font-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.form-feedback--error {
+  color: var(--text-error);
+}
+
+.form-feedback--success {
+  color: var(--text-success);
+}
+
+/* Footer */
+.site-footer {
+  border-top: 1px solid var(--border-default);
+  padding-block: 2.25rem;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.site-footer__link:hover {
+  color: var(--text-primary);
+}
+
+/* Animations */
+@keyframes barGrow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(var(--scale, 1));
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.reveal-pending {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    transition-duration: 1ms !important;
+  }
+  .bar-fill {
+    animation: none;
+  }
+  .reveal-pending {
+    opacity: 0;
+    transform: none;
+  }
+  .reveal-visible {
+    opacity: 1;
+    transform: none;
+    transition: opacity 150ms linear;
+  }
 }
 </style>
+<style id="pd-icon-fix">.material-symbols-rounded{font-family:'Material Symbols Rounded'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 
-<header class="nav">
-  <div class="container nav__inner">
-    <a href="#" class="nav__brand">
-      <span class="nav__logo"><span class="material-symbols-rounded">compare_arrows</span></span>
-      Nimbus Compare
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="#top">
+      <span class="brand__mark" aria-hidden="true">
+        <span class="material-symbols-rounded">analytics</span>
+      </span>
+      <span>PeriodGrid</span>
     </a>
-    <nav aria-label="Primary">
-      <ul class="nav__links" id="nav-links" hidden>
-        <li><a href="#features">Features</a></li>
-        <li><a href="#how">How It Works</a></li>
-        <li><a href="#pricing">Pricing</a></li>
-        <li><a href="#faq">FAQ</a></li>
-      </ul>
+
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a class="site-nav__link" href="#features">Features</a>
+      <a class="site-nav__link" href="#workflow">Workflow</a>
+      <a class="site-nav__link" href="#pricing">Pricing</a>
+      <a class="site-nav__link" href="#faq">FAQ</a>
     </nav>
-    <div class="nav__actions">
-      <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
-        <span class="material-symbols-rounded icon-moon" aria-hidden="true">dark_mode</span>
-        <span class="material-symbols-rounded icon-sun" aria-hidden="true">light_mode</span>
+
+    <div class="header-actions">
+      <a class="btn btn--primary header-cta" href="#cta">Start free trial</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+        <span class="material-symbols-rounded" id="theme-icon" aria-hidden="true">dark_mode</span>
       </button>
-      <a href="#pricing" class="btn btn-primary nav__cta"><span class="btn__label">Start Free</span></a>
-      <button class="nav__menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
-        <span class="material-symbols-rounded" aria-hidden="true">menu</span>
+      <button id="menu-toggle" class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open navigation menu">
+        <span class="material-symbols-rounded" id="menu-icon" aria-hidden="true">menu</span>
       </button>
     </div>
   </div>
+
+  <div id="mobile-nav" class="mobile-nav" hidden>
+    <nav aria-label="Mobile navigation">
+      <ul class="mobile-nav__list">
+        <li><a class="mobile-nav__link" href="#features">Features</a></li>
+        <li><a class="mobile-nav__link" href="#workflow">Workflow</a></li>
+        <li><a class="mobile-nav__link" href="#pricing">Pricing</a></li>
+        <li><a class="mobile-nav__link" href="#faq">FAQ</a></li>
+      </ul>
+      <a class="btn btn--primary mobile-nav__cta" href="#cta">Start free trial</a>
+    </nav>
+  </div>
 </header>
 
-<main>
-  <!-- Hero -->
-  <section class="hero">
+<main id="main">
+  <section id="top" class="hero" aria-labelledby="hero-title">
     <div class="container hero__grid">
-      <div>
-        <span class="hero__eyebrow"><span class="material-symbols-rounded" aria-hidden="true">monitoring</span>Comparative Analytics</span>
-        <h1 class="hero__title">Compare any two periods <em>side by side</em></h1>
-        <p class="hero__sub">Nimbus puts this month next to last month, this campaign next to the last one, and tells you exactly what moved and why.</p>
-        <div class="hero__ctas">
-          <a href="#pricing" class="btn btn-primary"><span class="btn__label">Start Free</span><span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
-          <a href="#how" class="btn btn-outline"><span class="btn__label">See How It Works</span></a>
+      <div class="hero__content">
+        <span class="section__eyebrow">Period Analytics</span>
+        <h1 id="hero-title" class="hero__title">Compare any two periods side by side</h1>
+        <p class="hero__subtitle">Spot revenue shifts, conversion drops, and cohort deltas in one view without building manual spreadsheet pivots.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="#cta">Start free trial</a>
+          <a class="btn btn--outline" href="#workflow">Inspect sample ledger</a>
         </div>
       </div>
-      <div class="widget reveal" aria-label="Example comparison widget">
-        <div class="widget__head">
-          <span class="widget__title">Revenue Overview</span>
-          <span class="widget__range">Oct vs Sep 2026</span>
-        </div>
-        <div class="widget__cards">
-          <div class="metric metric--win">
-            <div class="metric__label">This Month</div>
-            <div class="metric__value">$84,210</div>
-            <span class="delta delta--up"><span class="material-symbols-rounded" aria-hidden="true">trending_up</span>+12.4%</span>
-          </div>
-          <div class="metric">
-            <div class="metric__label">Last Month</div>
-            <div class="metric__value">$74,920</div>
-            <span class="delta delta--down"><span class="material-symbols-rounded" aria-hidden="true">trending_down</span>-3.1%</span>
-          </div>
-        </div>
-        <div class="chart">
-          <div class="chart__row">
-            <span class="chart__label">This Month</span>
-            <div class="chart__track"><div class="chart__bar chart__bar--a" style="--w:88%"></div></div>
-            <span class="chart__val">88.2k</span>
-          </div>
-          <div class="chart__row">
-            <span class="chart__label">Last Month</span>
-            <div class="chart__track"><div class="chart__bar chart__bar--b" style="--w:71%"></div></div>
-            <span class="chart__val">71.4k</span>
-          </div>
-          <div class="chart__row">
-            <span class="chart__label">Target</span>
-            <div class="chart__track"><div class="chart__bar chart__bar--a" style="--w:80%"></div></div>
-            <span class="chart__val">80.0k</span>
-          </div>
-        </div>
-        <div class="widget__legend">
-          <span><span class="dot dot--a"></span>Current period</span>
-          <span><span class="dot dot--b"></span>Comparison period</span>
-        </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- Features -->
-  <section id="features">
-    <div class="container">
-      <div class="section-head reveal">
-        <h2>Built for side-by-side thinking</h2>
-        <p>Every view in Nimbus is a comparison. No isolated numbers without context.</p>
-      </div>
-      <div class="grid-3">
-        <article class="card feature reveal">
-          <div class="feature__icon"><span class="material-symbols-rounded" aria-hidden="true">compare</span></div>
-          <h3>Period-over-period deltas</h3>
-          <p>Pick any two date ranges and get signed deltas on every metric, with trend arrows so direction is never color-only.</p>
-          <div class="feature__viz">
-            <span class="delta delta--up"><span class="material-symbols-rounded" aria-hidden="true">trending_up</span>+8.7% sessions</span>
-          </div>
-        </article>
-        <article class="card feature reveal">
-          <div class="feature__icon"><span class="material-symbols-rounded" aria-hidden="true">science</span></div>
-          <h3>A/B result scoring</h3>
-          <p>Score variants against each other with confidence intervals, and see the winner called out the moment it is significant.</p>
-          <div class="feature__viz ab-badge">
-            <span class="ab ab--a">A wins</span>
-            <span class="ab ab--b">B -4.2%</span>
-          </div>
-        </article>
-        <article class="card feature reveal">
-          <div class="feature__icon"><span class="material-symbols-rounded" aria-hidden="true">straighten</span></div>
-          <h3>Benchmark lines</h3>
-          <p>Overlay team targets or industry medians on any chart so performance is always read against a reference point.</p>
-          <div class="feature__viz">
-            <div class="bench">
-              <div class="bench__fill"></div>
-              <div class="bench__line"></div>
-              <span class="bench__tag">Target</span>
+      <div class="hero__visual">
+        <div class="compare-widget" aria-label="Live period comparison preview">
+          <div class="compare-widget__head">
+            <span class="compare-widget__title" id="hero-widget-label">Revenue Window Diff</span>
+            <div class="segmented" role="group" aria-label="Comparison window">
+              <button class="segmented__btn" type="button" data-window="30d" aria-pressed="true">30D</button>
+              <button class="segmented__btn" type="button" data-window="90d" aria-pressed="false">90D</button>
+              <button class="segmented__btn" type="button" data-window="yoy" aria-pressed="false">YoY</button>
             </div>
           </div>
-        </article>
-      </div>
-    </div>
-  </section>
 
-  <!-- How it works -->
-  <section id="how" style="background:var(--bg-tertiary)">
-    <div class="container">
-      <div class="section-head reveal">
-        <h2>From data to decision in three steps</h2>
-        <p>Connect a source, pick two periods, and read the delta. That is the whole workflow.</p>
-      </div>
-      <div class="steps">
-        <div class="step reveal">
-          <span class="step__num">1</span>
-          <h3>Connect your sources</h3>
-          <p>Link your warehouse, spreadsheet, or ad platform in minutes. Nimbus normalizes the metrics for you.</p>
-        </div>
-        <div class="step reveal">
-          <span class="step__num">2</span>
-          <h3>Choose two periods</h3>
-          <p>Select any pair of date ranges, cohorts, or campaigns. Both render side by side on every chart.</p>
-        </div>
-        <div class="step reveal">
-          <span class="step__num">3</span>
-          <h3>Read the deltas</h3>
-          <p>Signed, icon-tagged deltas highlight what improved and what slipped, ranked by impact.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Testimonials -->
-  <section id="testimonials">
-    <div class="container">
-      <div class="section-head reveal">
-        <h2>Teams that stopped guessing</h2>
-        <p>Analysts and operators who run their reviews on Nimbus comparisons.</p>
-      </div>
-      <div class="grid-2">
-        <article class="card testimonial reveal">
-          <p class="testimonial__quote">Our weekly review used to be an argument about whose spreadsheet was right. Now we open one comparison view and the discussion starts from the deltas.</p>
-          <div class="testimonial__foot">
-            <div class="testimonial__who">
-              <span class="avatar" aria-hidden="true">MR</span>
-              <div>
-                <div class="testimonial__name">Marta Reyes</div>
-                <div class="testimonial__role">Head of Growth, Fieldstone Retail</div>
+          <div class="compare-widget__cards">
+            <div class="period-tile">
+              <div class="period-tile__label">
+                <span class="swatch swatch--a" aria-hidden="true"></span>
+                <span id="period-a-label">This Month</span>
+              </div>
+              <div class="period-tile__value" id="period-a-val">$148,420</div>
+              <div class="period-tile__meta">
+                <span>Net MRR</span>
+                <span class="delta-badge delta-badge--up" id="period-a-delta">
+                  <span class="material-symbols-rounded" aria-hidden="true">trending_up</span>
+                  <span>+12.4%</span>
+                </span>
               </div>
             </div>
-            <span class="delta delta--up"><span class="material-symbols-rounded" aria-hidden="true">trending_up</span>+38% conversion</span>
-          </div>
-        </article>
-        <article class="card testimonial reveal">
-          <p class="testimonial__quote">The benchmark lines changed how we set targets. We compare every launch against the previous one, and the red deltas tell us where to dig first.</p>
-          <div class="testimonial__foot">
-            <div class="testimonial__who">
-              <span class="avatar avatar--alt" aria-hidden="true">DK</span>
-              <div>
-                <div class="testimonial__name">Daniel Kwon</div>
-                <div class="testimonial__role">Analytics Lead, Harborline Software</div>
+
+            <div class="period-tile">
+              <div class="period-tile__label">
+                <span class="swatch swatch--b" aria-hidden="true"></span>
+                <span id="period-b-label">Last Month</span>
+              </div>
+              <div class="period-tile__value" id="period-b-val">$132,045</div>
+              <div class="period-tile__meta">
+                <span>Churn Impact</span>
+                <span class="delta-badge delta-badge--down" id="period-b-delta">
+                  <span class="material-symbols-rounded" aria-hidden="true">trending_down</span>
+                  <span>-3.1%</span>
+                </span>
               </div>
             </div>
-            <span class="delta delta--up"><span class="material-symbols-rounded" aria-hidden="true">trending_up</span>-22% reporting time</span>
+          </div>
+
+          <div class="bar-chart" aria-label="Metric bar comparison">
+            <div class="bar-row">
+              <div class="bar-row__meta">
+                <span class="bar-row__name">Expansion Revenue</span>
+                <span class="bar-row__nums" id="bar-1-nums">$64.2k vs $54.8k</span>
+              </div>
+              <div class="bar-pair">
+                <div class="bar-track"><div class="bar-fill bar-fill--a" id="bar-1-a" style="--scale: 0.86;"></div></div>
+                <div class="bar-track"><div class="bar-fill bar-fill--b" id="bar-1-b" style="--scale: 0.72;"></div></div>
+              </div>
+            </div>
+
+            <div class="bar-row">
+              <div class="bar-row__meta">
+                <span class="bar-row__name">Trial to Paid</span>
+                <span class="bar-row__nums" id="bar-2-nums">24.6% vs 21.2%</span>
+              </div>
+              <div class="bar-pair">
+                <div class="bar-track"><div class="bar-fill bar-fill--a" id="bar-2-a" style="--scale: 0.78;"></div></div>
+                <div class="bar-track"><div class="bar-fill bar-fill--b" id="bar-2-b" style="--scale: 0.64;"></div></div>
+              </div>
+            </div>
+
+            <div class="bar-row">
+              <div class="bar-row__meta">
+                <span class="bar-row__name">Support Ticket Rate</span>
+                <span class="bar-row__nums" id="bar-3-nums">3.4% vs 3.5%</span>
+              </div>
+              <div class="bar-pair">
+                <div class="bar-track"><div class="bar-fill bar-fill--a" id="bar-3-a" style="--scale: 0.42;"></div></div>
+                <div class="bar-track"><div class="bar-fill bar-fill--b" id="bar-3-b" style="--scale: 0.45;"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="section" aria-labelledby="features-title">
+    <div class="container">
+      <div class="section__header">
+        <h2 id="features-title" class="section__title">Built for fast period diffs</h2>
+        <p class="section__subtitle">Inspect cohort shifts, benchmark targets, and variance across teams without exporting CSVs.</p>
+      </div>
+
+      <div class="features-grid">
+        <article class="card feature-card">
+          <div class="feature-card__viz" aria-hidden="true">
+            <div class="ab-pills">
+              <span class="cohort-tag"><span class="swatch swatch--a"></span> Cohort A 64%</span>
+              <span class="cohort-tag"><span class="swatch swatch--b"></span> Cohort B 49%</span>
+            </div>
+            <div class="bar-pair">
+              <div class="bar-track"><div class="bar-fill bar-fill--a" style="--scale: 0.64;"></div></div>
+              <div class="bar-track"><div class="bar-fill bar-fill--b" style="--scale: 0.49;"></div></div>
+            </div>
+            <div class="ab-pills">
+              <span class="author__role">Activation Lift</span>
+              <span class="delta-badge delta-badge--up">
+                <span class="material-symbols-rounded">trending_up</span>
+                <span>+15.0%</span>
+              </span>
+            </div>
+          </div>
+          <h3 class="feature-card__title">A/B Cohort Split</h3>
+          <p class="feature-card__desc">Pin any two signup cohorts or regional segments side by side with aligned date offsets.</p>
+        </article>
+
+        <article class="card feature-card">
+          <div class="feature-card__viz" aria-hidden="true">
+            <div class="benchmark-stage">
+              <div class="benchmark-line"></div>
+              <div class="bar-track"><div class="bar-fill bar-fill--a" style="--scale: 0.84;"></div></div>
+              <div class="bar-track"><div class="bar-fill bar-fill--b" style="--scale: 0.68;"></div></div>
+              <div class="bar-track"><div class="bar-fill bar-fill--a" style="--scale: 0.76;"></div></div>
+            </div>
+            <div class="benchmark-label">Q4 Target Line: 72%</div>
+          </div>
+          <h3 class="feature-card__title">Goal Benchmark Lines</h3>
+          <p class="feature-card__desc">Overlay quarterly threshold markers directly across bar tracks so misses stand out right away.</p>
+        </article>
+
+        <article class="card feature-card">
+          <div class="feature-card__viz" aria-hidden="true">
+            <div class="mini-ledger-row">
+              <span>Checkout Rate</span>
+              <span class="delta-badge delta-badge--up">
+                <span class="material-symbols-rounded">trending_up</span>
+                <span>+4.8%</span>
+              </span>
+            </div>
+            <div class="mini-ledger-row">
+              <span>Invoice Delay</span>
+              <span class="delta-badge delta-badge--down">
+                <span class="material-symbols-rounded">trending_down</span>
+                <span>-2.3%</span>
+              </span>
+            </div>
+          </div>
+          <h3 class="feature-card__title">Anomaly Delta Badges</h3>
+          <p class="feature-card__desc">Every shift pairs directional icons with exact signed deltas across revenue, cost, and funnel steps.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="workflow" class="section" aria-labelledby="workflow-title">
+    <div class="container">
+      <div class="section__header">
+        <span class="section__eyebrow">How It Works</span>
+        <h2 id="workflow-title" class="section__title">From raw warehouse tables to signed diffs</h2>
+        <p class="section__subtitle">Connect your data warehouse once, choose any two date windows, and publish clean weekly variance tables.</p>
+      </div>
+
+      <ol class="steps-row">
+        <li class="step-item">
+          <span class="step-item__num">01</span>
+          <h3 class="step-item__title">Connect warehouse views</h3>
+          <p class="step-item__desc">Link Postgres, Snowflake, or BigQuery read replicas with zero schema rewrites.</p>
+        </li>
+        <li class="step-item">
+          <span class="step-item__num">02</span>
+          <h3 class="step-item__title">Lock two date windows</h3>
+          <p class="step-item__desc">Compare month over month, launch week vs baseline, or holiday peaks aligned by weekday.</p>
+        </li>
+        <li class="step-item">
+          <span class="step-item__num">03</span>
+          <h3 class="step-item__title">Share signed diff briefs</h3>
+          <p class="step-item__desc">Send live snapshot links to finance and product leads before Monday standup.</p>
+        </li>
+      </ol>
+
+      <div class="card table-card">
+        <div class="table-scroll">
+          <table class="compare-table" aria-label="Sample period comparison ledger">
+            <thead>
+              <tr>
+                <th scope="col">KPI Metric</th>
+                <th scope="col" class="num">This Month</th>
+                <th scope="col" class="num">Last Month</th>
+                <th scope="col" class="num">Net Delta</th>
+                <th scope="col">Trend</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Net Recurring Revenue</td>
+                <td class="num">$148,420</td>
+                <td class="num">$132,045</td>
+                <td class="num">+$16,375</td>
+                <td>
+                  <span class="delta-badge delta-badge--up">
+                    <span class="material-symbols-rounded" aria-hidden="true">trending_up</span>
+                    <span>+12.4%</span>
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <td>Self-Serve Conversion</td>
+                <td class="num">24.6%</td>
+                <td class="num">21.2%</td>
+                <td class="num">+3.4 pts</td>
+                <td>
+                  <span class="delta-badge delta-badge--up">
+                    <span class="material-symbols-rounded" aria-hidden="true">trending_up</span>
+                    <span>+16.0%</span>
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <td>Logo Churn Rate</td>
+                <td class="num">2.1%</td>
+                <td class="num">2.9%</td>
+                <td class="num">-0.8 pts</td>
+                <td>
+                  <span class="delta-badge delta-badge--up">
+                    <span class="material-symbols-rounded" aria-hidden="true">trending_up</span>
+                    <span>+27.6%</span>
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <td>Avg Checkout Drop</td>
+                <td class="num">14.8%</td>
+                <td class="num">14.3%</td>
+                <td class="num">+0.5 pts</td>
+                <td>
+                  <span class="delta-badge delta-badge--down">
+                    <span class="material-symbols-rounded" aria-hidden="true">trending_down</span>
+                    <span>-3.1%</span>
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="testimonials" class="section" aria-labelledby="testimonials-title">
+    <div class="container">
+      <div class="section__header">
+        <h2 id="testimonials-title" class="section__title">Trusted by revenue and product analysts</h2>
+        <p class="section__subtitle">Teams use PeriodGrid to cut weekly reporting prep and catch regressions early.</p>
+      </div>
+
+      <div class="testimonials-grid">
+        <article class="card testimonial-card">
+          <p class="testimonial-card__quote">&ldquo;We replaced four recurring SQL exports with one PeriodGrid link. Monday reviews now take twelve minutes instead of an hour.&rdquo;</p>
+          <div class="testimonial-card__footer">
+            <div class="author">
+              <span class="author__initials" aria-hidden="true">MK</span>
+              <div>
+                <div class="author__name">Maya Kulkarni</div>
+                <div class="author__role">VP Revenue, FreightGrid</div>
+              </div>
+            </div>
+            <span class="delta-badge delta-badge--up">
+              <span class="material-symbols-rounded" aria-hidden="true">trending_up</span>
+              <span>+38% conversion</span>
+            </span>
+          </div>
+        </article>
+
+        <article class="card testimonial-card">
+          <p class="testimonial-card__quote">&ldquo;Weekday-aligned comparisons stopped false alarms after billing cycles. Finance and growth finally read the same delta.&rdquo;</p>
+          <div class="testimonial-card__footer">
+            <div class="author">
+              <span class="author__initials" aria-hidden="true">SP</span>
+              <div>
+                <div class="author__name">Samir Patel</div>
+                <div class="author__role">Head of Growth, Cartograph</div>
+              </div>
+            </div>
+            <span class="delta-badge delta-badge--up">
+              <span class="material-symbols-rounded" aria-hidden="true">trending_up</span>
+              <span>+24% trial lift</span>
+            </span>
+          </div>
+        </article>
+
+        <article class="card testimonial-card">
+          <p class="testimonial-card__quote">&ldquo;Seeing target lines directly over cohort bars made our onboarding bottleneck obvious inside two days.&rdquo;</p>
+          <div class="testimonial-card__footer">
+            <div class="author">
+              <span class="author__initials" aria-hidden="true">DB</span>
+              <div>
+                <div class="author__name">Devon Brooks</div>
+                <div class="author__role">Finance Lead, Harborline</div>
+              </div>
+            </div>
+            <span class="delta-badge delta-badge--down">
+              <span class="material-symbols-rounded" aria-hidden="true">trending_down</span>
+              <span>-19% churn</span>
+            </span>
           </div>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- Pricing -->
-  <section id="pricing" style="background:var(--bg-tertiary)">
+  <section id="pricing" class="section" aria-labelledby="pricing-title">
     <div class="container">
-      <div class="section-head reveal">
-        <h2>Pricing that scales with your team</h2>
-        <p>Every plan includes unlimited period comparisons. Upgrade for more sources and seats.</p>
+      <div class="pricing-head">
+        <div class="section__header">
+          <h2 id="pricing-title" class="section__title">Transparent plans per workspace</h2>
+          <p class="section__subtitle">Start free for 14 days with unlimited period comparisons and read-only SQL sync.</p>
+        </div>
+        <div class="segmented" role="group" aria-label="Billing interval">
+          <button class="segmented__btn" type="button" data-billing="monthly" aria-pressed="true">Monthly</button>
+          <button class="segmented__btn" type="button" data-billing="annual" aria-pressed="false">Annual (-20%)</button>
+        </div>
       </div>
+
       <div class="pricing-grid">
-        <article class="card pricing-card reveal">
-          <div class="pricing-card__tier">Starter</div>
-          <div class="pricing-card__price">$0<small>/mo</small></div>
-          <p class="pricing-card__desc">For individuals exploring their first comparisons.</p>
+        <article class="card pricing-card">
+          <div class="pricing-card__top">
+            <h3 class="pricing-card__name">Starter</h3>
+          </div>
+          <div class="pricing-card__price">
+            <span class="pricing-card__amount" data-monthly="$49" data-annual="$39">$49</span>
+            <span class="pricing-card__period">/ month</span>
+          </div>
+          <p class="pricing-card__desc">For early product teams tracking core funnel windows.</p>
           <ul class="pricing-card__list">
-            <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>2 data sources</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>Unlimited comparisons</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>7-day history</li>
+            <li class="pricing-card__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>2 warehouse connectors</span></li>
+            <li class="pricing-card__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>15 saved comparison boards</span></li>
+            <li class="pricing-card__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>5 team seats</span></li>
           </ul>
-          <a href="#" class="btn btn-outline"><span class="btn__label">Start Free</span></a>
+          <a class="btn btn--outline pricing-card__btn" href="#cta">Start free trial</a>
         </article>
-        <article class="card pricing-card pricing-card--featured reveal">
-          <span class="pricing-card__badge">Most Popular</span>
-          <div class="pricing-card__tier">Team</div>
-          <div class="pricing-card__price">$49<small>/mo</small></div>
-          <p class="pricing-card__desc">For teams running weekly performance reviews.</p>
+
+        <article class="card pricing-card pricing-card--featured">
+          <div class="pricing-card__top">
+            <h3 class="pricing-card__name">Growth</h3>
+            <span class="pricing-card__badge">Most Popular</span>
+          </div>
+          <div class="pricing-card__price">
+            <span class="pricing-card__amount" data-monthly="$129" data-annual="$103">$129</span>
+            <span class="pricing-card__period">/ month</span>
+          </div>
+          <p class="pricing-card__desc">For revenue and product leads running weekly delta reviews.</p>
           <ul class="pricing-card__list">
-            <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>15 data sources</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>Benchmark lines and targets</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>A/B result scoring</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>Unlimited history</li>
+            <li class="pricing-card__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Unlimited connectors and boards</span></li>
+            <li class="pricing-card__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Weekday-aligned YoY offsets</span></li>
+            <li class="pricing-card__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Slack and email variance digests</span></li>
           </ul>
-          <a href="#" class="btn btn-primary"><span class="btn__label">Start Free</span></a>
+          <a class="btn btn--primary pricing-card__btn" href="#cta">Start free trial</a>
         </article>
-        <article class="card pricing-card reveal">
-          <div class="pricing-card__tier">Enterprise</div>
-          <div class="pricing-card__price">$199<small>/mo</small></div>
-          <p class="pricing-card__desc">For organizations with governance and scale needs.</p>
+
+        <article class="card pricing-card">
+          <div class="pricing-card__top">
+            <h3 class="pricing-card__name">Scale</h3>
+          </div>
+          <div class="pricing-card__price">
+            <span class="pricing-card__amount" data-monthly="$349" data-annual="$279">$349</span>
+            <span class="pricing-card__period">/ month</span>
+          </div>
+          <p class="pricing-card__desc">For finance and data engineering teams with strict governance.</p>
           <ul class="pricing-card__list">
-            <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>Unlimited sources</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>SSO and audit logs</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>Dedicated support</li>
+            <li class="pricing-card__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>SAML SSO and role permissions</span></li>
+            <li class="pricing-card__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Custom SLA and audit logs</span></li>
+            <li class="pricing-card__item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Dedicated solutions engineer</span></li>
           </ul>
-          <a href="#" class="btn btn-outline"><span class="btn__label">Contact Sales</span></a>
+          <a class="btn btn--outline pricing-card__btn" href="#cta">Start free trial</a>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- FAQ -->
-  <section id="faq">
+  <section id="faq" class="section" aria-labelledby="faq-title">
     <div class="container">
-      <div class="section-head reveal" style="margin-left:auto;margin-right:auto;text-align:center;max-width:560px">
-        <h2>Common questions</h2>
-        <p>Everything else, our support team answers within a day.</p>
+      <div class="section__header">
+        <span class="section__eyebrow">FAQ</span>
+        <h2 id="faq-title" class="section__title">Common questions</h2>
+        <p class="section__subtitle">Details on warehouse security, date alignment, and billing.</p>
       </div>
-      <div class="faq reveal">
-        <details>
-          <summary>Which data sources does Nimbus support?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-          <div class="faq__body">Postgres, BigQuery, Snowflake, Google Sheets, Stripe, and the major ad platforms. CSV upload works on every plan for one-off comparisons.</div>
+
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary class="faq-item__summary">
+            <span>How does PeriodGrid handle weekday alignment across months?</span>
+            <span class="material-symbols-rounded faq-item__icon" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__body">You can toggle calendar-day matching or Monday-to-Sunday alignment so weekend traffic dips never distort month-over-month deltas.</div>
         </details>
-        <details>
-          <summary>Can I compare more than two periods at once?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-          <div class="faq__body">Yes. Two periods render side by side by default, and Team plans can stack up to four periods with deltas computed against your chosen baseline.</div>
+
+        <details class="faq-item">
+          <summary class="faq-item__summary">
+            <span>Does connecting a database copy our raw customer rows?</span>
+            <span class="material-symbols-rounded faq-item__icon" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__body">No. PeriodGrid runs read-only aggregate queries directly against your warehouse and stores only metric summaries.</div>
         </details>
-        <details>
-          <summary>Is there a free trial for paid plans?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-          <div class="faq__body">Every paid plan starts with a 14-day trial, no card required. You keep full access to your dashboards if you downgrade to Starter afterward.</div>
+
+        <details class="faq-item">
+          <summary class="faq-item__summary">
+            <span>Can we export comparison tables for board decks?</span>
+            <span class="material-symbols-rounded faq-item__icon" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__body">Yes. Every comparison view exports clean CSV, PNG snapshots, or live read-only links with signed delta badges intact.</div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-item__summary">
+            <span>What happens when the 14-day trial ends?</span>
+            <span class="material-symbols-rounded faq-item__icon" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__body">Your saved boards remain intact. Choose Starter, Growth, or Scale to resume automated warehouse syncs, or export your history.</div>
         </details>
       </div>
     </div>
   </section>
 
-  <!-- Final CTA -->
-  <section>
+  <section id="cta" class="section" aria-labelledby="cta-title">
     <div class="container">
-      <div class="cta-band reveal">
-        <h2>Stop reading numbers in isolation</h2>
-        <p>Start your first side-by-side comparison in under five minutes. Free plan included, no card required.</p>
-        <a href="#pricing" class="btn btn-primary"><span class="btn__label">Start Free</span><span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
+      <div class="cta-band">
+        <div class="cta-band__copy">
+          <h2 id="cta-title" class="cta-band__title">Ship Monday reviews with clear period deltas</h2>
+          <p class="cta-band__sub">Create your workspace in two minutes. No credit card required during the 14-day trial.</p>
+        </div>
+
+        <form id="trial-form" class="cta-band__form" novalidate>
+          <div class="input-group">
+            <label class="input-group__label" for="work-email">Work email</label>
+            <div class="input-row">
+              <input id="work-email" class="input-field" type="email" name="email" autocomplete="email" placeholder="alex@company.com" required>
+              <button id="trial-submit" class="btn btn--primary" type="submit">Start free trial</button>
+            </div>
+            <div id="form-feedback" class="form-feedback" aria-live="polite" hidden></div>
+          </div>
+        </form>
       </div>
     </div>
   </section>
 </main>
 
-<footer class="footer">
-  <div class="container footer__inner">
-    <span>&copy; 2026 Nimbus Compare. All rights reserved.</span>
-    <ul class="footer__links">
-      <li><a href="#features">Features</a></li>
-      <li><a href="#pricing">Pricing</a></li>
-      <li><a href="#">Privacy</a></li>
-      <li><a href="#">Terms</a></li>
-      <li><a href="#">Status</a></li>
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__brand">
+      <a class="brand" href="#top">
+        <span class="brand__mark" aria-hidden="true">
+          <span class="material-symbols-rounded">analytics</span>
+        </span>
+        <span>PeriodGrid</span>
+      </a>
+    </div>
+
+    <ul class="site-footer__links">
+      <li><a class="site-footer__link" href="#features">Features</a></li>
+      <li><a class="site-footer__link" href="#workflow">Workflow</a></li>
+      <li><a class="site-footer__link" href="#pricing">Pricing</a></li>
+      <li><a class="site-footer__link" href="#faq">FAQ</a></li>
     </ul>
+
+    <p>&copy; 2026 PeriodGrid Inc. All rights reserved.</p>
   </div>
 </footer>
 
 <script>
-(function(){
-  "use strict";
-  var toggle=document.getElementById("theme-toggle");
-  function syncToggle(){
-    var dark=document.documentElement.dataset.theme==="dark";
-    toggle.setAttribute("aria-pressed",String(dark));
-    toggle.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode");
+(function () {
+  var root = document.documentElement;
+  var toggle = document.getElementById("theme-toggle");
+  var icon = document.getElementById("theme-icon");
+
+  function syncThemeUI(theme) {
+    var isDark = theme === "dark";
+    toggle.setAttribute("aria-pressed", String(isDark));
+    toggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+    icon.textContent = isDark ? "light_mode" : "dark_mode";
   }
-  toggle.addEventListener("click",function(){
-    var next=document.documentElement.dataset.theme==="dark"?"light":"dark";
-    document.documentElement.dataset.theme=next;
-    localStorage.setItem("theme",next);
-    syncToggle();
+
+  syncThemeUI(root.dataset.theme === "dark" ? "dark" : "light");
+
+  toggle.addEventListener("click", function () {
+    var next = root.dataset.theme === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    root.classList.toggle("dark", next === "dark");
+    try {
+      localStorage.setItem("theme", next);
+    } catch (e) {}
+    syncThemeUI(next);
   });
-  syncToggle();
+})();
 
-  var menuBtn=document.getElementById("menu-btn");
-  var links=document.getElementById("nav-links");
-  function setMenu(open){
-    links.hidden=!open;
-    menuBtn.setAttribute("aria-expanded",String(open));
-    menuBtn.setAttribute("aria-label",open?"Close menu":"Open menu");
-    menuBtn.querySelector(".material-symbols-rounded").textContent=open?"close":"menu";
-  }
-  function syncMenuForWidth(){
-    if(window.innerWidth>=768){links.hidden=false;menuBtn.setAttribute("aria-expanded","false");}
-    else{links.hidden=true;}
-  }
-  menuBtn.addEventListener("click",function(){setMenu(links.hidden);});
-  links.addEventListener("click",function(e){if(e.target.tagName==="A"&&window.innerWidth<768){setMenu(false);}});
-  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&window.innerWidth<768&&!links.hidden){setMenu(false);menuBtn.focus();}});
-  window.addEventListener("resize",syncMenuForWidth);
-  syncMenuForWidth();
+(function () {
+  var btn = document.getElementById("menu-toggle");
+  var icon = document.getElementById("menu-icon");
+  var panel = document.getElementById("mobile-nav");
+  if (!btn || !panel) return;
 
-  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var items=document.querySelectorAll(".reveal");
-  if(reduced||!("IntersectionObserver" in window)){
-    items.forEach(function(el){el.classList.add("is-visible");});
-  }else{
-    var io=new IntersectionObserver(function(entries){
-      entries.forEach(function(entry){
-        if(entry.isIntersecting){
-          var el=entry.target;
-          var idx=Array.prototype.indexOf.call(el.parentNode.children,el);
-          el.style.transitionDelay=(Math.min(idx,5)*60)+"ms";
-          el.classList.add("is-visible");
-          io.unobserve(el);
-        }
+  function setOpen(open) {
+    btn.setAttribute("aria-expanded", String(open));
+    btn.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+    icon.textContent = open ? "close" : "menu";
+    panel.hidden = !open;
+  }
+
+  btn.addEventListener("click", function () {
+    setOpen(panel.hidden);
+  });
+
+  panel.addEventListener("click", function (e) {
+    if (e.target.closest("a")) setOpen(false);
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !panel.hidden) {
+      setOpen(false);
+      btn.focus();
+    }
+  });
+
+  document.addEventListener("click", function (e) {
+    if (!panel.hidden && !e.target.closest(".site-header")) {
+      setOpen(false);
+    }
+  });
+})();
+
+(function () {
+  var presets = {
+    "30d": {
+      aLbl: "This Month", bLbl: "Last Month",
+      aVal: "$148,420", bVal: "$132,045",
+      aDelta: "+12.4%", bDelta: "-3.1%",
+      b1: ["$64.2k vs $54.8k", 0.86, 0.72],
+      b2: ["24.6% vs 21.2%", 0.78, 0.64],
+      b3: ["3.4% vs 3.5%", 0.42, 0.45]
+    },
+    "90d": {
+      aLbl: "Current Qtr", bLbl: "Prior Qtr",
+      aVal: "$432,190", bVal: "$378,400",
+      aDelta: "+14.2%", bDelta: "-1.8%",
+      b1: ["$189k vs $162k", 0.92, 0.78],
+      b2: ["25.4% vs 22.0%", 0.82, 0.68],
+      b3: ["3.1% vs 3.4%", 0.38, 0.43]
+    },
+    "yoy": {
+      aLbl: "2026 YTD", bLbl: "2025 YTD",
+      aVal: "$1,680,500", bVal: "$1,214,000",
+      aDelta: "+38.4%", bDelta: "-4.2%",
+      b1: ["$710k vs $512k", 0.95, 0.68],
+      b2: ["26.1% vs 19.4%", 0.85, 0.59],
+      b3: ["2.9% vs 3.9%", 0.34, 0.49]
+    }
+  };
+
+  var btns = document.querySelectorAll("[data-window]");
+  btns.forEach(function (button) {
+    button.addEventListener("click", function () {
+      var key = button.dataset.window;
+      var d = presets[key];
+      if (!d) return;
+      btns.forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b === button));
       });
-    },{threshold:.15});
-    items.forEach(function(el){io.observe(el);});
-  }
+      document.getElementById("period-a-label").textContent = d.aLbl;
+      document.getElementById("period-b-label").textContent = d.bLbl;
+      document.getElementById("period-a-val").textContent = d.aVal;
+      document.getElementById("period-b-val").textContent = d.bVal;
+      document.getElementById("period-a-delta").lastElementChild.textContent = d.aDelta;
+      document.getElementById("period-b-delta").lastElementChild.textContent = d.bDelta;
+      document.getElementById("bar-1-nums").textContent = d.b1[0];
+      document.getElementById("bar-1-a").style.setProperty("--scale", d.b1[1]);
+      document.getElementById("bar-1-b").style.setProperty("--scale", d.b1[2]);
+      document.getElementById("bar-2-nums").textContent = d.b2[0];
+      document.getElementById("bar-2-a").style.setProperty("--scale", d.b2[1]);
+      document.getElementById("bar-2-b").style.setProperty("--scale", d.b2[2]);
+      document.getElementById("bar-3-nums").textContent = d.b3[0];
+      document.getElementById("bar-3-a").style.setProperty("--scale", d.b3[1]);
+      document.getElementById("bar-3-b").style.setProperty("--scale", d.b3[2]);
+    });
+  });
+})();
+
+(function () {
+  var billingBtns = document.querySelectorAll("[data-billing]");
+  var amounts = document.querySelectorAll(".pricing-card__amount");
+  billingBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var mode = btn.dataset.billing;
+      billingBtns.forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
+      amounts.forEach(function (el) {
+        el.textContent = el.dataset[mode];
+      });
+    });
+  });
+})();
+
+(function () {
+  var form = document.getElementById("trial-form");
+  var input = document.getElementById("work-email");
+  var submitBtn = document.getElementById("trial-submit");
+  var feedback = document.getElementById("form-feedback");
+  if (!form) return;
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var val = input.value.trim();
+    var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+    input.classList.remove("is-invalid", "is-valid");
+    feedback.className = "form-feedback";
+    if (!valid) {
+      input.classList.add("is-invalid");
+      feedback.classList.add("form-feedback--error");
+      feedback.textContent = "Enter a valid work email address.";
+      feedback.hidden = false;
+      input.focus();
+      return;
+    }
+    submitBtn.classList.add("is-loading");
+    submitBtn.disabled = true;
+    setTimeout(function () {
+      submitBtn.classList.remove("is-loading");
+      submitBtn.disabled = false;
+      input.classList.add("is-valid");
+      feedback.classList.add("form-feedback--success");
+      feedback.textContent = "Workspace invite sent to " + val + ".";
+      feedback.hidden = false;
+    }, 220);
+  });
+})();
+
+(function () {
+  if (!("IntersectionObserver" in window)) return;
+  var targets = document.querySelectorAll(".feature-card, .step-item, .testimonial-card, .pricing-card");
+  targets.forEach(function (el) {
+    el.classList.add("reveal-pending");
+  });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.remove("reveal-pending");
+        entry.target.classList.add("reveal-visible");
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  targets.forEach(function (el) { io.observe(el); });
 })();
 </script>
 </body>

@@ -1,330 +1,2340 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Diorama — the isometric planning canvas</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&family=Poppins:wght@400;600;700&display=block" rel="stylesheet">
-<script>try{document.documentElement.classList.add(localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))}catch(e){}</script>
-<style>
-@layer tokens,base,components,utilities;
-@layer tokens{
-:root{--color-bg:#eef1fb;--color-surface:#fefefe;--color-surface-strong:#e2e7f9;--color-border:#c7d0f0;--color-text:#1c2340;--color-text-muted:#5b6486;--color-primary:#6d5ef5;--color-accent:#14b8a6;--color-iso-shadow-a:#4c46c9;--color-iso-shadow-b:#8f89ff;--color-text-success:#166534;--color-text-error:#b91c1c;--color-border-success:#166534;--color-border-error:#b91c1c;--radius-sm:6px;--radius-md:10px;--radius-lg:16px;--radius-pill:999px;--shadow-sm:0 3px 0 var(--color-iso-shadow-a);--shadow-md:6px 6px 0 var(--color-iso-shadow-a);--shadow-lg:10px 10px 0 var(--color-iso-shadow-a);--text-xs:.75rem;--text-sm:.875rem;--text-md:1rem;--text-lg:1.125rem;--text-xl:1.375rem;--text-2xl:1.75rem;--text-3xl:clamp(1.9rem,4.5vw,2.6rem);--text-4xl:clamp(2.2rem,5.5vw,3.4rem);--text-5xl:clamp(3rem,8vw,4rem);--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;--space-16:64px;--space-24:96px;--spacing-gap:24px;--ease-standard:cubic-bezier(.2,0,0,1);--transition-fast:150ms;--transition-normal:300ms;--z-dropdown:1000;--z-modal:1100;--z-toast:1200;--iso-grid:repeating-linear-gradient(30deg,rgba(109,94,245,.07) 0 2px,transparent 2px 26px),repeating-linear-gradient(150deg,rgba(20,184,166,.07) 0 2px,transparent 2px 26px);--iso-facet:linear-gradient(155deg,var(--color-surface) 0%,var(--color-surface-strong) 100%);--font-base:'Poppins','Inter',system-ui,sans-serif;--font-display:'Poppins','Inter',sans-serif}
-.dark{--color-bg:#141a33;--color-surface:#1c2340;--color-surface-strong:#26305a;--color-border:#3a4680;--color-text:#eef1fb;--color-text-muted:#9aa3c7;--color-accent:#2dd4bf;--color-iso-shadow-a:#2c3670;--color-iso-shadow-b:#8f89ff;--color-text-success:#4ade80;--color-text-error:#f87171;--color-border-success:#4ade80;--color-border-error:#f87171;--iso-grid:repeating-linear-gradient(30deg,rgba(143,137,255,.10) 0 2px,transparent 2px 26px),repeating-linear-gradient(150deg,rgba(45,212,191,.08) 0 2px,transparent 2px 26px);--iso-facet:linear-gradient(155deg,#1c2340,#26305a)}
-}
-@layer base{
-*,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;font:400 var(--text-md)/1.6 var(--font-base);color:var(--color-text);background-color:var(--color-bg);background-image:var(--iso-grid);overflow-x:clip}
-h1,h2,h3{font-family:var(--font-display);line-height:1.15;margin:0 0 var(--space-3)}
-h2{font-size:var(--text-3xl)}
-p{margin:0 0 var(--space-3)}
-a{color:inherit}
-.material-symbols-rounded{font-size:22px;line-height:1}
-:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px;border-radius:2px}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
-}
-@layer components{
-.skip{position:fixed;left:var(--space-2);top:-60px;z-index:var(--z-toast);padding:var(--space-2) var(--space-4);background:var(--color-primary);color:#fff;font-weight:600;text-decoration:none;border-radius:var(--radius-sm);transition:top var(--transition-fast) var(--ease-standard)}
-.skip:focus{top:var(--space-2)}
-.nav{position:sticky;top:0;z-index:var(--z-dropdown);background:color-mix(in srgb,var(--color-surface) 85%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--color-border)}
-.nav__inner{max-width:1100px;margin:auto;display:flex;align-items:center;gap:var(--space-3);padding:10px var(--space-4)}
-.nav__logo{display:flex;align-items:center;gap:.6rem;margin-right:auto;font:700 var(--text-lg) var(--font-display);text-decoration:none}
-.nav__menu{display:flex;align-items:center;gap:var(--space-6)}
-.nav__menu a{display:flex;align-items:center;min-height:44px;padding:0 2px;font-size:var(--text-sm);font-weight:500;color:var(--color-text-muted);text-decoration:none;transition:color var(--transition-fast)}
-.nav__menu a:hover{color:var(--color-text)}
-.nav__toggle{display:none}
-@media(max-width:760px){
-.nav__toggle{display:inline-flex}
-.nav__menu{position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:var(--color-surface);border-bottom:1px solid var(--color-border);box-shadow:var(--shadow-md);display:none}
-.nav__menu.open{display:flex}
-.nav__menu a{padding:var(--space-3) var(--space-4)}
-.nav__cta{display:none}
-}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;min-width:44px;padding:.55rem 1.25rem;font:600 var(--text-md) var(--font-base);text-decoration:none;color:var(--color-text);background:var(--iso-facet);border:1px solid var(--color-border);border-radius:var(--radius-sm);box-shadow:var(--shadow-md);cursor:pointer;transition:transform var(--transition-fast) var(--ease-standard),box-shadow var(--transition-fast) var(--ease-standard),color var(--transition-fast),border-color var(--transition-fast)}
-.btn:hover{transform:translate(-2px,-2px);box-shadow:var(--shadow-lg)}
-.btn:active{transform:none;box-shadow:var(--shadow-sm)}
-.btn:focus-visible{outline-offset:3px}
-.btn[disabled],.btn[aria-disabled="true"]{opacity:.5;filter:grayscale(1);cursor:not-allowed;transform:none;box-shadow:var(--shadow-sm)}
-.btn--primary{background:var(--color-primary);border-color:var(--color-primary);color:#fff}
-.btn--danger{background:var(--color-text-error);border-color:var(--color-text-error);color:#fff}
-.btn--icon{width:44px;padding:0}
-.btn--loading{pointer-events:none}
-.btn--success{pointer-events:none;border-color:var(--color-border-success);color:var(--color-text-success);box-shadow:var(--shadow-sm)}
-.btn--error{border-color:var(--color-border-error);color:var(--color-text-error)}
-.spin{animation:spin 1s linear infinite}
-@keyframes spin{to{transform:rotate(1turn)}}
-.badge{display:inline-flex;align-items:center;gap:.4rem;padding:6px 14px;font-size:var(--text-xs);font-weight:600;color:var(--color-primary);background:color-mix(in srgb,var(--color-primary) 10%,var(--color-surface));border:1px solid color-mix(in srgb,var(--color-primary) 35%,var(--color-border));border-radius:var(--radius-pill)}
-.badge .material-symbols-rounded{font-size:16px}
-.dark .badge{color:var(--color-iso-shadow-b)}
-.card{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-3);background:var(--iso-facet);border:1px solid var(--color-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);padding:var(--space-6);transition:transform var(--transition-normal) var(--ease-standard),box-shadow var(--transition-normal) var(--ease-standard),border-color var(--transition-fast)}
-.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
-.card:focus-within{border-color:var(--color-primary)}
-.card h3{font-size:var(--text-xl);margin:0}
-.card p:last-child{margin:0}
-.card--skeleton{position:relative;overflow:hidden;pointer-events:none;color:transparent}
-.card--skeleton::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--color-surface-strong) 80%,#fff) 50%,transparent 70%);background-size:200% 100%;animation:shim 1.2s infinite}
-@keyframes shim{from{background-position:120% 0}to{background-position:-120% 0}}
-.empty{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);padding:var(--space-12);color:var(--color-text-muted);text-align:center}
-.empty .material-symbols-rounded{font-size:40px}
-.tile{--tc:var(--color-primary);display:flex;align-items:center;justify-content:center;width:52px;height:52px;margin:8px 4px 2px;background:color-mix(in srgb,var(--tc) 15%,var(--color-surface));border:1px solid color-mix(in srgb,var(--tc) 45%,var(--color-border));border-radius:8px;transform:scaleY(.5) rotate(45deg)}
-.tile .material-symbols-rounded{color:var(--tc);transform:rotate(-45deg) scaleY(2)}
-.card--feature:nth-child(2) .tile{--tc:var(--color-accent)}
-.card--feature:nth-child(3) .tile{--tc:var(--color-iso-shadow-b)}
-.dark .tile{--tc:var(--color-iso-shadow-b)}
-.card--feature:nth-child(2) .tile{--tc:var(--color-accent)}
-.section{max-width:1100px;margin:auto;padding:var(--space-16) var(--space-4);scroll-margin-top:90px}
-.sec-head{max-width:620px;margin:0 auto var(--space-8);display:flex;flex-direction:column;align-items:center;gap:var(--space-2);text-align:center}
-.kick{display:flex;align-items:center;gap:.5rem;margin:0;font-size:var(--text-sm);font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--color-primary)}
-.dark .kick{color:var(--color-iso-shadow-b)}
-.kick::before,.kick::after{content:"";width:10px;height:10px;background:var(--color-accent);transform:scaleY(.5) rotate(45deg)}
-.sub{margin:0;color:var(--color-text-muted)}
-.grid3{display:flex;flex-wrap:wrap;gap:var(--spacing-gap)}
-.grid3>*{flex:1 1 280px}
-.hero{max-width:1100px;margin:auto;padding:var(--space-12) var(--space-4) var(--space-16);display:flex;align-items:center;flex-wrap:wrap;gap:var(--spacing-gap)}
-.hero__copy{flex:1 1 340px}
-.hero__copy h1{font-size:var(--text-4xl);margin-bottom:var(--space-4)}
-.hero__copy>p{max-width:46ch;color:var(--color-text-muted);margin-bottom:var(--space-6)}
-.hero__actions{display:flex;flex-wrap:wrap;gap:var(--space-3)}
-.hero__scene{position:relative;flex:0 0 auto;width:320px;height:280px;margin:auto;animation:bob 7s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-10px)}}
-@media(max-width:400px){.hero__scene{transform:scale(.78);transform-origin:top center}}
-/* isometric cubes: 2D skew/rotate only, parallel projection */
-.cube{position:absolute;width:calc(var(--s)*.7071);height:var(--h);transform:skewY(-26.565deg);transform-origin:0 0;background:color-mix(in srgb,var(--c) 78%,#000);border-radius:3px}
-.cube::before{content:"";position:absolute;left:calc(var(--s)*-.5);top:calc(var(--s)*-.8536);width:var(--s);height:var(--s);transform:scaleY(.5) rotate(45deg);background:color-mix(in srgb,var(--c) 70%,#fff);border-radius:4px}
-.cube::after{content:"";position:absolute;left:calc(var(--s)*-.7071);top:calc(var(--s)*-.3536);width:calc(var(--s)*.7071);height:var(--h);transform:skewY(26.565deg);transform-origin:0 0;background:color-mix(in srgb,var(--c) 92%,#fff);border-radius:3px}
-.win{background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 2px,transparent 2px 13px),repeating-linear-gradient(90deg,transparent 0 5px,rgba(255,255,255,.85) 5px 11px,transparent 11px 15px)}
-.win::after{background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 2px,transparent 2px 13px),repeating-linear-gradient(90deg,transparent 0 4px,rgba(255,255,255,.4) 4px 10px,transparent 10px 14px)}
-.door::after{background-image:linear-gradient(rgba(0,0,0,.45) 0 16px,transparent 16px),repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 2px,transparent 2px 13px)}
-.plate{position:absolute;left:65px;top:95px;width:190px;height:190px;transform:scaleY(.5) rotate(45deg);border-radius:12px;border:1px solid color-mix(in srgb,var(--color-accent) 45%,var(--color-border));background:linear-gradient(155deg,color-mix(in srgb,var(--color-accent) 22%,var(--color-surface)),color-mix(in srgb,var(--color-accent) 42%,var(--color-surface-strong)));box-shadow:10px 10px 0 color-mix(in srgb,var(--color-iso-shadow-a) 18%,transparent)}
-.pad{position:absolute;left:100px;top:220px;width:40px;height:40px;transform:scaleY(.5) rotate(45deg);border:2px dashed color-mix(in srgb,var(--color-accent) 60%,transparent);border-radius:6px}
-.k1{--s:70px;--h:80px;--c:var(--color-primary);left:160px;top:150px}
-.k1b{--s:20px;--h:14px;--c:var(--color-surface-strong);left:190px;top:121px}
-.k2{--s:54px;--h:44px;--c:var(--color-accent);left:95px;top:205px}
-.k3{--s:40px;--h:30px;--c:var(--color-iso-shadow-b);left:222px;top:210px}
-.k5{--s:20px;--h:26px;--c:var(--color-accent);left:272px;top:196px}
-.mast{position:absolute;left:148px;top:81px;width:3px;height:34px;border-radius:2px;background:var(--color-text-muted)}
-.mast::before{content:"";position:absolute;left:-4.5px;top:-8px;width:12px;height:12px;background:var(--color-accent);transform:scaleY(.5) rotate(45deg);border-radius:2px}
-.logo-cube{position:relative;display:inline-block;width:24px;height:24px}
-.kl{--s:13px;--h:12px;--c:var(--color-primary);left:12px;top:11px}
-.step{position:relative}
-.step__num{display:flex;align-items:center;justify-content:center;width:54px;height:54px;margin:8px 6px 4px;background:var(--color-primary);color:#fff;border-radius:8px;transform:scaleY(.5) rotate(45deg)}
-.step__num span{transform:rotate(-45deg) scaleY(2);font:700 var(--text-md) var(--font-display)}
-.step:not(:last-child)::after{content:"";position:absolute;top:64px;right:-27px;width:30px;border-top:3px dashed color-mix(in srgb,var(--color-primary) 40%,transparent);transform:rotate(30deg)}
-@media(max-width:760px){.step:not(:last-child)::after{display:none}}
-.stars{font-family:'Material Symbols Rounded';font-size:20px;color:#f59e0b;word-spacing:6px}
-.stars::before{content:"star star star star star"}
-.card--t .quote{font-size:var(--text-lg);margin:0}
-.who{display:flex;align-items:center;gap:var(--space-3);margin-top:auto}
-.who p{margin:0;font-size:var(--text-sm);color:var(--color-text-muted)}
-.who strong{display:block;color:var(--color-text);font-size:var(--text-md)}
-.avatar{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:var(--color-primary);color:#fff;font:700 var(--text-sm) var(--font-base);box-shadow:var(--shadow-sm)}
-.avatar--b{background:var(--color-accent)}
-.avatar--c{background:var(--color-iso-shadow-a)}
-.seg{display:inline-flex;margin-top:var(--space-3);border:1px solid var(--color-border);border-radius:var(--radius-pill);background:var(--color-surface);box-shadow:var(--shadow-sm);overflow:hidden}
-.seg button{min-height:44px;padding:8px 18px;border:0;background:none;font:600 var(--text-sm) var(--font-base);color:var(--color-text-muted);cursor:pointer;transition:background var(--transition-fast),color var(--transition-fast)}
-.seg button[aria-pressed="true"]{background:var(--color-primary);color:#fff}
-.seg b{font-weight:700}
-.tier{position:relative}
-.price{margin:0;font:700 var(--text-3xl) var(--font-display)}
-.price span{font:500 var(--text-sm) var(--font-base);color:var(--color-text-muted)}
-.tier__for{margin:0 0 var(--space-4);font-size:var(--text-sm);color:var(--color-text-muted)}
-.tier ul{list-style:none;margin:0 0 var(--space-6);padding:0;display:flex;flex-direction:column;gap:var(--space-2);font-size:var(--text-sm);color:var(--color-text-muted)}
-.tier li::before{content:"check";font-family:'Material Symbols Rounded';font-size:18px;color:var(--color-text-success);margin-right:.45rem;vertical-align:-4px}
-.tier .btn{margin-top:auto;width:100%}
-.tier--hot{transform:translateY(-8px);border-color:var(--color-primary)}
-.tier--hot:hover{transform:translateY(-10px)}
-.tier--hot .badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);white-space:nowrap}
-.faq{max-width:760px;margin:auto;display:flex;flex-direction:column;gap:var(--space-3)}
-.faq details{background:var(--iso-facet);border:1px solid var(--color-border);border-radius:var(--radius-md);box-shadow:var(--shadow-sm);transition:box-shadow var(--transition-fast)}
-.faq details[open]{box-shadow:var(--shadow-md)}
-.faq summary{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:44px;padding:var(--space-3) var(--space-4);font-weight:600;cursor:pointer;list-style:none}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary .material-symbols-rounded{color:var(--color-text-muted);transition:transform var(--transition-normal) var(--ease-standard)}
-.faq details[open] summary .material-symbols-rounded{transform:rotate(180deg)}
-.faq__panel{display:grid;grid-template-rows:1fr}
-.faq details[open] .faq__panel{animation:unfold var(--transition-normal) var(--ease-standard)}
-@keyframes unfold{from{grid-template-rows:0fr;opacity:0}to{grid-template-rows:1fr;opacity:1}}
-.faq__panel>div{overflow:hidden}
-.faq__panel p{margin:0;padding:0 var(--space-4) var(--space-4);color:var(--color-text-muted)}
-.cta{padding:var(--space-8) var(--space-4) var(--space-16);scroll-margin-top:90px}
-.cta__panel{max-width:780px;margin:auto;padding:var(--space-12) var(--space-6);text-align:center;display:flex;flex-direction:column;align-items:center;gap:var(--space-3);background-color:var(--color-surface);background-image:var(--iso-grid);border:1px solid var(--color-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg)}
-.cta form{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-3);width:100%;margin-top:var(--space-4);align-items:flex-start}
-.cta form .btn{margin-top:26px}
-.ig{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:var(--space-1);flex:1 1 240px;max-width:440px;text-align:left}
-.ig label{font-size:var(--text-sm);font-weight:600}
-.input{min-height:44px;padding:10px 14px;font:inherit;color:var(--color-text);background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-sm);transition:border-color var(--transition-fast)}
-.input:hover{border-color:color-mix(in srgb,var(--color-primary) 55%,var(--color-border))}
-.input:focus{outline:2px solid color-mix(in srgb,var(--color-primary) 50%,transparent);border-color:var(--color-primary)}
-.input[disabled]{opacity:.5;background:var(--color-surface-strong);cursor:not-allowed}
-.input[readonly]{background:var(--color-surface-strong)}
-.ig--valid .input{border-color:var(--color-border-success)}
-.ig--valid::after{content:"check_circle";font-family:'Material Symbols Rounded';position:absolute;right:12px;top:40px;font-size:22px;color:var(--color-text-success);pointer-events:none}
-.ig--invalid .input{border-color:var(--color-border-error)}
-.err{display:none;align-items:center;gap:.3rem;margin:0;font-size:var(--text-sm);color:var(--color-text-error)}
-.ig--invalid .err,.ig--valid .err{display:flex}
-.err::before{content:"error";font-family:'Material Symbols Rounded';font-size:18px}
-.ig--valid .err{color:var(--color-text-success)}
-.ig--valid .err::before{content:"check_circle"}
-.foot{border-top:1px solid var(--color-border);background:color-mix(in srgb,var(--color-surface-strong) 50%,transparent);padding:var(--space-12) var(--space-4) var(--space-6)}
-.foot__grid{max-width:1100px;margin:auto;display:flex;flex-wrap:wrap;gap:var(--spacing-gap)}
-.foot__grid>div{flex:1 1 180px}
-.foot h3{font-size:var(--text-sm);margin:0 0 var(--space-3);text-transform:uppercase;letter-spacing:.06em}
-.foot ul{list-style:none;margin:0 0 var(--space-6);padding:0;display:flex;flex-direction:column;gap:var(--space-2)}
-.foot a{font-size:var(--text-sm);color:var(--color-text-muted);text-decoration:none}
-.foot a:hover{color:var(--color-primary)}
-.dark .foot a:hover{color:var(--color-iso-shadow-b)}
-.foot__tag{font-size:var(--text-sm);color:var(--color-text-muted)}
-.socials{display:flex;gap:var(--space-2)}
-.socials a{display:flex;align-items:center;justify-content:center;width:44px;height:44px;background:var(--iso-facet);border:1px solid var(--color-border);border-radius:var(--radius-sm);box-shadow:var(--shadow-sm);transition:transform var(--transition-fast) var(--ease-standard),box-shadow var(--transition-fast)}
-.socials a:hover{transform:translate(-2px,-2px);box-shadow:var(--shadow-md)}
-.copy{max-width:1100px;margin:var(--space-8) auto 0;padding-top:var(--space-4);border-top:1px solid var(--color-border);text-align:center;font-size:var(--text-sm);color:var(--color-text-muted)}
-}
-@layer utilities{
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blockloom | Spatial System Architecture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        var theme = saved === "dark" || saved === "light"
+          ? saved
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.dataset.theme = theme;
+      } catch (e) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
+  <style>
+    @layer tokens, base, layout, components, utilities;
+
+    @layer tokens {
+      :root {
+        color-scheme: light;
+        --color-bg: #eef1fb;
+        --color-surface: #fefefe;
+        --color-surface-strong: #e2e7f9;
+        --color-surface-muted: #e8ecfa;
+        --color-border: #c7d0f0;
+        --color-border-strong: #a7b4e4;
+        --color-text: #1c2340;
+        --color-text-muted: #4c5578;
+        --color-primary: #6d5ef5;
+        --color-primary-hover: #5b4ce2;
+        --color-on-primary: #fefefe;
+        --color-accent: #14b8a6;
+        --color-on-accent: #092c28;
+        --color-iso-shadow-a: #4c46c9;
+        --color-iso-shadow-b: #8f89ff;
+        --color-iso-top: #fefefe;
+        --color-iso-left: #dfe5fa;
+        --color-iso-right: #c7d1f4;
+        --color-iso-accent-top: #3dd5c3;
+        --color-iso-accent-left: #14b8a6;
+        --color-iso-accent-right: #0f8f81;
+        --color-iso-primary-top: #8f84ff;
+        --color-iso-primary-left: #6d5ef5;
+        --color-iso-primary-right: #4c46c9;
+        --color-text-success: #166534;
+        --color-bg-success: #dcfce7;
+        --color-border-success: #166534;
+        --color-text-error: #b91c1c;
+        --color-bg-error: #fee2e2;
+        --color-border-error: #b91c1c;
+        --color-badge-bg: #e5e3fd;
+        --color-badge-text: #3f34ad;
+        --color-focus: #4c46c9;
+        --iso-grid:
+          repeating-linear-gradient(30deg, rgba(109, 94, 245, 0.075) 0 2px, transparent 2px 26px),
+          repeating-linear-gradient(150deg, rgba(20, 184, 166, 0.075) 0 2px, transparent 2px 26px);
+        --iso-facet: linear-gradient(155deg, var(--color-surface) 0%, var(--color-surface-strong) 100%);
+        --iso-facet-featured: linear-gradient(155deg, var(--color-surface) 0%, #dcd7fe 100%);
+        --shadow-sm: 0 3px 0 var(--color-iso-shadow-a);
+        --shadow-md: 6px 6px 0 var(--color-iso-shadow-a);
+        --shadow-lg: 10px 10px 0 var(--color-iso-shadow-a);
+        --shadow-subtle: 4px 4px 0 var(--color-border);
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 16px;
+        --radius-pill: 999px;
+        --space-1: 4px;
+        --space-2: 8px;
+        --space-3: 12px;
+        --space-4: 16px;
+        --space-6: 24px;
+        --space-8: 32px;
+        --space-12: 48px;
+        --space-16: 64px;
+        --space-24: 96px;
+        --spacing-gap: 24px;
+        --font-base: "Inter", system-ui, -apple-system, sans-serif;
+        --font-display: "Poppins", "Inter", system-ui, sans-serif;
+        --text-xs: 0.75rem;
+        --text-sm: 0.875rem;
+        --text-base: 1rem;
+        --text-lg: 1.125rem;
+        --text-xl: 1.25rem;
+        --text-2xl: 1.5rem;
+        --text-3xl: 2rem;
+        --text-4xl: 2.75rem;
+        --text-5xl: 3.5rem;
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+        --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+        --transition-fast: 150ms;
+        --transition-normal: 260ms;
+        --z-header: 900;
+        --z-dropdown: 1000;
+        --z-modal: 1100;
+        --z-toast: 1200;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          color-scheme: dark;
+          --color-bg: #141a33;
+          --color-surface: #1c2340;
+          --color-surface-strong: #26305a;
+          --color-surface-muted: #181f39;
+          --color-border: #3a4680;
+          --color-border-strong: #5666b3;
+          --color-text: #eef1fb;
+          --color-text-muted: #b0b9dc;
+          --color-primary: #6d5ef5;
+          --color-primary-hover: #7c6ff7;
+          --color-on-primary: #fefefe;
+          --color-accent: #2dd4bf;
+          --color-on-accent: #07221f;
+          --color-iso-shadow-a: #0a0e1e;
+          --color-iso-shadow-b: #9e98ff;
+          --color-iso-top: #2b3664;
+          --color-iso-left: #1f274a;
+          --color-iso-right: #151b35;
+          --color-iso-accent-top: #5eead4;
+          --color-iso-accent-left: #2dd4bf;
+          --color-iso-accent-right: #0d9488;
+          --color-iso-primary-top: #9d94ff;
+          --color-iso-primary-left: #6d5ef5;
+          --color-iso-primary-right: #433ab8;
+          --color-text-success: #4ade80;
+          --color-bg-success: #0d2b1d;
+          --color-border-success: #4ade80;
+          --color-text-error: #f87171;
+          --color-bg-error: #331317;
+          --color-border-error: #f87171;
+          --color-badge-bg: #2a2863;
+          --color-badge-text: #cbc7ff;
+          --color-focus: #9e98ff;
+          --iso-grid:
+            repeating-linear-gradient(30deg, rgba(143, 137, 255, 0.11) 0 2px, transparent 2px 26px),
+            repeating-linear-gradient(150deg, rgba(45, 212, 191, 0.09) 0 2px, transparent 2px 26px);
+          --iso-facet: linear-gradient(155deg, var(--color-surface-strong) 0%, var(--color-surface) 100%);
+          --iso-facet-featured: linear-gradient(155deg, #323972 0%, var(--color-surface) 100%);
+          --shadow-sm: 0 3px 0 var(--color-iso-shadow-a);
+          --shadow-md: 6px 6px 0 var(--color-iso-shadow-a);
+          --shadow-lg: 10px 10px 0 var(--color-iso-shadow-a);
+          --shadow-subtle: 4px 4px 0 var(--color-iso-shadow-a);
+        }
+      }
+
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --color-bg: #141a33;
+        --color-surface: #1c2340;
+        --color-surface-strong: #26305a;
+        --color-surface-muted: #181f39;
+        --color-border: #3a4680;
+        --color-border-strong: #5666b3;
+        --color-text: #eef1fb;
+        --color-text-muted: #b0b9dc;
+        --color-primary: #6d5ef5;
+        --color-primary-hover: #7c6ff7;
+        --color-on-primary: #fefefe;
+        --color-accent: #2dd4bf;
+        --color-on-accent: #07221f;
+        --color-iso-shadow-a: #0a0e1e;
+        --color-iso-shadow-b: #9e98ff;
+        --color-iso-top: #2b3664;
+        --color-iso-left: #1f274a;
+        --color-iso-right: #151b35;
+        --color-iso-accent-top: #5eead4;
+        --color-iso-accent-left: #2dd4bf;
+        --color-iso-accent-right: #0d9488;
+        --color-iso-primary-top: #9d94ff;
+        --color-iso-primary-left: #6d5ef5;
+        --color-iso-primary-right: #433ab8;
+        --color-text-success: #4ade80;
+        --color-bg-success: #0d2b1d;
+        --color-border-success: #4ade80;
+        --color-text-error: #f87171;
+        --color-bg-error: #331317;
+        --color-border-error: #f87171;
+        --color-badge-bg: #2a2863;
+        --color-badge-text: #cbc7ff;
+        --color-focus: #9e98ff;
+        --iso-grid:
+          repeating-linear-gradient(30deg, rgba(143, 137, 255, 0.11) 0 2px, transparent 2px 26px),
+          repeating-linear-gradient(150deg, rgba(45, 212, 191, 0.09) 0 2px, transparent 2px 26px);
+        --iso-facet: linear-gradient(155deg, var(--color-surface-strong) 0%, var(--color-surface) 100%);
+        --iso-facet-featured: linear-gradient(155deg, #323972 0%, var(--color-surface) 100%);
+        --shadow-sm: 0 3px 0 var(--color-iso-shadow-a);
+        --shadow-md: 6px 6px 0 var(--color-iso-shadow-a);
+        --shadow-lg: 10px 10px 0 var(--color-iso-shadow-a);
+        --shadow-subtle: 4px 4px 0 var(--color-iso-shadow-a);
+      }
+    }
+
+    @layer base {
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        overflow-x: hidden;
+        max-width: 100%;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        max-width: 100%;
+        overflow-x: hidden;
+        font-family: var(--font-base);
+        font-size: var(--text-base);
+        line-height: 1.55;
+        color: var(--color-text);
+        background-color: var(--color-bg);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      img, svg, pre, code {
+        max-width: 100%;
+      }
+
+      h1, h2, h3, h4, p, ul, ol {
+        margin: 0;
+      }
+
+      h1, h2, h3 {
+        font-family: var(--font-display);
+        color: var(--color-text);
+        letter-spacing: -0.03em;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button, input {
+        font: inherit;
+        color: inherit;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--color-focus);
+        outline-offset: 2px;
+      }
+
+      section[id] {
+        scroll-margin-top: 84px;
+      }
+    }
+
+    @layer layout {
+      .container {
+        width: 100%;
+        max-width: 1200px;
+        margin-inline: auto;
+        padding-inline: 1.25rem;
+      }
+
+      @media (min-width: 768px) {
+        .container {
+          padding-inline: 2rem;
+        }
+      }
+
+      .section {
+        padding-block: clamp(3.5rem, 7vw, 6rem);
+      }
+
+      .section--tinted {
+        background-color: var(--color-surface-strong);
+        border-top: 1px solid var(--color-border);
+        border-bottom: 1px solid var(--color-border);
+      }
+
+      .section--iso {
+        background-color: var(--color-bg);
+        background-image: var(--iso-grid);
+        border-top: 1px solid var(--color-border);
+      }
+
+      .section__header {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+        max-width: 40rem;
+        margin-bottom: clamp(2rem, 4vw, 3rem);
+      }
+
+      .section__title-row {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+      }
+
+      .section__title {
+        font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+        font-weight: 700;
+        line-height: 1.12;
+        text-wrap: balance;
+      }
+
+      .section__subtitle {
+        font-size: var(--text-base);
+        color: var(--color-text-muted);
+        max-width: 60ch;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+        gap: var(--spacing-gap);
+      }
+
+      @media (min-width: 768px) {
+        .grid-3 {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+    }
+
+    @layer components {
+      .skip-link {
+        position: absolute;
+        left: 1rem;
+        top: -4rem;
+        z-index: var(--z-toast);
+        padding: var(--space-3) var(--space-4);
+        border-radius: var(--radius-sm);
+        background-color: var(--color-primary);
+        color: var(--color-on-primary);
+        font-weight: 600;
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .skip-link:focus {
+        transform: translateY(5rem);
+      }
+
+      .material-symbols-rounded {
+        font-family: "Material Symbols Rounded";
+        font-weight: normal;
+        font-style: normal;
+        font-size: 20px;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        user-select: none;
+        flex-shrink: 0;
+      }
+
+      /* Header */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: var(--z-header);
+        width: 100%;
+        border-radius: 0;
+        background-color: var(--color-surface);
+        border-bottom: 1px solid var(--color-border);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .site-header__inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-4);
+        height: 68px;
+        min-width: 0;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-3);
+        min-height: 44px;
+        min-width: 0;
+        flex-shrink: 0;
+      }
+
+      .brand__mark {
+        position: relative;
+        width: 30px;
+        height: 30px;
+        flex-shrink: 0;
+      }
+
+      .brand__cube {
+        position: absolute;
+        left: 15px;
+        top: 10px;
+        width: 0;
+        height: 0;
+      }
+
+      .brand__face {
+        position: absolute;
+      }
+
+      .brand__face--top {
+        width: 14px;
+        height: 14px;
+        left: -7px;
+        top: -7px;
+        background-color: var(--color-iso-primary-top);
+        transform: scaleY(0.5) rotate(45deg);
+      }
+
+      .brand__face--left {
+        width: 10px;
+        height: 11px;
+        left: -10px;
+        top: 0;
+        background-color: var(--color-iso-primary-left);
+        transform-origin: left top;
+        transform: skewY(26.565deg);
+      }
+
+      .brand__face--right {
+        width: 10px;
+        height: 11px;
+        left: 0;
+        top: 5px;
+        background-color: var(--color-iso-primary-right);
+        transform-origin: left top;
+        transform: skewY(-26.565deg);
+      }
+
+      .brand__name {
+        font-family: var(--font-display);
+        font-size: var(--text-lg);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+      }
+
+      .site-nav {
+        display: none;
+        align-items: center;
+        gap: var(--space-2);
+        min-width: 0;
+      }
+
+      @media (min-width: 768px) {
+        .site-nav {
+          display: flex;
+        }
+      }
+
+      .site-nav__link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding-inline: var(--space-3);
+        border-radius: var(--radius-sm);
+        font-size: var(--text-sm);
+        font-weight: 500;
+        color: var(--color-text-muted);
+        white-space: nowrap;
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .site-nav__link:hover {
+          color: var(--color-text);
+          background-color: var(--color-surface-strong);
+          transform: translateY(-1px);
+        }
+      }
+
+      .header__actions {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        flex-shrink: 0;
+      }
+
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-sm);
+        background-image: var(--iso-facet);
+        color: var(--color-text);
+        cursor: pointer;
+        box-shadow: var(--shadow-sm);
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .icon-btn:hover {
+          transform: translate(-1px, -1px);
+          border-color: var(--color-border-strong);
+        }
+      }
+
+      .icon-btn:active {
+        transform: translate(0, 1px);
+        box-shadow: none;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      @media (min-width: 768px) {
+        .menu-toggle {
+          display: none;
+        }
+      }
+
+      .btn--header {
+        display: none;
+      }
+
+      @media (min-width: 768px) {
+        .btn--header {
+          display: inline-flex;
+        }
+      }
+
+      .mobile-nav {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 100%;
+        z-index: var(--z-dropdown);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+        padding: var(--space-4) 1.25rem var(--space-6);
+        background-color: var(--color-surface);
+        border-bottom: 1px solid var(--color-border);
+        box-shadow: var(--shadow-md);
+      }
+
+      @media (min-width: 768px) {
+        .mobile-nav {
+          display: none !important;
+        }
+      }
+
+      .mobile-nav__link {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding-inline: var(--space-3);
+        border-radius: var(--radius-sm);
+        font-weight: 500;
+        color: var(--color-text);
+        border: 1px solid var(--color-border);
+        background-color: var(--color-surface-muted);
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-2);
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0 var(--space-4);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        background-image: var(--iso-facet);
+        color: var(--color-text);
+        font-size: var(--text-sm);
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+        box-shadow: var(--shadow-md);
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .btn:hover:not([disabled]) {
+          transform: translate(-2px, -2px);
+          box-shadow: var(--shadow-lg);
+        }
+      }
+
+      .btn:active:not([disabled]) {
+        transform: translate(0, 0);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .btn[disabled] {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      .btn--primary {
+        background-image: none;
+        background-color: var(--color-primary);
+        border-color: var(--color-iso-shadow-a);
+        color: var(--color-on-primary);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .btn--primary:hover:not([disabled]) {
+          background-color: var(--color-primary-hover);
+        }
+      }
+
+      .btn--secondary {
+        background-image: var(--iso-facet);
+        color: var(--color-text);
+      }
+
+      .btn--danger {
+        background-image: none;
+        background-color: var(--color-bg-error);
+        border-color: var(--color-border-error);
+        color: var(--color-text-error);
+      }
+
+      .btn--success {
+        background-image: none;
+        background-color: var(--color-bg-success);
+        border-color: var(--color-border-success);
+        color: var(--color-text-success);
+      }
+
+      .btn--error {
+        background-image: none;
+        background-color: var(--color-bg-error);
+        border-color: var(--color-border-error);
+        color: var(--color-text-error);
+      }
+
+      .btn--loading {
+        pointer-events: none;
+      }
+
+      .btn__spinner {
+        width: 16px;
+        height: 16px;
+        border: 2px solid currentColor;
+        border-right-color: transparent;
+        border-radius: var(--radius-pill);
+        animation: iso-spin 0.7s linear infinite;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        width: fit-content;
+        padding: var(--space-1) var(--space-3);
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--color-border);
+        background-color: var(--color-badge-bg);
+        color: var(--color-badge-text);
+        font-size: var(--text-xs);
+        font-weight: 600;
+        letter-spacing: 0.02em;
+      }
+
+      .iso-marker {
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+        background-color: var(--color-accent);
+        border: 1px solid var(--color-border-strong);
+        transform: rotate(45deg);
+        border-radius: 2px;
+      }
+
+      /* Hero */
+      .hero {
+        padding-block: clamp(2.5rem, 5vw, 4.25rem);
+        background-color: var(--color-bg);
+        background-image: var(--iso-grid);
+        border-bottom: 1px solid var(--color-border);
+      }
+
+      .hero__grid {
+        display: grid;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+        gap: var(--space-8);
+        align-items: center;
+      }
+
+      @media (min-width: 900px) {
+        .hero__grid {
+          grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+          gap: var(--space-12);
+        }
+      }
+
+      .hero__content {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+        min-width: 0;
+      }
+
+      .hero__title {
+        font-size: clamp(2.125rem, 4.1vw, 3.375rem);
+        font-weight: 700;
+        line-height: 1.08;
+        max-width: 15ch;
+        text-wrap: balance;
+      }
+
+      .hero__subtitle {
+        font-size: var(--text-lg);
+        color: var(--color-text-muted);
+        max-width: 46ch;
+        line-height: 1.55;
+      }
+
+      .hero__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-4);
+        padding-top: var(--space-2);
+      }
+
+      /* Isometric Diorama (100% 2D parallel projection) */
+      .hero__visual {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 0;
+        padding: var(--space-4);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+        background-image: var(--iso-facet);
+        box-shadow: var(--shadow-lg);
+        overflow: hidden;
+      }
+
+      .iso-diorama {
+        position: relative;
+        width: 320px;
+        height: 272px;
+        flex-shrink: 0;
+        animation: iso-float 5.5s var(--ease-standard) infinite;
+      }
+
+      @media (min-width: 1024px) {
+        .iso-diorama {
+          width: 380px;
+          height: 316px;
+        }
+      }
+
+      .iso-block {
+        position: absolute;
+        width: 0;
+        height: 0;
+      }
+
+      .iso-face {
+        position: absolute;
+        border: 1px solid var(--color-border-strong);
+      }
+
+      /* Base slab (S=210px -> dx=148.5, dy=74.25, H=24) */
+      .iso-block--base {
+        left: 160px;
+        top: 176px;
+      }
+
+      @media (min-width: 1024px) {
+        .iso-block--base {
+          left: 190px;
+          top: 198px;
+          transform: scale(1.14);
+        }
+      }
+
+      .iso-block--base > .iso-face--top {
+        width: 204px;
+        height: 204px;
+        left: -102px;
+        top: -102px;
+        background-color: var(--color-iso-top);
+        background-image: var(--iso-grid);
+        transform: scaleY(0.5) rotate(45deg);
+      }
+
+      .iso-block--base > .iso-face--left {
+        width: 144px;
+        height: 22px;
+        left: -144px;
+        top: 0;
+        background-color: var(--color-iso-left);
+        transform-origin: left top;
+        transform: skewY(26.565deg);
+      }
+
+      .iso-block--base > .iso-face--right {
+        width: 144px;
+        height: 22px;
+        left: 0;
+        top: 72px;
+        background-color: var(--color-iso-right);
+        transform-origin: left top;
+        transform: skewY(-26.565deg);
+      }
+
+      /* Server tower (S=68px -> dx=48px, dy=24px, H=82px) */
+      .iso-block--tower {
+        left: -34px;
+        top: -18px;
+      }
+
+      .iso-block--tower > .iso-face--top {
+        width: 68px;
+        height: 68px;
+        left: -34px;
+        top: -34px;
+        background-color: var(--color-iso-primary-top);
+        border-color: var(--color-iso-shadow-a);
+        transform: scaleY(0.5) rotate(45deg);
+      }
+
+      .iso-block--tower > .iso-face--left {
+        width: 48px;
+        height: 82px;
+        left: -48px;
+        top: 0;
+        background-color: var(--color-iso-primary-left);
+        border-color: var(--color-iso-shadow-a);
+        transform-origin: left top;
+        transform: skewY(26.565deg);
+        padding: 8px 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .iso-block--tower > .iso-face--right {
+        width: 48px;
+        height: 82px;
+        left: 0;
+        top: 24px;
+        background-color: var(--color-iso-primary-right);
+        border-color: var(--color-iso-shadow-a);
+        transform-origin: left top;
+        transform: skewY(-26.565deg);
+        padding: 8px 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .iso-rack-slot {
+        height: 8px;
+        border-radius: 2px;
+        background-color: var(--color-surface);
+        opacity: 0.78;
+      }
+
+      .iso-rack-slot--accent {
+        background-color: var(--color-accent);
+        opacity: 1;
+      }
+
+      /* Studio room cutaway (S=78px -> dx=55px, dy=27.5px, H=48px) */
+      .iso-block--studio {
+        left: 44px;
+        top: -22px;
+      }
+
+      .iso-block--studio > .iso-face--top {
+        width: 78px;
+        height: 78px;
+        left: -39px;
+        top: -39px;
+        background-color: var(--color-surface);
+        transform: scaleY(0.5) rotate(45deg);
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        padding: 10px;
+      }
+
+      .iso-block--studio > .iso-face--left {
+        width: 55px;
+        height: 46px;
+        left: -55px;
+        top: 0;
+        background-color: var(--color-iso-left);
+        transform-origin: left top;
+        transform: skewY(26.565deg);
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        padding: 6px;
+      }
+
+      .iso-block--studio > .iso-face--right {
+        width: 55px;
+        height: 46px;
+        left: 0;
+        top: 27.5px;
+        background-color: var(--color-iso-right);
+        transform-origin: left top;
+        transform: skewY(-26.565deg);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding-bottom: 1px;
+      }
+
+      .iso-tile {
+        border-radius: 2px;
+        background-color: var(--color-surface-strong);
+        border: 1px solid var(--color-border);
+      }
+
+      .iso-tile--active {
+        background-color: var(--color-accent);
+        border-color: var(--color-iso-accent-right);
+      }
+
+      .iso-window {
+        width: 14px;
+        height: 20px;
+        border-radius: 2px;
+        background-color: var(--color-primary);
+        border: 1px solid var(--color-iso-shadow-a);
+      }
+
+      .iso-door {
+        width: 16px;
+        height: 26px;
+        border-radius: 2px 2px 0 0;
+        background-color: var(--color-primary);
+        border: 1px solid var(--color-iso-shadow-a);
+      }
+
+      /* Garden terrace (S=56px -> dx=39.6px, dy=19.8px, H=24px) */
+      .iso-block--garden {
+        left: -46px;
+        top: 42px;
+      }
+
+      .iso-block--garden > .iso-face--top {
+        width: 56px;
+        height: 56px;
+        left: -28px;
+        top: -28px;
+        background-color: var(--color-iso-accent-top);
+        border-color: var(--color-iso-accent-right);
+        transform: scaleY(0.5) rotate(45deg);
+        display: grid;
+        place-items: center;
+      }
+
+      .iso-block--garden > .iso-face--left {
+        width: 40px;
+        height: 22px;
+        left: -40px;
+        top: 0;
+        background-color: var(--color-iso-accent-left);
+        border-color: var(--color-iso-accent-right);
+        transform-origin: left top;
+        transform: skewY(26.565deg);
+      }
+
+      .iso-block--garden > .iso-face--right {
+        width: 40px;
+        height: 22px;
+        left: 0;
+        top: 20px;
+        background-color: var(--color-iso-accent-right);
+        border-color: var(--color-iso-accent-right);
+        transform-origin: left top;
+        transform: skewY(-26.565deg);
+      }
+
+      .iso-planter-core {
+        width: 24px;
+        height: 24px;
+        border-radius: 3px;
+        background-color: var(--color-iso-primary-left);
+        border: 1px solid var(--color-iso-shadow-a);
+      }
+
+      /* Floating walkway & packet cube (S=28px -> dx=19.8, dy=9.9, H=16px) */
+      .iso-block--packet {
+        left: 24px;
+        top: 38px;
+      }
+
+      .iso-block--packet > .iso-face--top {
+        width: 28px;
+        height: 28px;
+        left: -14px;
+        top: -14px;
+        background-color: var(--color-iso-primary-top);
+        border-color: var(--color-iso-shadow-a);
+        transform: scaleY(0.5) rotate(45deg);
+      }
+
+      .iso-block--packet > .iso-face--left {
+        width: 20px;
+        height: 16px;
+        left: -20px;
+        top: 0;
+        background-color: var(--color-iso-primary-left);
+        border-color: var(--color-iso-shadow-a);
+        transform-origin: left top;
+        transform: skewY(26.565deg);
+      }
+
+      .iso-block--packet > .iso-face--right {
+        width: 20px;
+        height: 16px;
+        left: 0;
+        top: 10px;
+        background-color: var(--color-iso-primary-right);
+        border-color: var(--color-iso-shadow-a);
+        transform-origin: left top;
+        transform: skewY(-26.565deg);
+      }
+
+      /* Cards */
+      .card {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+        min-width: 0;
+        padding: var(--space-6);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+        background-image: var(--iso-facet);
+        box-shadow: var(--shadow-md);
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .card:hover {
+          transform: translateY(-2px);
+          box-shadow: var(--shadow-lg);
+        }
+      }
+
+      .card:focus-within {
+        border-color: var(--color-primary);
+      }
+
+      .card--featured {
+        background-image: var(--iso-facet-featured);
+        border-color: var(--color-primary);
+        box-shadow: var(--shadow-lg);
+      }
+
+      .card__title {
+        font-size: var(--text-xl);
+        font-weight: 600;
+        line-height: 1.25;
+      }
+
+      .card__body {
+        font-size: var(--text-sm);
+        color: var(--color-text-muted);
+      }
+
+      .card__meta {
+        margin-top: auto;
+        padding-top: var(--space-3);
+        border-top: 1px solid var(--color-border);
+        font-size: var(--text-xs);
+        font-weight: 600;
+        color: var(--color-text-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Feature Diamond Tile */
+      .iso-diamond {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 46px;
+        height: 46px;
+        margin: 6px 0 8px 6px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--color-iso-shadow-a);
+        background-color: var(--color-primary);
+        color: var(--color-on-primary);
+        box-shadow: var(--shadow-sm);
+        transform: rotate(45deg);
+      }
+
+      .iso-diamond__inner {
+        transform: rotate(-45deg);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* How It Works Track */
+      .steps {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+        gap: var(--spacing-gap);
+      }
+
+      @media (min-width: 768px) {
+        .steps {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      .step {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+        min-width: 0;
+        padding: var(--space-6);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+        background-color: var(--color-surface);
+        box-shadow: var(--shadow-subtle);
+      }
+
+      .step__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-4);
+      }
+
+      .step__num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        margin-left: 6px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--color-iso-accent-right);
+        background-color: var(--color-accent);
+        color: var(--color-on-accent);
+        font-family: var(--font-display);
+        font-size: var(--text-sm);
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        transform: rotate(45deg);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .step__num > span {
+        transform: rotate(-45deg);
+      }
+
+      .step__connector {
+        display: none;
+      }
+
+      @media (min-width: 768px) {
+        .step__connector {
+          display: block;
+          flex: 1;
+          height: 2px;
+          border-top: 2px dashed var(--color-border-strong);
+          transform: rotate(-8deg);
+        }
+
+        .step:last-child .step__connector {
+          display: none;
+        }
+      }
+
+      /* Testimonials */
+      .testimonial__stars {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        color: var(--color-primary);
+      }
+
+      :root[data-theme="dark"] .testimonial__stars {
+        color: var(--color-accent);
+      }
+
+      .testimonial__quote {
+        font-size: var(--text-base);
+        color: var(--color-text);
+        line-height: 1.55;
+      }
+
+      .testimonial__author {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        margin-top: auto;
+        padding-top: var(--space-3);
+        border-top: 1px solid var(--color-border);
+      }
+
+      .avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        flex-shrink: 0;
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--color-iso-shadow-a);
+        background-color: var(--color-primary);
+        color: var(--color-on-primary);
+        font-family: var(--font-display);
+        font-size: var(--text-sm);
+        font-weight: 700;
+      }
+
+      .avatar--accent {
+        background-color: var(--color-accent);
+        border-color: var(--color-iso-accent-right);
+        color: var(--color-on-accent);
+      }
+
+      .testimonial__name {
+        font-size: var(--text-sm);
+        font-weight: 600;
+      }
+
+      .testimonial__role {
+        font-size: var(--text-xs);
+        color: var(--color-text-muted);
+      }
+
+      /* Pricing */
+      .pricing__controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-4);
+        margin-bottom: var(--space-8);
+      }
+
+      .segmented {
+        display: inline-flex;
+        align-items: center;
+        padding: var(--space-1);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        background-color: var(--color-surface);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .segmented__btn {
+        min-height: 44px;
+        padding: 0 var(--space-4);
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        background-color: transparent;
+        color: var(--color-text-muted);
+        font-size: var(--text-sm);
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .segmented__btn[aria-pressed="true"] {
+        background-color: var(--color-primary);
+        border-color: var(--color-iso-shadow-a);
+        color: var(--color-on-primary);
+      }
+
+      .pricing__status {
+        font-size: var(--text-sm);
+        font-weight: 500;
+        color: var(--color-text-muted);
+      }
+
+      .price {
+        display: flex;
+        align-items: baseline;
+        gap: var(--space-2);
+        font-family: var(--font-display);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .price__amount {
+        font-size: var(--text-4xl);
+        font-weight: 700;
+        line-height: 1;
+      }
+
+      .price__unit {
+        font-size: var(--text-sm);
+        color: var(--color-text-muted);
+      }
+
+      .tier__list {
+        list-style: none;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+      }
+
+      .tier__item {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        font-size: var(--text-sm);
+        color: var(--color-text);
+      }
+
+      .tier__item .material-symbols-rounded {
+        color: var(--color-accent);
+        font-size: 18px;
+      }
+
+      .tier__cta {
+        margin-top: auto;
+        width: 100%;
+      }
+
+      /* FAQ (native details/summary) */
+      .faq {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+        max-width: 52rem;
+      }
+
+      .faq__item {
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        background-image: var(--iso-facet);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .faq__summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-4);
+        min-height: 56px;
+        padding: var(--space-4) var(--space-6);
+        font-family: var(--font-display);
+        font-size: var(--text-base);
+        font-weight: 600;
+        cursor: pointer;
+        list-style: none;
+      }
+
+      .faq__summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .faq__chevron {
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .faq__item[open] .faq__chevron {
+        transform: rotate(180deg);
+      }
+
+      .faq__panel {
+        padding: 0 var(--space-6) var(--space-4);
+        font-size: var(--text-sm);
+        color: var(--color-text-muted);
+        line-height: 1.6;
+      }
+
+      /* CTA Band & Form */
+      .cta-panel {
+        display: grid;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+        gap: var(--space-8);
+        align-items: center;
+        padding: clamp(1.75rem, 4vw, 3rem);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+        background-image: var(--iso-facet);
+        box-shadow: var(--shadow-lg);
+      }
+
+      @media (min-width: 840px) {
+        .cta-panel {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        }
+      }
+
+      .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+        min-width: 0;
+      }
+
+      .input-group__label {
+        font-size: var(--text-sm);
+        font-weight: 600;
+        color: var(--color-text);
+      }
+
+      .input-group__row {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+        align-items: stretch;
+      }
+
+      @media (min-width: 520px) {
+        .input-group__row {
+          flex-direction: row;
+          align-items: flex-start;
+        }
+      }
+
+      .input-group__control {
+        flex: 1;
+        min-width: 0;
+        min-height: 44px;
+        padding: 0 var(--space-4);
+        border: 1px solid var(--color-border-strong);
+        border-radius: var(--radius-md);
+        background-color: var(--color-surface);
+        color: var(--color-text);
+        font-size: var(--text-base);
+      }
+
+      .input-group__control::placeholder {
+        color: var(--color-text-muted);
+      }
+
+      .input-group__control[aria-invalid="true"] {
+        border-color: var(--color-border-error);
+      }
+
+      .input-group__control[data-valid="true"] {
+        border-color: var(--color-border-success);
+      }
+
+      .form__feedback {
+        min-height: 1.35rem;
+        font-size: var(--text-sm);
+        font-weight: 500;
+        color: var(--color-text-muted);
+      }
+
+      .form__feedback--error {
+        color: var(--color-text-error);
+      }
+
+      .form__feedback--success {
+        color: var(--color-text-success);
+      }
+
+      /* Footer */
+      .site-footer {
+        padding-block: clamp(3rem, 5vw, 4.5rem) var(--space-8);
+        background-color: var(--color-surface);
+        border-top: 1px solid var(--color-border);
+      }
+
+      .footer__grid {
+        display: grid;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+        gap: var(--space-8);
+        padding-bottom: var(--space-8);
+        border-bottom: 1px solid var(--color-border);
+      }
+
+      @media (min-width: 768px) {
+        .footer__grid {
+          grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      .footer__heading {
+        font-size: var(--text-sm);
+        font-weight: 700;
+        margin-bottom: var(--space-3);
+      }
+
+      .footer__list {
+        list-style: none;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+      }
+
+      .footer__link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
+        font-size: var(--text-sm);
+        color: var(--color-text-muted);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .footer__link:hover {
+          color: var(--color-text);
+        }
+      }
+
+      .footer__bottom {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-4);
+        padding-top: var(--space-6);
+      }
+
+      .footer__copy {
+        font-size: var(--text-sm);
+        color: var(--color-text-muted);
+      }
+
+      .footer__socials {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+      }
+
+      /* Reveal motion */
+      .reveal-ready [data-reveal] {
+        opacity: 0;
+        transform: translateY(12px) scale(0.97);
+        transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+      }
+
+      .reveal-ready [data-reveal].is-visible {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+
+      @keyframes iso-float {
+        0%, 100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-6px);
+        }
+      }
+
+      @keyframes iso-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        .iso-diorama,
+        .btn__spinner {
+          animation: none;
+        }
+
+        .reveal-ready [data-reveal] {
+          transform: none;
+          transition: opacity 180ms var(--ease-out);
+        }
+
+        .btn,
+        .card,
+        .icon-btn,
+        .site-nav__link,
+        .segmented__btn,
+        .faq__chevron {
+          transition: opacity 150ms var(--ease-out);
+        }
+      }
+
+      @media (prefers-reduced-transparency: reduce) {
+        .site-header,
+        .card,
+        .faq__item,
+        .cta-panel {
+          background-image: none;
+          background-color: var(--color-surface);
+        }
+      }
+    }
+
+    @layer utilities {
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+    }
+  </style>
+<style id="pd-icon-fix">.material-symbols-rounded{font-family:'Material Symbols Rounded'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="nav">
- <div class="nav__inner">
-  <a class="nav__logo" href="#main"><span class="logo-cube" aria-hidden="true"><i class="cube kl"></i></span>Diorama</a>
-  <button class="btn btn--icon nav__toggle" id="navTgl" aria-expanded="false" aria-controls="navmenu" aria-label="Open menu"><span class="material-symbols-rounded" aria-hidden="true">menu</span></button>
-  <nav class="nav__menu" id="navmenu" aria-label="Primary">
-   <a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
-  </nav>
-  <button class="btn btn--icon" id="themeBtn" aria-pressed="false" aria-label="Switch to dark mode"><span class="material-symbols-rounded" aria-hidden="true">dark_mode</span></button>
-  <a class="btn btn--primary nav__cta" href="#cta">Get started</a>
- </div>
-</header>
-<main id="main">
-<section class="hero">
- <div class="hero__copy">
-  <p class="badge"><span class="material-symbols-rounded" aria-hidden="true">auto_awesome</span>Diorama 3.0 — live world editing is here</p>
-  <h1>Turn messy projects into tiny worlds you read at a glance.</h1>
-  <p>Diorama is a planning canvas where every task, team, and dependency is an isometric block. Stack, connect, and explore your work as one scene — no Gantt chart required.</p>
-  <div class="hero__actions">
-   <a class="btn btn--primary" href="#cta">Get started free</a>
-   <a class="btn" href="#how">See how it works</a>
-  </div>
- </div>
- <div class="hero__scene" role="img" aria-label="Isometric diorama: three colorful buildings with glowing windows on a teal plaza, one crowned with an antenna and a rooftop unit.">
-  <i class="plate"></i><i class="pad"></i><i class="cube k5"></i>
-  <i class="cube k1 win door"></i><i class="cube k1b"></i><i class="mast"></i>
-  <i class="cube k2 win"></i><i class="cube k3 win"></i>
- </div>
-</section>
-<section id="features" class="section">
- <div class="sec-head"><p class="kick">Features</p><h2>Built like a diorama, read like a map</h2></div>
- <div class="grid3">
-  <article class="card card--feature"><span class="tile"><span class="material-symbols-rounded" aria-hidden="true">deployed_code</span></span><h3>Blocks, not lists</h3><p>Every task is an extruded block. Facets carry owner, status, and due date, so shape and color do the talking.</p></article>
-  <article class="card card--feature"><span class="tile"><span class="material-symbols-rounded" aria-hidden="true">brush</span></span><h3>Cutaway views</h3><p>Peel any project open to inspect budgets, checklists, and blockers inside — without ever leaving the canvas.</p></article>
-  <article class="card card--feature"><span class="tile"><span class="material-symbols-rounded" aria-hidden="true">bolt</span></span><h3>Silky at any scale</h3><p>A parallel-projection renderer keeps panning and editing at 120&nbsp;fps, even with 10,000 blocks on the board.</p></article>
- </div>
-</section>
-<section id="how" class="section">
- <div class="sec-head"><p class="kick">How it works</p><h2>From chaos to a city in three steps</h2></div>
- <div class="grid3">
-  <article class="card step"><span class="step__num" aria-hidden="true"><span>01</span></span><h3>Drop in your plan</h3><p>Import a CSV, Jira, or Linear backlog and Diorama auto-extrudes every item onto the grid, owners and due dates intact.</p></article>
-  <article class="card step"><span class="step__num" aria-hidden="true"><span>02</span></span><h3>Build the scene</h3><p>Stack, group, and connect blocks into districts. Dependencies draw themselves as draggable 30° connector lines.</p></article>
-  <article class="card step"><span class="step__num" aria-hidden="true"><span>03</span></span><h3>Ship from the map</h3><p>Run standups directly on the diorama. Move a block and every view, report, and teammate syncs instantly.</p></article>
- </div>
-</section>
-<section class="section">
- <div class="sec-head"><p class="kick">Testimonials</p><h2>Teams gather around the map</h2></div>
- <div class="grid3">
-  <article class="card card--t"><span class="stars" aria-hidden="true"></span><span class="sr-only">Rated 5 of 5</span><p class="quote">“Our roadmap went from a spreadsheet nobody opened to a tiny city the whole team huddles around every Monday.”</p><div class="who"><span class="avatar" aria-hidden="true">MO</span><p><strong>Mara Okafor</strong>Head of Product, Fernway</p></div></article>
-  <article class="card card--t"><span class="stars" aria-hidden="true"></span><span class="sr-only">Rated 5 of 5</span><p class="quote">“I mapped our microservices as blocks and stakeholders finally understood the migration. Approved in a single meeting.”</p><div class="who"><span class="avatar avatar--b" aria-hidden="true">DP</span><p><strong>Dev Patel</strong>Staff Engineer, Loopward</p></div></article>
-  <article class="card card--t"><span class="stars" aria-hidden="true"></span><span class="sr-only">Rated 5 of 5</span><p class="quote">“The cutaway view alone saves us a week of status meetings a quarter. The first planning tool that feels like play.”</p><div class="who"><span class="avatar avatar--c" aria-hidden="true">JA</span><p><strong>June Alvarez</strong>Delivery Lead, Studio North</p></div></article>
- </div>
-</section>
-<section id="pricing" class="section">
- <div class="sec-head"><p class="kick">Pricing</p><h2>Plans that scale with your skyline</h2><p class="sub">Unlimited free viewers on every plan — you only pay for editors.</p>
-  <div class="seg" role="group" aria-label="Billing period"><button type="button" data-c="m" aria-pressed="true">Monthly</button><button type="button" data-c="y" aria-pressed="false">Yearly <b>−20%</b></button></div>
-  <p class="sr-only" id="priceLive" aria-live="polite"></p>
- </div>
- <div class="grid3">
-  <article class="card tier"><h3>Village</h3><p class="price">$<b data-m="0" data-y="0">0</b> <span>/ editor / mo</span></p><p class="tier__for">For first sketches and side quests.</p><ul><li>3 scenes, 100 blocks</li><li>Core canvas and grid</li><li>Community support</li></ul><a class="btn" href="#cta">Start free</a></article>
-  <article class="card tier tier--hot"><span class="badge">Most popular</span><h3>City</h3><p class="price">$<b data-m="12" data-y="10">12</b> <span>/ editor / mo</span></p><p class="tier__for">For teams shipping weekly.</p><ul><li>Unlimited scenes, 5k blocks</li><li>Cutaway and layered views</li><li>Priority sync and guests</li></ul><a class="btn btn--primary" href="#cta">Choose City</a></article>
-  <article class="card tier"><h3>Metropolis</h3><p class="price">$<b data-m="29" data-y="23">29</b> <span>/ editor / mo</span></p><p class="tier__for">For organizations with real skylines.</p><ul><li>Unlimited blocks and SSO</li><li>REST API and webhooks</li><li>Dedicated success engineer</li></ul><a class="btn" href="#cta">Talk to sales</a></article>
- </div>
-</section>
-<section id="faq" class="section">
- <div class="sec-head"><p class="kick">FAQ</p><h2>Questions, answered plainly</h2></div>
- <div class="faq">
-  <details><summary>Is Diorama only for software teams?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary><div class="faq__panel"><div><p>Not at all. Anything with parts and dependencies maps well — customers plan games, marketing campaigns, facility moves, even film productions. If you can draw a block for it, Diorama can track it.</p></div></div></details>
-  <details><summary>Can I import my existing tasks?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary><div class="faq__panel"><div><p>Yes. CSV, Jira, Linear, and Trello imports take minutes, and every item lands on the grid already extruded, with owners and due dates preserved.</p></div></div></details>
-  <details><summary>Does it work offline?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary><div class="faq__panel"><div><p>Scenes cache locally, so you can keep editing on a plane. When you reconnect, changes merge block by block — conflicts glow red and are never silently overwritten.</p></div></div></details>
-  <details><summary>What counts as an editor?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary><div class="faq__panel"><div><p>Anyone who creates, moves, or edits blocks. Viewers — stakeholders, clients, execs — are free and unlimited on every plan, and you can swap editors any time mid-cycle.</p></div></div></details>
- </div>
-</section>
-<section id="cta" class="cta">
- <div class="cta__panel">
-  <p class="badge"><span class="material-symbols-rounded" aria-hidden="true">mail</span>Free for your first three scenes</p>
-  <h2>Ready to build your first world?</h2>
-  <p class="sub">Join 12,000 teams planning in parallel projection. No credit card, no setup call — just a grid and your imagination.</p>
-  <form id="waitForm" novalidate>
-   <div class="ig" id="ig">
-    <label for="email">Work email</label>
-    <input class="input" id="email" type="email" name="email" autocomplete="email" placeholder="alex@studio.com" required>
-    <p class="err" id="emailErr" aria-live="polite"></p>
-   </div>
-   <button class="btn btn--primary" id="ctaBtn" type="submit"><span class="material-symbols-rounded" id="ctaIco" aria-hidden="true">arrow_forward</span><span id="ctaTxt">Get started</span></button>
-  </form>
- </div>
-</section>
-</main>
-<footer class="foot">
- <div class="foot__grid">
-  <div>
-   <a class="nav__logo" href="#main"><span class="logo-cube" aria-hidden="true"><i class="cube kl"></i></span>Diorama</a>
-   <p class="foot__tag">The isometric workspace where plans become tiny worlds.</p>
-   <div class="socials">
-    <a href="#" aria-label="Email us"><span class="material-symbols-rounded" aria-hidden="true">alternate_email</span></a>
-    <a href="#" aria-label="Community chat"><span class="material-symbols-rounded" aria-hidden="true">forum</span></a>
-    <a href="#" aria-label="Blog feed"><span class="material-symbols-rounded" aria-hidden="true">rss_feed</span></a>
-   </div>
-  </div>
-  <div><h3>Product</h3><ul><li><a href="#features">Features</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#">Changelog</a></li><li><a href="#">Roadmap</a></li></ul></div>
-  <div><h3>Company</h3><ul><li><a href="#">About</a></li><li><a href="#">Careers</a></li><li><a href="#">Press kit</a></li><li><a href="#">Contact</a></li></ul></div>
-  <div><h3>Resources</h3><ul><li><a href="#">Docs</a></li><li><a href="#">Community</a></li><li><a href="#">Templates</a></li><li><a href="#faq">FAQ</a></li></ul></div>
- </div>
- <p class="copy">© 2026 Diorama Inc. All rights reserved. Built with parallel projection.</p>
-</footer>
-<script>
-const $=s=>document.querySelector(s),root=document.documentElement,tb=$('#themeBtn');
-const applyTheme=(t,save)=>{root.classList.toggle('dark',t==='dark');tb.setAttribute('aria-pressed',t==='dark');tb.setAttribute('aria-label',t==='dark'?'Switch to light mode':'Switch to dark mode');tb.querySelector('span').textContent=t==='dark'?'light_mode':'dark_mode';if(save){try{localStorage.setItem('theme',t)}catch(e){}}};
-applyTheme(root.classList.contains('dark')?'dark':'light');
-tb.addEventListener('click',()=>applyTheme(root.classList.contains('dark')?'light':'dark',1));
-const nt=$('#navTgl'),nm=$('#navmenu');
-const closeNav=()=>{nm.classList.remove('open');nt.setAttribute('aria-expanded','false');nt.querySelector('span').textContent='menu';nt.setAttribute('aria-label','Open menu')};
-nt.addEventListener('click',()=>{const o=nm.classList.toggle('open');nt.setAttribute('aria-expanded',o);nt.querySelector('span').textContent=o?'close':'menu';nt.setAttribute('aria-label',o?'Close menu':'Open menu')});
-nm.addEventListener('click',e=>{if(e.target.closest('a'))closeNav()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nm.classList.contains('open')){closeNav();nt.focus()}});
-document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{
- document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
- const y=b.dataset.c==='y';
- document.querySelectorAll('.price b').forEach(p=>p.textContent=y?p.dataset.y:p.dataset.m);
- $('#priceLive').textContent=y?'Yearly billing selected: 20% off, charged once per year.':'Monthly billing selected: cancel any time.';
-}));
-const fm=$('#waitForm'),ig=$('#ig'),er=$('#emailErr'),em=$('#email'),cb=$('#ctaBtn'),ci=$('#ctaIco'),ct=$('#ctaTxt');
-fm.addEventListener('submit',e=>{e.preventDefault();
- if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em.value.trim())){
-  ig.classList.add('ig--invalid');ig.classList.remove('ig--valid');
-  er.textContent='Enter a valid work email, e.g. alex@studio.com';
-  cb.classList.add('btn--error');setTimeout(()=>cb.classList.remove('btn--error'),900);
-  em.focus();return}
- ig.classList.remove('ig--invalid');ig.classList.add('ig--valid');
- cb.classList.add('btn--loading');cb.setAttribute('aria-busy','true');
- ci.textContent='progress';ci.classList.add('spin');
- setTimeout(()=>{cb.classList.remove('btn--loading');cb.classList.add('btn--success');
-  ci.classList.remove('spin');ci.textContent='check_circle';ct.textContent="You're on the map!";
-  cb.setAttribute('aria-disabled','true');
-  er.textContent='Invite sent to '+em.value.trim()+' — see you inside.'},1100)});
-em.addEventListener('input',()=>{ig.classList.remove('ig--invalid');er.textContent=''});
-</script>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="#top">
+        <span class="brand__mark" aria-hidden="true">
+          <span class="brand__cube">
+            <span class="brand__face brand__face--top"></span>
+            <span class="brand__face brand__face--left"></span>
+            <span class="brand__face brand__face--right"></span>
+          </span>
+        </span>
+        <span class="brand__name">Blockloom</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a class="site-nav__link" href="#features">Features</a>
+        <a class="site-nav__link" href="#how-it-works">How It Works</a>
+        <a class="site-nav__link" href="#pricing">Pricing</a>
+        <a class="site-nav__link" href="#faq">FAQ</a>
+      </nav>
+
+      <div class="header__actions">
+        <button
+          id="theme-toggle"
+          class="icon-btn"
+          type="button"
+          aria-pressed="false"
+          aria-label="Switch to dark mode"
+        >
+          <span class="material-symbols-rounded" aria-hidden="true">dark_mode</span>
+        </button>
+
+        <a class="btn btn--primary btn--header" href="#cta">Start free</a>
+
+        <button
+          id="menu-toggle"
+          class="icon-btn menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+          aria-label="Open navigation menu"
+        >
+          <span class="material-symbols-rounded" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+      <a class="mobile-nav__link" href="#features">Features</a>
+      <a class="mobile-nav__link" href="#how-it-works">How It Works</a>
+      <a class="mobile-nav__link" href="#pricing">Pricing</a>
+      <a class="mobile-nav__link" href="#faq">FAQ</a>
+      <a class="btn btn--primary" href="#cta">Start free</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section id="top" class="hero" aria-labelledby="hero-title">
+      <div class="container hero__grid">
+        <div class="hero__content">
+          <span class="badge">Spatial System Modeling</span>
+          <h1 id="hero-title" class="hero__title">Map complex systems in crisp isometric clarity.</h1>
+          <p class="hero__subtitle">
+            Design cloud topologies, office layouts, and service flows on a parallel grid with zero camera warp.
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#cta">Start free</a>
+            <a class="btn btn--secondary" href="#how-it-works">How it works</a>
+          </div>
+        </div>
+
+        <div class="hero__visual">
+          <div
+            class="iso-diorama"
+            role="img"
+            aria-label="Isometric cutaway architecture diorama showing a compute server tower, studio workspace room, rooftop planter terrace, and floating data block on a 30-degree parallel grid"
+          >
+            <div class="iso-block iso-block--base" aria-hidden="true">
+              <div class="iso-face iso-face--top"></div>
+              <div class="iso-face iso-face--left"></div>
+              <div class="iso-face iso-face--right"></div>
+
+              <div class="iso-block iso-block--tower">
+                <div class="iso-face iso-face--top"></div>
+                <div class="iso-face iso-face--left">
+                  <span class="iso-rack-slot"></span>
+                  <span class="iso-rack-slot iso-rack-slot--accent"></span>
+                  <span class="iso-rack-slot"></span>
+                  <span class="iso-rack-slot"></span>
+                </div>
+                <div class="iso-face iso-face--right">
+                  <span class="iso-rack-slot iso-rack-slot--accent"></span>
+                  <span class="iso-rack-slot"></span>
+                  <span class="iso-rack-slot"></span>
+                  <span class="iso-rack-slot iso-rack-slot--accent"></span>
+                </div>
+              </div>
+
+              <div class="iso-block iso-block--studio">
+                <div class="iso-face iso-face--top">
+                  <span class="iso-tile"></span>
+                  <span class="iso-tile iso-tile--active"></span>
+                  <span class="iso-tile"></span>
+                  <span class="iso-tile"></span>
+                </div>
+                <div class="iso-face iso-face--left">
+                  <span class="iso-window"></span>
+                  <span class="iso-window"></span>
+                </div>
+                <div class="iso-face iso-face--right">
+                  <span class="iso-door"></span>
+                </div>
+              </div>
+
+              <div class="iso-block iso-block--garden">
+                <div class="iso-face iso-face--top">
+                  <span class="iso-planter-core"></span>
+                </div>
+                <div class="iso-face iso-face--left"></div>
+                <div class="iso-face iso-face--right"></div>
+              </div>
+
+              <div class="iso-block iso-block--packet">
+                <div class="iso-face iso-face--top"></div>
+                <div class="iso-face iso-face--left"></div>
+                <div class="iso-face iso-face--right"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section" aria-labelledby="features-title">
+      <div class="container">
+        <div class="section__header">
+          <div class="section__title-row">
+            <span class="iso-marker" aria-hidden="true"></span>
+            <h2 id="features-title" class="section__title">Built for spatial precision</h2>
+          </div>
+          <p class="section__subtitle">
+            Every block snaps cleanly to a 30-degree axonometric canvas with extruded depth and live annotations.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card" data-reveal>
+            <div class="iso-diamond" aria-hidden="true">
+              <span class="iso-diamond__inner">
+                <span class="material-symbols-rounded">grid_view</span>
+              </span>
+            </div>
+            <h3 class="card__title">True parallel snapping</h3>
+            <p class="card__body">
+              Lock racks, studio zones, and routing corridors to calibrated 26px grid lines without perspective skew.
+            </p>
+            <p class="card__meta">0.5px snap tolerance across 140 blocks</p>
+          </article>
+
+          <article class="card" data-reveal>
+            <div class="iso-diamond" aria-hidden="true">
+              <span class="iso-diamond__inner">
+                <span class="material-symbols-rounded">layers</span>
+              </span>
+            </div>
+            <h3 class="card__title">Cutaway layer control</h3>
+            <p class="card__body">
+              Isolate electrical conduits, team seating, or microservice boundaries while keeping shared floor coordinates intact.
+            </p>
+            <p class="card__meta">Up to 24 stacked elevation planes</p>
+          </article>
+
+          <article class="card" data-reveal>
+            <div class="iso-diamond" aria-hidden="true">
+              <span class="iso-diamond__inner">
+                <span class="material-symbols-rounded">bolt</span>
+              </span>
+            </div>
+            <h3 class="card__title">Instant blueprint exports</h3>
+            <p class="card__body">
+              Generate crisp vector specifications, component counts, and interactive review embeds straight from any board.
+            </p>
+            <p class="card__meta">JSON, PDF, and live link sync</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="section section--tinted" aria-labelledby="how-title">
+      <div class="container">
+        <div class="section__header">
+          <div class="section__title-row">
+            <span class="iso-marker" aria-hidden="true"></span>
+            <h2 id="how-title" class="section__title">From rough sketch to living blueprint</h2>
+          </div>
+          <p class="section__subtitle">
+            Three structured steps take your architecture from blank grid to stakeholder-ready documentation.
+          </p>
+        </div>
+
+        <div class="steps">
+          <article class="step" data-reveal>
+            <div class="step__head">
+              <span class="step__num"><span>01</span></span>
+              <span class="step__connector" aria-hidden="true"></span>
+            </div>
+            <h3 class="card__title">Place modular blocks</h3>
+            <p class="card__body">
+              Drag compute towers, studio rooms, and queue nodes from pre-extruded isometric kits onto the canvas.
+            </p>
+          </article>
+
+          <article class="step" data-reveal>
+            <div class="step__head">
+              <span class="step__num"><span>02</span></span>
+              <span class="step__connector" aria-hidden="true"></span>
+            </div>
+            <h3 class="card__title">Route clean corridors</h3>
+            <p class="card__body">
+              Draw parallel links along 30-degree axes with automatic bridge hops where paths cross over lower blocks.
+            </p>
+          </article>
+
+          <article class="step" data-reveal>
+            <div class="step__head">
+              <span class="step__num"><span>03</span></span>
+              <span class="step__connector" aria-hidden="true"></span>
+            </div>
+            <h3 class="card__title">Publish cutaway views</h3>
+            <p class="card__body">
+              Share scoped snapshots with engineering and facilities teams so reviews stay focused on one plane at a time.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="testimonials" class="section" aria-labelledby="testimonials-title">
+      <div class="container">
+        <div class="section__header">
+          <div class="section__title-row">
+            <span class="iso-marker" aria-hidden="true"></span>
+            <h2 id="testimonials-title" class="section__title">Trusted by architecture teams</h2>
+          </div>
+          <p class="section__subtitle">
+            Infrastructure leads and workplace planners use Blockloom to align technical and operations reviews.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card" data-reveal>
+            <div class="testimonial__stars">
+              <span class="sr-only">Rated 5 of 5</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+            </div>
+            <p class="testimonial__quote">
+              &ldquo;Replacing flat box diagrams with cutaway rack layouts cut our regional cluster reviews in half.&rdquo;
+            </p>
+            <div class="testimonial__author">
+              <span class="avatar" aria-hidden="true">NK</span>
+              <div>
+                <p class="testimonial__name">Nadia Kovalev</p>
+                <p class="testimonial__role">Staff Infrastructure Architect, Northstar Cloud</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" data-reveal>
+            <div class="testimonial__stars">
+              <span class="sr-only">Rated 5 of 5</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+            </div>
+            <p class="testimonial__quote">
+              &ldquo;Studio floorplan approvals used to stall on dense CAD PDFs. Every department reads our isometric maps immediately.&rdquo;
+            </p>
+            <div class="testimonial__author">
+              <span class="avatar avatar--accent" aria-hidden="true">MR</span>
+              <div>
+                <p class="testimonial__name">Marcus Reyes</p>
+                <p class="testimonial__role">Head of Workplace Ops, Kestrel Labs</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="card" data-reveal>
+            <div class="testimonial__stars">
+              <span class="sr-only">Rated 5 of 5</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+              <span class="material-symbols-rounded" aria-hidden="true">star</span>
+            </div>
+            <p class="testimonial__quote">
+              &ldquo;The parallel grid keeps every service dependency legible at any zoom level without visual noise.&rdquo;
+            </p>
+            <div class="testimonial__author">
+              <span class="avatar" aria-hidden="true">SP</span>
+              <div>
+                <p class="testimonial__name">Sora Patel</p>
+                <p class="testimonial__role">Principal Product Designer, Finlay Systems</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section section--tinted" aria-labelledby="pricing-title">
+      <div class="container">
+        <div class="section__header">
+          <span class="badge">Simple Team Licensing</span>
+          <h2 id="pricing-title" class="section__title">Transparent plans for every team</h2>
+          <p class="section__subtitle">
+            Start mapping for free, then unlock shared isometric kits and version history as your studio grows.
+          </p>
+        </div>
+
+        <div class="pricing__controls">
+          <div class="segmented" role="group" aria-label="Billing interval">
+            <button id="bill-monthly" class="segmented__btn" type="button" aria-pressed="true" data-billing="monthly">
+              Monthly
+            </button>
+            <button id="bill-yearly" class="segmented__btn" type="button" aria-pressed="false" data-billing="yearly">
+              Yearly (Save 20%)
+            </button>
+          </div>
+          <p id="pricing-live" class="pricing__status" aria-live="polite">
+            Showing monthly billing rates in USD.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card" data-reveal>
+            <div>
+              <h3 class="card__title">Starter</h3>
+              <p class="card__body">For solo architects testing spatial workflows.</p>
+            </div>
+            <div class="price">
+              <span class="price__amount" data-monthly="$0" data-yearly="$0">$0</span>
+              <span class="price__unit" data-unit>/ month</span>
+            </div>
+            <ul class="tier__list">
+              <li class="tier__item"><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>3 active isometric boards</li>
+              <li class="tier__item"><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>45 core architectural blocks</li>
+              <li class="tier__item"><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>PNG and PDF blueprint export</li>
+            </ul>
+            <a class="btn btn--secondary tier__cta" href="#cta">Start free</a>
+          </article>
+
+          <article class="card card--featured" data-reveal>
+            <div>
+              <span class="badge">Most popular</span>
+              <h3 class="card__title">Studio</h3>
+              <p class="card__body">For product and infrastructure teams shipping together.</p>
+            </div>
+            <div class="price">
+              <span class="price__amount" data-monthly="$24" data-yearly="$19">$24</span>
+              <span class="price__unit" data-unit>/ seat / month</span>
+            </div>
+            <ul class="tier__list">
+              <li class="tier__item"><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>Unlimited boards and cutaways</li>
+              <li class="tier__item"><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>140 blocks plus custom kits</li>
+              <li class="tier__item"><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>Live multiplayer comments</li>
+            </ul>
+            <a class="btn btn--primary tier__cta" href="#cta">Start Studio trial</a>
+          </article>
+
+          <article class="card" data-reveal>
+            <div>
+              <h3 class="card__title">Enterprise</h3>
+              <p class="card__body">For multi-site engineering and security teams.</p>
+            </div>
+            <div class="price">
+              <span class="price__amount" data-monthly="$68" data-yearly="$54">$68</span>
+              <span class="price__unit" data-unit>/ seat / month</span>
+            </div>
+            <ul class="tier__list">
+              <li class="tier__item"><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>SAML SSO and audit logs</li>
+              <li class="tier__item"><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>Dedicated design system governance</li>
+              <li class="tier__item"><span class="material-symbols-rounded" aria-hidden="true">check_circle</span>Self-hosted export runner</li>
+            </ul>
+            <a class="btn btn--secondary tier__cta" href="#cta">Contact sales</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section" aria-labelledby="faq-title">
+      <div class="container">
+        <div class="section__header">
+          <div class="section__title-row">
+            <span class="iso-marker" aria-hidden="true"></span>
+            <h2 id="faq-title" class="section__title">Frequently asked questions</h2>
+          </div>
+          <p class="section__subtitle">
+            Clear answers on parallel projection geometry, team seats, and blueprint portability.
+          </p>
+        </div>
+
+        <div class="faq">
+          <details class="faq__item" open>
+            <summary class="faq__summary">
+              <span>Why use parallel projection instead of 3D perspective?</span>
+              <span class="material-symbols-rounded faq__chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq__panel">
+              Parallel isometric projection keeps dimensions proportional from edge to edge, so labels, server counts, and floor tiles never distort near screen corners.
+            </div>
+          </details>
+
+          <details class="faq__item">
+            <summary class="faq__summary">
+              <span>Can we import existing architecture specs into Blockloom?</span>
+              <span class="material-symbols-rounded faq__chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq__panel">
+              Yes. You can import JSON topology manifests or CSV room inventories and map each entity directly to an extruded isometric block preset.
+            </div>
+          </details>
+
+          <details class="faq__item">
+            <summary class="faq__summary">
+              <span>How do cutaway layers work during team reviews?</span>
+              <span class="material-symbols-rounded faq__chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq__panel">
+              Each elevation plane can be toggled independently, allowing stakeholders to inspect cabling or service queues beneath upper floors without duplicating boards.
+            </div>
+          </details>
+
+          <details class="faq__item">
+            <summary class="faq__summary">
+              <span>Does the Starter plan expire after a trial period?</span>
+              <span class="material-symbols-rounded faq__chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq__panel">
+              No. Starter remains free indefinitely for up to three boards, and you only upgrade when your team needs shared component libraries or unlimited planes.
+            </div>
+          </details>
+
+          <details class="faq__item">
+            <summary class="faq__summary">
+              <span>Are exported blueprints usable offline?</span>
+              <span class="material-symbols-rounded faq__chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq__panel">
+              Every board exports to self-contained print PDFs, high-DPI raster sheets, and structured JSON snapshots that work offline in air-gapped reviews.
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="cta" class="section section--iso" aria-labelledby="cta-title">
+      <div class="container">
+        <div class="cta-panel">
+          <div class="hero__content">
+            <h2 id="cta-title" class="section__title">Start mapping in parallel</h2>
+            <p class="section__subtitle">
+              Create your first isometric workspace in seconds. No credit card required.
+            </p>
+          </div>
+
+          <form id="cta-form" class="input-group" novalidate>
+            <label class="input-group__label" for="cta-email">Work email</label>
+            <div class="input-group__row">
+              <input
+                id="cta-email"
+                class="input-group__control"
+                type="email"
+                name="email"
+                autocomplete="email"
+                placeholder="nadia@northstar.io"
+                aria-describedby="cta-feedback"
+                required
+              >
+              <button id="cta-submit" class="btn btn--primary" type="submit">
+                <span class="btn__label">Get workspace link</span>
+              </button>
+            </div>
+            <p id="cta-feedback" class="form__feedback" aria-live="polite">
+              We send one setup link for your new studio board.
+            </p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div class="hero__content">
+          <a class="brand" href="#top">
+            <span class="brand__mark" aria-hidden="true">
+              <span class="brand__cube">
+                <span class="brand__face brand__face--top"></span>
+                <span class="brand__face brand__face--left"></span>
+                <span class="brand__face brand__face--right"></span>
+              </span>
+            </span>
+            <span class="brand__name">Blockloom</span>
+          </a>
+          <p class="card__body">
+            Parallel projection architecture software for engineering, product, and workplace teams.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="footer__heading">Product</h3>
+          <ul class="footer__list">
+            <li><a class="footer__link" href="#features">Features</a></li>
+            <li><a class="footer__link" href="#how-it-works">How It Works</a></li>
+            <li><a class="footer__link" href="#pricing">Pricing</a></li>
+            <li><a class="footer__link" href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer__heading">Company</h3>
+          <ul class="footer__list">
+            <li><a class="footer__link" href="#testimonials">Customers</a></li>
+            <li><a class="footer__link" href="#cta">Request demo</a></li>
+            <li><a class="footer__link" href="#pricing">Enterprise</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer__heading">Resources</h3>
+          <ul class="footer__list">
+            <li><a class="footer__link" href="#faq">Documentation</a></li>
+            <li><a class="footer__link" href="#how-it-works">Grid guide</a></li>
+            <li><a class="footer__link" href="#cta">Support</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer__bottom">
+        <p class="footer__copy">&copy; 2026 Blockloom Inc. All rights reserved.</p>
+        <div class="footer__socials">
+          <a class="icon-btn" href="#cta" aria-label="Blockloom community forum">
+            <span class="material-symbols-rounded" aria-hidden="true">forum</span>
+          </a>
+          <a class="icon-btn" href="#cta" aria-label="Blockloom developer portal">
+            <span class="material-symbols-rounded" aria-hidden="true">code</span>
+          </a>
+          <a class="icon-btn" href="#cta" aria-label="Blockloom release notes">
+            <span class="material-symbols-rounded" aria-hidden="true">public</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var themeBtn = document.getElementById("theme-toggle");
+      var menuBtn = document.getElementById("menu-toggle");
+      var mobileNav = document.getElementById("mobile-nav");
+      var billingBtns = document.querySelectorAll("[data-billing]");
+      var priceAmounts = document.querySelectorAll(".price__amount");
+      var pricingLive = document.getElementById("pricing-live");
+      var ctaForm = document.getElementById("cta-form");
+      var ctaEmail = document.getElementById("cta-email");
+      var ctaSubmit = document.getElementById("cta-submit");
+      var ctaFeedback = document.getElementById("cta-feedback");
+
+      function syncThemeButton(theme) {
+        if (!themeBtn) return;
+        var isDark = theme === "dark";
+        themeBtn.setAttribute("aria-pressed", String(isDark));
+        themeBtn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+        var icon = themeBtn.querySelector(".material-symbols-rounded");
+        if (icon) {
+          icon.textContent = isDark ? "light_mode" : "dark_mode";
+        }
+      }
+
+      syncThemeButton(root.dataset.theme === "dark" ? "dark" : "light");
+
+      if (themeBtn) {
+        themeBtn.addEventListener("click", function () {
+          var next = root.dataset.theme === "dark" ? "light" : "dark";
+          root.dataset.theme = next;
+          try {
+            localStorage.setItem("theme", next);
+          } catch (e) {}
+          syncThemeButton(next);
+        });
+      }
+
+      function setMenuOpen(open) {
+        if (!menuBtn || !mobileNav) return;
+        menuBtn.setAttribute("aria-expanded", String(open));
+        menuBtn.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+        mobileNav.hidden = !open;
+        var icon = menuBtn.querySelector(".material-symbols-rounded");
+        if (icon) {
+          icon.textContent = open ? "close" : "menu";
+        }
+      }
+
+      if (menuBtn && mobileNav) {
+        menuBtn.addEventListener("click", function () {
+          var isOpen = menuBtn.getAttribute("aria-expanded") === "true";
+          setMenuOpen(!isOpen);
+        });
+
+        mobileNav.addEventListener("click", function (event) {
+          if (event.target.closest("a")) {
+            setMenuOpen(false);
+          }
+        });
+
+        document.addEventListener("keydown", function (event) {
+          if (event.key === "Escape" && menuBtn.getAttribute("aria-expanded") === "true") {
+            setMenuOpen(false);
+            menuBtn.focus();
+          }
+        });
+
+        document.addEventListener("click", function (event) {
+          if (
+            menuBtn.getAttribute("aria-expanded") === "true" &&
+            !mobileNav.contains(event.target) &&
+            !menuBtn.contains(event.target)
+          ) {
+            setMenuOpen(false);
+          }
+        });
+      }
+
+      billingBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var mode = btn.getAttribute("data-billing");
+          billingBtns.forEach(function (other) {
+            other.setAttribute("aria-pressed", String(other === btn));
+          });
+          priceAmounts.forEach(function (el) {
+            var nextVal = el.getAttribute("data-" + mode);
+            if (nextVal) el.textContent = nextVal;
+          });
+          if (pricingLive) {
+            pricingLive.textContent = mode === "yearly"
+              ? "Showing annual billing rates with 20% savings applied."
+              : "Showing monthly billing rates in USD.";
+          }
+        });
+      });
+
+      if (ctaForm && ctaEmail && ctaSubmit && ctaFeedback) {
+        ctaForm.addEventListener("submit", function (event) {
+          event.preventDefault();
+          var val = ctaEmail.value.trim();
+          var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+
+          ctaFeedback.classList.remove("form__feedback--error", "form__feedback--success");
+          ctaSubmit.classList.remove("btn--success", "btn--error");
+
+          if (!emailOk) {
+            ctaEmail.setAttribute("aria-invalid", "true");
+            ctaEmail.removeAttribute("data-valid");
+            ctaFeedback.classList.add("form__feedback--error");
+            ctaFeedback.textContent = "Enter a valid work email address, such as name@company.com.";
+            ctaEmail.focus();
+            return;
+          }
+
+          ctaEmail.removeAttribute("aria-invalid");
+          ctaEmail.setAttribute("data-valid", "true");
+          ctaSubmit.disabled = true;
+          ctaSubmit.classList.add("btn--loading");
+          ctaSubmit.innerHTML = '<span class="btn__spinner" aria-hidden="true"></span><span>Sending...</span>';
+          ctaFeedback.textContent = "Preparing your workspace invite.";
+
+          window.setTimeout(function () {
+            ctaSubmit.disabled = false;
+            ctaSubmit.classList.remove("btn--loading");
+            ctaSubmit.classList.add("btn--success");
+            ctaSubmit.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">check_circle</span><span>Invite sent</span>';
+            ctaFeedback.classList.add("form__feedback--success");
+            ctaFeedback.textContent = "Workspace setup link dispatched to " + val + ".";
+          }, 420);
+        });
+      }
+
+      var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var revealItems = document.querySelectorAll("[data-reveal]");
+      if ("IntersectionObserver" in window && revealItems.length && !reducedMotion) {
+        root.classList.add("reveal-ready");
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.14 });
+
+        revealItems.forEach(function (el, idx) {
+          el.style.transitionDelay = ((idx % 3) * 45) + "ms";
+          io.observe(el);
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

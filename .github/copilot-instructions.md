@@ -1,9 +1,9 @@
 ---
-name: UI-Prompt
+name: design-x
 description: Static Nuxt site - UI theme prompt library rendered to docs/ for GitHub Pages
 ---
 
-# UI-Prompt
+# design-x
 
 Prompt library site. Users filter by category, open a design full view, copy the build prompt.
 

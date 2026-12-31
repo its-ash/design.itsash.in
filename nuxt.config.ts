@@ -4,9 +4,9 @@ import path from 'node:path';
 
 const GA_ID = 'G-3W9CR9BTM8';
 const SITE_URL = 'https://design.itsash.in';
-const SITE_NAME = 'UI-Prompt';
+const SITE_NAME = 'design-x';
 const SITE_DESC =
-  'Free library of 833 UI theme prompts with live demos. Pick a design style, preview the landing page, and copy the build prompt into your AI coding agent.';
+  'Free library of 1,113 UI theme prompts with live demos. Pick a design style, preview the landing page, and copy the build prompt into your AI coding agent.';
 
 // Prerender every theme page explicitly (trailing slash matches GitHub Pages URLs).
 // design/ is the only data source; Nitro serves it under /data (no copies in public/).
@@ -46,8 +46,8 @@ export default defineNuxtConfig({
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         { name: 'description', content: SITE_DESC },
         { name: 'robots', content: 'index, follow, max-image-preview:large' },
-        { name: 'theme-color', content: '#12110f', media: '(prefers-color-scheme: dark)' },
-        { name: 'theme-color', content: '#f4f1ea', media: '(prefers-color-scheme: light)' },
+        { name: 'theme-color', content: '#0d1015', media: '(prefers-color-scheme: dark)' },
+        { name: 'theme-color', content: '#f7f8fa', media: '(prefers-color-scheme: light)' },
         { name: 'application-name', content: SITE_NAME },
         { property: 'og:site_name', content: SITE_NAME },
         { property: 'og:locale', content: 'en_US' },
@@ -68,7 +68,7 @@ export default defineNuxtConfig({
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
         {
           rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap',
+          href: 'https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap',
         },
         {
           rel: 'stylesheet',

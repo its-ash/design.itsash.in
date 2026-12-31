@@ -1,256 +1,1896 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nimbus - Organize your ideas visually</title>
+<title>Pinwell | Visual Boards for Creative Work</title>
+<script>
+(function(){
+  var saved = null;
+  try { saved = localStorage.getItem("theme"); } catch(e) {}
+  var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  var theme = (saved === "dark" || saved === "light") ? saved : (prefersDark ? "dark" : "light");
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.classList.toggle("dark", theme === "dark");
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@600;700&family=Inter:wght@400;500;700&family=Source+Sans+3:wght@400&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,100..700,0..1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Baskerville:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0">
 <style>
-:root {
-  --color-slate-canvas: #303b4b;
-  --color-charcoal-ink: #28323f;
-  --color-paper-white: #ffffff;
-  --color-gallery-gray: #ebedee;
-  --color-body-slate: #5d6673;
-  --color-mist-gray: #a2a7af;
-  --color-silver-gray: #bbbec3;
-  --color-ash-gray: #8d929a;
-  --color-steel-gray: #767c86;
-  --color-studio-orange: #f4511c;
-  --color-mid-slate: #46505f;
-  --font-tiempos: 'Libre Baskerville', Georgia, serif;
-  --font-inter: 'Inter', system-ui, sans-serif;
-  --font-source-sans: 'Source Sans 3', system-ui, sans-serif;
-  --font-system-ui: Arial, system-ui, sans-serif;
-  --text-utility: 400 12px/1.67 var(--font-system-ui);
-  --text-provider-button: 500 14px/1.43 var(--font-system-ui);
-  --text-input: 500 14px/1.43 var(--font-inter);
-  --text-body: 400 16px/1.5 var(--font-inter);
-  --text-nav-button: 700 16px/1.33 var(--font-inter);
-  --text-card-heading: 700 20px/1.33 var(--font-tiempos);
-  --text-hero-lead: 400 28px/1.25 var(--font-inter);
-  --text-section-heading: 700 40px/1.33 var(--font-tiempos);
-  --text-hero-display: 600 64px/1.33 var(--font-tiempos);
-  --spacing-4: 4px; --spacing-6: 6px; --spacing-8: 8px; --spacing-10: 10px; --spacing-12: 12px; --spacing-14: 14px; --spacing-16: 16px; --spacing-19: 19px; --spacing-20: 20px; --spacing-22: 22px; --spacing-24: 24px; --spacing-29: 29px; --spacing-32: 32px; --spacing-40: 40px; --spacing-48: 48px; --spacing-155: 155px;
-  --radius-card: 10.26px; --radius-link: 24px; --radius-pill: 999px; --radius-input: 4px; --radius-button: 6px; --radius-elevated: 16px;
-  --shadow-md: rgba(0,0,0,0.1) 0 5px 10px;
-  --shadow-subtle: rgb(187,190,195) 0 0 0 1px inset;
-  --shadow-xl: rgba(0,0,0,0.16) 0 16px 56px 4px, rgba(0,0,0,0.08) 0 2px 10px;
-  --shadow-xl-2: rgba(27,37,54,0.08) 0 12px 28px, rgba(27,37,54,0.03) 0 8px 8px -2px, rgba(27,37,54,0.04) 0 3px 3px -1.5px;
-  --shadow-subtle-2: rgb(118,124,134) 0 0 0 1px inset;
-  --z-dropdown: 10; --z-modal: 20; --z-toast: 30;
-  --transition-fast: 150ms ease; --transition-normal: 250ms ease; --ease-standard: cubic-bezier(.4,0,.2,1);
-  --page-bg: #fefefe; --card-bg: #ffffff; --text-primary: #303b4b; --text-secondary: #5d6673; --border-color: #ebedee;
+@layer tokens, base, layout, components, utilities;
+
+@layer tokens {
+  :root {
+    color-scheme: light;
+    --color-slate-canvas: #303b4b;
+    --color-charcoal-ink: #28323f;
+    --color-paper-white: #ffffff;
+    --color-page-canvas: #fefefe;
+    --color-gallery-gray: #ebedee;
+    --color-body-slate: #5d6673;
+    --color-mist-gray: #a2a7af;
+    --color-silver-gray: #bbbec3;
+    --color-ash-gray: #9da2ab;
+    --color-steel-gray: #767c86;
+    --color-studio-orange: #f4511c;
+    --color-studio-orange-text: #c93b0c;
+    --color-mid-slate: #46505f;
+    --color-outline-dark: #323b4a;
+
+    --primary: var(--color-studio-orange);
+    --on-primary: #ffffff;
+    --secondary: var(--color-mid-slate);
+    --on-secondary: #ffffff;
+
+    --bg-primary: var(--color-page-canvas);
+    --bg-secondary: var(--color-paper-white);
+    --bg-board: var(--color-gallery-gray);
+    --bg-slate: var(--color-slate-canvas);
+    --bg-slate-elevated: #3a4658;
+    --bg-badge-accent: #fdeae3;
+
+    --text-primary: var(--color-charcoal-ink);
+    --text-secondary: var(--color-body-slate);
+    --text-on-slate: #ffffff;
+    --text-on-slate-muted: var(--color-mist-gray);
+    --text-on-slate-legal: var(--color-ash-gray);
+    --text-success: #1b6b42;
+    --text-error: #b82b1e;
+
+    --border-default: var(--color-silver-gray);
+    --border-subtle: #dfe2e6;
+    --border-slate: #435063;
+    --border-img: rgba(40, 50, 63, 0.12);
+    --border-success: #2a8a56;
+    --border-error: #cf3b2c;
+    --focus-ring: #ff8a63;
+
+    --swatch-1: #303b4b;
+    --swatch-2: #f4511c;
+    --swatch-3: #d9cfc1;
+    --swatch-4: #6a8d73;
+
+    --shadow-sm: 0 2px 6px rgba(27, 37, 54, 0.06);
+    --shadow-md: 0 5px 10px rgba(0, 0, 0, 0.1);
+    --shadow-subtle: inset 0 0 0 1px rgb(187, 190, 195);
+    --shadow-subtle-2: inset 0 0 0 1px rgb(118, 124, 134);
+    --shadow-xl: 0 16px 56px 4px rgba(0, 0, 0, 0.16), 0 2px 10px rgba(0, 0, 0, 0.08);
+    --shadow-xl-2: 0 12px 28px rgba(27, 37, 54, 0.08), 0 8px 8px -2px rgba(27, 37, 54, 0.03), 0 3px 3px -1.5px rgba(27, 37, 54, 0.04);
+
+    --radius-sm: 4px;
+    --radius-btn: 6px;
+    --radius-md: 10.26px;
+    --radius-lg: 16px;
+    --radius-pill: 999px;
+
+    --spacing-4: 4px;
+    --spacing-8: 8px;
+    --spacing-10: 10px;
+    --spacing-12: 12px;
+    --spacing-16: 16px;
+    --spacing-24: 24px;
+    --spacing-32: 32px;
+    --spacing-40: 40px;
+    --spacing-48: 48px;
+    --spacing-gap: 24px;
+    --spacing-155: clamp(4.5rem, 9vw, 9.6875rem);
+
+    --font-display: 'Libre Baskerville', Georgia, serif;
+    --font-base: 'Inter', Arial, sans-serif;
+    --font-utility: 'Source Sans 3', Arial, sans-serif;
+
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-standard: cubic-bezier(0.23, 1, 0.32, 1);
+    --transition-fast: 160ms;
+    --transition-normal: 240ms;
+
+    --z-header: 50;
+    --z-dropdown: 60;
+    --z-modal: 70;
+    --z-toast: 80;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg-primary: #141922;
+    --bg-secondary: #1c2431;
+    --bg-board: #19212c;
+    --bg-slate: #0f141c;
+    --bg-slate-elevated: #253041;
+    --bg-badge-accent: #3d2219;
+
+    --text-primary: #f1f4f8;
+    --text-secondary: #b4bcc8;
+    --text-on-slate: #f4f6fa;
+    --text-on-slate-muted: #b0b8c5;
+    --text-on-slate-legal: #98a1b0;
+    --color-studio-orange-text: #ff8a63;
+    --text-success: #63d195;
+    --text-error: #ff8a7a;
+
+    --border-default: #334054;
+    --border-subtle: #283242;
+    --border-slate: #2c3749;
+    --border-img: rgba(255, 255, 255, 0.12);
+    --focus-ring: #ff8a63;
+
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+    --shadow-md: 0 8px 18px rgba(0, 0, 0, 0.36);
+    --shadow-subtle: inset 0 0 0 1px rgb(51, 64, 84);
+    --shadow-subtle-2: inset 0 0 0 1px rgb(74, 90, 114);
+    --shadow-xl: 0 20px 56px rgba(0, 0, 0, 0.55), 0 2px 12px rgba(0, 0, 0, 0.35);
+    --shadow-xl-2: 0 14px 32px rgba(0, 0, 0, 0.45), 0 4px 10px rgba(0, 0, 0, 0.25);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg-primary: #141922;
+      --bg-secondary: #1c2431;
+      --bg-board: #19212c;
+      --bg-slate: #0f141c;
+      --bg-slate-elevated: #253041;
+      --bg-badge-accent: #3d2219;
+
+      --text-primary: #f1f4f8;
+      --text-secondary: #b4bcc8;
+      --text-on-slate: #f4f6fa;
+      --text-on-slate-muted: #b0b8c5;
+      --text-on-slate-legal: #98a1b0;
+      --color-studio-orange-text: #ff8a63;
+      --text-success: #63d195;
+      --text-error: #ff8a7a;
+
+      --border-default: #334054;
+      --border-subtle: #283242;
+      --border-slate: #2c3749;
+      --border-img: rgba(255, 255, 255, 0.12);
+      --focus-ring: #ff8a63;
+
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 8px 18px rgba(0, 0, 0, 0.36);
+      --shadow-subtle: inset 0 0 0 1px rgb(51, 64, 84);
+      --shadow-subtle-2: inset 0 0 0 1px rgb(74, 90, 114);
+      --shadow-xl: 0 20px 56px rgba(0, 0, 0, 0.55), 0 2px 12px rgba(0, 0, 0, 0.35);
+      --shadow-xl-2: 0 14px 32px rgba(0, 0, 0, 0.45), 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+  }
 }
-:root[data-theme="dark"] {
-  --page-bg: #1a1f27; --card-bg: #222831; --text-primary: #ebedee; --text-secondary: #a2a7af; --border-color: #303b4b;
-  --color-slate-canvas: #1a1f27; --color-charcoal-ink: #14181f; --color-gallery-gray: #2a313c; --color-body-slate: #a2a7af; --color-mist-gray: #767c86;
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    max-width: 100%;
+    overflow-x: hidden;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-base);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  img, svg, pre, code {
+    max-width: 100%;
+  }
+
+  img {
+    display: block;
+    height: auto;
+  }
+
+  h1, h2, h3, h4, p, ul, ol, figure, blockquote {
+    margin: 0;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  section[id] {
+    scroll-margin-top: 76px;
+  }
+
+  .material-symbols-rounded {
+    font-family: 'Material Symbols Rounded';
+    font-weight: 400;
+    font-style: normal;
+    font-size: 20px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    -webkit-font-feature-settings: 'liga';
+    font-feature-settings: 'liga';
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    flex-shrink: 0;
+  }
 }
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
-body { font: var(--text-body); color: var(--text-primary); background: var(--page-bg); line-height: 1.5; -webkit-font-smoothing: antialiased; }
-.container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
-@media (max-width: 768px) { .container { padding: 0 1.25rem; } }
-.section { padding: var(--spacing-155) 0; }
-.section--slate { background: var(--color-slate-canvas); color: #fff; }
-.section--white { background: var(--card-bg); }
-.nav { position: sticky; top: 0; z-index: var(--z-dropdown); background: var(--color-slate-canvas); display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; height: 72px; }
-.nav__links { display: flex; align-items: center; gap: var(--spacing-24); }
-.nav__link { font: var(--text-nav-button); color: #fff; text-decoration: none; }
-.nav__link:hover { color: var(--color-mist-gray); }
-.nav__toggle { display: none; background: none; border: none; color: #fff; cursor: pointer; min-width: 44px; min-height: 44px; }
-@media (max-width: 768px) { .nav__links { display: none; } .nav__toggle { display: flex; align-items: center; justify-content: center; } }
-.nav__panel { display: none; }
-.nav__panel.open { display: flex; flex-direction: column; gap: var(--spacing-12); padding: var(--spacing-16); background: var(--color-slate-canvas); }
-@media (max-width: 768px) { .nav__panel { display: none; } .nav__panel.open { display: flex; } }
-.theme-toggle { background: none; border: 1px solid var(--color-mist-gray); border-radius: var(--radius-button); color: #fff; min-width: 44px; min-height: 44px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-.hero { background: var(--color-slate-canvas); color: #fff; padding: 6rem 0; text-align: center; }
-.hero__display { font: var(--text-hero-display); color: #fff; letter-spacing: -0.02em; line-height: 1.33; }
-.hero__lead { font: var(--text-hero-lead); color: var(--color-mist-gray); margin-top: var(--spacing-16); max-width: 65ch; margin-left: auto; margin-right: auto; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; border-radius: var(--radius-button); cursor: pointer; border: none; font: var(--text-nav-button); transition: var(--transition-fast); }
-.btn--orange { background: var(--color-studio-orange); color: #fff; padding: 10px 16px; }
-.btn--orange:hover { filter: brightness(1.08); box-shadow: var(--shadow-md); }
-.btn--slate { background: var(--color-mid-slate); color: #fff; padding: 10px 16px; }
-.btn--white { background: #fff; color: var(--color-body-slate); padding: 10px 14px; border-radius: 4px; font: var(--text-provider-button); box-shadow: var(--shadow-subtle); }
-.btn:active { transform: scale(0.97); }
-.btn:focus-visible { outline: 2px solid var(--color-studio-orange); outline-offset: 2px; }
-.btn:disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; }
-.board { background: var(--card-bg); border-radius: var(--radius-card); box-shadow: var(--shadow-xl); padding: var(--spacing-32); margin-top: var(--spacing-40); }
-.section-heading { font: var(--text-section-heading); color: var(--text-primary); text-align: center; }
-.section-lead { font: var(--text-body); color: var(--text-secondary); text-align: center; max-width: 65ch; margin: var(--spacing-16) auto 0; }
-.card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-24); margin-top: var(--spacing-40); }
-@media (max-width: 768px) { .card-grid { grid-template-columns: 1fr; } }
-.card { background: var(--card-bg); border-radius: var(--radius-card); padding: var(--spacing-32); box-shadow: var(--shadow-subtle); transition: var(--transition-normal); }
-.card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
-.card__title { font: var(--text-card-heading); color: var(--text-primary); }
-.card__body { font: var(--text-body); color: var(--text-secondary); margin-top: var(--spacing-10); }
-.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-24); margin-top: var(--spacing-40); }
-@media (max-width: 768px) { .steps { grid-template-columns: 1fr; } }
-.step { text-align: center; }
-.step__num { font: var(--text-hero-display); color: var(--color-studio-orange); }
-.step__title { font: var(--text-card-heading); margin-top: var(--spacing-8); }
-.step__body { font: var(--text-body); color: var(--text-secondary); margin-top: var(--spacing-8); }
-.testimonials { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--spacing-24); margin-top: var(--spacing-40); }
-@media (max-width: 768px) { .testimonials { grid-template-columns: 1fr; } }
-.quote { background: var(--card-bg); border-radius: var(--radius-card); padding: var(--spacing-32); box-shadow: var(--shadow-subtle); }
-.quote__text { font: var(--text-body); color: var(--text-primary); font-style: italic; }
-.quote__attr { margin-top: var(--spacing-16); font: var(--text-utility); color: var(--text-secondary); }
-.pricing { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-24); margin-top: var(--spacing-40); }
-@media (max-width: 768px) { .pricing { grid-template-columns: 1fr; } }
-.price-card { background: var(--card-bg); border-radius: var(--radius-elevated); padding: var(--spacing-32) 40px; box-shadow: var(--shadow-subtle); }
-.price-card--featured { box-shadow: var(--shadow-xl-2); border: 2px solid var(--color-studio-orange); }
-.price-card__name { font: var(--text-card-heading); }
-.price-card__price { font: var(--text-hero-display); color: var(--color-studio-orange); margin-top: var(--spacing-8); font-size: 2.5rem; }
-.price-card__list { list-style: none; margin-top: var(--spacing-16); }
-.price-card__list li { padding: var(--spacing-6) 0; color: var(--text-secondary); }
-.faq details { background: var(--card-bg); border-radius: var(--radius-card); padding: var(--spacing-16); margin-top: var(--spacing-12); box-shadow: var(--shadow-subtle); }
-.faq summary { cursor: pointer; font: var(--text-card-heading); color: var(--text-primary); }
-.faq p { margin-top: var(--spacing-8); color: var(--text-secondary); }
-.cta-band { background: var(--color-slate-canvas); color: #fff; text-align: center; padding: var(--spacing-155) 0; }
-.cta-band h2 { font: var(--text-section-heading); color: #fff; }
-.footer { background: var(--color-slate-canvas); color: var(--color-mist-gray); padding: var(--spacing-48) 0; }
-.footer a { color: var(--color-mist-gray); text-decoration: none; font: var(--text-utility); }
-.footer a:hover { color: #fff; }
-.icon { font-family: 'Material Symbols Rounded'; font-weight: normal; font-style: normal; font-size: 24px; line-height: 1; display: inline-block; vertical-align: middle; }
-.reveal { opacity: 0; transform: translateY(16px); transition: opacity 300ms ease, transform 300ms ease; }
-.reveal.in { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: opacity 200ms ease; } }
-[hidden] { display: none !important; }
+
+@layer layout {
+  .container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .container {
+      padding-inline: 2rem;
+    }
+  }
+
+  .section {
+    padding-block: var(--spacing-155);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+  }
+
+  .section--tinted {
+    background-color: var(--bg-board);
+  }
+
+  .section--slate {
+    background-color: var(--bg-slate);
+    color: var(--text-on-slate);
+  }
+
+  .section__head {
+    max-width: 44rem;
+    margin-inline: auto;
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  .section__title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    line-height: 1.3;
+    letter-spacing: -0.02rem;
+    text-wrap: balance;
+    color: inherit;
+  }
+
+  .section__lead {
+    margin-top: 1rem;
+    font-size: clamp(1.0625rem, 1.8vw, 1.375rem);
+    line-height: 1.45;
+    color: var(--text-secondary);
+    text-wrap: pretty;
+  }
+
+  .section--slate .section__lead {
+    color: var(--text-on-slate-muted);
+  }
+}
+
+@layer components {
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -100px;
+    z-index: var(--z-toast);
+    padding: 0.75rem 1rem;
+    background-color: var(--primary);
+    color: var(--on-primary);
+    font-weight: 700;
+    font-size: 0.875rem;
+    border-radius: var(--radius-btn);
+  }
+
+  .skip-link:focus {
+    top: 1rem;
+  }
+
+  /* Header */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    width: 100%;
+    border-radius: 0;
+    background-color: var(--bg-slate);
+    color: var(--text-on-slate);
+    border-bottom: 1px solid var(--border-slate);
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    min-height: 68px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-10);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--text-on-slate);
+    min-height: 44px;
+    padding-inline: 2px;
+    white-space: nowrap;
+  }
+
+  .brand__icon {
+    color: var(--primary);
+    font-size: 24px;
+  }
+
+  .nav__links {
+    display: none;
+    align-items: center;
+    gap: var(--spacing-8);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+
+  .nav__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 14px;
+    border-radius: var(--radius-btn);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.33;
+    color: var(--text-on-slate);
+    white-space: nowrap;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .nav__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-10);
+    flex-shrink: 0;
+  }
+
+  .nav__cta-desktop {
+    display: none;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 1px solid var(--border-slate);
+    border-radius: var(--radius-btn);
+    background-color: var(--bg-slate-elevated);
+    color: var(--text-on-slate);
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+
+  .mobile-nav {
+    background-color: var(--bg-slate);
+    border-top: 1px solid var(--border-slate);
+    padding: 1rem 1.25rem 1.5rem;
+  }
+
+  .mobile-nav__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+  }
+
+  .mobile-nav__link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 12px;
+    border-radius: var(--radius-btn);
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--text-on-slate);
+  }
+
+  .mobile-nav__cta {
+    margin-top: 0.5rem;
+    width: 100%;
+  }
+
+  @media (min-width: 768px) {
+    .nav__links {
+      display: flex;
+    }
+
+    .nav__cta-desktop {
+      display: inline-flex;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    .mobile-nav {
+      display: none !important;
+    }
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-8);
+    min-height: 44px;
+    min-width: 44px;
+    padding: 10px 18px;
+    border-radius: var(--radius-btn);
+    border: 1px solid transparent;
+    font-family: var(--font-base);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.33;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .btn--primary {
+    background-color: var(--primary);
+    color: var(--on-primary);
+  }
+
+  .btn--secondary {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    border-color: var(--border-default);
+  }
+
+  .btn--slate {
+    background-color: var(--secondary);
+    color: var(--on-secondary);
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.94;
+    }
+
+    .icon-btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.9;
+    }
+
+    .nav__link:hover {
+      opacity: 0.82;
+    }
+  }
+
+  /* Hero */
+  .hero {
+    background-color: var(--bg-slate);
+    color: var(--text-on-slate);
+    padding-top: 2.25rem;
+    padding-bottom: 3.25rem;
+  }
+
+  .hero__copy {
+    max-width: 50rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .hero__title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(2.125rem, 4.1vw, 3.5rem);
+    line-height: 1.22;
+    letter-spacing: 0;
+    color: var(--text-on-slate);
+    text-wrap: balance;
+  }
+
+  .hero__lead {
+    margin-top: 0.875rem;
+    margin-inline: auto;
+    max-width: 38rem;
+    font-size: clamp(1.0625rem, 1.9vw, 1.375rem);
+    line-height: 1.35;
+    color: var(--text-on-slate-muted);
+    text-wrap: pretty;
+  }
+
+  .hero__cta {
+    margin-top: 1.375rem;
+    display: flex;
+    justify-content: center;
+  }
+
+  /* Hero Product Board Showcase */
+  .board-frame {
+    margin-top: 2rem;
+    background-color: var(--bg-board);
+    color: var(--text-primary);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-slate);
+    box-shadow: var(--shadow-xl);
+    overflow: hidden;
+  }
+
+  .board-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+    padding: 0.75rem 1.25rem;
+    background-color: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .board-toolbar__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-10);
+    min-width: 0;
+  }
+
+  .board-toolbar__title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.9375rem;
+    color: var(--text-primary);
+  }
+
+  .board-toolbar__count {
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-board);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .segmented {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    background-color: var(--bg-board);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-btn);
+  }
+
+  .segmented__btn {
+    min-height: 36px;
+    padding: 6px 12px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-base);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .segmented__btn[aria-selected="true"],
+  .segmented__btn[aria-pressed="true"] {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    border-color: var(--border-default);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .board-canvas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-16);
+    padding: 1.125rem;
+  }
+
+  @media (min-width: 768px) {
+    .board-canvas {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: 1.25rem;
+    }
+  }
+
+  .board-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+    min-width: 0;
+  }
+
+  .board-pin {
+    background-color: var(--bg-secondary);
+    border-radius: var(--radius-btn);
+    padding: 0.875rem;
+    transition: transform var(--transition-normal) var(--ease-out), opacity var(--transition-normal) var(--ease-out);
+  }
+
+  .board-pin--media {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .board-pin__img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    outline: 1px solid var(--border-img);
+    outline-offset: -1px;
+  }
+
+  .board-pin__caption {
+    padding: 0.625rem 0.875rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .board-pin__heading {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.9375rem;
+    color: var(--text-primary);
+    margin-bottom: 0.375rem;
+  }
+
+  .board-pin__text {
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--text-secondary);
+  }
+
+  .swatch-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--spacing-8);
+    margin-top: 0.625rem;
+  }
+
+  .swatch__chip {
+    display: block;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-img);
+  }
+
+  .swatch__chip--1 { background-color: var(--swatch-1); }
+  .swatch__chip--2 { background-color: var(--swatch-2); }
+  .swatch__chip--3 { background-color: var(--swatch-3); }
+  .swatch__chip--4 { background-color: var(--swatch-4); }
+
+  .swatch__code {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+  }
+
+  .board-checklist {
+    list-style: none;
+    padding: 0;
+    margin: 0.375rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+  }
+
+  .board-checklist__item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    font-size: 0.875rem;
+    color: var(--text-primary);
+  }
+
+  .board-checklist__icon {
+    font-size: 18px;
+    color: var(--color-studio-orange-text);
+  }
+
+  /* Features (3-col card grid) */
+  .features-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-24);
+  }
+
+  @media (min-width: 768px) {
+    .features-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .discipline-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background-color: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+    transition: transform var(--transition-normal) var(--ease-out), opacity var(--transition-normal) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .discipline-card:hover {
+      transform: translateY(-3px);
+    }
+  }
+
+  .discipline-card__media {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    outline: 1px solid var(--border-img);
+    outline-offset: -1px;
+  }
+
+  .discipline-card__body {
+    padding: 1.5rem 1.75rem 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+  }
+
+  .discipline-card__title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.25rem;
+    line-height: 1.33;
+    color: var(--text-primary);
+  }
+
+  .discipline-card__desc {
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+
+  /* How It Works (Split left header + right hairline-divided 3-step stack) */
+  .workflow-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-32);
+    align-items: start;
+  }
+
+  @media (min-width: 768px) {
+    .workflow-split {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: var(--spacing-48);
+    }
+  }
+
+  .workflow-split__intro {
+    min-width: 0;
+  }
+
+  @media (min-width: 768px) {
+    .workflow-split__intro {
+      position: sticky;
+      top: 96px;
+    }
+  }
+
+  .workflow-split__intro .section__lead {
+    margin-top: 1rem;
+  }
+
+  .steps-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .step-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--spacing-16);
+    padding-block: 1.75rem;
+    border-bottom: 1px solid var(--border-subtle);
+    align-items: start;
+  }
+
+  .step-row__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-board);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    font-weight: 700;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .step-row__icon {
+    font-size: 18px;
+    color: var(--color-studio-orange-text);
+  }
+
+  .step-row__title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.25rem;
+    line-height: 1.33;
+    color: var(--text-primary);
+  }
+
+  .step-row__desc {
+    margin-top: 0.5rem;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    max-width: 52ch;
+  }
+
+  /* Testimonials (Asymmetric 2-col editorial quotes on gallery gray band) */
+  .quotes-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-24);
+  }
+
+  @media (min-width: 768px) {
+    .quotes-layout {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      align-items: stretch;
+    }
+  }
+
+  .quote-feature {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--spacing-24);
+    padding: 2rem;
+    background-color: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-md);
+    min-width: 0;
+  }
+
+  .quote-feature__text {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.25rem, 2.2vw, 1.625rem);
+    line-height: 1.4;
+    color: var(--text-primary);
+  }
+
+  .quotes-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-24);
+    min-width: 0;
+  }
+
+  .quote-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    padding: 1.5rem 1.75rem;
+    background-color: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-sm);
+    min-width: 0;
+    flex: 1;
+  }
+
+  .quote-card__text {
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--text-primary);
+  }
+
+  .quote-author {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+  }
+
+  .quote-author__monogram {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-slate);
+    color: var(--text-on-slate);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.875rem;
+    flex-shrink: 0;
+  }
+
+  .quote-author__name {
+    font-weight: 700;
+    font-size: 0.9375rem;
+    color: var(--text-primary);
+  }
+
+  .quote-author__role {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  /* Pricing (3-col tiers, middle featured) */
+  .pricing-controls {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-24);
+    align-items: stretch;
+  }
+
+  @media (min-width: 768px) {
+    .pricing-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .tier-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--spacing-24);
+    padding: 2rem;
+    background-color: var(--bg-secondary);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-sm);
+    min-width: 0;
+  }
+
+  .tier-card--featured {
+    border-color: var(--primary);
+    box-shadow: var(--shadow-xl-2);
+  }
+
+  .tier-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+  }
+
+  .tier-card__name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--text-primary);
+  }
+
+  .tier-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-badge-accent);
+    color: var(--color-studio-orange-text);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .tier-card__price {
+    margin-top: 1rem;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .tier-card__amount {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 2.5rem;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+
+  .tier-card__unit {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  .tier-card__summary {
+    margin-top: 0.75rem;
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+  }
+
+  .tier-features {
+    list-style: none;
+    padding: 1.25rem 0 0;
+    margin: 1.25rem 0 0;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-10);
+  }
+
+  .tier-features__item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    font-size: 0.9375rem;
+    color: var(--text-primary);
+  }
+
+  .tier-features__icon {
+    font-size: 18px;
+    color: var(--color-studio-orange-text);
+  }
+
+  .tier-card__btn {
+    width: 100%;
+  }
+
+  .plan-feedback {
+    margin-top: 1.5rem;
+    max-width: 36rem;
+    margin-inline: auto;
+    padding: 0.875rem 1.25rem;
+    border-radius: var(--radius-btn);
+    background-color: var(--bg-board);
+    border: 1px solid var(--border-subtle);
+    text-align: center;
+    font-size: 0.9375rem;
+    color: var(--text-primary);
+  }
+
+  /* FAQ (Narrow centered native details/summary accordion) */
+  .faq-list {
+    max-width: 46rem;
+    margin-inline: auto;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .faq-item {
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .faq-item__trigger {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    min-height: 56px;
+    padding-block: 1rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.0625rem;
+    line-height: 1.4;
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+
+  .faq-item__trigger::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item__chevron {
+    transition: transform var(--transition-fast) var(--ease-out);
+    color: var(--text-secondary);
+  }
+
+  .faq-item[open] .faq-item__chevron {
+    transform: rotate(180deg);
+  }
+
+  .faq-item__body {
+    padding-bottom: 1.25rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    max-width: 62ch;
+  }
+
+  /* Final CTA Band */
+  .cta-band {
+    text-align: center;
+    max-width: 42rem;
+    margin-inline: auto;
+  }
+
+  .cta-band__actions {
+    margin-top: 2rem;
+    display: flex;
+    justify-content: center;
+  }
+
+  /* Footer */
+  .site-footer {
+    background-color: var(--bg-slate);
+    color: var(--text-on-slate);
+    border-top: 1px solid var(--border-slate);
+    padding-block: 4rem 2.5rem;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-32);
+  }
+
+  @media (min-width: 768px) {
+    .footer-grid {
+      grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .footer__tagline {
+    margin-top: 0.75rem;
+    max-width: 28ch;
+    font-size: 0.9375rem;
+    color: var(--text-on-slate-muted);
+  }
+
+  .footer__heading {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--text-on-slate);
+    margin-bottom: 0.875rem;
+  }
+
+  .footer__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .footer__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    font-size: 0.9375rem;
+    color: var(--text-on-slate-muted);
+    border-radius: 2.5px;
+    transition: opacity var(--transition-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .footer__link:hover {
+      opacity: 0.8;
+    }
+  }
+
+  .footer-legal {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-slate);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    font-family: var(--font-utility);
+    font-size: 0.875rem;
+    color: var(--text-on-slate-legal);
+  }
+
+  .footer-legal__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-16);
+  }
+
+  /* Reveal animation */
+  .js-reveal [data-reveal] {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: transform var(--transition-normal) var(--ease-out), opacity var(--transition-normal) var(--ease-out);
+  }
+
+  .js-reveal [data-reveal].is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@layer utilities {
+  [hidden] {
+    display: none !important;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 150ms !important;
+      transition-property: opacity !important;
+    }
+
+    .js-reveal [data-reveal] {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+}
 </style>
+<style id="pd-icon-fix">.material-symbols-rounded{font-family:'Material Symbols Rounded'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
-<nav class="nav">
-  <a href="#" class="nav__link">Nimbus</a>
-  <div class="nav__links">
-    <a href="#features" class="nav__link">Features</a>
-    <a href="#how" class="nav__link">How it works</a>
-    <a href="#pricing" class="nav__link">Pricing</a>
-    <a href="#faq" class="nav__link">FAQ</a>
-    <button id="theme-toggle" type="button" class="theme-toggle" aria-pressed="false" aria-label="Switch to dark mode"><span class="icon">dark_mode</span></button>
-  </div>
-  <button class="nav__toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-panel"><span class="icon">menu</span></button>
-</nav>
-<div class="nav__panel" id="nav-panel">
-  <a href="#features" class="nav__link">Features</a>
-  <a href="#how" class="nav__link">How it works</a>
-  <a href="#pricing" class="nav__link">Pricing</a>
-  <a href="#faq" class="nav__link">FAQ</a>
-</div>
+<a class="skip-link" href="#main-content">Skip to content</a>
 
-<section class="hero">
+<header class="site-header">
   <div class="container">
-    <h1 class="hero__display">Organize ideas visually</h1>
-    <p class="hero__lead">A calm workspace where notes, images and tasks live together on one infinite board.</p>
-    <div style="margin-top:var(--spacing-24)">
-      <button class="btn btn--orange">Start free</button>
+    <nav class="nav" aria-label="Primary navigation">
+      <a class="brand" href="#top">
+        <span class="material-symbols-rounded brand__icon" aria-hidden="true">dashboard_customize</span>
+        <span>Pinwell</span>
+      </a>
+
+      <ul class="nav__links">
+        <li><a class="nav__link" href="#features">Features</a></li>
+        <li><a class="nav__link" href="#workflow">Workflow</a></li>
+        <li><a class="nav__link" href="#pricing">Pricing</a></li>
+        <li><a class="nav__link" href="#faq">FAQ</a></li>
+      </ul>
+
+      <div class="nav__actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+          <span class="material-symbols-rounded" id="theme-toggle-icon" aria-hidden="true">dark_mode</span>
+        </button>
+        <a class="btn btn--primary nav__cta-desktop" href="#pricing">Start for free</a>
+        <button id="menu-toggle" class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open navigation menu">
+          <span class="material-symbols-rounded" id="menu-toggle-icon" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <div id="mobile-nav" class="mobile-nav" hidden>
+    <ul class="mobile-nav__list">
+      <li><a class="mobile-nav__link" href="#features">Features</a></li>
+      <li><a class="mobile-nav__link" href="#workflow">Workflow</a></li>
+      <li><a class="mobile-nav__link" href="#pricing">Pricing</a></li>
+      <li><a class="mobile-nav__link" href="#faq">FAQ</a></li>
+      <li><a class="btn btn--primary mobile-nav__cta" href="#pricing">Start for free</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="main-content">
+  <section id="top" class="hero" aria-labelledby="hero-title">
+    <div class="container">
+      <div class="hero__copy">
+        <h1 id="hero-title" class="hero__title">Organize creative work on visual boards</h1>
+        <p class="hero__lead">Collect references, rough notes, and client feedback in one shared space built for visual thinkers.</p>
+        <div class="hero__cta">
+          <a class="btn btn--primary" href="#pricing">Start for free</a>
+        </div>
+      </div>
+
+      <div class="board-frame" aria-label="Interactive product board preview">
+        <div class="board-toolbar">
+          <div class="board-toolbar__meta">
+            <span class="material-symbols-rounded" aria-hidden="true">grid_view</span>
+            <span class="board-toolbar__title">Autumn Ceramics Campaign</span>
+            <span class="board-toolbar__count" id="board-item-count">5 items</span>
+          </div>
+          <div class="segmented" role="tablist" aria-label="Filter board items">
+            <button class="segmented__btn" type="button" role="tab" aria-selected="true" data-filter="all">All</button>
+            <button class="segmented__btn" type="button" role="tab" aria-selected="false" data-filter="visual">Visuals</button>
+            <button class="segmented__btn" type="button" role="tab" aria-selected="false" data-filter="notes">Brief</button>
+          </div>
+        </div>
+
+        <div class="board-canvas" id="board-canvas">
+          <div class="board-col">
+            <figure class="board-pin board-pin--media" data-category="visual">
+              <img class="board-pin__img" src="https://picsum.photos/seed/pinwell-ceramics/480/270" alt="Handcrafted stoneware vessels on a sunlit wooden studio table" width="480" height="270" fetchpriority="high">
+              <figcaption class="board-pin__caption">Daylight glaze study, 35mm</figcaption>
+            </figure>
+            <div class="board-pin" data-category="notes">
+              <p class="board-pin__heading">Direction note</p>
+              <p class="board-pin__text">Keep shadows warm and soft. Avoid overhead studio flash so clay texture stays tactile.</p>
+            </div>
+          </div>
+
+          <div class="board-col">
+            <div class="board-pin" data-category="visual">
+              <p class="board-pin__heading">Packaging palette</p>
+              <p class="board-pin__text">Four core ink tones for uncoated stock and tissue wrap.</p>
+              <div class="swatch-row">
+                <div>
+                  <span class="swatch__chip swatch__chip--1" aria-hidden="true"></span>
+                  <span class="swatch__code">#303B4B</span>
+                </div>
+                <div>
+                  <span class="swatch__chip swatch__chip--2" aria-hidden="true"></span>
+                  <span class="swatch__code">#F4511C</span>
+                </div>
+                <div>
+                  <span class="swatch__chip swatch__chip--3" aria-hidden="true"></span>
+                  <span class="swatch__code">#D9CFC1</span>
+                </div>
+                <div>
+                  <span class="swatch__chip swatch__chip--4" aria-hidden="true"></span>
+                  <span class="swatch__code">#6A8D73</span>
+                </div>
+              </div>
+            </div>
+            <figure class="board-pin board-pin--media" data-category="visual">
+              <img class="board-pin__img" src="https://picsum.photos/seed/pinwell-studio-desk/480/270" alt="Printed brand cards and sketches arranged on an architect table" width="480" height="270" fetchpriority="high">
+              <figcaption class="board-pin__caption">Print proof round 2</figcaption>
+            </figure>
+          </div>
+
+          <div class="board-col">
+            <div class="board-pin" data-category="notes">
+              <p class="board-pin__heading">Shoot checklist</p>
+              <ul class="board-checklist">
+                <li class="board-checklist__item">
+                  <span class="material-symbols-rounded board-checklist__icon" aria-hidden="true">check_circle</span>
+                  <span>Confirm prop table dimensions</span>
+                </li>
+                <li class="board-checklist__item">
+                  <span class="material-symbols-rounded board-checklist__icon" aria-hidden="true">check_circle</span>
+                  <span>Approve kraft box dieline</span>
+                </li>
+                <li class="board-checklist__item">
+                  <span class="material-symbols-rounded board-checklist__icon" aria-hidden="true">radio_button_unchecked</span>
+                  <span>Finalize lookbook sequence</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="board">
-      <p style="color:var(--text-secondary)">Your board preview appears here.</p>
+  </section>
+
+  <section id="features" class="section" aria-labelledby="features-title">
+    <div class="container">
+      <div class="section__head" data-reveal>
+        <h2 id="features-title" class="section__title">Built for how creative teams think</h2>
+        <p class="section__lead">Arrange images, palettes, files, and notes side by side without forcing visual work into folders.</p>
+      </div>
+
+      <div class="features-grid">
+        <article class="discipline-card" data-reveal>
+          <img class="discipline-card__media" src="https://picsum.photos/seed/pinwell-art-direction/640/400" alt="Photographic prints and lighting tests laid out on a studio surface" width="640" height="400" loading="lazy">
+          <div class="discipline-card__body">
+            <h3 class="discipline-card__title">Art direction</h3>
+            <p class="discipline-card__desc">Pin photography, fabric textures, and lighting references into spatial moodboards ready for review.</p>
+          </div>
+        </article>
+
+        <article class="discipline-card" data-reveal>
+          <img class="discipline-card__media" src="https://picsum.photos/seed/pinwell-brand-system/640/400" alt="Typography proofs and color swatches arranged for a brand identity" width="640" height="400" loading="lazy">
+          <div class="discipline-card__body">
+            <h3 class="discipline-card__title">Brand systems</h3>
+            <p class="discipline-card__desc">Keep typography specimens, hex palettes, and layout sketches together as an identity evolves.</p>
+          </div>
+        </article>
+
+        <article class="discipline-card" data-reveal>
+          <img class="discipline-card__media" src="https://picsum.photos/seed/pinwell-client-review/640/400" alt="Designers reviewing printed layouts around a studio worktable" width="640" height="400" loading="lazy">
+          <div class="discipline-card__body">
+            <h3 class="discipline-card__title">Client approvals</h3>
+            <p class="discipline-card__desc">Share view-only boards with stakeholders so comments land directly beside the artwork.</p>
+          </div>
+        </article>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="features" class="section section--white">
-  <div class="container">
-    <h2 class="section-heading">Built for creative teams</h2>
-    <p class="section-lead">Three tools that keep your thinking in one place.</p>
-    <div class="card-grid">
-      <div class="card reveal"><h3 class="card__title">Visual boards</h3><p class="card__body">Drag notes, images and links onto a freeform canvas.</p></div>
-      <div class="card reveal"><h3 class="card__title">Smart columns</h3><p class="card__body">Turn loose thoughts into structured lists in one click.</p></div>
-      <div class="card reveal"><h3 class="card__title">Team sync</h3><p class="card__body">Share boards and comment in real time with your team.</p></div>
+  <section id="workflow" class="section" aria-labelledby="workflow-title">
+    <div class="container">
+      <div class="workflow-split">
+        <div class="workflow-split__intro" data-reveal>
+          <h2 id="workflow-title" class="section__title">From scattered files to clear direction</h2>
+          <p class="section__lead">Three focused steps turn early inspiration into an approved project brief.</p>
+        </div>
+
+        <ol class="steps-list">
+          <li class="step-row" data-reveal>
+            <div class="step-row__badge">
+              <span class="material-symbols-rounded step-row__icon" aria-hidden="true">upload_file</span>
+              <span>01</span>
+            </div>
+            <div>
+              <h3 class="step-row__title">Drop everything onto a board</h3>
+              <p class="step-row__desc">Drag in images, PDFs, color swatches, links, and rough notes without sorting nested folders first.</p>
+            </div>
+          </li>
+
+          <li class="step-row" data-reveal>
+            <div class="step-row__badge">
+              <span class="material-symbols-rounded step-row__icon" aria-hidden="true">view_quilt</span>
+              <span>02</span>
+            </div>
+            <div>
+              <h3 class="step-row__title">Group ideas spatially</h3>
+              <p class="step-row__desc">Arrange columns, visual clusters, and checklists so patterns and missing pieces show up immediately.</p>
+            </div>
+          </li>
+
+          <li class="step-row" data-reveal>
+            <div class="step-row__badge">
+              <span class="material-symbols-rounded step-row__icon" aria-hidden="true">forum</span>
+              <span>03</span>
+            </div>
+            <div>
+              <h3 class="step-row__title">Review and export</h3>
+              <p class="step-row__desc">Invite collaborators to comment inline, then export crisp PDF boards ready for production.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="how" class="section section--white">
-  <div class="container">
-    <h2 class="section-heading">How it works</h2>
-    <div class="steps">
-      <div class="step reveal"><div class="step__num">1</div><h3 class="step__title">Capture</h3><p class="step__body">Drop in notes, images and links.</p></div>
-      <div class="step reveal"><div class="step__num">2</div><h3 class="step__title">Organize</h3><p class="step__body">Group and arrange on your board.</p></div>
-      <div class="step reveal"><div class="step__num">3</div><h3 class="step__title">Share</h3><p class="step__body">Invite your team and collaborate.</p></div>
+  <section id="testimonials" class="section section--tinted" aria-labelledby="testimonials-title">
+    <div class="container">
+      <div class="section__head" data-reveal>
+        <h2 id="testimonials-title" class="section__title">Used by independent studios and product teams</h2>
+      </div>
+
+      <div class="quotes-layout">
+        <blockquote class="quote-feature" data-reveal>
+          <p class="quote-feature__text">&ldquo;Pinwell replaced four messy slide decks on our last packaging launch. Our client signed off in a single afternoon.&rdquo;</p>
+          <footer class="quote-author">
+            <span class="quote-author__monogram" aria-hidden="true">ML</span>
+            <div>
+              <div class="quote-author__name">Maya Lindqvist</div>
+              <div class="quote-author__role">Creative Director, Northgate Studio</div>
+            </div>
+          </footer>
+        </blockquote>
+
+        <div class="quotes-stack">
+          <blockquote class="quote-card" data-reveal>
+            <p class="quote-card__text">&ldquo;Having hex codes, type specimens, and reference photography on one canvas keeps our illustrators and writers aligned.&rdquo;</p>
+            <footer class="quote-author">
+              <span class="quote-author__monogram" aria-hidden="true">TK</span>
+              <div>
+                <div class="quote-author__name">Tomasz Kowalski</div>
+                <div class="quote-author__role">Design Lead, Alder Press</div>
+              </div>
+            </footer>
+          </blockquote>
+
+          <blockquote class="quote-card" data-reveal>
+            <p class="quote-card__text">&ldquo;New contractors grasp the visual tone in ten minutes because every decision lives right next to the board.&rdquo;</p>
+            <footer class="quote-author">
+              <span class="quote-author__monogram" aria-hidden="true">NO</span>
+              <div>
+                <div class="quote-author__name">Nadia Okafor</div>
+                <div class="quote-author__role">Brand Producer, Finch Goods</div>
+              </div>
+            </footer>
+          </blockquote>
+        </div>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="section section--white">
-  <div class="container">
-    <h2 class="section-heading">Loved by creators</h2>
-    <div class="testimonials">
-      <div class="quote reveal"><p class="quote__text">"Nimbus keeps our mood boards and task lists in one calm place."</p><p class="quote__attr">Mara Lin, Design Lead, Field Studio</p></div>
-      <div class="quote reveal"><p class="quote__text">"We replaced four tools with one board."</p><p class="quote__attr">Jon Reyes, Product Manager, Northwind</p></div>
+  <section id="pricing" class="section" aria-labelledby="pricing-title">
+    <div class="container">
+      <div class="section__head" data-reveal>
+        <h2 id="pricing-title" class="section__title">Simple plans for solo makers and studios</h2>
+        <p class="section__lead">Start with three full boards free, then scale as your studio library grows.</p>
+      </div>
+
+      <div class="pricing-controls">
+        <div class="segmented" role="group" aria-label="Billing interval">
+          <button class="segmented__btn" type="button" id="bill-monthly" aria-pressed="true">Monthly</button>
+          <button class="segmented__btn" type="button" id="bill-annual" aria-pressed="false">Annual (save 25%)</button>
+        </div>
+      </div>
+
+      <div class="pricing-grid">
+        <article class="tier-card" data-reveal>
+          <div>
+            <div class="tier-card__top">
+              <h3 class="tier-card__name">Starter</h3>
+            </div>
+            <div class="tier-card__price">
+              <span class="tier-card__amount" data-monthly="$0" data-annual="$0">$0</span>
+              <span class="tier-card__unit">/ month</span>
+            </div>
+            <p class="tier-card__summary">For solo designers testing an idea.</p>
+            <ul class="tier-features">
+              <li class="tier-features__item"><span class="material-symbols-rounded tier-features__icon" aria-hidden="true">check</span><span>3 active visual boards</span></li>
+              <li class="tier-features__item"><span class="material-symbols-rounded tier-features__icon" aria-hidden="true">check</span><span>100 image and PDF uploads</span></li>
+              <li class="tier-features__item"><span class="material-symbols-rounded tier-features__icon" aria-hidden="true">check</span><span>Shareable view-only links</span></li>
+            </ul>
+          </div>
+          <button class="btn btn--secondary tier-card__btn" type="button" data-plan="Starter">Select Starter</button>
+        </article>
+
+        <article class="tier-card tier-card--featured" data-reveal>
+          <div>
+            <div class="tier-card__top">
+              <h3 class="tier-card__name">Studio</h3>
+              <span class="tier-badge">Most popular</span>
+            </div>
+            <div class="tier-card__price">
+              <span class="tier-card__amount" data-monthly="$12" data-annual="$9">$12</span>
+              <span class="tier-card__unit">/ month</span>
+            </div>
+            <p class="tier-card__summary">For working creatives and client projects.</p>
+            <ul class="tier-features">
+              <li class="tier-features__item"><span class="material-symbols-rounded tier-features__icon" aria-hidden="true">check</span><span>Unlimited boards and notes</span></li>
+              <li class="tier-features__item"><span class="material-symbols-rounded tier-features__icon" aria-hidden="true">check</span><span>20 GB high-res file storage</span></li>
+              <li class="tier-features__item"><span class="material-symbols-rounded tier-features__icon" aria-hidden="true">check</span><span>Print-ready PDF and ZIP exports</span></li>
+              <li class="tier-features__item"><span class="material-symbols-rounded tier-features__icon" aria-hidden="true">check</span><span>Client comment threads</span></li>
+            </ul>
+          </div>
+          <button class="btn btn--primary tier-card__btn" type="button" data-plan="Studio">Select Studio</button>
+        </article>
+
+        <article class="tier-card" data-reveal>
+          <div>
+            <div class="tier-card__top">
+              <h3 class="tier-card__name">Team</h3>
+            </div>
+            <div class="tier-card__price">
+              <span class="tier-card__amount" data-monthly="$28" data-annual="$21">$28</span>
+              <span class="tier-card__unit">/ seat / month</span>
+            </div>
+            <p class="tier-card__summary">For agencies managing multi-client libraries.</p>
+            <ul class="tier-features">
+              <li class="tier-features__item"><span class="material-symbols-rounded tier-features__icon" aria-hidden="true">check</span><span>Shared team spaces and templates</span></li>
+              <li class="tier-features__item"><span class="material-symbols-rounded tier-features__icon" aria-hidden="true">check</span><span>Granular editor permissions</span></li>
+              <li class="tier-features__item"><span class="material-symbols-rounded tier-features__icon" aria-hidden="true">check</span><span>90-day board version history</span></li>
+            </ul>
+          </div>
+          <button class="btn btn--secondary tier-card__btn" type="button" data-plan="Team">Select Team</button>
+        </article>
+      </div>
+
+      <p id="plan-feedback" class="plan-feedback" aria-live="polite" hidden></p>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="pricing" class="section section--white">
-  <div class="container">
-    <h2 class="section-heading">Simple pricing</h2>
-    <div class="pricing">
-      <div class="price-card reveal"><h3 class="price-card__name">Starter</h3><div class="price-card__price">$0</div><ul class="price-card__list"><li>3 boards</li><li>Basic sharing</li></ul><button class="btn btn--slate" style="margin-top:var(--spacing-16)">Choose</button></div>
-      <div class="price-card price-card--featured reveal"><h3 class="price-card__name">Pro</h3><div class="price-card__price">$12</div><ul class="price-card__list"><li>Unlimited boards</li><li>Team sync</li></ul><button class="btn btn--orange" style="margin-top:var(--spacing-16)">Choose</button></div>
-      <div class="price-card reveal"><h3 class="price-card__name">Team</h3><div class="price-card__price">$29</div><ul class="price-card__list"><li>Everything in Pro</li><li>Admin controls</li></ul><button class="btn btn--slate" style="margin-top:var(--spacing-16)">Choose</button></div>
+  <section id="faq" class="section" aria-labelledby="faq-title">
+    <div class="container">
+      <div class="section__head" data-reveal>
+        <h2 id="faq-title" class="section__title">Common questions</h2>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary class="faq-item__trigger">
+            <span>Can clients view a board without creating an account?</span>
+            <span class="material-symbols-rounded faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__body">
+            Yes. Every board generates a private view-only link. Clients can inspect images, read notes, and leave comments from any browser without signing up.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-item__trigger">
+            <span>What file types can I drop onto a board?</span>
+            <span class="material-symbols-rounded faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__body">
+            Pinwell accepts PNG, JPEG, WebP, SVG, PDF, and plain text notes, alongside live link previews and color swatch cards.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-item__trigger">
+            <span>Can I export a board for offline presentations?</span>
+            <span class="material-symbols-rounded faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__body">
+            You can export any board as a high-resolution PDF, a clean Markdown brief, or a packaged ZIP archive containing all original assets.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-item__trigger">
+            <span>Does dark mode change the colors inside my moodboards?</span>
+            <span class="material-symbols-rounded faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__body">
+            Your swatch hex values and uploaded photography remain color-accurate in both themes while the surrounding workspace chrome adapts to your lighting preference.
+          </div>
+        </details>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="faq" class="section section--white">
-  <div class="container">
-    <h2 class="section-heading">FAQ</h2>
-    <div class="faq">
-      <details><summary>Is there a free plan?</summary><p>Yes, the Starter plan is free forever.</p></details>
-      <details><summary>Can I import existing notes?</summary><p>You can paste text and images directly onto a board.</p></details>
-      <details><summary>Does it work offline?</summary><p>Boards sync when you reconnect.</p></details>
+  <section class="section section--slate" aria-labelledby="cta-title">
+    <div class="container">
+      <div class="cta-band" data-reveal>
+        <h2 id="cta-title" class="section__title">Put your next project on the board</h2>
+        <p class="section__lead">Create your first visual workspace in under a minute with no credit card required.</p>
+        <div class="cta-band__actions">
+          <a class="btn btn--primary" href="#pricing">Start for free</a>
+        </div>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
+</main>
 
-<section class="cta-band">
+<footer class="site-footer">
   <div class="container">
-    <h2>Ready to organize your ideas?</h2>
-    <div style="margin-top:var(--spacing-24)"><button class="btn btn--orange">Start free</button></div>
-  </div>
-</section>
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="#top">
+          <span class="material-symbols-rounded brand__icon" aria-hidden="true">dashboard_customize</span>
+          <span>Pinwell</span>
+        </a>
+        <p class="footer__tagline">Visual boards and quiet structure for creative teams.</p>
+      </div>
 
-<footer class="footer">
-  <div class="container">
-    <p>&copy; 2026 Nimbus. All rights reserved.</p>
-    <div style="margin-top:var(--spacing-12);display:flex;gap:var(--spacing-16)">
-      <a href="#">Privacy</a><a href="#">Terms</a><a href="#">Contact</a>
+      <div>
+        <h3 class="footer__heading">Product</h3>
+        <ul class="footer__list">
+          <li><a class="footer__link" href="#features">Features</a></li>
+          <li><a class="footer__link" href="#workflow">Workflow</a></li>
+          <li><a class="footer__link" href="#pricing">Pricing</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer__heading">Resources</h3>
+        <ul class="footer__list">
+          <li><a class="footer__link" href="#top">Board examples</a></li>
+          <li><a class="footer__link" href="#faq">Help center</a></li>
+          <li><a class="footer__link" href="#testimonials">Studio stories</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer__heading">Company</h3>
+        <ul class="footer__list">
+          <li><a class="footer__link" href="#top">About Pinwell</a></li>
+          <li><a class="footer__link" href="mailto:hello@pinwell.app">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-legal">
+      <span>&copy; 2026 Pinwell</span>
+      <div class="footer-legal__links">
+        <a class="footer__link" href="#faq">Privacy</a>
+        <a class="footer__link" href="#faq">Terms</a>
+        <a class="footer__link" href="#faq">Security</a>
+      </div>
     </div>
   </div>
 </footer>
 
 <script>
 (function(){
-  const root = document.documentElement;
-  const stored = localStorage.getItem('theme');
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const initial = stored === 'dark' || stored === 'light' ? stored : (prefersDark ? 'dark' : 'light');
-  root.dataset.theme = initial;
-  const toggle = document.getElementById('theme-toggle');
-  function apply(theme){
+  var root = document.documentElement;
+  var toggleBtn = document.getElementById("theme-toggle");
+  var toggleIcon = document.getElementById("theme-toggle-icon");
+
+  function syncThemeUI(theme) {
+    var isDark = theme === "dark";
     root.dataset.theme = theme;
-    localStorage.setItem('theme', theme);
-    const isDark = theme === 'dark';
-    toggle.setAttribute('aria-pressed', String(isDark));
-    toggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
-    toggle.querySelector('.icon').textContent = isDark ? 'light_mode' : 'dark_mode';
+    root.classList.toggle("dark", isDark);
+    if (toggleBtn) {
+      toggleBtn.setAttribute("aria-pressed", String(isDark));
+      toggleBtn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+    }
+    if (toggleIcon) {
+      toggleIcon.textContent = isDark ? "light_mode" : "dark_mode";
+    }
   }
-  apply(initial);
-  toggle.addEventListener('click', function(){ apply(root.dataset.theme === 'dark' ? 'light' : 'dark'); });
-  const navToggle = document.getElementById('nav-toggle');
-  const panel = document.getElementById('nav-panel');
-  navToggle.addEventListener('click', function(){
-    const open = panel.classList.toggle('open');
-    navToggle.setAttribute('aria-expanded', String(open));
+
+  syncThemeUI(root.dataset.theme === "dark" ? "dark" : "light");
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", function() {
+      var next = root.dataset.theme === "dark" ? "light" : "dark";
+      try { localStorage.setItem("theme", next); } catch(e) {}
+      syncThemeUI(next);
+    });
+  }
+})();
+
+(function(){
+  var menuBtn = document.getElementById("menu-toggle");
+  var menuIcon = document.getElementById("menu-toggle-icon");
+  var mobileNav = document.getElementById("mobile-nav");
+  if (!menuBtn || !mobileNav) return;
+
+  function setMenuOpen(open, restoreFocus) {
+    mobileNav.hidden = !open;
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+    if (menuIcon) menuIcon.textContent = open ? "close" : "menu";
+    if (!open && restoreFocus) menuBtn.focus();
+  }
+
+  menuBtn.addEventListener("click", function() {
+    setMenuOpen(mobileNav.hidden, false);
   });
-  panel.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', function(){ panel.classList.remove('open'); navToggle.setAttribute('aria-expanded','false'); }); });
-  const io = new IntersectionObserver(function(entries){ entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }); }, {threshold:0.1});
-  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+
+  mobileNav.addEventListener("click", function(e) {
+    if (e.target.closest("a")) setMenuOpen(false, false);
+  });
+
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape" && !mobileNav.hidden) setMenuOpen(false, true);
+  });
+
+  document.addEventListener("click", function(e) {
+    if (!mobileNav.hidden && !mobileNav.contains(e.target) && !menuBtn.contains(e.target)) {
+      setMenuOpen(false, false);
+    }
+  });
+})();
+
+(function(){
+  var tabs = document.querySelectorAll("[data-filter]");
+  var pins = document.querySelectorAll(".board-pin[data-category]");
+  var countEl = document.getElementById("board-item-count");
+
+  tabs.forEach(function(tab) {
+    tab.addEventListener("click", function() {
+      var filter = tab.getAttribute("data-filter");
+      tabs.forEach(function(t) { t.setAttribute("aria-selected", String(t === tab)); });
+      var visibleCount = 0;
+      pins.forEach(function(pin) {
+        var match = filter === "all" || pin.getAttribute("data-category") === filter;
+        pin.hidden = !match;
+        if (match) visibleCount += 1;
+      });
+      if (countEl) countEl.textContent = visibleCount + (visibleCount === 1 ? " item" : " items");
+    });
+  });
+})();
+
+(function(){
+  var monthlyBtn = document.getElementById("bill-monthly");
+  var annualBtn = document.getElementById("bill-annual");
+  var amounts = document.querySelectorAll(".tier-card__amount");
+  var planBtns = document.querySelectorAll("[data-plan]");
+  var feedback = document.getElementById("plan-feedback");
+  var billing = "monthly";
+
+  function setBilling(mode) {
+    billing = mode;
+    if (monthlyBtn) monthlyBtn.setAttribute("aria-pressed", String(mode === "monthly"));
+    if (annualBtn) annualBtn.setAttribute("aria-pressed", String(mode === "annual"));
+    amounts.forEach(function(el) {
+      el.textContent = el.getAttribute("data-" + mode);
+    });
+  }
+
+  if (monthlyBtn) monthlyBtn.addEventListener("click", function() { setBilling("monthly"); });
+  if (annualBtn) annualBtn.addEventListener("click", function() { setBilling("annual"); });
+
+  planBtns.forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var plan = btn.getAttribute("data-plan");
+      if (!feedback) return;
+      feedback.hidden = false;
+      feedback.textContent = plan + " plan selected (" + billing + " billing). Your workspace board is ready to configure.";
+    });
+  });
+})();
+
+(function(){
+  var items = document.querySelectorAll("[data-reveal]");
+  if (!items.length) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!("IntersectionObserver" in window)) return;
+
+  document.documentElement.classList.add("js-reveal");
+  var io = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry, idx) {
+      if (!entry.isIntersecting) return;
+      var el = entry.target;
+      el.style.transitionDelay = Math.min(idx * 45, 180) + "ms";
+      el.classList.add("is-visible");
+      io.unobserve(el);
+    });
+  }, { threshold: 0.12 });
+
+  items.forEach(function(el) { io.observe(el); });
 })();
 </script>
 </body>

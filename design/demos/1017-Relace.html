@@ -1,540 +1,2100 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nimbus - Ship faster with AI-native code review</title>
+<title>Kestrel | Deterministic Code Indexing &amp; Patch Engine</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0,0" rel="stylesheet">
+<script>
+(() => {
+  try {
+    const saved = localStorage.getItem("theme");
+    const sysDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const theme = (saved === "dark" || saved === "light") ? saved : (sysDark ? "dark" : "light");
+    document.documentElement.dataset.theme = theme;
+  } catch (err) {}
+})();
+</script>
 <style>
-:root {
-  --color-page-cream: #fffef2;
-  --color-ink-black: #191918;
-  --color-rule-black: #000000;
-  --color-warm-stone: #75756f;
-  --color-linen-beige: #edece0;
-  --color-ash-gray: #bab9b0;
-  --color-amber-signal: #fcaa2d;
+@layer tokens, base, layout, components, utilities;
 
-  --primary: var(--color-amber-signal);
-  --secondary: var(--color-linen-beige);
-  --bg-primary: var(--color-page-cream);
-  --bg-secondary: var(--color-linen-beige);
-  --text-primary: var(--color-ink-black);
-  --text-secondary: var(--color-warm-stone);
-  --text-success: #2e6b3a;
-  --text-error: #b03a2e;
-  --border-default: var(--color-rule-black);
-  --border-error: #b03a2e;
-  --border-success: #2e6b3a;
+@layer tokens {
+  :root {
+    color-scheme: light;
+    --color-page-cream: #fffef2;
+    --color-ink-black: #191918;
+    --color-rule-black: #000000;
+    --color-warm-stone: #5c5c56;
+    --color-linen-beige: #edece0;
+    --color-ash-gray: #bab9b0;
+    --color-amber-signal: #fcaa2d;
+    --color-code-surface: #191918;
+    --color-code-ink: #edece0;
+    --color-code-muted: #a3a399;
+    --color-success-ink: #275d38;
+    --color-error-ink: #9e2a2b;
+    --color-dot-red: #e05d44;
+    --color-dot-amber: #fcaa2d;
+    --color-dot-green: #4c9a5a;
 
-  --radius-sm: 2px;
-  --radius-md: 2px;
-  --radius-lg: 2px;
-  --radius-badge: 800px;
-  --radius-icon: 800px;
-  --shadow-sm: none;
-  --shadow-md: none;
+    --primary: var(--color-amber-signal);
+    --on-primary: #191918;
+    --secondary: var(--color-linen-beige);
+    --bg-primary: var(--color-page-cream);
+    --bg-secondary: var(--color-linen-beige);
+    --text-primary: var(--color-ink-black);
+    --text-secondary: var(--color-warm-stone);
+    --text-success: var(--color-success-ink);
+    --text-error: var(--color-error-ink);
+    --border-default: var(--color-rule-black);
+    --border-subtle: var(--color-ash-gray);
+    --border-success: var(--color-success-ink);
+    --border-error: var(--color-error-ink);
+    --focus-ring: #191918;
+    --scrim-surface: rgba(25, 25, 24, 0.08);
+    --ring-core: #75756f;
 
-  --spacing-4: 4px; --spacing-8: 8px; --spacing-12: 12px; --spacing-16: 16px;
-  --spacing-20: 20px; --spacing-24: 24px; --spacing-32: 32px; --spacing-40: 40px;
-  --spacing-48: 48px; --spacing-60: 60px; --spacing-64: 64px; --spacing-96: 96px;
-  --spacing-gap: 24px;
+    --radius-sm: 2px;
+    --radius-md: 2px;
+    --radius-lg: 2px;
+    --radius-badge: 800px;
+    --radius-icon: 800px;
 
-  --transition-fast: 150ms ease-out;
-  --transition-normal: 250ms ease-out;
-  --ease-standard: ease-out;
-  --z-dropdown: 50; --z-modal: 100; --z-toast: 150;
+    --shadow-sm: none;
+    --shadow-md: none;
 
-  --font-base: 'Instrument Sans', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --font-base: "Instrument Sans", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
-  --text-mono-xs: 10px; --text-mono-sm: 12px; --text-caption: 14px;
-  --text-body-sm: 16px; --text-body: 18px; --text-subheading: 20px;
-  --text-heading: 36px; --text-heading-lg: 40px; --text-display: 64px;
-}
-:root[data-theme="dark"] {
-  --bg-primary: var(--color-ink-black);
-  --bg-secondary: #2a2a28;
-  --text-primary: var(--color-page-cream);
-  --text-secondary: var(--color-ash-gray);
-  --border-default: var(--color-page-cream);
-  --secondary: #2a2a28;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg-primary: var(--color-ink-black);
-    --bg-secondary: #2a2a28;
-    --text-primary: var(--color-page-cream);
-    --text-secondary: var(--color-ash-gray);
-    --border-default: var(--color-page-cream);
-    --secondary: #2a2a28;
+    --text-mono-xs: 0.625rem;
+    --text-mono-sm: 0.75rem;
+    --text-caption: 0.875rem;
+    --text-body-sm: 1rem;
+    --text-body: 1.125rem;
+    --text-subheading: 1.25rem;
+    --text-heading: 2.25rem;
+    --text-heading-lg: 2.5rem;
+    --text-display: clamp(2.25rem, 4.4vw, 4rem);
+
+    --spacing-4: 4px;
+    --spacing-8: 8px;
+    --spacing-12: 12px;
+    --spacing-16: 16px;
+    --spacing-20: 20px;
+    --spacing-24: 24px;
+    --spacing-32: 32px;
+    --spacing-40: 40px;
+    --spacing-48: 48px;
+    --spacing-64: 64px;
+    --spacing-96: 96px;
+    --spacing-gap: 24px;
+
+    --transition-fast: 150ms;
+    --transition-normal: 220ms;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-standard: cubic-bezier(0.23, 1, 0.32, 1);
+
+    --z-header: 40;
+    --z-dropdown: 50;
+    --z-modal: 60;
+    --z-toast: 70;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-page-cream: #191918;
+    --color-ink-black: #fffef2;
+    --color-rule-black: #4a4a45;
+    --color-warm-stone: #b8b8ae;
+    --color-linen-beige: #232321;
+    --color-ash-gray: #353531;
+    --color-amber-signal: #fcaa2d;
+    --color-code-surface: #111110;
+    --color-code-ink: #fffef2;
+    --color-code-muted: #9e9e94;
+    --color-success-ink: #6bd48a;
+    --color-error-ink: #f28482;
+
+    --primary: var(--color-amber-signal);
+    --on-primary: #191918;
+    --secondary: var(--color-linen-beige);
+    --bg-primary: var(--color-page-cream);
+    --bg-secondary: var(--color-linen-beige);
+    --text-primary: var(--color-ink-black);
+    --text-secondary: var(--color-warm-stone);
+    --border-default: var(--color-rule-black);
+    --border-subtle: var(--color-ash-gray);
+    --focus-ring: #fcaa2d;
+    --scrim-surface: rgba(255, 254, 242, 0.08);
+    --ring-core: #8e8e84;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --color-page-cream: #191918;
+      --color-ink-black: #fffef2;
+      --color-rule-black: #4a4a45;
+      --color-warm-stone: #b8b8ae;
+      --color-linen-beige: #232321;
+      --color-ash-gray: #353531;
+      --color-amber-signal: #fcaa2d;
+      --color-code-surface: #111110;
+      --color-code-ink: #fffef2;
+      --color-code-muted: #9e9e94;
+      --color-success-ink: #6bd48a;
+      --color-error-ink: #f28482;
+
+      --primary: var(--color-amber-signal);
+      --on-primary: #191918;
+      --secondary: var(--color-linen-beige);
+      --bg-primary: var(--color-page-cream);
+      --bg-secondary: var(--color-linen-beige);
+      --text-primary: var(--color-ink-black);
+      --text-secondary: var(--color-warm-stone);
+      --border-default: var(--color-rule-black);
+      --border-subtle: var(--color-ash-gray);
+      --focus-ring: #fcaa2d;
+      --scrim-surface: rgba(255, 254, 242, 0.08);
+      --ring-core: #8e8e84;
+    }
   }
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
-body {
-  font-family: var(--font-base);
-  font-size: var(--text-body);
-  line-height: 1.5;
-  color: var(--text-primary);
-  background: var(--bg-primary);
-  -webkit-font-smoothing: antialiased;
-  transition: background var(--transition-normal), color var(--transition-normal);
-}
-a { color: inherit; text-decoration: none; }
-img { max-width: 100%; display: block; }
-button { font-family: inherit; cursor: pointer; border: none; background: none; }
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
 
-.container { max-width: 1200px; margin: 0 auto; padding: 0 40px; }
-@media (max-width: 768px) { .container { padding: 0 20px; } }
+  html, body {
+    overflow-x: hidden;
+    max-width: 100%;
+  }
 
-.section { padding: var(--spacing-60) 0; border-top: 1px solid var(--border-default); }
-.section--first { border-top: none; }
+  html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+  }
 
-/* Nav */
-.nav { position: sticky; top: 0; z-index: var(--z-dropdown); background: var(--bg-primary); border-bottom: 1px solid var(--border-default); height: 72px; display: flex; align-items: center; }
-.nav__inner { display: flex; align-items: center; justify-content: space-between; width: 100%; }
-.nav__logo { display: flex; align-items: center; gap: 10px; font-weight: 500; }
-.nav__logo-icon { width: 28px; height: 28px; border-radius: var(--radius-icon); background: var(--color-amber-signal); display: flex; align-items: center; justify-content: center; color: var(--color-ink-black); font-family: var(--font-mono); font-size: 12px; font-weight: 700; }
-.nav__links { display: flex; align-items: center; gap: 32px; list-style: none; }
-.nav__link { font-size: var(--text-body-sm); color: var(--text-secondary); transition: color var(--transition-fast); }
-.nav__link:hover { color: var(--text-primary); }
-.nav__actions { display: flex; align-items: center; gap: 16px; }
-.nav__app-link { font-family: var(--font-mono); font-size: var(--text-mono-sm); letter-spacing: 0.04em; text-transform: uppercase; }
-.nav__toggle { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border-default); border-radius: var(--radius-sm); color: var(--text-primary); }
-.nav__toggle .material-symbols-rounded { font-size: 20px; }
-.nav__menu-btn { display: none; width: 44px; height: 44px; align-items: center; justify-content: center; border: 1px solid var(--border-default); border-radius: var(--radius-sm); color: var(--text-primary); }
-@media (max-width: 768px) {
-  .nav__links { display: none; flex-direction: column; position: absolute; top: 72px; left: 0; right: 0; background: var(--bg-primary); border-bottom: 1px solid var(--border-default); padding: 20px; gap: 16px; }
-  .nav__links.is-open { display: flex; }
-  .nav__menu-btn { display: flex; }
-}
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-base);
+    font-size: var(--text-body-sm);
+    font-weight: 400;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
 
-/* Buttons */
-.btn { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; min-width: 44px; padding: 10px 20px; border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: var(--text-mono-sm); letter-spacing: 0.04em; text-transform: uppercase; transition: transform var(--transition-fast), filter var(--transition-fast), opacity var(--transition-fast); }
-.btn:active { transform: scale(0.97); }
-.btn:focus-visible { outline: 2px solid var(--color-amber-signal); outline-offset: 2px; }
-.btn--primary { background: var(--color-amber-signal); color: var(--color-ink-black); }
-.btn--primary:hover { filter: brightness(0.95); }
-.btn--ghost { background: transparent; border: 1px solid var(--border-default); color: var(--text-primary); }
-.btn--ghost:hover { background: var(--bg-secondary); }
-.btn:disabled { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; }
-.btn .material-symbols-rounded { font-size: 16px; }
+  h1, h2, h3, h4, p, ul, ol, figure, blockquote {
+    margin: 0;
+  }
 
-/* Hero */
-.hero { padding: var(--spacing-60) 0; }
-.hero__grid { display: flex; gap: var(--spacing-40); align-items: center; }
-.hero__left { flex: 0 0 60%; }
-.hero__right { flex: 0 0 40%; }
-.hero__headline { font-size: var(--text-display); line-height: 1.10; letter-spacing: -0.05em; font-weight: 400; margin-bottom: var(--spacing-24); }
-.hero__headline .accent { color: var(--color-amber-signal); }
-.hero__body { font-size: var(--text-body); line-height: 1.5; color: var(--text-secondary); margin-bottom: var(--spacing-24); max-width: 480px; }
-.hero__cta-pair { display: flex; gap: var(--spacing-12); flex-wrap: wrap; }
-@media (max-width: 768px) {
-  .hero__grid { flex-direction: column; }
-  .hero__left, .hero__right { flex: 1 1 100%; }
-  .hero__headline { font-size: var(--text-heading-lg); }
-}
+  ul, ol {
+    padding: 0;
+    list-style: none;
+  }
 
-/* Trust strip */
-.trust { padding: var(--spacing-40) 0; }
-.trust__label { font-family: var(--font-mono); font-size: var(--text-mono-sm); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: var(--spacing-24); }
-.trust__logos { display: flex; align-items: center; gap: 60px; flex-wrap: wrap; opacity: 0.6; filter: grayscale(1); }
-.trust__logo { font-family: var(--font-mono); font-size: var(--text-caption); letter-spacing: 0.04em; color: var(--text-secondary); }
+  img, svg, pre, code {
+    max-width: 100%;
+  }
 
-/* Features */
-.features__grid { display: flex; gap: var(--spacing-24); flex-wrap: wrap; }
-.feature-card { flex: 1 1 300px; background: var(--bg-secondary); border: 1px solid var(--border-default); border-radius: var(--radius-sm); padding: var(--spacing-24); display: flex; flex-direction: column; gap: var(--spacing-12); transition: transform var(--transition-fast); }
-.feature-card:hover { transform: translateY(-2px); }
-.feature-card__icon { width: 40px; height: 40px; border-radius: var(--radius-icon); background: var(--bg-primary); border: 1px solid var(--border-default); display: flex; align-items: center; justify-content: center; color: var(--text-primary); }
-.feature-card__icon .material-symbols-rounded { font-size: 20px; }
-.feature-card__title { font-size: var(--text-subheading); font-weight: 500; line-height: 1.06; letter-spacing: -0.03em; }
-.feature-card__body { font-size: var(--text-body-sm); color: var(--text-secondary); line-height: 1.5; }
+  img {
+    display: block;
+    height: auto;
+  }
 
-/* How it works */
-.steps { display: flex; flex-direction: column; gap: var(--spacing-24); }
-.step { display: flex; gap: var(--spacing-24); align-items: flex-start; padding-left: var(--spacing-16); border-left: 2px solid var(--color-amber-signal); }
-.step__num { font-family: var(--font-mono); font-size: var(--text-mono-sm); color: var(--color-amber-signal); }
-.step__title { font-size: var(--text-subheading); font-weight: 500; margin-bottom: var(--spacing-8); }
-.step__body { font-size: var(--text-body-sm); color: var(--text-secondary); line-height: 1.5; }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 
-/* Code window */
-.code-band { position: relative; min-height: 400px; background: linear-gradient(135deg, #d4c9a8 0%, #b8a880 100%); overflow: hidden; display: flex; align-items: center; padding: var(--spacing-40) 0; }
-.code-window { background: var(--color-ink-black); border-radius: var(--radius-sm); padding: var(--spacing-24); max-width: 560px; width: 100%; margin-left: 40px; }
-.code-window__bar { display: flex; gap: 8px; margin-bottom: var(--spacing-16); }
-.code-window__dot { width: 8px; height: 8px; border-radius: 50%; }
-.code-window__dot--red { background: #ff5f57; }
-.code-window__dot--yellow { background: #febc2e; }
-.code-window__dot--green { background: #28c840; }
-.code-window__code { font-family: var(--font-mono); font-size: var(--text-mono-sm); line-height: 1.6; color: var(--color-page-cream); white-space: pre; overflow-x: auto; }
-.code-kw { color: var(--color-amber-signal); }
-.code-str { color: var(--color-linen-beige); }
-.code-cm { color: var(--color-warm-stone); }
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+  }
 
-/* Concentric circles */
-.circles { display: flex; justify-content: center; align-items: center; padding: var(--spacing-60) 0; }
-.circles__wrap { position: relative; width: 320px; height: 320px; }
-.circles__ring { position: absolute; border: 1px solid var(--border-default); border-radius: 50%; display: flex; align-items: flex-start; justify-content: center; }
-.circles__ring--outer { inset: 0; }
-.circles__ring--mid { inset: 60px; }
-.circles__ring--inner { inset: 120px; background: var(--color-warm-stone); }
-.circles__label { font-size: var(--text-caption); color: var(--text-secondary); margin-top: -20px; }
-.circles__glyph { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 32px; height: 32px; border-radius: var(--radius-icon); background: var(--color-amber-signal); display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--color-ink-black); }
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
 
-/* Timeline */
-.timeline { padding: var(--spacing-40) 0; }
-.timeline__ticks { display: flex; gap: 2px; height: 40px; align-items: flex-end; overflow: hidden; }
-.timeline__tick { width: 1px; background: var(--border-default); height: 12px; }
-.timeline__tick--amber { background: var(--color-amber-signal); height: 24px; }
-.timeline__labels { display: flex; justify-content: space-between; margin-top: var(--spacing-8); font-family: var(--font-mono); font-size: var(--text-mono-xs); color: var(--text-secondary); letter-spacing: 0.4px; }
+  [hidden] {
+    display: none !important;
+  }
 
-/* Testimonials */
-.testimonials { display: flex; flex-direction: column; gap: var(--spacing-24); }
-.testimonial { padding: var(--spacing-24) 0; border-bottom: 1px solid var(--border-default); }
-.testimonial__quote { font-size: var(--text-body); line-height: 1.5; margin-bottom: var(--spacing-12); max-width: 65ch; }
-.testimonial__attr { font-family: var(--font-mono); font-size: var(--text-mono-sm); color: var(--text-secondary); letter-spacing: 0.04em; }
+  section[id] {
+    scroll-margin-top: 76px;
+  }
 
-/* Pricing */
-.pricing { display: flex; gap: var(--spacing-24); flex-wrap: wrap; }
-.pricing__tier { flex: 1 1 280px; border: 1px solid var(--border-default); border-radius: var(--radius-sm); padding: var(--spacing-24); display: flex; flex-direction: column; gap: var(--spacing-12); }
-.pricing__tier--recommended { border-color: var(--color-amber-signal); }
-.pricing__name { font-size: var(--text-subheading); font-weight: 500; }
-.pricing__price { font-size: var(--text-heading); font-weight: 400; letter-spacing: -0.03em; }
-.pricing__features { list-style: none; display: flex; flex-direction: column; gap: var(--spacing-8); font-size: var(--text-body-sm); color: var(--text-secondary); }
-.pricing__features li::before { content: ", "; color: var(--color-amber-signal); }
-
-/* FAQ */
-.faq { display: flex; flex-direction: column; }
-.faq__item { border-bottom: 1px solid var(--border-default); padding: 20px 40px; }
-.faq__summary { display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; font-size: var(--text-body); }
-.faq__summary::-webkit-details-marker { display: none; }
-.faq__icon { font-size: 20px; transition: transform var(--transition-fast); }
-details[open] .faq__icon { transform: rotate(45deg); }
-.faq__answer { padding-top: var(--spacing-12); font-size: var(--text-body-sm); color: var(--text-secondary); line-height: 1.5; max-width: 65ch; }
-
-/* Final CTA */
-.final-cta { padding: var(--spacing-60) 0; }
-.final-cta__headline { font-size: var(--text-heading-lg); line-height: 1.1; letter-spacing: -0.04em; margin-bottom: var(--spacing-24); }
-.final-cta__headline .accent { color: var(--color-amber-signal); }
-.final-cta__pair { display: flex; gap: var(--spacing-12); flex-wrap: wrap; }
-
-/* Footer */
-.footer { border-top: 1px solid var(--border-default); padding: var(--spacing-40) 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--spacing-16); }
-.footer__copy { font-family: var(--font-mono); font-size: var(--text-mono-xs); color: var(--text-secondary); letter-spacing: 0.4px; }
-.footer__links { display: flex; gap: var(--spacing-16); }
-.footer__link { font-family: var(--font-mono); font-size: var(--text-mono-xs); color: var(--text-secondary); letter-spacing: 0.4px; text-transform: uppercase; }
-
-/* Reveal */
-.reveal { opacity: 0; transform: translateY(12px); transition: opacity 400ms ease-out, transform 400ms ease-out; }
-.reveal.is-visible { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) {
-  .reveal { opacity: 1; transform: none; transition: opacity 200ms ease; }
+  .material-symbols-outlined {
+    font-family: "Material Symbols Outlined";
+    font-weight: 400;
+    font-style: normal;
+    font-size: 20px;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    user-select: none;
+    vertical-align: middle;
+  }
 }
 
-/* Hidden helper */
-[hidden] { display: none !important; }
+@layer layout {
+  .container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
 
-@media (prefers-reduced-transparency: reduce) {
-  .code-window { backdrop-filter: none; }
+  @media (min-width: 768px) {
+    .container {
+      padding-inline: 40px;
+    }
+  }
+
+  .section {
+    padding-block: clamp(3rem, 6vw, 4.5rem);
+    border-top: 1px solid var(--border-default);
+  }
+
+  .section--flush-top {
+    border-top: none;
+  }
+
+  .section-head {
+    max-width: 44rem;
+    margin-bottom: var(--spacing-32);
+  }
+
+  .section-head__title {
+    font-size: var(--text-heading);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  .section-head__sub {
+    margin-top: var(--spacing-12);
+    font-size: var(--text-body);
+    color: var(--text-secondary);
+    line-height: 1.5;
+    max-width: 58ch;
+  }
+}
+
+@layer components {
+  .skip-link {
+    position: absolute;
+    left: 16px;
+    top: -100px;
+    z-index: var(--z-toast);
+    background-color: var(--primary);
+    color: var(--on-primary);
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-sm);
+  }
+
+  .skip-link:focus {
+    top: 12px;
+  }
+
+  /* Header */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    width: 100%;
+    border-radius: 0;
+    background-color: color-mix(in oklch, var(--bg-primary) 92%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    min-height: 64px;
+  }
+
+  .site-header__left {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-32);
+    min-width: 0;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    font-size: var(--text-subheading);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+
+  .brand__mark {
+    width: 18px;
+    height: 18px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    display: grid;
+    place-items: center;
+    background-color: var(--bg-secondary);
+    flex-shrink: 0;
+  }
+
+  .brand__mark-core {
+    width: 8px;
+    height: 8px;
+    background-color: var(--primary);
+    border-radius: var(--radius-sm);
+  }
+
+  .nav-desktop {
+    display: none;
+    align-items: center;
+    gap: var(--spacing-24);
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--text-body-sm);
+    color: var(--text-secondary);
+    white-space: nowrap;
+    transition: opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    flex-shrink: 0;
+  }
+
+  .header-cta {
+    display: none;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .icon-btn:active {
+    transform: scale(0.97);
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  @media (min-width: 768px) {
+    .nav-desktop {
+      display: flex;
+    }
+
+    .header-cta {
+      display: inline-flex;
+    }
+
+    .mobile-menu-btn {
+      display: none !important;
+    }
+  }
+
+  .mobile-nav {
+    border-top: 1px solid var(--border-default);
+    background-color: var(--bg-primary);
+    padding: var(--spacing-16) 20px var(--spacing-24);
+  }
+
+  .mobile-nav__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+  }
+
+  .mobile-nav__link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: var(--text-body-sm);
+  }
+
+  .mobile-nav__cta {
+    margin-top: var(--spacing-16);
+    width: 100%;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-8);
+    min-height: 44px;
+    min-width: 44px;
+    padding: 10px 18px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-sm);
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    border: 1px solid var(--border-default);
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn--primary {
+    background-color: var(--primary);
+    color: var(--on-primary);
+    border-color: var(--border-default);
+  }
+
+  .btn--ghost {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    border-color: var(--border-default);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nav-link:hover {
+      color: var(--text-primary);
+    }
+
+    .btn--primary:hover {
+      opacity: 0.9;
+    }
+
+    .btn--ghost:hover,
+    .icon-btn:hover {
+      background-color: var(--bg-secondary);
+    }
+  }
+
+  /* Hero */
+  .hero {
+    padding-top: clamp(2rem, 4vw, 3.5rem);
+    padding-bottom: clamp(2.5rem, 4vw, 3.5rem);
+  }
+
+  .hero__split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-24);
+    align-items: end;
+  }
+
+  @media (min-width: 768px) {
+    .hero__split {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: var(--spacing-40);
+    }
+  }
+
+  .hero__title {
+    font-size: var(--text-display);
+    font-weight: 400;
+    line-height: 1.06;
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+  }
+
+  .hl-amber {
+    display: inline-block;
+    background-color: var(--primary);
+    color: var(--on-primary);
+    padding: 0 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-default);
+  }
+
+  .hero__aside {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-20);
+    min-width: 0;
+  }
+
+  .hero__sub {
+    font-size: var(--text-body);
+    line-height: 1.5;
+    color: var(--text-secondary);
+    max-width: 44ch;
+  }
+
+  .cta-pair {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-12);
+  }
+
+  /* Code Window */
+  .hero__visual {
+    margin-top: var(--spacing-32);
+  }
+
+  .code-window {
+    background-color: var(--color-code-surface);
+    color: var(--color-code-ink);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .code-window__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .code-window__dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .code-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-badge);
+    display: inline-block;
+  }
+
+  .code-dot--red { background-color: var(--color-dot-red); }
+  .code-dot--amber { background-color: var(--color-dot-amber); }
+  .code-dot--green { background-color: var(--color-dot-green); }
+
+  .code-window__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-16);
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-sm);
+    color: var(--color-code-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .code-window__stat {
+    color: var(--color-amber-signal);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .code-window__body {
+    padding: 16px 20px;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-sm);
+    line-height: 1.65;
+  }
+
+  .code-window__pre {
+    margin: 0;
+    font-family: inherit;
+    font-size: inherit;
+    white-space: pre;
+  }
+
+  .tok-kw { color: var(--color-amber-signal); }
+  .tok-str { color: var(--color-code-ink); }
+  .tok-cmt { color: var(--color-code-muted); }
+
+  /* Trust Strip */
+  .trust-strip {
+    padding-block: var(--spacing-24);
+    border-top: 1px solid var(--border-default);
+  }
+
+  .trust-strip__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+  }
+
+  @media (min-width: 768px) {
+    .trust-strip__inner {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  .mono-label {
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-sm);
+    color: var(--text-secondary);
+    letter-spacing: 0.03em;
+  }
+
+  .trust-logos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-24) var(--spacing-48);
+  }
+
+  .trust-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--text-body-sm);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    opacity: 0.62;
+  }
+
+  /* Features Bento (3 cards in 2-col editorial flow) */
+  .bento-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-16);
+  }
+
+  @media (min-width: 768px) {
+    .bento-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--spacing-20);
+    }
+
+    .bento-card--wide {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--spacing-24);
+      align-items: center;
+    }
+  }
+
+  .card {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-24);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+    min-width: 0;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  .card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+  }
+
+  .card__tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: var(--radius-badge);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-primary);
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-xs);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .card__title {
+    font-size: var(--text-subheading);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  .card__body {
+    color: var(--text-secondary);
+    font-size: var(--text-body-sm);
+    line-height: 1.55;
+  }
+
+  .card__metric-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-12);
+    padding-top: var(--spacing-12);
+    border-top: 1px solid var(--border-default);
+  }
+
+  .kpi-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .kpi-cell__val {
+    font-family: var(--font-mono);
+    font-size: var(--text-subheading);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kpi-cell__lbl {
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-xs);
+    color: var(--text-secondary);
+  }
+
+  /* Full-width Image Overlay Band */
+  .showcase-band {
+    position: relative;
+    border-top: 1px solid var(--border-default);
+    overflow: hidden;
+    background-color: var(--bg-secondary);
+  }
+
+  .showcase-band__inner {
+    position: relative;
+    min-height: 360px;
+    display: flex;
+    align-items: center;
+    padding-block: var(--spacing-48);
+  }
+
+  .showcase-band__bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.42;
+    pointer-events: none;
+  }
+
+  .showcase-band__window {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 600px;
+  }
+
+  /* Architecture: Concentric Circles + Horizontal Timeline */
+  .arch-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-32);
+    align-items: center;
+  }
+
+  @media (min-width: 768px) {
+    .arch-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--spacing-48);
+    }
+  }
+
+  .concentric-box {
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-primary);
+    padding: var(--spacing-24);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-20);
+    min-width: 0;
+  }
+
+  .rings {
+    width: 248px;
+    height: 248px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-icon);
+    background-color: var(--bg-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .rings__mid {
+    width: 168px;
+    height: 168px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-icon);
+    background-color: var(--bg-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .rings__core {
+    width: 84px;
+    height: 84px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-icon);
+    background-color: var(--ring-core);
+    color: var(--on-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .rings-legend {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--spacing-8);
+    border-top: 1px solid var(--border-subtle);
+    padding-top: var(--spacing-12);
+    font-size: var(--text-mono-sm);
+  }
+
+  .rings-legend__item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .rings-legend__num {
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-xs);
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .timeline-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-24);
+    min-width: 0;
+  }
+
+  .timeline-strip {
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-secondary);
+    padding: var(--spacing-20);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+  }
+
+  .timeline-strip__corner {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-xs);
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .timeline-ticks {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 4px;
+    height: 40px;
+    border-bottom: 1px solid var(--border-default);
+    padding-bottom: 4px;
+  }
+
+  .tick {
+    width: 1px;
+    height: 16px;
+    background-color: var(--border-default);
+    opacity: 0.45;
+  }
+
+  .tick--mark {
+    width: 3px;
+    height: 32px;
+    background-color: var(--primary);
+    opacity: 1;
+  }
+
+  .timeline-stages {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-12);
+  }
+
+  @media (min-width: 520px) {
+    .timeline-stages {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .stage-chip {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stage-chip__ms {
+    font-size: var(--text-caption);
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  /* How It Works: 3-step Editorial Stack */
+  .steps-list {
+    border-top: 1px solid var(--border-default);
+  }
+
+  .step-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-12);
+    padding-block: var(--spacing-24);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  @media (min-width: 768px) {
+    .step-row {
+      grid-template-columns: 140px minmax(0, 1fr) minmax(0, 1.4fr);
+      gap: var(--spacing-24);
+      align-items: baseline;
+    }
+  }
+
+  .step-row__num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    padding: 4px 10px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background-color: var(--primary);
+    color: var(--on-primary);
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .step-row__title {
+    font-size: var(--text-subheading);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .step-row__desc {
+    color: var(--text-secondary);
+    font-size: var(--text-body-sm);
+    max-width: 56ch;
+  }
+
+  /* Testimonials: Hairline Editorial Rows */
+  .quotes-list {
+    border-top: 1px solid var(--border-default);
+  }
+
+  .quote-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-16);
+    padding-block: var(--spacing-24);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  @media (min-width: 768px) {
+    .quote-row {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: var(--spacing-40);
+      align-items: center;
+    }
+  }
+
+  .quote-row__text {
+    font-size: var(--text-subheading);
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+  }
+
+  .quote-row__author {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+    min-width: 0;
+  }
+
+  .monogram {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-icon);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-sm);
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .author-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .author-meta__name {
+    font-weight: 500;
+    font-size: var(--text-body-sm);
+  }
+
+  .author-meta__role {
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-sm);
+    color: var(--text-secondary);
+  }
+
+  /* Pricing: 3 Tiers, middle featured */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-16);
+  }
+
+  @media (min-width: 768px) {
+    .pricing-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--spacing-20);
+    }
+  }
+
+  .tier-card {
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-primary);
+    padding: var(--spacing-24);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--spacing-24);
+    min-width: 0;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .tier-card--featured {
+    background-color: var(--bg-secondary);
+  }
+
+  :root[data-theme="dark"] .tier-card--featured {
+    background-color: var(--bg-secondary);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .tier-card:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  .tier-card__top {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+  }
+
+  .tier-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-8);
+  }
+
+  .tier-card__name {
+    font-size: var(--text-subheading);
+    font-weight: 500;
+  }
+
+  .tier-card__badge {
+    padding: 3px 10px;
+    border-radius: var(--radius-badge);
+    border: 1px solid var(--border-default);
+    background-color: var(--primary);
+    color: var(--on-primary);
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-xs);
+    text-transform: uppercase;
+  }
+
+  .tier-card__price {
+    font-family: var(--font-base);
+    font-size: var(--text-heading);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tier-card__unit {
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-sm);
+    color: var(--text-secondary);
+    font-weight: 400;
+  }
+
+  .tier-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    padding-top: var(--spacing-16);
+    border-top: 1px solid var(--border-subtle);
+    font-size: var(--text-caption);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tier-list__item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    color: var(--text-secondary);
+  }
+
+  .tier-list__item .material-symbols-outlined {
+    font-size: 16px;
+    color: var(--text-primary);
+  }
+
+  /* FAQ: Full-width details/summary rows */
+  .faq-list {
+    border-top: 1px solid var(--border-default);
+  }
+
+  .faq-item {
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .faq-item__trigger {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    padding: 20px 0;
+    cursor: pointer;
+    font-size: var(--text-body);
+    font-weight: 400;
+    min-height: 44px;
+  }
+
+  .faq-item__trigger::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item__icon {
+    flex-shrink: 0;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .faq-item[open] .faq-item__icon {
+    transform: rotate(45deg);
+  }
+
+  .faq-item__body {
+    padding-bottom: 20px;
+    color: var(--text-secondary);
+    font-size: var(--text-body-sm);
+    max-width: 65ch;
+    line-height: 1.6;
+  }
+
+  /* Final CTA Band */
+  .cta-band {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-24);
+    align-items: end;
+  }
+
+  @media (min-width: 768px) {
+    .cta-band {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: var(--spacing-40);
+    }
+  }
+
+  .cta-band__title {
+    font-size: var(--text-heading-lg);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  .cta-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+    min-width: 0;
+  }
+
+  .cta-form__label {
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-sm);
+    color: var(--text-secondary);
+  }
+
+  .cta-form__row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    align-items: stretch;
+  }
+
+  @media (min-width: 520px) {
+    .cta-form__row {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+  }
+
+  .input-field {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-base);
+    font-size: var(--text-body-sm);
+  }
+
+  .cta-form__feedback {
+    min-height: 20px;
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-sm);
+    color: var(--text-secondary);
+  }
+
+  .cta-form__feedback[data-state="success"] {
+    color: var(--text-success);
+  }
+
+  .cta-form__feedback[data-state="error"] {
+    color: var(--text-error);
+  }
+
+  /* Footer */
+  .site-footer {
+    border-top: 1px solid var(--border-default);
+    padding-block: var(--spacing-48) var(--spacing-32);
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-32);
+  }
+
+  @media (min-width: 768px) {
+    .footer-grid {
+      grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
+      gap: var(--spacing-40);
+    }
+  }
+
+  .footer-col__title {
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-sm);
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    margin-bottom: var(--spacing-12);
+  }
+
+  .footer-col__links {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    font-size: var(--text-caption);
+  }
+
+  .footer-col__links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    color: var(--text-primary);
+  }
+
+  .footer-bottom {
+    margin-top: var(--spacing-32);
+    padding-top: var(--spacing-20);
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-sm);
+    color: var(--text-secondary);
+  }
+
+  /* Subtle JS-enhanced reveal */
+  .reveal-ready [data-reveal] {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+  }
+
+  .reveal-ready [data-reveal].is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@layer utilities {
+  @media (prefers-reduced-transparency: reduce) {
+    .site-header {
+      background-color: var(--bg-primary);
+      backdrop-filter: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+
+    .reveal-ready [data-reveal] {
+      transform: none;
+    }
+  }
 }
 </style>
-<style id="pd-icon-fix">.material-symbols-rounded{font-family:'Material Symbols Rounded'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
+<style id="pd-icon-fix">.material-symbols-outlined{font-family:'Material Symbols Outlined'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
-<header class="nav">
-  <div class="container nav__inner">
-    <a href="#" class="nav__logo">
-      <span class="nav__logo-icon">N</span>
-      <span>Nimbus</span>
-    </a>
-    <button class="nav__menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
-      <span class="material-symbols-rounded">menu</span>
-    </button>
-    <ul class="nav__links" id="nav-links">
-      <li><a class="nav__link" href="#features">Features</a></li>
-      <li><a class="nav__link" href="#how">How it works</a></li>
-      <li><a class="nav__link" href="#pricing">Pricing</a></li>
-      <li><a class="nav__link" href="#faq">FAQ</a></li>
-    </ul>
-    <div class="nav__actions">
-      <a class="nav__app-link" href="#">APP</a>
-      <a class="btn btn--primary" href="#cta">Start free <span class="material-symbols-rounded">arrow_outward</span></a>
-      <button class="nav__toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
-        <span class="material-symbols-rounded" id="theme-icon">dark_mode</span>
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <div class="site-header__left">
+      <a class="brand" href="#hero">
+        <span class="brand__mark" aria-hidden="true"><span class="brand__mark-core"></span></span>
+        <span>Kestrel</span>
+      </a>
+      <nav class="nav-desktop" aria-label="Primary">
+        <a class="nav-link" href="#features">Features</a>
+        <a class="nav-link" href="#architecture">Architecture</a>
+        <a class="nav-link" href="#pricing">Pricing</a>
+        <a class="nav-link" href="#faq">FAQ</a>
+      </nav>
+    </div>
+
+    <div class="site-header__actions">
+      <button
+        id="theme-toggle"
+        class="icon-btn"
+        type="button"
+        aria-pressed="false"
+        aria-label="Switch to dark mode"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a class="btn btn--primary header-cta" href="#cta">
+        <span>Start free</span>
+        <span class="material-symbols-outlined" aria-hidden="true">north_east</span>
+      </a>
+      <button
+        id="mobile-menu-toggle"
+        class="icon-btn mobile-menu-btn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        aria-label="Open navigation menu"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">menu</span>
       </button>
     </div>
   </div>
+
+  <div id="mobile-nav" class="mobile-nav" hidden>
+    <nav aria-label="Mobile navigation">
+      <ul class="mobile-nav__list">
+        <li><a class="mobile-nav__link" href="#features">Features</a></li>
+        <li><a class="mobile-nav__link" href="#architecture">Architecture</a></li>
+        <li><a class="mobile-nav__link" href="#pricing">Pricing</a></li>
+        <li><a class="mobile-nav__link" href="#faq">FAQ</a></li>
+      </ul>
+      <a class="btn btn--primary mobile-nav__cta" href="#cta">
+        <span>Start free</span>
+        <span class="material-symbols-outlined" aria-hidden="true">north_east</span>
+      </a>
+    </nav>
+  </div>
 </header>
 
-<main>
-  <section class="hero section section--first">
+<main id="main-content">
+  <section id="hero" class="hero section section--flush-top" aria-labelledby="hero-heading">
     <div class="container">
-      <div class="hero__grid">
-        <div class="hero__left">
-          <h1 class="hero__headline">Ship code that <span class="accent">reviewers love</span> on the first pass.</h1>
+      <div class="hero__split">
+        <h1 id="hero-heading" class="hero__title">
+          Apply whole-file code edits in <span class="hl-amber">milliseconds</span>
+        </h1>
+        <div class="hero__aside">
+          <p class="hero__sub">
+            Kestrel indexes your repository graph locally and merges multi-file diffs deterministically without breaking syntax or context.
+          </p>
+          <div class="cta-pair">
+            <a class="btn btn--primary" href="#cta">
+              <span>Start free</span>
+              <span class="material-symbols-outlined" aria-hidden="true">north_east</span>
+            </a>
+            <a class="btn btn--ghost" href="#architecture">
+              <span>Read architecture</span>
+            </a>
+          </div>
         </div>
-        <div class="hero__right">
-          <p class="hero__body">Nimbus reviews every pull request in seconds, flags real bugs, and writes the summary your team actually reads. No setup, no config files.</p>
-          <div class="hero__cta-pair">
-            <a class="btn btn--primary" href="#cta">Start free <span class="material-symbols-rounded">arrow_outward</span></a>
-            <a class="btn btn--ghost" href="#how">See how it works</a>
+      </div>
+
+      <div class="hero__visual">
+        <div class="code-window" role="region" aria-label="Live patch execution output">
+          <div class="code-window__bar">
+            <div class="code-window__dots" aria-hidden="true">
+              <span class="code-dot code-dot--red"></span>
+              <span class="code-dot code-dot--amber"></span>
+              <span class="code-dot code-dot--green"></span>
+            </div>
+            <div class="code-window__meta">
+              <span>src/engine/apply.ts</span>
+              <span class="code-window__stat">42 ms</span>
+            </div>
+          </div>
+          <div class="code-window__body">
+<pre class="code-window__pre"><span class="tok-cmt">// Deterministic AST patch across 14 workspace files</span>
+<span class="tok-kw">import</span> { applySpec } <span class="tok-kw">from</span> <span class="tok-str">"@kestrel/apply"</span>;
+
+<span class="tok-kw">const</span> result = <span class="tok-kw">await</span> applySpec({
+  repoRoot: <span class="tok-str">"/workspace/ledger-core"</span>,
+  target: <span class="tok-str">"src/ledger/reconcile.ts"</span>,
+  verifyAst: <span class="tok-kw">true</span>
+}); <span class="tok-cmt">// merged 184 lines in 42ms, 0 conflicts</span></pre>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="trust section">
-    <div class="container">
-      <p class="trust__label">Trusted by the best leading brands</p>
-      <div class="trust__logos">
-        <span class="trust__logo">Vercel</span>
-        <span class="trust__logo">Linear</span>
-        <span class="trust__logo">Stripe</span>
-        <span class="trust__logo">Notion</span>
-        <span class="trust__logo">Figma</span>
-      </div>
+  <section class="trust-strip" aria-label="Customer logos">
+    <div class="container trust-strip__inner">
+      <p class="mono-label">Trusted by the best leading engineering teams</p>
+      <ul class="trust-logos">
+        <li class="trust-logo"><span class="material-symbols-outlined" aria-hidden="true">deployed_code</span><span>Northwind</span></li>
+        <li class="trust-logo"><span class="material-symbols-outlined" aria-hidden="true">grid_view</span><span>Fieldwork</span></li>
+        <li class="trust-logo"><span class="material-symbols-outlined" aria-hidden="true">hub</span><span>Halcyon</span></li>
+        <li class="trust-logo"><span class="material-symbols-outlined" aria-hidden="true">token</span><span>Monolith</span></li>
+        <li class="trust-logo"><span class="material-symbols-outlined" aria-hidden="true">layers</span><span>Clearwater</span></li>
+      </ul>
     </div>
   </section>
 
-  <section id="features" class="section">
+  <section id="features" class="section" aria-labelledby="features-heading">
     <div class="container">
-      <h2 class="text-heading" style="font-size: var(--text-heading); font-weight: 500; letter-spacing: -0.03em; margin-bottom: var(--spacing-24);">Features that earn their place.</h2>
-      <div class="features__grid">
-        <article class="feature-card reveal">
-          <div class="feature-card__icon"><span class="material-symbols-rounded">bug_report</span></div>
-          <h3 class="feature-card__title">Real bug detection</h3>
-          <p class="feature-card__body">Catches null derefs, race conditions, and off-by-one errors before they reach main.</p>
-        </article>
-        <article class="feature-card reveal">
-          <div class="feature-card__icon"><span class="material-symbols-rounded">summarize</span></div>
-          <h3 class="feature-card__title">Auto summaries</h3>
-          <p class="feature-card__body">Writes a clear, human-readable PR summary with risk level and changed areas.</p>
-        </article>
-        <article class="feature-card reveal">
-          <div class="feature-card__icon"><span class="material-symbols-rounded">speed</span></div>
-          <h3 class="feature-card__title">Sub-second reviews</h3>
-          <p class="feature-card__body">Reviews land in under a second, so your flow never stalls waiting on CI.</p>
-        </article>
+      <div class="section-head">
+        <h2 id="features-heading" class="section-head__title">Built for high-throughput code generation loops</h2>
+        <p class="section-head__sub">Eliminate brittle line-number diffs and stale embeddings from agentic workflows.</p>
       </div>
-    </div>
-  </section>
 
-  <section id="how" class="section">
-    <div class="container">
-      <h2 style="font-size: var(--text-heading); font-weight: 500; letter-spacing: -0.03em; margin-bottom: var(--spacing-24);">How it works.</h2>
-      <div class="steps">
-        <div class="step reveal">
-          <span class="step__num">01</span>
+      <div class="bento-grid">
+        <article class="card bento-card--wide" data-reveal>
           <div>
-            <h3 class="step__title">Connect your repo</h3>
-            <p class="step__body">One-click GitHub install. No tokens, no config files, no YAML.</p>
+            <div class="card__head">
+              <h3 class="card__title">Deterministic AST patching</h3>
+              <span class="card__tag">Core Engine</span>
+            </div>
+            <p class="card__body">
+              Rewrites entire target modules against parsed syntax trees rather than brittle unified diffs, preserving formatting, imports, and comment blocks on every pass.
+            </p>
           </div>
-        </div>
-        <div class="step reveal">
-          <span class="step__num">02</span>
-          <div>
-            <h3 class="step__title">Open a pull request</h3>
-            <p class="step__body">Nimbus reads the diff and posts a review within seconds.</p>
+          <div class="card__metric-row">
+            <div class="kpi-cell">
+              <span class="kpi-cell__val">42 ms</span>
+              <span class="kpi-cell__lbl">Median 500-line apply</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-cell__val">99.8%</span>
+              <span class="kpi-cell__lbl">Valid AST pass rate</span>
+            </div>
           </div>
-        </div>
-        <div class="step reveal">
-          <span class="step__num">03</span>
-          <div>
-            <h3 class="step__title">Merge with confidence</h3>
-            <p class="step__body">Address the flagged items, then ship. Every review is auditable.</p>
+        </article>
+
+        <article class="card" data-reveal>
+          <div class="card__head">
+            <h3 class="card__title">Sub-50ms symbol retrieval</h3>
+            <span class="card__tag">Index</span>
           </div>
-        </div>
+          <p class="card__body">
+            Incremental call-graph indexing updates on save in under 15 ms across monorepos exceeding two million lines of TypeScript, Go, Rust, and Python.
+          </p>
+        </article>
+
+        <article class="card" data-reveal>
+          <div class="card__head">
+            <h3 class="card__title">Zero-retention local daemon</h3>
+            <span class="card__tag">Security</span>
+          </div>
+          <p class="card__body">
+            Runs inside your private VPC or developer workstation with read-only workspace locks, signed audit logs, and zero source code egress.
+          </p>
+        </article>
       </div>
     </div>
   </section>
 
-  <section class="code-band section">
-    <div class="code-window">
-      <div class="code-window__bar">
-        <span class="code-window__dot code-window__dot--red"></span>
-        <span class="code-window__dot code-window__dot--yellow"></span>
-        <span class="code-window__dot code-window__dot--green"></span>
-      </div>
-      <pre class="code-window__code"><span class="code-cm">// nimbus review --pr 482</span>
-<span class="code-kw">const</span> review = <span class="code-kw">await</span> nimbus.review(pr);
-<span class="code-kw">if</span> (review.risk === <span class="code-str">'high'</span>) {
-  console.log(review.summary);
+  <section class="showcase-band" aria-label="Configuration example">
+    <img
+      class="showcase-band__bg"
+      src="https://picsum.photos/seed/warm-sandstone-dunes/1200/520"
+      alt="Warm sandstone desert ridges under soft morning light"
+      width="1200"
+      height="520"
+      loading="lazy"
+    >
+    <div class="container showcase-band__inner">
+      <div class="code-window showcase-band__window" data-reveal>
+        <div class="code-window__bar">
+          <div class="code-window__dots" aria-hidden="true">
+            <span class="code-dot code-dot--red"></span>
+            <span class="code-dot code-dot--amber"></span>
+            <span class="code-dot code-dot--green"></span>
+          </div>
+          <div class="code-window__meta">
+            <span>kestrel.config.json</span>
+            <span class="code-window__stat">LOCAL</span>
+          </div>
+        </div>
+        <div class="code-window__body">
+<pre class="code-window__pre">{
+  <span class="tok-kw">"daemon"</span>: <span class="tok-str">"127.0.0.1:7420"</span>,
+  <span class="tok-kw">"languages"</span>: [<span class="tok-str">"typescript"</span>, <span class="tok-str">"rust"</span>, <span class="tok-str">"python"</span>],
+  <span class="tok-kw">"strictAstValidation"</span>: <span class="tok-kw">true</span>,
+  <span class="tok-kw">"telemetry"</span>: <span class="tok-str">"off"</span>
 }</pre>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container">
-      <h2 style="font-size: var(--text-heading); font-weight: 500; letter-spacing: -0.03em; margin-bottom: var(--spacing-24);">Built in layers.</h2>
-      <div class="circles">
-        <div class="circles__wrap">
-          <div class="circles__ring circles__ring--outer"><span class="circles__label">Context</span></div>
-          <div class="circles__ring circles__ring--mid"><span class="circles__label">Analysis</span></div>
-          <div class="circles__ring circles__ring--inner"></div>
-          <div class="circles__glyph">N</div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="timeline section">
+  <section id="architecture" class="section" aria-labelledby="arch-heading">
     <div class="container">
-      <div class="timeline__ticks" id="ticks"></div>
-      <div class="timeline__labels">
-        <span>v3.001</span>
-        <span>v3.851</span>
+      <div class="section-head">
+        <h2 id="arch-heading" class="section-head__title">Three-layer context architecture</h2>
+        <p class="section-head__sub">Each edit passes through syntax parsing, dependency ranking, and atomic file verification.</p>
+      </div>
+
+      <div class="arch-grid">
+        <div class="concentric-box" data-reveal>
+          <div class="rings" role="img" aria-label="Concentric architecture diagram showing Repository AST, Semantic Index, and Patch Spec">
+            <div class="rings__mid">
+              <div class="rings__core">
+                <span class="material-symbols-outlined" aria-hidden="true">layers</span>
+              </div>
+            </div>
+          </div>
+          <div class="rings-legend">
+            <div class="rings-legend__item">
+              <span class="rings-legend__num">01 OUTER</span>
+              <span>Repository AST</span>
+            </div>
+            <div class="rings-legend__item">
+              <span class="rings-legend__num">02 MIDDLE</span>
+              <span>Semantic Index</span>
+            </div>
+            <div class="rings-legend__item">
+              <span class="rings-legend__num">03 CORE</span>
+              <span>Patch Spec</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-panel" data-reveal>
+          <p class="card__body">
+            Instead of streaming full files back through an LLM context window, Kestrel resolves call sites locally and commits only verified syntax-tree deltas.
+          </p>
+          <div class="timeline-strip">
+            <div class="timeline-strip__corner">
+              <span>PIPELINE LATENCY</span>
+              <span>0 ms to 49 ms</span>
+            </div>
+            <div class="timeline-ticks" aria-hidden="true">
+              <span class="tick"></span>
+              <span class="tick tick--mark"></span>
+              <span class="tick"></span>
+              <span class="tick"></span>
+              <span class="tick"></span>
+              <span class="tick"></span>
+              <span class="tick tick--mark"></span>
+              <span class="tick"></span>
+              <span class="tick"></span>
+              <span class="tick"></span>
+              <span class="tick"></span>
+              <span class="tick tick--mark"></span>
+              <span class="tick"></span>
+              <span class="tick"></span>
+              <span class="tick tick--mark"></span>
+              <span class="tick"></span>
+            </div>
+            <div class="timeline-stages">
+              <div class="stage-chip">
+                <span>PARSE</span>
+                <span class="stage-chip__ms">12 ms</span>
+              </div>
+              <div class="stage-chip">
+                <span>RANK</span>
+                <span class="stage-chip__ms">28 ms</span>
+              </div>
+              <div class="stage-chip">
+                <span>APPLY</span>
+                <span class="stage-chip__ms">42 ms</span>
+              </div>
+              <div class="stage-chip">
+                <span>VERIFY</span>
+                <span class="stage-chip__ms">49 ms</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="section">
+  <section id="workflow" class="section" aria-labelledby="workflow-heading">
     <div class="container">
-      <h2 style="font-size: var(--text-heading); font-weight: 500; letter-spacing: -0.03em; margin-bottom: var(--spacing-24);">What teams say.</h2>
-      <div class="testimonials">
-        <article class="testimonial reveal">
-          <p class="testimonial__quote">"Nimbus cut our review time in half and caught a race condition we missed for weeks."</p>
-          <p class="testimonial__attr">Maya Chen, Staff Engineer, Linear</p>
+      <div class="section-head">
+        <h2 id="workflow-heading" class="section-head__title">How Kestrel runs in three steps</h2>
+        <p class="section-head__sub">Drop the CLI binary into any CI runner or editor extension with zero schema migration.</p>
+      </div>
+
+      <ol class="steps-list">
+        <li class="step-row" data-reveal>
+          <span class="step-row__num">STEP 01</span>
+          <h3 class="step-row__title">Attach to your workspace</h3>
+          <p class="step-row__desc">Run a single background daemon that watches filesystem events and builds a memory-mapped symbol table in seconds.</p>
+        </li>
+        <li class="step-row" data-reveal>
+          <span class="step-row__num">STEP 02</span>
+          <h3 class="step-row__title">Query minimal call context</h3>
+          <p class="step-row__desc">Retrieve exact type definitions and cross-file callers ranked by edit proximity rather than coarse vector similarity.</p>
+        </li>
+        <li class="step-row" data-reveal>
+          <span class="step-row__num">STEP 03</span>
+          <h3 class="step-row__title">Merge and verify atomically</h3>
+          <p class="step-row__desc">Apply multi-file model edits with syntax-tree validation before touching disk, rolling back automatically on type errors.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="testimonials" class="section" aria-labelledby="testimonials-heading">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="testimonials-heading" class="section-head__title">Proven in production monorepos</h2>
+      </div>
+
+      <div class="quotes-list">
+        <article class="quote-row" data-reveal>
+          <blockquote class="quote-row__text">
+            "Switching our refactoring agent to Kestrel cut failed patch retries from 19% down to zero across a 1.4M line TypeScript workspace."
+          </blockquote>
+          <div class="quote-row__author">
+            <span class="monogram" aria-hidden="true">NO</span>
+            <div class="author-meta">
+              <span class="author-meta__name">Nadia Okafor</span>
+              <span class="author-meta__role">Staff Engineer, Fieldwork</span>
+            </div>
+          </div>
         </article>
-        <article class="testimonial reveal">
-          <p class="testimonial__quote">"The summaries are the first thing I read every morning. Genuinely useful."</p>
-          <p class="testimonial__attr">Jonas Weber, Engineering Lead, Vercel</p>
+
+        <article class="quote-row" data-reveal>
+          <blockquote class="quote-row__text">
+            "Context retrieval dropped below 40 milliseconds and our engineers no longer wait on full-file rewrites during code review."
+          </blockquote>
+          <div class="quote-row__author">
+            <span class="monogram" aria-hidden="true">TK</span>
+            <div class="author-meta">
+              <span class="author-meta__name">Tomasz Kowalski</span>
+              <span class="author-meta__role">CTO, Halcyon Labs</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="quote-row" data-reveal>
+          <blockquote class="quote-row__text">
+            "Running the indexing daemon strictly inside our own VPC cleared security review in one afternoon."
+          </blockquote>
+          <div class="quote-row__author">
+            <span class="monogram" aria-hidden="true">HC</span>
+            <div class="author-meta">
+              <span class="author-meta__name">Hannah Cho</span>
+              <span class="author-meta__role">Principal Architect, Northwind</span>
+            </div>
+          </div>
         </article>
       </div>
     </div>
   </section>
 
-  <section id="pricing" class="section">
+  <section id="pricing" class="section" aria-labelledby="pricing-heading">
     <div class="container">
-      <h2 style="font-size: var(--text-heading); font-weight: 500; letter-spacing: -0.03em; margin-bottom: var(--spacing-24);">Pricing.</h2>
-      <div class="pricing">
-        <div class="pricing__tier">
-          <h3 class="pricing__name">Starter</h3>
-          <p class="pricing__price">$0</p>
-          <ul class="pricing__features">
-            <li>Up to 5 repos</li>
-            <li>Basic reviews</li>
-            <li>Community support</li>
-          </ul>
-          <a class="btn btn--ghost" href="#cta">Start free</a>
-        </div>
-        <div class="pricing__tier pricing__tier--recommended">
-          <h3 class="pricing__name">Team</h3>
-          <p class="pricing__price">$29</p>
-          <ul class="pricing__features">
-            <li>Unlimited repos</li>
-            <li>Deep analysis</li>
-            <li>Priority support</li>
-          </ul>
-          <a class="btn btn--primary" href="#cta">Start free <span class="material-symbols-rounded">arrow_outward</span></a>
-        </div>
-        <div class="pricing__tier">
-          <h3 class="pricing__name">Enterprise</h3>
-          <p class="pricing__price">Custom</p>
-          <ul class="pricing__features">
-            <li>SSO &amp; audit logs</li>
-            <li>Dedicated support</li>
-            <li>Custom SLAs</li>
-          </ul>
+      <div class="section-head">
+        <h2 id="pricing-heading" class="section-head__title">Predictable pricing per active seat</h2>
+        <p class="section-head__sub">Start locally for free, then scale across CI pipelines and self-hosted clusters.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <article class="tier-card" data-reveal>
+          <div class="tier-card__top">
+            <div class="tier-card__header">
+              <h3 class="tier-card__name">Starter</h3>
+            </div>
+            <p class="tier-card__price">$0 <span class="tier-card__unit">/ month</span></p>
+            <p class="card__body">For solo developers testing fast AST patching on local repositories.</p>
+            <ul class="tier-list">
+              <li class="tier-list__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Up to 250,000 indexed lines</span></li>
+              <li class="tier-list__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Local CLI &amp; MCP server</span></li>
+              <li class="tier-list__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>10,000 patches per month</span></li>
+            </ul>
+          </div>
+          <a class="btn btn--ghost" href="#cta">Get Starter</a>
+        </article>
+
+        <article class="tier-card tier-card--featured" data-reveal>
+          <div class="tier-card__top">
+            <div class="tier-card__header">
+              <h3 class="tier-card__name">Team</h3>
+              <span class="tier-card__badge">Popular</span>
+            </div>
+            <p class="tier-card__price">$39 <span class="tier-card__unit">/ seat / month</span></p>
+            <p class="card__body">Shared symbol graphs and high-speed CI apply workers for product teams.</p>
+            <ul class="tier-list">
+              <li class="tier-list__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Up to 5,000,000 indexed lines</span></li>
+              <li class="tier-list__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Shared remote index cache</span></li>
+              <li class="tier-list__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Unlimited verified patches</span></li>
+            </ul>
+          </div>
+          <a class="btn btn--primary" href="#cta">
+            <span>Start Team trial</span>
+            <span class="material-symbols-outlined" aria-hidden="true">north_east</span>
+          </a>
+        </article>
+
+        <article class="tier-card" data-reveal>
+          <div class="tier-card__top">
+            <div class="tier-card__header">
+              <h3 class="tier-card__name">Enterprise</h3>
+            </div>
+            <p class="tier-card__price">$119 <span class="tier-card__unit">/ seat / month</span></p>
+            <p class="card__body">Air-gapped deployment, SAML SSO, and custom language grammar support.</p>
+            <ul class="tier-list">
+              <li class="tier-list__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Unlimited repository scale</span></li>
+              <li class="tier-list__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Self-hosted Kubernetes helm chart</span></li>
+              <li class="tier-list__item"><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Dedicated SLA &amp; audit export</span></li>
+            </ul>
+          </div>
           <a class="btn btn--ghost" href="#cta">Contact sales</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="section" aria-labelledby="faq-heading">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="faq-heading" class="section-head__title">Frequently asked questions</h2>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary class="faq-item__trigger">
+            <span>Does Kestrel upload our source code to external servers?</span>
+            <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">add</span>
+          </summary>
+          <p class="faq-item__body">
+            No. The indexing daemon and AST merge engine run locally on your workstation or inside your private VPC. Source files stay on your disks at all times.
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-item__trigger">
+            <span>Which languages and editors are supported out of the box?</span>
+            <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">add</span>
+          </summary>
+          <p class="faq-item__body">
+            Kestrel ships native tree-sitter parsers for TypeScript, JavaScript, Python, Go, Rust, and Java, with official extensions for VS Code, Cursor, Neovim, and MCP agents.
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-item__trigger">
+            <span>How does AST patching differ from standard git diff apply?</span>
+            <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">add</span>
+          </summary>
+          <p class="faq-item__body">
+            Unified diffs fail whenever line numbers shift or surrounding context changes slightly. Kestrel anchors edits to AST node signatures and validates syntax before writing.
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-item__trigger">
+            <span>Can we benchmark Kestrel on our own repository before buying?</span>
+            <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">add</span>
+          </summary>
+          <p class="faq-item__body">
+            Yes. The Starter tier is free for local benchmarking, and Team includes a 14-day trial with shared cache workers enabled.
+          </p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="cta" class="section" aria-labelledby="cta-heading">
+    <div class="container cta-band">
+      <div>
+        <h2 id="cta-heading" class="cta-band__title">
+          Ship faster diffs with <span class="hl-amber">verified</span> precision
+        </h2>
+        <p class="section-head__sub">Request an API key or install the local CLI binary in under two minutes.</p>
+      </div>
+
+      <form id="waitlist-form" class="cta-form" novalidate>
+        <label class="cta-form__label" for="work-email">Work email address</label>
+        <div class="cta-form__row">
+          <input
+            id="work-email"
+            class="input-field"
+            type="email"
+            name="email"
+            autocomplete="email"
+            placeholder="engineer@company.com"
+            required
+          >
+          <button class="btn btn--primary" type="submit">
+            <span>Request access</span>
+            <span class="material-symbols-outlined" aria-hidden="true">north_east</span>
+          </button>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="faq" class="section">
-    <div class="container">
-      <h2 style="font-size: var(--text-heading); font-weight: 500; letter-spacing: -0.03em; margin-bottom: var(--spacing-24);">FAQ.</h2>
-      <div class="faq">
-        <details class="faq__item">
-          <summary class="faq__summary">Does Nimbus store my code? <span class="material-symbols-rounded faq__icon">add</span></summary>
-          <p class="faq__answer">No. Diffs are processed in memory and discarded after review.</p>
-        </details>
-        <details class="faq__item">
-          <summary class="faq__summary">Which languages are supported? <span class="material-symbols-rounded faq__icon">add</span></summary>
-          <p class="faq__answer">TypeScript, Python, Go, Rust, and Java at launch.</p>
-        </details>
-        <details class="faq__item">
-          <summary class="faq__summary">Can I self-host? <span class="material-symbols-rounded faq__icon">add</span></summary>
-          <p class="faq__answer">Enterprise plans include a self-hosted option with full support.</p>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <section id="cta" class="final-cta section">
-    <div class="container">
-      <h2 class="final-cta__headline">Start shipping <span class="accent">better code</span> today.</h2>
-      <div class="final-cta__pair">
-        <a class="btn btn--primary" href="#">Start free <span class="material-symbols-rounded">arrow_outward</span></a>
-        <a class="btn btn--ghost" href="#">Talk to sales</a>
-      </div>
+        <p id="form-feedback" class="cta-form__feedback" aria-live="polite"></p>
+      </form>
     </div>
   </section>
 </main>
 
-<footer class="container footer">
-  <p class="footer__copy">© 2026 Nimbus. All rights reserved.</p>
-  <nav class="footer__links">
-    <a class="footer__link" href="#">Privacy</a>
-    <a class="footer__link" href="#">Terms</a>
-    <a class="footer__link" href="#">Status</a>
-  </nav>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="#hero">
+          <span class="brand__mark" aria-hidden="true"><span class="brand__mark-core"></span></span>
+          <span>Kestrel</span>
+        </a>
+        <p class="section-head__sub">Deterministic code indexing and AST merge infrastructure for software engineering teams.</p>
+      </div>
+
+      <div>
+        <h2 class="footer-col__title">Product</h2>
+        <ul class="footer-col__links">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#architecture">Architecture</a></li>
+          <li><a href="#workflow">Workflow</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="footer-col__title">Resources</h2>
+        <ul class="footer-col__links">
+          <li><a href="#faq">Documentation</a></li>
+          <li><a href="#testimonials">Case studies</a></li>
+          <li><a href="#cta">Request access</a></li>
+          <li><a href="#hero">Status</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; 2026 Kestrel Systems Inc.</span>
+      <span>Built for deterministic engineering</span>
+    </div>
+  </div>
 </footer>
 
 <script>
-(function () {
+(() => {
   const root = document.documentElement;
-  const stored = localStorage.getItem('theme');
-  let theme = (stored === 'dark' || stored === 'light') ? stored : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  root.dataset.theme = theme;
+  const toggleBtn = document.getElementById("theme-toggle");
+  const toggleIcon = toggleBtn ? toggleBtn.querySelector(".material-symbols-outlined") : null;
 
-  const toggle = document.getElementById('theme-toggle');
-  const icon = document.getElementById('theme-icon');
-  function apply(t) {
-    root.dataset.theme = t;
-    toggle.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false');
-    toggle.setAttribute('aria-label', t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
-    icon.textContent = t === 'dark' ? 'light_mode' : 'dark_mode';
-  }
-  apply(theme);
-  toggle.addEventListener('click', function () {
-    theme = theme === 'dark' ? 'light' : 'dark';
-    localStorage.setItem('theme', theme);
-    apply(theme);
-  });
-
-  const menuBtn = document.getElementById('menu-btn');
-  const navLinks = document.getElementById('nav-links');
-  menuBtn.addEventListener('click', function () {
-    const open = navLinks.classList.toggle('is-open');
-    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  });
-  navLinks.querySelectorAll('a').forEach(function (a) {
-    a.addEventListener('click', function () { navLinks.classList.remove('is-open'); menuBtn.setAttribute('aria-expanded', 'false'); });
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { navLinks.classList.remove('is-open'); menuBtn.setAttribute('aria-expanded', 'false'); }
-  });
-
-  const ticks = document.getElementById('ticks');
-  for (let i = 0; i < 200; i++) {
-    const t = document.createElement('span');
-    t.className = 'timeline__tick' + (i % 17 === 0 ? ' timeline__tick--amber' : '');
-    ticks.appendChild(t);
+  function applyTheme(theme, persist) {
+    root.dataset.theme = theme;
+    if (persist) {
+      try {
+        localStorage.setItem("theme", theme);
+      } catch (err) {}
+    }
+    if (toggleBtn) {
+      const isDark = theme === "dark";
+      toggleBtn.setAttribute("aria-pressed", String(isDark));
+      toggleBtn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+      if (toggleIcon) {
+        toggleIcon.textContent = isDark ? "light_mode" : "dark_mode";
+      }
+    }
   }
 
-  const io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
+  const initialTheme = root.dataset.theme === "dark" ? "dark" : "light";
+  applyTheme(initialTheme, false);
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", () => {
+      const next = root.dataset.theme === "dark" ? "light" : "dark";
+      applyTheme(next, true);
     });
-  }, { threshold: 0.15 });
-  document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+  }
+})();
+
+(() => {
+  const menuBtn = document.getElementById("mobile-menu-toggle");
+  const mobileNav = document.getElementById("mobile-nav");
+  if (!menuBtn || !mobileNav) return;
+
+  const menuIcon = menuBtn.querySelector(".material-symbols-outlined");
+
+  function setMenuOpen(open) {
+    mobileNav.hidden = !open;
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+    if (menuIcon) {
+      menuIcon.textContent = open ? "close" : "menu";
+    }
+  }
+
+  menuBtn.addEventListener("click", () => {
+    setMenuOpen(mobileNav.hidden);
+  });
+
+  mobileNav.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => setMenuOpen(false));
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !mobileNav.hidden) {
+      setMenuOpen(false);
+      menuBtn.focus();
+    }
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!mobileNav.hidden && !mobileNav.contains(event.target) && !menuBtn.contains(event.target)) {
+      setMenuOpen(false);
+    }
+  });
+})();
+
+(() => {
+  const form = document.getElementById("waitlist-form");
+  const emailInput = document.getElementById("work-email");
+  const feedback = document.getElementById("form-feedback");
+  if (!form || !emailInput || !feedback) return;
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const value = emailInput.value.trim();
+    const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    if (!valid) {
+      feedback.dataset.state = "error";
+      feedback.textContent = "Enter a valid work email address.";
+      emailInput.focus();
+      return;
+    }
+    feedback.dataset.state = "success";
+    feedback.textContent = "Access request queued for " + value + ".";
+    form.reset();
+  });
+})();
+
+(() => {
+  const items = document.querySelectorAll("[data-reveal]");
+  if (!items.length || !("IntersectionObserver" in window)) return;
+
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced) return;
+
+  document.documentElement.classList.add("reveal-ready");
+
+  const observer = new IntersectionObserver((entries, obs) => {
+    let delay = 0;
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target;
+      el.style.transitionDelay = delay + "ms";
+      el.classList.add("is-visible");
+      delay = Math.min(delay + 50, 200);
+      obs.unobserve(el);
+    });
+  }, { threshold: 0.12 });
+
+  items.forEach((item) => observer.observe(item));
 })();
 </script>
 </body>

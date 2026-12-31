@@ -1,427 +1,2056 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nimbus — Radial Process Orchestration</title>
-<meta name="description" content="Nimbus maps handoffs, approvals, and deadlines onto a single radial process arc.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
-<style>
-:root{--font-base:'Open Sans',system-ui,sans-serif;--primary:#008B8B;--primary-strong:#007575;--secondary:#20B2AA;--on-primary:#fff;--bg-primary:#fefefe;--bg-secondary:#f2f7f7;--text-primary:#333333;--text-secondary:#5b6b6b;--text-success:#1a7f37;--text-error:#b3261e;--border-default:#d8e2e2;--border-success:#1a7f37;--border-error:#b3261e;--segment-1:#008B8B;--segment-2:#20B2AA;--segment-3:#48D1CC;--segment-1-deep:#005f5f;--segment-2-deep:#0a6e68;--segment-3-deep:#157a74;--band:#007575;--band-ink:#fff;--band-btn:#fff;--band-btn-ink:#005f5f;--star:#c07800;--radius-sm:8px;--radius-md:14px;--radius-lg:22px;--shadow-sm:0 1px 2px rgba(8,40,40,.08);--shadow-md:0 10px 24px rgba(8,40,40,.12);--spacing-gap:1.25rem;--transition-fast:.15s;--transition-normal:.3s;--ease-standard:cubic-bezier(.4,0,.2,1);--z-dropdown:100;--z-modal:200;--z-toast:300}
-.dark{--primary:#2fc0b4;--primary-strong:#2fc0b4;--secondary:#48D1CC;--on-primary:#04211f;--bg-primary:#0e1a1a;--bg-secondary:#142525;--text-primary:#eaf4f4;--text-secondary:#9fbcbc;--text-success:#6ee7a0;--text-error:#ff9a92;--border-default:#23403f;--border-success:#6ee7a0;--border-error:#ff9a92;--band:#0a4b48;--band-ink:#eaf4f4;--band-btn:#eaf4f4;--band-btn-ink:#04211f;--star:#f4b73f;--shadow-sm:0 1px 3px rgba(0,0,0,.4);--shadow-md:0 12px 28px rgba(0,0,0,.5)}
-@media(prefers-color-scheme:dark){:root:not(.light){--primary:#2fc0b4;--primary-strong:#2fc0b4;--secondary:#48D1CC;--on-primary:#04211f;--bg-primary:#0e1a1a;--bg-secondary:#142525;--text-primary:#eaf4f4;--text-secondary:#9fbcbc;--text-success:#6ee7a0;--text-error:#ff9a92;--border-default:#23403f;--border-success:#6ee7a0;--border-error:#ff9a92;--band:#0a4b48;--band-ink:#eaf4f4;--band-btn:#eaf4f4;--band-btn-ink:#04211f;--star:#f4b73f;--shadow-sm:0 1px 3px rgba(0,0,0,.4);--shadow-md:0 12px 28px rgba(0,0,0,.5)}}
-*,*::before,*::after{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
-body{font-family:var(--font-base);background:var(--bg-primary);color:var(--text-primary);line-height:1.65;overflow-x:clip;transition:background-color var(--transition-normal) var(--ease-standard),color var(--transition-normal) var(--ease-standard)}
-h1,h2,h3{line-height:1.2}
-h2{font-size:clamp(1.55rem,3.2vw,2.05rem)}
-h3{font-size:1.12rem}
-p{color:var(--text-secondary)}
-.container{width:min(1120px,100% - 2.5rem);margin-inline:auto}
-.container--narrow{max-width:780px}
-section[id]{scroll-margin-top:5.25rem}
-:focus-visible{outline:2px solid var(--primary-strong);outline-offset:2px}
-.ms{font-family:'Material Symbols Rounded';font-weight:400;font-size:1.25rem;line-height:1;display:inline-block;flex:none;user-select:none;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
-/* Buttons: center-aligned by default per layout rule */
-.btn{position:relative;display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;min-width:44px;padding:.55rem 1.3rem;border:2px solid transparent;border-radius:var(--radius-sm);font:inherit;font-weight:700;font-size:.95rem;text-decoration:none;cursor:pointer;transition:transform var(--transition-fast) var(--ease-standard),box-shadow var(--transition-fast),background var(--transition-fast),filter var(--transition-fast)}
-.btn .ms{font-size:1.15rem}
-.btn:hover{box-shadow:var(--shadow-md)}
-.btn:active{transform:scale(.97)}
-.btn--primary{background:var(--primary-strong);color:var(--on-primary)}
-.btn--primary:hover{filter:brightness(1.09)}
-.btn--secondary{background:transparent;color:var(--primary-strong);border-color:var(--primary-strong)}
-.btn--secondary:hover{background:color-mix(in srgb,var(--primary-strong) 10%,transparent)}
-.btn--ghost{background:transparent;color:var(--primary-strong)}
-.btn--ghost:hover{background:var(--bg-secondary)}
-.btn--band{background:var(--band-btn);color:var(--band-btn-ink)}
-.btn--band:hover{filter:brightness(1.06)}
-.btn--danger,.btn-danger{background:var(--text-error);color:var(--on-primary)}
-.btn:disabled,.btn.is-disabled{opacity:.5;filter:grayscale(1);cursor:not-allowed;transform:none;box-shadow:none}
-.btn.is-loading{color:transparent;pointer-events:none}
-.btn.is-loading::after{content:"";position:absolute;width:1.15em;height:1.15em;border-radius:50%;border:2.5px solid color-mix(in srgb,var(--on-primary) 45%,transparent);border-top-color:transparent;animation:spin .7s linear infinite}
-.btn--secondary.is-loading::after,.btn--ghost.is-loading::after{border-color:color-mix(in srgb,var(--primary-strong) 45%,transparent);border-top-color:transparent}
-.btn.is-success{background:var(--text-success);color:var(--on-primary)}
-@keyframes spin{to{transform:rotate(1turn)}}
-@keyframes loadpulse{50%{opacity:.3}}
-/* Nav */
-.nav{position:sticky;top:0;z-index:var(--z-dropdown);background:var(--bg-primary);border-bottom:1px solid var(--border-default)}
-.nav__inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:64px}
-.nav__brand{display:flex;align-items:center;gap:.45rem;font-size:1.3rem;font-weight:700;color:var(--text-primary);text-decoration:none}
-.nav__brand .ms{color:var(--primary-strong);font-size:1.5rem}
-.nav__links{display:flex;align-items:center;gap:1.4rem}
-.nav__links a{color:var(--text-secondary);text-decoration:none;font-size:.93rem;font-weight:600;padding:.4rem 0;transition:color var(--transition-fast) var(--ease-standard)}
-.nav__links a:hover{color:var(--primary-strong)}
-.nav__links a.btn{color:var(--on-primary);padding:.45rem 1.1rem}
-.nav__links a.btn:hover{color:var(--on-primary)}
-.nav__actions{display:flex;align-items:center;gap:.5rem}
-.nav__icon-btn{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--border-default);border-radius:var(--radius-sm);background:transparent;color:var(--text-primary);cursor:pointer;transition:background var(--transition-fast),color var(--transition-fast)}
-.nav__icon-btn:hover{background:var(--bg-secondary);color:var(--primary-strong)}
-.nav__menu-btn{display:none}
-@media(max-width:880px){
-.nav__links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:.15rem;padding:.6rem 1.25rem 1rem;background:var(--bg-secondary);border-bottom:1px solid var(--border-default);box-shadow:var(--shadow-md)}
-.nav.open .nav__links{display:flex}
-.nav__links a{padding:.8rem .6rem;border-radius:var(--radius-sm)}
-.nav__links a.btn{margin-top:.4rem}
-.nav__menu-btn{display:flex}
-}
-/* Hero */
-.hero{display:flex;align-items:center;gap:clamp(2rem,5vw,4.5rem);padding:clamp(3rem,8vw,5.5rem) 0}
-.hero__text{display:flex;flex-direction:column;align-items:flex-start;gap:1.25rem;max-width:34rem /* exception: left-aligned reading column */}
-.hero__badge{display:inline-flex;align-items:center;gap:.45rem;padding:.4rem .9rem;border:1px solid var(--border-default);border-radius:999px;background:var(--bg-secondary);color:var(--primary-strong);font-size:.85rem;font-weight:600}
-.hero__badge .ms{font-size:1rem}
-.hero__title{font-size:clamp(2.1rem,5vw,3.3rem);font-weight:700;letter-spacing:-.02em}
-.hero__sub{font-size:clamp(1.02rem,1.5vw,1.15rem)}
-.hero__cta{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
-.hero__note{display:flex;align-items:center;gap:.5rem;font-size:.9rem}
-.hero__note .ms{color:var(--primary-strong);font-size:1.1rem}
-.hero__visual{flex:1;display:flex;justify-content:center;min-width:0}
-@media(max-width:880px){.hero{flex-direction:column}.hero__text{align-items:center;text-align:center}}
-/* Radial process arc (decorative, presentational layer) */
-.arc{position:relative;width:min(430px,100%);aspect-ratio:2/1;margin:1rem auto 0;overflow:hidden;flex:none}
-.arc--sm{width:min(320px,88%)}
-.arc__ring{position:absolute;top:0;left:50%;width:100%;aspect-ratio:1;translate:-50% 0;border-radius:50%;background:conic-gradient(from -90deg,var(--segment-1) 0 16.1%,var(--bg-primary) 16.1% 17.3%,var(--segment-2) 17.3% 33.3%,var(--bg-primary) 33.3% 34.5%,var(--segment-3) 34.5% 48.8%,var(--bg-primary) 48.8% 100%);-webkit-mask:radial-gradient(closest-side,transparent 62%,#000 63%);mask:radial-gradient(closest-side,transparent 62%,#000 63%);animation:arc-in .8s var(--ease-standard) both}
-.arc__badge{position:absolute;left:var(--x,50%);top:var(--y,18%);translate:-50% -50%;width:clamp(46px,15%,62px);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:var(--shadow-sm);animation:badge-in .5s var(--ease-standard) both}
-.arc__badge .ms{font-size:clamp(1.1rem,2.6vw,1.45rem)}
-.b1{--x:14.6%;--y:59%;background:var(--segment-1-deep);animation-delay:.2s}
-.b2{--x:50%;--y:18%;background:var(--segment-2-deep);animation-delay:.35s}
-.b3{--x:85.4%;--y:59%;background:var(--segment-3-deep);animation-delay:.5s}
-.arc__badge::after{content:attr(data-n);position:absolute;top:-5px;right:-7px;min-width:20px;height:20px;padding:0 4px;border:1px solid var(--border-default);border-radius:999px;background:var(--bg-secondary);color:var(--text-primary);font-size:.66rem;font-weight:700;display:flex;align-items:center;justify-content:center}
-.arc__center{position:absolute;left:50%;top:60%;translate:-50% -50%;display:flex;align-items:center;gap:.45rem;padding:.5rem .95rem;background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);color:var(--primary-strong);font-size:.8rem;font-weight:700;white-space:nowrap}
-.arc__center .ms{font-size:1.15rem}
-@keyframes arc-in{from{opacity:0;scale:.9}}
-@keyframes badge-in{from{opacity:0;scale:.4}}
-/* Steps list (semantic source of truth) */
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--spacing-gap)*1.5);list-style:none;margin:2.25rem auto 0;max-width:1000px}
-.steps__item{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.5rem}
-.steps__badge{display:none}
-.steps__num{font-size:.76rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--primary-strong)}
-.steps__item p{font-size:.93rem}
-@media(max-width:700px){
-.arc{display:none}
-.steps{grid-template-columns:1fr;gap:1.4rem}
-.steps__item{flex-direction:row;align-items:flex-start;text-align:left;gap:1rem;position:relative /* exception: top-aligned timeline */}
-.steps__badge{display:flex;align-items:center;justify-content:center;width:48px;height:48px;flex:none;border-radius:50%;color:#fff}
-.steps__item--1 .steps__badge{background:var(--segment-1-deep)}
-.steps__item--2 .steps__badge{background:var(--segment-2-deep)}
-.steps__item--3 .steps__badge{background:var(--segment-3-deep)}
-.steps__item:not(:last-child)::after{content:"";position:absolute;left:23px;top:54px;bottom:-1rem;width:2px;background:var(--border-default)}
-}
-/* Sections & cards */
-.section{padding:clamp(3rem,7vw,5rem) 0}
-.section__head{display:flex;flex-direction:column;align-items:center;gap:.8rem;text-align:center;max-width:42rem;margin:0 auto 2.6rem}
-.section__head h2::after{content:"";width:56px;height:4px;border-radius:2px;background:var(--secondary);margin-top:.55rem}
-.section__head p{font-size:1.03rem}
-.grid{display:grid;gap:calc(var(--spacing-gap)*1.4)}
-.grid--3{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
-.card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.9rem;padding:1.7rem 1.5rem;background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-md);box-shadow:var(--shadow-sm);transition:transform var(--transition-normal) var(--ease-standard),box-shadow var(--transition-normal) var(--ease-standard),border-color var(--transition-fast)}
-.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
-.card:focus-within{border-color:var(--primary-strong)}
-.card--left{align-items:flex-start;text-align:left /* exception: editorial alignment */}
-.card__icon{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--primary) 13%,transparent);color:var(--primary-strong)}
-.card__icon .ms{font-size:1.6rem}
-.card--skeleton{pointer-events:none}
-.skeleton{border-radius:var(--radius-sm);background:color-mix(in srgb,var(--border-default) 55%,var(--bg-secondary));position:relative;overflow:hidden}
-.skeleton::after{content:"";position:absolute;inset:0;translate:-100% 0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--bg-primary) 65%,transparent),transparent);animation:shimmer 1.3s infinite}
-@keyframes shimmer{to{translate:100% 0}}
-.card--empty{align-items:center;text-align:center}
-.card--empty .ms{font-size:2.4rem;color:var(--text-secondary)}
-/* Pricing */
-.card--price{position:relative}
-.card--price .btn{width:100%;margin-top:auto}
-.card--featured{border:2px solid var(--primary-strong);box-shadow:var(--shadow-md)}
-.card__badge{position:absolute;top:-13px;left:50%;translate:-50% 0;background:var(--primary-strong);color:var(--on-primary);font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:.32rem .8rem;border-radius:999px}
-.price{font-size:2rem;font-weight:700;color:var(--text-primary);line-height:1.1}
-.price span{font-size:.85rem;font-weight:600;color:var(--text-secondary)}
-.checklist{list-style:none;display:flex;flex-direction:column;gap:.55rem;width:100%}
-.checklist li{display:flex;align-items:center;gap:.55rem;font-size:.93rem}
-.checklist .ms{color:var(--primary-strong);font-size:1.1rem}
-/* Testimonials */
-.testimonial blockquote{color:var(--text-primary);font-size:.95rem}
-.stars{display:flex;align-items:center;gap:1px}
-.stars .ms{font-size:1rem;color:var(--star);font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
-.t-fig{display:flex;align-items:center;gap:.8rem}
-.avatar{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.85rem;font-weight:700;flex:none}
-.avatar--1{background:var(--segment-1-deep)}
-.avatar--2{background:var(--segment-2-deep)}
-.avatar--3{background:var(--segment-3-deep)}
-.t-meta{display:flex;flex-direction:column;line-height:1.35}
-.t-role{font-size:.8rem;color:var(--text-secondary)}
-/* Accordion */
-.accordion{border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--bg-secondary);margin-bottom:.7rem;overflow:hidden}
-.accordion__trigger{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;min-height:48px;padding:1rem 1.2rem;background:none;border:0;font:inherit;font-weight:600;color:var(--text-primary);text-align:left;cursor:pointer;list-style:none;transition:background var(--transition-fast)}
-.accordion__trigger::-webkit-details-marker{display:none}
-.accordion__trigger:hover{background:color-mix(in srgb,var(--primary-strong) 7%,transparent)}
-.accordion__chev{color:var(--primary-strong);transition:rotate var(--transition-normal) var(--ease-standard)}
-.accordion[open] .accordion__chev{rotate:180deg}
-.accordion__panel{padding:0 1.25rem 1.15rem;font-size:.95rem}
-.accordion__panel p{animation:panel-in var(--transition-normal) var(--ease-standard)}
-@keyframes panel-in{from{opacity:0;translate:0 -6px}}
-/* CTA band & footer */
-.cta-band{background:var(--band);color:var(--band-ink);padding:clamp(3rem,7vw,4.5rem) 0}
-.cta-band .container{display:flex;flex-direction:column;align-items:center;gap:1rem;text-align:center}
-.cta-band h2{color:inherit;max-width:46rem}
-.cta-band p{color:color-mix(in srgb,var(--band-ink) 92%,var(--band));font-size:1.05rem;max-width:38rem}
-.cta-band .btn{margin-top:.75rem}
-.footer{background:var(--bg-secondary);border-top:1px solid var(--border-default);padding:3.2rem 0 1.4rem}
-.footer__grid{display:grid;grid-template-columns:2.2fr 1fr 1fr 1.9fr;gap:2rem}
-@media(max-width:900px){.footer__grid{grid-template-columns:1fr 1fr}}
-@media(max-width:560px){.footer__grid{grid-template-columns:1fr}}
-.footer__brand p{font-size:.92rem;margin-top:.9rem;max-width:26rem}
-.socials{display:flex;align-items:center;gap:.5rem;margin-top:1.1rem}
-.socials a{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--border-default);border-radius:var(--radius-sm)}
-.socials a,.footer__col a,.footer__legal a{color:var(--text-secondary);text-decoration:none;font-size:.93rem;transition:color var(--transition-fast)}
-.socials a:hover,.footer__col a:hover,.footer__legal a:hover{color:var(--primary-strong)}
-.socials .ms{font-size:1.2rem}
-.footer__col{display:flex;flex-direction:column;align-items:flex-start;gap:.55rem /* exception: link column */}
-.footer__col h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text-secondary)}
-.footer__news{display:flex;flex-direction:column;gap:.7rem}
-.footer__news h3{font-size:.95rem}
-.footer__bottom{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-top:1px solid var(--border-default);margin-top:2.4rem;padding-top:1.2rem;font-size:.85rem}
-.footer__legal{display:flex;align-items:center;gap:1.1rem}
-/* Form */
-.newsletter__row{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
-.field{position:relative;flex:1 1 210px}
-.field input{width:100%;min-height:44px;padding:.55rem 2.5rem .55rem .95rem;border:1px solid var(--border-default);border-radius:var(--radius-sm);background:var(--bg-primary);color:var(--text-primary);font:inherit;font-size:.93rem;transition:border-color var(--transition-fast)}
-.field input::placeholder{color:var(--text-secondary)}
-.field input:focus{border-color:var(--primary-strong)}
-.field input:disabled{opacity:.5;background:var(--bg-secondary);cursor:not-allowed}
-.field input[readonly]{background:var(--bg-secondary)}
-.field__icon{position:absolute;top:50%;right:.65rem;translate:0 -50%;display:flex;pointer-events:none}
-.field__icon .ms{display:none;font-size:1.2rem}
-.field.is-ok input{border-color:var(--border-success)}
-.field.is-ok .ms--ok{display:block;color:var(--text-success)}
-.field.is-err input{border-color:var(--border-error)}
-.field.is-err .ms--err{display:block;color:var(--text-error)}
-.field__msg{display:flex;align-items:center;gap:.4rem;min-height:1.3em;font-size:.84rem}
-.field__msg .ms{font-size:1rem}
-.field__msg.is-ok{color:var(--text-success)}
-.field__msg.is-err{color:var(--text-error)}
-/* Reveal */
-.js .reveal{opacity:0;translate:0 18px;transition:opacity .6s var(--ease-standard),translate .6s var(--ease-standard)}
-.js .reveal.in{opacity:1;translate:0 0}
-@media(prefers-reduced-motion:reduce){
-html{scroll-behavior:auto}
-.arc__ring,.arc__badge,.accordion__panel p,.skeleton::after{animation:none}
-.js .reveal{opacity:1;translate:0 0;transition:none}
-*{transition-duration:.01ms!important}
-.btn.is-loading::after{animation:loadpulse 1s infinite}
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nimbus | Corporate Workflow &amp; Process Orchestration</title>
+  <meta name="description" content="Nimbus maps intake, approvals, and delivery milestones across one structured radial timeline so cross-functional teams hit every target.">
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem('theme');
+      } catch (e) {}
+      var preferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = (saved === 'dark' || saved === 'light') ? saved : preferred;
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --font-base: 'Open Sans', system-ui, -apple-system, sans-serif;
+
+      --primary: #008B8B;
+      --primary-strong: #007575;
+      --primary-text: #006666;
+      --on-primary: #fefefe;
+      --secondary: #20B2AA;
+
+      --bg-primary: #fefefe;
+      --bg-secondary: #f3f8f8;
+      --bg-elevated: #fcfefe;
+      --header-bg: rgba(254, 254, 254, 0.92);
+
+      --text-primary: #333333;
+      --text-secondary: #4a6060;
+      --text-muted: #586f6f;
+      --text-success: #067647;
+      --text-error: #b42318;
+      --text-danger: #b42318;
+
+      --border-default: #d2e2e2;
+      --border-strong: #94baba;
+      --border-success: #067647;
+      --border-error: #b42318;
+
+      --segment-1: #008B8B;
+      --segment-2: #20B2AA;
+      --segment-3: #48D1CC;
+      --segment-1-deep: #005f5f;
+      --segment-2-deep: #0a6e68;
+      --segment-3-deep: #157a74;
+      --on-segment: #fefefe;
+
+      --tint-primary: rgba(0, 139, 139, 0.11);
+      --tint-hover: rgba(0, 117, 117, 0.08);
+      --tint-danger: rgba(180, 35, 24, 0.1);
+      --tint-success: rgba(6, 118, 71, 0.1);
+
+      --cta-btn-bg: #fefefe;
+      --cta-btn-text: #005f5f;
+      --focus-ring: #006666;
+
+      --shadow-sm: 0 2px 6px rgba(14, 42, 42, 0.06);
+      --shadow-md: 0 10px 24px rgba(14, 42, 42, 0.09);
+
+      --radius-sm: 0.5rem;
+      --radius-md: 0.75rem;
+      --radius-lg: 1rem;
+      --radius-pill: 9999px;
+
+      --spacing-gap: 1.5rem;
+      --transition-fast: 160ms;
+      --transition-normal: 240ms;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+      --z-header: 40;
+      --z-dropdown: 50;
+      --z-modal: 60;
+      --z-toast: 70;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --primary: #2fc0b4;
+      --primary-strong: #007575;
+      --primary-text: #2fc0b4;
+      --on-primary: #fefefe;
+      --secondary: #20B2AA;
+
+      --bg-primary: #0e1a1a;
+      --bg-secondary: #142525;
+      --bg-elevated: #192e2e;
+      --header-bg: rgba(14, 26, 26, 0.92);
+
+      --text-primary: #eaf4f4;
+      --text-secondary: #9fbcbc;
+      --text-muted: #86a7a7;
+      --text-success: #6ce9a6;
+      --text-error: #fda29b;
+      --text-danger: #fda29b;
+
+      --border-default: #23403f;
+      --border-strong: #376160;
+      --border-success: #6ce9a6;
+      --border-error: #fda29b;
+
+      --tint-primary: rgba(47, 192, 180, 0.14);
+      --tint-hover: rgba(47, 192, 180, 0.1);
+      --tint-danger: rgba(253, 162, 155, 0.14);
+      --tint-success: rgba(108, 233, 166, 0.14);
+
+      --cta-btn-bg: #fefefe;
+      --cta-btn-text: #005f5f;
+      --focus-ring: #2fc0b4;
+
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.36);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --primary: #2fc0b4;
+        --primary-strong: #007575;
+        --primary-text: #2fc0b4;
+        --on-primary: #fefefe;
+        --secondary: #20B2AA;
+        --bg-primary: #0e1a1a;
+        --bg-secondary: #142525;
+        --bg-elevated: #192e2e;
+        --header-bg: rgba(14, 26, 26, 0.92);
+        --text-primary: #eaf4f4;
+        --text-secondary: #9fbcbc;
+        --text-muted: #86a7a7;
+        --text-success: #6ce9a6;
+        --text-error: #fda29b;
+        --text-danger: #fda29b;
+        --border-default: #23403f;
+        --border-strong: #376160;
+        --border-success: #6ce9a6;
+        --border-error: #fda29b;
+        --tint-primary: rgba(47, 192, 180, 0.14);
+        --tint-hover: rgba(47, 192, 180, 0.1);
+        --tint-danger: rgba(253, 162, 155, 0.14);
+        --tint-success: rgba(108, 233, 166, 0.14);
+        --cta-btn-bg: #fefefe;
+        --cta-btn-text: #005f5f;
+        --focus-ring: #2fc0b4;
+        --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+        --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.36);
+      }
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-base);
+      font-size: 1rem;
+      line-height: 1.6;
+      color: var(--text-primary);
+      background-color: var(--bg-primary);
+      overflow-x: hidden;
+      max-width: 100%;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img,
+    svg,
+    pre,
+    code {
+      max-width: 100%;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    p,
+    ul,
+    ol,
+    figure,
+    blockquote {
+      margin: 0;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      font-size: 1.25rem;
+      line-height: 1;
+      vertical-align: middle;
+      user-select: none;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 1rem;
+      top: -4rem;
+      z-index: var(--z-toast);
+      padding: 0.625rem 1rem;
+      background-color: var(--primary-strong);
+      color: var(--on-primary);
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform var(--transition-fast) var(--ease-out);
+    }
+
+    .skip-link:focus {
+      top: 0.75rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 75rem;
+      margin-inline: auto;
+      padding-inline: 1.25rem;
+    }
+
+    .section {
+      padding-block: clamp(3.5rem, 6.5vw, 5.5rem);
+      scroll-margin-top: 4.5rem;
+    }
+
+    .section--muted {
+      background-color: var(--bg-secondary);
+      border-top: 1px solid var(--border-default);
+      border-bottom: 1px solid var(--border-default);
+    }
+
+    .section__header {
+      max-width: 40rem;
+      margin-bottom: clamp(2rem, 4vw, 3rem);
+    }
+
+    .section__header--center {
+      margin-inline: auto;
+      text-align: center;
+    }
+
+    .section__title {
+      font-size: clamp(1.75rem, 3vw, 2.375rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      text-wrap: balance;
+    }
+
+    .section__subtitle {
+      margin-top: 0.75rem;
+      font-size: 1.0625rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      max-width: 60ch;
+    }
+
+    .section__header--center .section__subtitle {
+      margin-inline: auto;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.3125rem 0.75rem;
+      border-radius: var(--radius-pill);
+      background-color: var(--tint-primary);
+      color: var(--primary-text);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0.625rem 1.25rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-family: var(--font-base);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      line-height: 1.2;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn[disabled] {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn--primary {
+      background-color: var(--primary-strong);
+      color: var(--on-primary);
+      border-color: var(--primary-strong);
+    }
+
+    .btn--secondary {
+      background-color: transparent;
+      color: var(--primary-text);
+      border-color: var(--border-strong);
+    }
+
+    .btn--ghost {
+      background-color: transparent;
+      color: var(--text-primary);
+      border-color: transparent;
+    }
+
+    .btn--danger {
+      background-color: var(--tint-danger);
+      color: var(--text-danger);
+      border-color: var(--border-error);
+    }
+
+    .btn--inverted {
+      background-color: var(--cta-btn-bg);
+      color: var(--cta-btn-text);
+      border-color: var(--cta-btn-bg);
+    }
+
+    .btn--full {
+      width: 100%;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0.5rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.97);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn:hover:not([disabled]) {
+        transform: translateY(-1px);
+        opacity: 0.94;
+      }
+
+      .icon-btn:hover {
+        background-color: var(--tint-hover);
+      }
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-header);
+      width: 100%;
+      border-radius: 0;
+      background-color: var(--header-bg);
+      border-bottom: 1px solid var(--border-default);
+      backdrop-filter: blur(10px);
+    }
+
+    .site-header__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      height: 68px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.625rem;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    .brand__mark {
+      display: block;
+      width: 2rem;
+      height: 1rem;
+      border-radius: 9999px 9999px 0 0;
+      background: conic-gradient(
+        from -90deg at 50% 100%,
+        var(--segment-1) 0deg 58deg,
+        var(--bg-primary) 58deg 62deg,
+        var(--segment-2) 62deg 118deg,
+        var(--bg-primary) 118deg 122deg,
+        var(--segment-3) 122deg 180deg,
+        transparent 180deg 360deg
+      );
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .brand__mark::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 52%;
+      height: 52%;
+      border-radius: 9999px 9999px 0 0;
+      background-color: var(--bg-primary);
+    }
+
+    .site-nav {
+      display: none;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .site-nav__link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0.5rem 0.875rem;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .site-nav__link:hover {
+        color: var(--text-primary);
+        background-color: var(--tint-hover);
+      }
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+    }
+
+    .header-cta {
+      display: none;
+    }
+
+    .menu-toggle {
+      display: inline-flex;
+    }
+
+    .mobile-nav {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      z-index: var(--z-dropdown);
+      background-color: var(--bg-primary);
+      border-bottom: 1px solid var(--border-default);
+      box-shadow: var(--shadow-md);
+      padding: 1rem 1.25rem 1.25rem;
+    }
+
+    .mobile-nav__list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+      list-style: none;
+      padding: 0;
+    }
+
+    .mobile-nav__link {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0.625rem 0.875rem;
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .mobile-nav__cta {
+      margin-top: 0.75rem;
+    }
+
+    /* Hero */
+    .hero {
+      padding-block: clamp(2.5rem, 4.5vw, 4rem) clamp(3rem, 5.5vw, 4.75rem);
+    }
+
+    .hero__grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2.5rem;
+      align-items: center;
+    }
+
+    .hero__copy {
+      min-width: 0;
+    }
+
+    .hero__title {
+      font-size: clamp(2.125rem, 4.1vw, 3.375rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      text-wrap: balance;
+      max-width: 18ch;
+    }
+
+    .hero__subtitle {
+      margin-top: 1.125rem;
+      font-size: 1.0625rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      max-width: 50ch;
+    }
+
+    .hero__actions {
+      margin-top: 1.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.875rem;
+    }
+
+    .hero__visual {
+      min-width: 0;
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero-arc {
+      position: relative;
+      width: min(100%, 24rem);
+      aspect-ratio: 2 / 1;
+      margin-inline: auto;
+      border-radius: 9999px 9999px 0 0;
+      background: conic-gradient(
+        from -90deg at 50% 100%,
+        var(--segment-1) 0deg 58.5deg,
+        var(--bg-secondary) 58.5deg 61.5deg,
+        var(--segment-2) 61.5deg 118.5deg,
+        var(--bg-secondary) 118.5deg 121.5deg,
+        var(--segment-3) 121.5deg 180deg,
+        transparent 180deg 360deg
+      );
+      overflow: hidden;
+    }
+
+    .hero-arc__core {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 54%;
+      height: 54%;
+      border-radius: 9999px 9999px 0 0;
+      background-color: var(--bg-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 0.375rem;
+      text-align: center;
+    }
+
+    .hero-arc__metric {
+      font-size: 1.5rem;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-arc__caption {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-top: 0.125rem;
+    }
+
+    .hero-arc__badge {
+      position: absolute;
+      width: 2.375rem;
+      height: 2.375rem;
+      border-radius: var(--radius-pill);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--on-segment);
+      transform: translate(-50%, -50%);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero-arc__badge--1 {
+      left: 16.66%;
+      top: 61.5%;
+      background-color: var(--segment-1-deep);
+    }
+
+    .hero-arc__badge--2 {
+      left: 50%;
+      top: 23%;
+      background-color: var(--segment-2-deep);
+    }
+
+    .hero-arc__badge--3 {
+      left: 83.34%;
+      top: 61.5%;
+      background-color: var(--segment-3-deep);
+    }
+
+    .hero-ledger {
+      margin-top: 1.375rem;
+      list-style: none;
+      padding: 0;
+    }
+
+    .hero-ledger__row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-block: 0.6875rem;
+      border-top: 1px solid var(--border-default);
+      font-size: 0.875rem;
+    }
+
+    .hero-ledger__stage {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      min-width: 0;
+    }
+
+    .hero-ledger__swatch {
+      width: 0.625rem;
+      height: 0.625rem;
+      border-radius: var(--radius-pill);
+      flex-shrink: 0;
+    }
+
+    .hero-ledger__swatch--1 { background-color: var(--segment-1); }
+    .hero-ledger__swatch--2 { background-color: var(--segment-2); }
+    .hero-ledger__swatch--3 { background-color: var(--segment-3); }
+
+    .hero-ledger__stat {
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Features Grid (Layout Family 2) */
+    .features-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--spacing-gap);
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+      transition: transform var(--transition-fast) var(--ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+      }
+    }
+
+    .card__icon-wrap {
+      width: 3rem;
+      height: 3rem;
+      border-radius: var(--radius-pill);
+      background-color: var(--tint-primary);
+      color: var(--primary-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.125rem;
+      flex-shrink: 0;
+    }
+
+    .card__icon-wrap .material-symbols-outlined {
+      font-size: 1.5rem;
+    }
+
+    .card__title {
+      font-size: 1.1875rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text-primary);
+    }
+
+    .card__body {
+      margin-top: 0.5rem;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    /* How It Works: Signature .process-arc (Layout Family 3) */
+    .process-arc {
+      --arc-w: 36rem;
+      --arc-h: 18rem;
+      position: relative;
+      max-width: 60rem;
+      margin-inline: auto;
+    }
+
+    .process-arc__diagram {
+      display: none;
+    }
+
+    .process-arc__list {
+      list-style: none;
+      padding: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+
+    .process-arc__step {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    .process-arc__node {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.125rem;
+      width: 3.5rem;
+      height: 3.5rem;
+      border-radius: var(--radius-pill);
+      color: var(--on-segment);
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .process-arc__node--1 { background-color: var(--segment-1-deep); }
+    .process-arc__node--2 { background-color: var(--segment-2-deep); }
+    .process-arc__node--3 { background-color: var(--segment-3-deep); }
+
+    .process-arc__num {
+      font-size: 0.75rem;
+      font-weight: 700;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .process-arc__copy {
+      min-width: 0;
+    }
+
+    .process-arc__step-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text-primary);
+    }
+
+    .process-arc__step-desc {
+      margin-top: 0.375rem;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    /* Testimonials Bento (Layout Family 4: 1 large + 2 stacked) */
+    .testimonials-bento {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--spacing-gap);
+    }
+
+    .testimonial-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.25rem;
+      background-color: var(--bg-primary);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+    }
+
+    .testimonial-card--lead {
+      background-color: var(--bg-elevated);
+    }
+
+    .testimonial-card__stars {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.125rem;
+      color: var(--primary-text);
+    }
+
+    .testimonial-card__stars .material-symbols-outlined {
+      font-size: 1.125rem;
+    }
+
+    .testimonial-card__quote {
+      margin-top: 0.75rem;
+      font-size: 1rem;
+      line-height: 1.6;
+      color: var(--text-primary);
+    }
+
+    .testimonial-card--lead .testimonial-card__quote {
+      font-size: 1.1875rem;
+      line-height: 1.55;
+      font-weight: 600;
+    }
+
+    .testimonial-card__author {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .avatar-monogram {
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: var(--radius-pill);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--on-segment);
+      font-size: 0.875rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .avatar-monogram--1 { background-color: var(--segment-1-deep); }
+    .avatar-monogram--2 { background-color: var(--segment-2-deep); }
+    .avatar-monogram--3 { background-color: var(--segment-3-deep); }
+
+    .testimonial-card__name {
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .testimonial-card__role {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    /* Pricing (Layout Family 5) */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--spacing-gap);
+      align-items: stretch;
+    }
+
+    .pricing-card {
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+    }
+
+    .pricing-card--featured,
+    :root[data-theme="dark"] .pricing-card--featured {
+      background-color: var(--bg-elevated);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-md);
+    }
+
+    .pricing-card__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .pricing-card__tier {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .badge-popular {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.625rem;
+      border-radius: var(--radius-pill);
+      background-color: var(--primary-strong);
+      color: var(--on-primary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pricing-card__desc {
+      margin-top: 0.5rem;
+      font-size: 0.9375rem;
+      color: var(--text-secondary);
+      min-height: 3rem;
+    }
+
+    .pricing-card__price-row {
+      margin-top: 1.25rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-default);
+      display: flex;
+      align-items: baseline;
+      gap: 0.375rem;
+    }
+
+    .pricing-card__price {
+      font-size: 2.25rem;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pricing-card__unit {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .pricing-card__list {
+      margin-top: 1.25rem;
+      margin-bottom: 1.75rem;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      flex: 1;
+    }
+
+    .pricing-card__item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      font-size: 0.9375rem;
+      color: var(--text-primary);
+    }
+
+    .pricing-card__item .material-symbols-outlined {
+      color: var(--primary-text);
+      font-size: 1.125rem;
+      margin-top: 0.125rem;
+      flex-shrink: 0;
+    }
+
+    /* FAQ Accordion (Layout Family 6) */
+    .faq-list {
+      max-width: 48rem;
+      margin-inline: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.875rem;
+    }
+
+    .faq__item {
+      background-color: var(--bg-primary);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .faq__trigger {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      min-height: 52px;
+      padding: 1rem 1.25rem;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .faq__trigger::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq__icon {
+      color: var(--primary-text);
+      flex-shrink: 0;
+      transition: transform var(--transition-fast) var(--ease-out);
+    }
+
+    .faq__item[open] .faq__icon {
+      transform: rotate(180deg);
+    }
+
+    .faq__panel {
+      padding: 0 1.25rem 1.125rem;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    /* Final CTA Band (Layout Family 7) */
+    .cta-band {
+      background-color: var(--primary-strong);
+      color: var(--on-primary);
+      padding-block: clamp(3.25rem, 6vw, 4.75rem);
+    }
+
+    .cta-band__inner {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1.75rem;
+    }
+
+    .cta-band__title {
+      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--on-primary);
+      max-width: 24ch;
+    }
+
+    .cta-band__sub {
+      margin-top: 0.625rem;
+      font-size: 1.0625rem;
+      color: var(--on-primary);
+      opacity: 0.92;
+      max-width: 50ch;
+    }
+
+    /* Footer (Layout Family 8) */
+    .site-footer {
+      background-color: var(--bg-secondary);
+      border-top: 1px solid var(--border-default);
+      padding-block: clamp(3rem, 5vw, 4rem) 2rem;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2.25rem;
+    }
+
+    .footer-brand__desc {
+      margin-top: 0.75rem;
+      font-size: 0.9375rem;
+      color: var(--text-secondary);
+      max-width: 34ch;
+    }
+
+    .footer-social {
+      margin-top: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .footer-col__title {
+      font-size: 0.875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      margin-bottom: 0.875rem;
+    }
+
+    .footer-links {
+      list-style: none;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .footer-links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.9375rem;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .footer-links a:hover {
+        color: var(--primary-text);
+      }
+    }
+
+    /* Input Group */
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .input-group__label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .input-group__row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 0.5rem;
+    }
+
+    .input-group__control {
+      flex: 1 1 12rem;
+      min-width: 0;
+      min-height: 44px;
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-base);
+      font-size: 1rem;
+    }
+
+    .input-group__control::placeholder {
+      color: var(--text-muted);
+    }
+
+    .input-group--invalid .input-group__control {
+      border-color: var(--border-error);
+    }
+
+    .input-group--valid .input-group__control {
+      border-color: var(--border-success);
+    }
+
+    .input-group__status {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      min-height: 1.5rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .input-group__status--error {
+      color: var(--text-error);
+    }
+
+    .input-group__status--success {
+      color: var(--text-success);
+    }
+
+    .footer-bottom {
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-default);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    /* Responsive >= 640px: Signature Semi-Circular .process-arc */
+    @media (min-width: 640px) {
+      .process-arc {
+        --arc-w: 28rem;
+        --arc-h: 14rem;
+      }
+
+      .process-arc__diagram {
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: var(--arc-w);
+        height: var(--arc-h);
+        border-radius: 9999px 9999px 0 0;
+        background: conic-gradient(
+          from -90deg at 50% 100%,
+          var(--segment-1) 0deg 58.8deg,
+          var(--bg-primary) 58.8deg 61.2deg,
+          var(--segment-2) 61.2deg 118.8deg,
+          var(--bg-primary) 118.8deg 121.2deg,
+          var(--segment-3) 121.2deg 180deg,
+          transparent 180deg 360deg
+        );
+        overflow: hidden;
+      }
+
+      .process-arc__core {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 54%;
+        height: 54%;
+        border-radius: 9999px 9999px 0 0;
+        background-color: var(--bg-primary);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        padding-bottom: 0.75rem;
+        text-align: center;
+      }
+
+      .process-arc__core-icon {
+        color: var(--primary-text);
+        font-size: 1.5rem;
+        margin-bottom: 0.25rem;
+      }
+
+      .process-arc__core-label {
+        font-size: 0.9375rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .process-arc__list {
+        padding-top: calc(var(--arc-h) + 2rem);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.5rem;
+      }
+
+      .process-arc__step {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+
+      .process-arc__node {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        width: 4rem;
+        height: 4rem;
+      }
+
+      .process-arc__node--1 {
+        left: calc(50% - var(--arc-w) * 0.3334);
+        top: calc(var(--arc-h) * 0.615);
+      }
+
+      .process-arc__node--2 {
+        left: 50%;
+        top: calc(var(--arc-h) * 0.23);
+      }
+
+      .process-arc__node--3 {
+        left: calc(50% + var(--arc-w) * 0.3334);
+        top: calc(var(--arc-h) * 0.615);
+      }
+    }
+
+    /* Responsive >= 768px */
+    @media (min-width: 768px) {
+      .container {
+        padding-inline: 2rem;
+      }
+
+      .site-nav {
+        display: flex;
+      }
+
+      .header-cta {
+        display: inline-flex;
+      }
+
+      .menu-toggle {
+        display: none;
+      }
+
+      .mobile-nav {
+        display: none !important;
+      }
+
+      .hero__grid {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        gap: 3rem;
+      }
+
+      .features-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .process-arc {
+        --arc-w: 36rem;
+        --arc-h: 18rem;
+      }
+
+      .testimonials-bento {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      }
+
+      .testimonial-card--lead {
+        grid-row: span 2;
+      }
+
+      .pricing-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .cta-band__inner {
+        flex-direction: row;
+        align-items: center;
+      }
+
+      .footer-grid {
+        grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 0.7fr)) minmax(0, 1.4fr);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      .site-header {
+        backdrop-filter: none;
+        background-color: var(--bg-primary);
+      }
+    }
+  </style>
+<style id="pd-icon-fix">.material-symbols-outlined{font-family:'Material Symbols Outlined'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
-<body id="top">
-<header class="nav">
-<div class="nav__inner container">
-<a class="nav__brand" href="#top"><span class="ms" aria-hidden="true">hub</span>Nimbus</a>
-<nav class="nav__links" id="navLinks" aria-label="Primary">
-<a href="#features">Features</a>
-<a href="#how">How It Works</a>
-<a href="#testimonials">Testimonials</a>
-<a href="#pricing">Pricing</a>
-<a href="#faq">FAQ</a>
-<a class="btn btn--primary" href="#pricing">Get Started</a>
-</nav>
-<div class="nav__actions">
-<button class="nav__icon-btn" id="themeToggle" type="button" aria-pressed="false" aria-label="Switch to dark theme"><span class="ms" id="themeIcon" aria-hidden="true">dark_mode</span></button>
-<button class="nav__icon-btn nav__menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="navLinks"><span class="ms" aria-hidden="true">menu</span></button>
-</div>
-</div>
-</header>
-<main>
-<section class="hero container">
-<div class="hero__text">
-<span class="hero__badge"><span class="ms" aria-hidden="true">bolt</span>Workflow orchestration, made visible</span>
-<h1 class="hero__title">Every process on one guided arc.</h1>
-<p class="hero__sub">Nimbus maps handoffs, approvals, and deadlines onto a single radial timeline — so nothing slips through the cracks.</p>
-<div class="hero__cta">
-<a class="btn btn--primary" href="#pricing"><span class="ms" aria-hidden="true">rocket_launch</span>Start free trial</a>
-<a class="btn btn--ghost" href="#how"><span class="ms" aria-hidden="true">play_circle</span>See how it works</a>
-</div>
-<p class="hero__note"><span class="ms" aria-hidden="true">verified</span>14-day free trial · No credit card required</p>
-</div>
-<div class="hero__visual" aria-hidden="true">
-<div class="arc arc--sm">
-<span class="arc__ring"></span>
-<span class="arc__badge b1" data-n="1"><span class="ms">edit_note</span></span>
-<span class="arc__badge b2" data-n="2"><span class="ms">route</span></span>
-<span class="arc__badge b3" data-n="3"><span class="ms">monitoring</span></span>
-<span class="arc__center"><span class="ms">hub</span>One flow</span>
-</div>
-</div>
-</section>
-<section class="section container" id="features">
-<header class="section__head"><h2>Built for teams that run on process</h2><p>Three capabilities that replace status meetings, spreadsheet trackers, and “just checking in” emails.</p></header>
-<div class="grid grid--3">
-<article class="card reveal"><span class="card__icon"><span class="ms" aria-hidden="true">account_tree</span></span><h3>Visual process builder</h3><p>Drag triggers, approvals, and handoffs onto one canvas. Nimbus validates dependencies as you build, so broken flows never reach production.</p></article>
-<article class="card reveal"><span class="card__icon"><span class="ms" aria-hidden="true">bolt</span></span><h3>Automatic handoffs</h3><p>When a step completes, the next owner is notified instantly with full context attached — no status meetings required.</p></article>
-<article class="card reveal"><span class="card__icon"><span class="ms" aria-hidden="true">insights</span></span><h3>Live arc analytics</h3><p>Cycle times and bottlenecks update live, and weekly digests show exactly where your hours leak.</p></article>
-</div>
-</section>
-<section class="section container" id="how">
-<header class="section__head"><h2>How Nimbus works</h2><p>Three segments, one continuous flow — map it once, then let Nimbus route every run.</p></header>
-<div class="arc" aria-hidden="true">
-<span class="arc__ring"></span>
-<span class="arc__badge b1" data-n="1"><span class="ms">edit_note</span></span>
-<span class="arc__badge b2" data-n="2"><span class="ms">route</span></span>
-<span class="arc__badge b3" data-n="3"><span class="ms">monitoring</span></span>
-<span class="arc__center"><span class="ms">hub</span>Your process</span>
-</div>
-<ol class="steps">
-<li class="steps__item steps__item--1"><span class="steps__badge" aria-hidden="true"><span class="ms">edit_note</span></span><div><span class="steps__num">Step 1 · Map</span><h3>Map the flow once</h3><p>Import an existing SOP or sketch it fresh. Nimbus converts it into a structured, auditable process in minutes.</p></div></li>
-<li class="steps__item steps__item--2"><span class="steps__badge" aria-hidden="true"><span class="ms">route</span></span><div><span class="steps__num">Step 2 · Orchestrate</span><h3>Let Nimbus route it</h3><p>Owners, due dates, and conditional branches are assigned automatically — the arc updates live as work moves.</p></div></li>
-<li class="steps__item steps__item--3"><span class="steps__badge" aria-hidden="true"><span class="ms">monitoring</span></span><div><span class="steps__num">Step 3 · Measure</span><h3>See progress instantly</h3><p>Every completed step feeds the analytics arc, so leaders see progress and risk without chasing reports.</p></div></li>
-</ol>
-</section>
-<section class="section container" id="testimonials">
-<header class="section__head"><h2>Teams that stopped chasing status</h2><p>Why operations teams put Nimbus at the center of every workflow.</p></header>
-<div class="grid grid--3">
-<figure class="card card--left testimonial reveal">
-<div class="stars" role="img" aria-label="Rated 5 out of 5"><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span></div>
-<blockquote>“We cut client onboarding from 12 days to 4. Anyone can see exactly where a case sits — even our execs check the arc daily.”</blockquote>
-<figcaption class="t-fig"><span class="avatar avatar--1" aria-hidden="true">MO</span><span class="t-meta"><strong>Maria Okafor</strong><span class="t-role">Head of Operations · Northgate Logistics</span></span></figcaption>
-</figure>
-<figure class="card card--left testimonial reveal">
-<div class="stars" role="img" aria-label="Rated 5 out of 5"><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span></div>
-<blockquote>“Approval loops that lived in email threads now run themselves. It’s the first tool our compliance team actually endorsed.”</blockquote>
-<figcaption class="t-fig"><span class="avatar avatar--2" aria-hidden="true">JL</span><span class="t-meta"><strong>Jonas Lindqvist</strong><span class="t-role">COO · Meridian Health</span></span></figcaption>
-</figure>
-<figure class="card card--left testimonial reveal">
-<div class="stars" role="img" aria-label="Rated 5 out of 5"><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span><span class="ms">star</span></div>
-<blockquote>“The radial timeline changed our standups: we stopped reporting status and started removing bottlenecks.”</blockquote>
-<figcaption class="t-fig"><span class="avatar avatar--3" aria-hidden="true">PR</span><span class="t-meta"><strong>Priya Raman</strong><span class="t-role">Director of Product · Fableworks</span></span></figcaption>
-</figure>
-</div>
-</section>
-<section class="section container" id="pricing">
-<header class="section__head"><h2>Pricing that scales with your flows</h2><p>Start free and upgrade when your processes outgrow the basics.</p></header>
-<div class="grid grid--3">
-<article class="card card--left card--price">
-<h3>Starter</h3><p class="price">$0<span> / forever</span></p>
-<p>For small teams mapping their first process.</p>
-<ul class="checklist">
-<li><span class="ms" aria-hidden="true">check</span>3 active processes</li>
-<li><span class="ms" aria-hidden="true">check</span>5 team members</li>
-<li><span class="ms" aria-hidden="true">check</span>Radial timeline view</li>
-<li><span class="ms" aria-hidden="true">check</span>Community support</li>
-</ul>
-<a class="btn btn--secondary" href="#faq">Start free</a>
-</article>
-<article class="card card--left card--price card--featured">
-<span class="card__badge">Most Popular</span>
-<h3>Growth</h3><p class="price">$12<span> / user / month</span></p>
-<p>For scaling teams that live in their workflows.</p>
-<ul class="checklist">
-<li><span class="ms" aria-hidden="true">check</span>Unlimited processes</li>
-<li><span class="ms" aria-hidden="true">check</span>Conditional branches &amp; approvals</li>
-<li><span class="ms" aria-hidden="true">check</span>Live analytics &amp; weekly digests</li>
-<li><span class="ms" aria-hidden="true">check</span>Slack, email &amp; Jira integrations</li>
-<li><span class="ms" aria-hidden="true">check</span>Priority support</li>
-</ul>
-<a class="btn btn--primary" href="#faq">Start 14-day trial</a>
-</article>
-<article class="card card--left card--price">
-<h3>Enterprise</h3><p class="price">Custom<span> / yearly</span></p>
-<p>For regulated organizations with complex governance.</p>
-<ul class="checklist">
-<li><span class="ms" aria-hidden="true">check</span>SSO, SAML &amp; audit logs</li>
-<li><span class="ms" aria-hidden="true">check</span>EU or US data residency</li>
-<li><span class="ms" aria-hidden="true">check</span>Dedicated success manager</li>
-<li><span class="ms" aria-hidden="true">check</span>99.9% uptime SLA</li>
-</ul>
-<a class="btn btn--secondary" href="#faq">Talk to sales</a>
-</article>
-</div>
-</section>
-<section class="section container container--narrow" id="faq">
-<header class="section__head"><h2>Frequently asked questions</h2></header>
-<details class="accordion" name="faq">
-<summary class="accordion__trigger" id="faq1">How long does it take to set up a process?<span class="ms accordion__chev" aria-hidden="true">expand_more</span></summary>
-<div class="accordion__panel" role="region" aria-labelledby="faq1"><p>Most teams map their first process in under 30 minutes. Import an SOP from Notion, Word, or Markdown and Nimbus turns it into editable steps automatically.</p></div>
-</details>
-<details class="accordion" name="faq">
-<summary class="accordion__trigger" id="faq2">How is the radial timeline different from a Gantt chart?<span class="ms accordion__chev" aria-hidden="true">expand_more</span></summary>
-<div class="accordion__panel" role="region" aria-labelledby="faq2"><p>A Gantt tracks time across projects; the arc tracks position within one running flow, showing the current step, its owner, and what remains at a glance.</p></div>
-</details>
-<details class="accordion" name="faq">
-<summary class="accordion__trigger" id="faq3">Does Nimbus integrate with our existing tools?<span class="ms accordion__chev" aria-hidden="true">expand_more</span></summary>
-<div class="accordion__panel" role="region" aria-labelledby="faq3"><p>Yes — Slack, Gmail, Jira, and Google Workspace work out of the box, and a REST API plus webhooks cover everything else.</p></div>
-</details>
-<details class="accordion" name="faq">
-<summary class="accordion__trigger" id="faq4">What happens when we hit our plan limits?<span class="ms accordion__chev" aria-hidden="true">expand_more</span></summary>
-<div class="accordion__panel" role="region" aria-labelledby="faq4"><p>Nothing breaks. Existing flows keep running and your admin is invited to review the next tier — your data is never locked away.</p></div>
-</details>
-<details class="accordion" name="faq">
-<summary class="accordion__trigger" id="faq5">Is our data secure?<span class="ms accordion__chev" aria-hidden="true">expand_more</span></summary>
-<div class="accordion__panel" role="region" aria-labelledby="faq5"><p>All data is encrypted in transit and at rest. Nimbus is SOC 2 Type II certified, with EU or US data residency on Enterprise plans.</p></div>
-</details>
-</section>
-<section class="cta-band">
-<div class="container">
-<h2>Bring every process onto one arc.</h2>
-<p>Join 4,000+ operations teams running calmer, clearer workflows with Nimbus.</p>
-<a class="btn btn--band" href="#pricing"><span class="ms" aria-hidden="true">rocket_launch</span>Start your free trial</a>
-</div>
-</section>
-</main>
-<footer class="footer">
-<div class="container">
-<div class="footer__grid">
-<div class="footer__brand">
-<a class="nav__brand" href="#top"><span class="ms" aria-hidden="true">hub</span>Nimbus</a>
-<p>Nimbus brings structure to how teams plan, run, and measure their processes.</p>
-<div class="socials">
-<a href="#" aria-label="Email us"><span class="ms" aria-hidden="true">mail</span></a>
-<a href="#" aria-label="Community forum"><span class="ms" aria-hidden="true">forum</span></a>
-<a href="#" aria-label="Blog feed"><span class="ms" aria-hidden="true">rss_feed</span></a>
-<a href="#" aria-label="Website"><span class="ms" aria-hidden="true">public</span></a>
-</div>
-</div>
-<nav class="footer__col" aria-label="Product"><h3>Product</h3><a href="#features">Features</a><a href="#how">How It Works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav>
-<nav class="footer__col" aria-label="Company"><h3>Company</h3><a href="#">About</a><a href="#">Careers</a><a href="#">Contact</a><a href="#">Press</a></nav>
-<form class="footer__news" id="newsletter" novalidate>
-<h3><label for="nlEmail">Process tips, monthly</label></h3>
-<div class="newsletter__row">
-<div class="field">
-<input id="nlEmail" name="email" type="email" placeholder="you@company.com" autocomplete="email" required aria-describedby="nlMsg">
-<span class="field__icon" aria-hidden="true"><span class="ms ms--ok">check_circle</span><span class="ms ms--err">error</span></span>
-</div>
-<button class="btn btn--primary" type="submit">Subscribe</button>
-</div>
-<p class="field__msg" id="nlMsg" aria-live="polite"></p>
-</form>
-</div>
-<div class="footer__bottom"><span>© 2026 Nimbus Inc. All rights reserved.</span><span class="footer__legal"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Status</a></span></div>
-</div>
-</footer>
-<script>
-(function(){
-"use strict";
-var d=document,root=d.documentElement;
-root.classList.add("js");
-var tBtn=d.getElementById("themeToggle"),tIcon=d.getElementById("themeIcon"),nav=d.querySelector(".nav"),mBtn=d.getElementById("menuBtn"),stored=null;
-try{stored=localStorage.getItem("nimbus-theme")}catch(e){}
-var dark=stored!==null?stored==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
-function theme(v){root.classList.toggle("dark",v);root.classList.toggle("light",!v);if(tBtn){tBtn.setAttribute("aria-pressed",String(v));tBtn.setAttribute("aria-label",v?"Switch to light theme":"Switch to dark theme");tIcon.textContent=v?"light_mode":"dark_mode"}}
-theme(dark);
-if(tBtn)tBtn.addEventListener("click",function(){dark=!dark;theme(dark);try{localStorage.setItem("nimbus-theme",dark?"dark":"light")}catch(e){}});
-function closeMenu(){if(nav.classList.contains("open")){nav.classList.remove("open");if(mBtn){mBtn.setAttribute("aria-expanded","false");mBtn.firstElementChild.textContent="menu"}}}
-if(mBtn)mBtn.addEventListener("click",function(){var o=nav.classList.toggle("open");mBtn.setAttribute("aria-expanded",String(o));mBtn.firstElementChild.textContent=o?"close":"menu"});
-d.querySelectorAll(".nav__links a").forEach(function(a){a.addEventListener("click",closeMenu)});
-d.addEventListener("keydown",function(e){if(e.key==="Escape"&&nav.classList.contains("open")){closeMenu();mBtn.focus()}});
-var f=d.getElementById("newsletter");
-if(f){var inp=f.querySelector("input"),field=f.querySelector(".field"),msg=d.getElementById("nlMsg"),btn=f.querySelector("button");
-inp.addEventListener("input",function(){field.classList.remove("is-err");msg.className="field__msg";msg.textContent=""});
-f.addEventListener("submit",function(e){e.preventDefault();
-var v=inp.value.trim();
-if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){field.classList.add("is-err");field.classList.remove("is-ok");inp.setAttribute("aria-invalid","true");msg.className="field__msg is-err";msg.innerHTML='<span class="ms" aria-hidden="true">error</span> Please enter a valid work email address.';inp.focus();return}
-inp.removeAttribute("aria-invalid");field.classList.remove("is-err","is-ok");
-btn.classList.add("is-loading");btn.disabled=true;msg.className="field__msg";msg.textContent="Subscribing\u2026";
-setTimeout(function(){btn.classList.remove("is-loading");btn.classList.add("is-success");btn.textContent="Subscribed";field.classList.add("is-ok");msg.className="field__msg is-ok";msg.innerHTML='<span class="ms" aria-hidden="true">check_circle</span> You\u2019re on the list \u2014 check your inbox to confirm.'},900)})}
-var rv=d.querySelectorAll(".reveal"),prm=matchMedia("(prefers-reduced-motion: reduce)").matches;
-if(prm||!("IntersectionObserver" in window)){rv.forEach(function(el){el.classList.add("in")})}
-else{var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}})},{threshold:.12});rv.forEach(function(el){io.observe(el)})}
-})();
-</script>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header" id="top">
+    <div class="container site-header__inner">
+      <a class="brand" href="#top" aria-label="Nimbus home">
+        <span class="brand__mark" aria-hidden="true"></span>
+        <span>Nimbus</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a class="site-nav__link" href="#features">Features</a>
+        <a class="site-nav__link" href="#how-it-works">How It Works</a>
+        <a class="site-nav__link" href="#pricing">Pricing</a>
+        <a class="site-nav__link" href="#faq">FAQ</a>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          id="theme-toggle"
+          class="icon-btn"
+          type="button"
+          aria-pressed="false"
+          aria-label="Switch to dark mode"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+        </button>
+
+        <a class="btn btn--primary header-cta" href="#cta">Start Free Trial</a>
+
+        <button
+          id="menu-toggle"
+          class="icon-btn menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+          aria-label="Open navigation menu"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+      <ul class="mobile-nav__list">
+        <li><a class="mobile-nav__link" href="#features">Features</a></li>
+        <li><a class="mobile-nav__link" href="#how-it-works">How It Works</a></li>
+        <li><a class="mobile-nav__link" href="#pricing">Pricing</a></li>
+        <li><a class="mobile-nav__link" href="#faq">FAQ</a></li>
+      </ul>
+      <a class="btn btn--primary btn--full mobile-nav__cta" href="#cta">Start Free Trial</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="container hero__grid">
+        <div class="hero__copy">
+          <span class="eyebrow">Operations Workflow</span>
+          <h1 class="hero__title" id="hero-heading">Structure every team handoff before delays happen</h1>
+          <p class="hero__subtitle">Nimbus maps intake, approvals, and delivery milestones across one radial timeline so cross-functional teams hit every target.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#pricing">
+              <span>Start Free Trial</span>
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+            </a>
+            <a class="btn btn--secondary" href="#how-it-works">See How It Works</a>
+          </div>
+        </div>
+
+        <div class="hero__visual" aria-hidden="true">
+          <div class="hero-arc">
+            <div class="hero-arc__badge hero-arc__badge--1">
+              <span class="material-symbols-outlined">assignment</span>
+            </div>
+            <div class="hero-arc__badge hero-arc__badge--2">
+              <span class="material-symbols-outlined">fact_check</span>
+            </div>
+            <div class="hero-arc__badge hero-arc__badge--3">
+              <span class="material-symbols-outlined">rocket_launch</span>
+            </div>
+            <div class="hero-arc__core">
+              <span class="hero-arc__metric">98.4%</span>
+              <span class="hero-arc__caption">On-time SLA rate</span>
+            </div>
+          </div>
+
+          <ul class="hero-ledger">
+            <li class="hero-ledger__row">
+              <span class="hero-ledger__stage">
+                <span class="hero-ledger__swatch hero-ledger__swatch--1"></span>
+                <span>Stage 1: Structured Intake</span>
+              </span>
+              <span class="hero-ledger__stat">14 min avg</span>
+            </li>
+            <li class="hero-ledger__row">
+              <span class="hero-ledger__stage">
+                <span class="hero-ledger__swatch hero-ledger__swatch--2"></span>
+                <span>Stage 2: Policy Review</span>
+              </span>
+              <span class="hero-ledger__stat">2.1 hr avg</span>
+            </li>
+            <li class="hero-ledger__row">
+              <span class="hero-ledger__stage">
+                <span class="hero-ledger__swatch hero-ledger__swatch--3"></span>
+                <span>Stage 3: Release Sign-off</span>
+              </span>
+              <span class="hero-ledger__stat">42 active</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--muted" id="features" aria-labelledby="features-heading">
+      <div class="container">
+        <div class="section__header">
+          <h2 class="section__title" id="features-heading">Built for operational clarity at scale</h2>
+          <p class="section__subtitle">Replace scattered spreadsheets and status threads with explicit ownership, clear SLAs, and verifiable checkpoints.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="card">
+            <div class="card__icon-wrap">
+              <span class="material-symbols-outlined" aria-hidden="true">account_tree</span>
+            </div>
+            <h3 class="card__title">Explicit Stage Ownership</h3>
+            <p class="card__body">Assign a single accountable owner and fallback delegate to every step so requests never stall in shared inboxes.</p>
+          </article>
+
+          <article class="card">
+            <div class="card__icon-wrap">
+              <span class="material-symbols-outlined" aria-hidden="true">timer</span>
+            </div>
+            <h3 class="card__title">Automated SLA Escalations</h3>
+            <p class="card__body">Configure warning thresholds by priority tier and route overdue approvals automatically before deadlines slip.</p>
+          </article>
+
+          <article class="card">
+            <div class="card__icon-wrap">
+              <span class="material-symbols-outlined" aria-hidden="true">verified</span>
+            </div>
+            <h3 class="card__title">Audit-Ready Change Logs</h3>
+            <p class="card__body">Record every form revision, sign-off timestamp, and policy exception in an exportable compliance ledger.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how-it-works" aria-labelledby="how-heading">
+      <div class="container">
+        <div class="section__header section__header--center">
+          <span class="eyebrow">Three-Stage Model</span>
+          <h2 class="section__title" id="how-heading">How Nimbus orchestrates every request</h2>
+          <p class="section__subtitle">Every workflow follows one transparent arc from initial submission through final operational sign-off.</p>
+        </div>
+
+        <div class="process-arc">
+          <div class="process-arc__diagram" aria-hidden="true">
+            <div class="process-arc__core">
+              <span class="material-symbols-outlined process-arc__core-icon">sync_alt</span>
+              <span class="process-arc__core-label">3-Stage Cycle</span>
+            </div>
+          </div>
+
+          <ol class="process-arc__list">
+            <li class="process-arc__step">
+              <div class="process-arc__node process-arc__node--1">
+                <span class="material-symbols-outlined" aria-hidden="true">assignment</span>
+                <span class="process-arc__num">01</span>
+              </div>
+              <div class="process-arc__copy">
+                <h3 class="process-arc__step-title">Standardize Intake</h3>
+                <p class="process-arc__step-desc">Capture validated scope, budget codes, and target dates at entry using role-based request schemas.</p>
+              </div>
+            </li>
+
+            <li class="process-arc__step">
+              <div class="process-arc__node process-arc__node--2">
+                <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>
+                <span class="process-arc__num">02</span>
+              </div>
+              <div class="process-arc__copy">
+                <h3 class="process-arc__step-title">Route Parallel Reviews</h3>
+                <p class="process-arc__step-desc">Run legal, finance, and security checks concurrently with clear SLA timers and automated reminders.</p>
+              </div>
+            </li>
+
+            <li class="process-arc__step">
+              <div class="process-arc__node process-arc__node--3">
+                <span class="material-symbols-outlined" aria-hidden="true">rocket_launch</span>
+                <span class="process-arc__num">03</span>
+              </div>
+              <div class="process-arc__copy">
+                <h3 class="process-arc__step-title">Verify and Release</h3>
+                <p class="process-arc__step-desc">Confirm completion criteria, publish downstream webhooks, and archive a signed timeline record.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--muted" id="testimonials" aria-labelledby="testimonials-heading">
+      <div class="container">
+        <div class="section__header">
+          <h2 class="section__title" id="testimonials-heading">Trusted by operations leaders</h2>
+          <p class="section__subtitle">Teams across logistics, healthcare operations, and manufacturing rely on Nimbus for predictable delivery.</p>
+        </div>
+
+        <div class="testimonials-bento">
+          <figure class="testimonial-card testimonial-card--lead">
+            <div>
+              <div class="testimonial-card__stars" role="img" aria-label="5 out of 5 stars">
+                <span class="material-symbols-outlined" aria-hidden="true">star</span>
+                <span class="material-symbols-outlined" aria-hidden="true">star</span>
+                <span class="material-symbols-outlined" aria-hidden="true">star</span>
+                <span class="material-symbols-outlined" aria-hidden="true">star</span>
+                <span class="material-symbols-outlined" aria-hidden="true">star</span>
+              </div>
+              <blockquote class="testimonial-card__quote">
+                "Moving quarterly vendor onboarding onto Nimbus cut our approval cycle from nine days to thirty-eight hours without adding manual status meetings."
+              </blockquote>
+            </div>
+            <figcaption class="testimonial-card__author">
+              <span class="avatar-monogram avatar-monogram--1" aria-hidden="true">PN</span>
+              <div>
+                <div class="testimonial-card__name">Priya Nair</div>
+                <div class="testimonial-card__role">VP of Operations, Northstar Logistics</div>
+              </div>
+            </figcaption>
+          </figure>
+
+          <figure class="testimonial-card">
+            <div>
+              <div class="testimonial-card__stars" role="img" aria-label="5 out of 5 stars">
+                <span class="material-symbols-outlined" aria-hidden="true">star</span>
+                <span class="material-symbols-outlined" aria-hidden="true">star</span>
+                <span class="material-symbols-outlined" aria-hidden="true">star</span>
+                <span class="material-symbols-outlined" aria-hidden="true">star</span>
+                <span class="material-symbols-outlined" aria-hidden="true">star</span>
+              </div>
+              <blockquote class="testimonial-card__quote">
+                "Audit preparation used to take two weeks of spreadsheet digging. Now every compliance sign-off exports in one structured packet."
+              </blockquote>
+            </div>
+            <figcaption class="testimonial-card__author">
+              <span class="avatar-monogram avatar-monogram--2" aria-hidden="true">DL</span>
+              <div>
+                <div class="testimonial-card__name">David Lindqvist</div>
+                <div class="testimonial-card__role">Head of Delivery, Kestrel Health Systems</div>
+              </div>
+            </figcaption>
+          </figure>
+
+          <figure class="testimonial-card">
+            <div>
+              <div class="testimonial-card__stars" role="img" aria-label="5 out of 5 stars">
+                <span class="material-symbols-outlined" aria-hidden="true">star</span>
+                <span class="material-symbols-outlined" aria-hidden="true">star</span>
+                <span class="material-symbols-outlined" aria-hidden="true">star</span>
+                <span class="material-symbols-outlined" aria-hidden="true">star</span>
+                <span class="material-symbols-outlined" aria-hidden="true">star</span>
+              </div>
+              <blockquote class="testimonial-card__quote">
+                "Our plant engineering and procurement teams finally share one source of truth for change orders and sign-off deadlines."
+              </blockquote>
+            </div>
+            <figcaption class="testimonial-card__author">
+              <span class="avatar-monogram avatar-monogram--3" aria-hidden="true">HC</span>
+              <div>
+                <div class="testimonial-card__name">Hannah Cho</div>
+                <div class="testimonial-card__role">Program Director, Meridian Manufacturing</div>
+              </div>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pricing" aria-labelledby="pricing-heading">
+      <div class="container">
+        <div class="section__header section__header--center">
+          <h2 class="section__title" id="pricing-heading">Straightforward plans by team size</h2>
+          <p class="section__subtitle">Start with a 14-day workspace trial. Every tier includes unlimited active requests and role-based permissions.</p>
+        </div>
+
+        <div class="pricing-grid">
+          <article class="pricing-card">
+            <div class="pricing-card__head">
+              <h3 class="pricing-card__tier">Starter</h3>
+            </div>
+            <p class="pricing-card__desc">For small operations teams standardizing weekly workflows.</p>
+            <div class="pricing-card__price-row">
+              <span class="pricing-card__price">$29</span>
+              <span class="pricing-card__unit">/ seat / month</span>
+            </div>
+            <ul class="pricing-card__list">
+              <li class="pricing-card__item">
+                <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                <span>Up to 5 workflow templates</span>
+              </li>
+              <li class="pricing-card__item">
+                <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                <span>Standard SLA email alerts</span>
+              </li>
+              <li class="pricing-card__item">
+                <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                <span>90-day activity history</span>
+              </li>
+            </ul>
+            <a class="btn btn--secondary btn--full" href="#cta">Start Free Trial</a>
+          </article>
+
+          <article class="pricing-card pricing-card--featured">
+            <div class="pricing-card__head">
+              <h3 class="pricing-card__tier">Growth</h3>
+              <span class="badge-popular">Most Popular</span>
+            </div>
+            <p class="pricing-card__desc">For scaling departments automating cross-team SLA handoffs.</p>
+            <div class="pricing-card__price-row">
+              <span class="pricing-card__price">$64</span>
+              <span class="pricing-card__unit">/ seat / month</span>
+            </div>
+            <ul class="pricing-card__list">
+              <li class="pricing-card__item">
+                <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                <span>Unlimited workflow templates</span>
+              </li>
+              <li class="pricing-card__item">
+                <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                <span>Parallel approvals and escalations</span>
+              </li>
+              <li class="pricing-card__item">
+                <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                <span>2-year exportable audit trail</span>
+              </li>
+              <li class="pricing-card__item">
+                <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                <span>Slack, Jira, and webhook sync</span>
+              </li>
+            </ul>
+            <a class="btn btn--primary btn--full" href="#cta">Start Free Trial</a>
+          </article>
+
+          <article class="pricing-card">
+            <div class="pricing-card__head">
+              <h3 class="pricing-card__tier">Enterprise</h3>
+            </div>
+            <p class="pricing-card__desc">For regulated organizations needing custom audit controls.</p>
+            <div class="pricing-card__price-row">
+              <span class="pricing-card__price">$119</span>
+              <span class="pricing-card__unit">/ seat / month</span>
+            </div>
+            <ul class="pricing-card__list">
+              <li class="pricing-card__item">
+                <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                <span>SAML SSO and SCIM provisioning</span>
+              </li>
+              <li class="pricing-card__item">
+                <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                <span>7-year immutable compliance logs</span>
+              </li>
+              <li class="pricing-card__item">
+                <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                <span>Dedicated solutions architect</span>
+              </li>
+            </ul>
+            <a class="btn btn--secondary btn--full" href="#cta">Contact Sales</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--muted" id="faq" aria-labelledby="faq-heading">
+      <div class="container">
+        <div class="section__header section__header--center">
+          <h2 class="section__title" id="faq-heading">Frequently asked questions</h2>
+          <p class="section__subtitle">Clear answers on rollout timing, identity integration, and compliance exports.</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq__item">
+            <summary class="faq__trigger">
+              <span>How long does it take to migrate existing workflows into Nimbus?</span>
+              <span class="material-symbols-outlined faq__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq__panel">
+              <p>Most teams import their first three operational workflows within one afternoon using our CSV schema importer and guided stage builder.</p>
+            </div>
+          </details>
+
+          <details class="faq__item">
+            <summary class="faq__trigger">
+              <span>Does Nimbus integrate with Jira, Slack, and internal identity providers?</span>
+              <span class="material-symbols-outlined faq__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq__panel">
+              <p>Yes. Growth and Enterprise workspaces include native bidirectional sync for Jira and Slack, plus SAML 2.0 and SCIM on Enterprise.</p>
+            </div>
+          </details>
+
+          <details class="faq__item">
+            <summary class="faq__trigger">
+              <span>How are SLA escalation rules configured for multi-stage approvals?</span>
+              <span class="material-symbols-outlined faq__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq__panel">
+              <p>Each stage accepts business-hour timers, warning reminders, and an automatic fallback approver if a deadline passes without action.</p>
+            </div>
+          </details>
+
+          <details class="faq__item">
+            <summary class="faq__trigger">
+              <span>What happens when an approver is out of office during an active step?</span>
+              <span class="material-symbols-outlined faq__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq__panel">
+              <p>Owners can schedule temporary delegation windows in advance so pending requests route immediately to their designated backup.</p>
+            </div>
+          </details>
+
+          <details class="faq__item">
+            <summary class="faq__trigger">
+              <span>Can we export full process audit logs for compliance reviews?</span>
+              <span class="material-symbols-outlined faq__icon" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="faq__panel">
+              <p>Every workspace supports filtered CSV and JSON exports containing timestamps, actor IDs, field diffs, and policy sign-offs.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-band" id="cta" aria-labelledby="cta-heading">
+      <div class="container cta-band__inner">
+        <div>
+          <h2 class="cta-band__title" id="cta-heading">Bring predictable order to every operational handoff</h2>
+          <p class="cta-band__sub">Launch your first three-stage Nimbus workflow in minutes with a full 14-day team trial.</p>
+        </div>
+        <a class="btn btn--inverted" href="#pricing">
+          <span>Start Free Trial</span>
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="#top" aria-label="Nimbus home">
+            <span class="brand__mark" aria-hidden="true"></span>
+            <span>Nimbus</span>
+          </a>
+          <p class="footer-brand__desc">Structured workflow orchestration for operations, procurement, and delivery teams.</p>
+          <div class="footer-social">
+            <a class="icon-btn" href="#top" aria-label="Nimbus website">
+              <span class="material-symbols-outlined" aria-hidden="true">language</span>
+            </a>
+            <a class="icon-btn" href="#newsletter-email" aria-label="Contact Nimbus by email">
+              <span class="material-symbols-outlined" aria-hidden="true">alternate_email</span>
+            </a>
+            <a class="icon-btn" href="#faq" aria-label="Nimbus community forum">
+              <span class="material-symbols-outlined" aria-hidden="true">forum</span>
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="footer-col__title">Product</h3>
+          <ul class="footer-links">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#how-it-works">How It Works</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-col__title">Company</h3>
+          <ul class="footer-links">
+            <li><a href="#testimonials">Customers</a></li>
+            <li><a href="#cta">Security Overview</a></li>
+            <li><a href="#cta">Status &amp; Uptime</a></li>
+            <li><a href="#cta">Privacy Policy</a></li>
+          </ul>
+        </div>
+
+        <form id="newsletter-form" class="input-group" novalidate>
+          <label class="input-group__label" for="newsletter-email">Monthly Operations Briefing</label>
+          <div class="input-group__row">
+            <input
+              id="newsletter-email"
+              class="input-group__control"
+              type="email"
+              name="email"
+              autocomplete="email"
+              placeholder="you@company.com"
+              aria-describedby="newsletter-status"
+              required
+            >
+            <button class="btn btn--primary" type="submit">Subscribe</button>
+          </div>
+          <div id="newsletter-status" class="input-group__status" aria-live="polite">
+            <span>Quarterly product notes and SLA benchmarks.</span>
+          </div>
+        </form>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Nimbus Flow Inc. All rights reserved.</span>
+        <span>Built for structured enterprise delivery.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var themeToggle = document.getElementById('theme-toggle');
+      var themeIcon = themeToggle ? themeToggle.querySelector('.material-symbols-outlined') : null;
+
+      function syncThemeButton(theme) {
+        if (!themeToggle || !themeIcon) return;
+        var isDark = theme === 'dark';
+        themeToggle.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+        themeToggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+      }
+
+      syncThemeButton(root.dataset.theme === 'dark' ? 'dark' : 'light');
+
+      if (themeToggle) {
+        themeToggle.addEventListener('click', function () {
+          var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          root.dataset.theme = next;
+          try {
+            localStorage.setItem('theme', next);
+          } catch (e) {}
+          syncThemeButton(next);
+        });
+      }
+
+      var menuToggle = document.getElementById('menu-toggle');
+      var mobileNav = document.getElementById('mobile-nav');
+      var menuIcon = menuToggle ? menuToggle.querySelector('.material-symbols-outlined') : null;
+
+      function setMenuOpen(open) {
+        if (!menuToggle || !mobileNav || !menuIcon) return;
+        menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        menuToggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+        menuIcon.textContent = open ? 'close' : 'menu';
+        mobileNav.hidden = !open;
+      }
+
+      if (menuToggle && mobileNav) {
+        menuToggle.addEventListener('click', function () {
+          var isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
+          setMenuOpen(!isOpen);
+        });
+
+        mobileNav.addEventListener('click', function (event) {
+          if (event.target && event.target.closest('a')) {
+            setMenuOpen(false);
+          }
+        });
+
+        document.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {
+            setMenuOpen(false);
+            menuToggle.focus();
+          }
+        });
+
+        document.addEventListener('click', function (event) {
+          if (
+            menuToggle.getAttribute('aria-expanded') === 'true' &&
+            !mobileNav.contains(event.target) &&
+            !menuToggle.contains(event.target)
+          ) {
+            setMenuOpen(false);
+          }
+        });
+
+        window.addEventListener('resize', function () {
+          if (window.innerWidth >= 768 && menuToggle.getAttribute('aria-expanded') === 'true') {
+            setMenuOpen(false);
+          }
+        });
+      }
+
+      var form = document.getElementById('newsletter-form');
+      var emailInput = document.getElementById('newsletter-email');
+      var statusBox = document.getElementById('newsletter-status');
+
+      function setStatus(kind, iconName, text) {
+        if (!form || !statusBox) return;
+        form.classList.remove('input-group--invalid', 'input-group--valid');
+        statusBox.classList.remove('input-group__status--error', 'input-group__status--success');
+        if (kind === 'error') {
+          form.classList.add('input-group--invalid');
+          statusBox.classList.add('input-group__status--error');
+        } else if (kind === 'success') {
+          form.classList.add('input-group--valid');
+          statusBox.classList.add('input-group__status--success');
+        }
+        statusBox.innerHTML = '';
+        if (iconName) {
+          var icon = document.createElement('span');
+          icon.className = 'material-symbols-outlined';
+          icon.setAttribute('aria-hidden', 'true');
+          icon.textContent = iconName;
+          statusBox.appendChild(icon);
+        }
+        var msg = document.createElement('span');
+        msg.textContent = text;
+        statusBox.appendChild(msg);
+      }
+
+      if (form && emailInput && statusBox) {
+        form.addEventListener('submit', function (event) {
+          event.preventDefault();
+          var val = emailInput.value.trim();
+          var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+          if (!valid) {
+            setStatus('error', 'error', 'Enter a valid work email address.');
+            emailInput.focus();
+            return;
+          }
+          setStatus('success', 'check_circle', 'Subscribed to the monthly briefing.');
+          emailInput.value = '';
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

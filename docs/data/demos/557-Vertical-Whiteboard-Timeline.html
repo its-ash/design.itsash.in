@@ -1,670 +1,1703 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nimbus Board | Plan Projects Like a Whiteboard Session</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Caveat:ital,wght@0,500;1,600&family=Kalam:wght@400;700&family=Patrick+Hand&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
-<script>
-(function(){var t=localStorage.getItem("theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;})();
-</script>
-<style>
-:root{
-  --primary:#2B6CB0;--secondary:#D97706;
-  --bg-primary:#F9FAFB;--bg-secondary:#E8E9EB;
-  --text-primary:#1A1A1A;--text-secondary:#4A4D52;
-  --text-success:#1E7B34;--text-error:#B3261E;
-  --border-default:#1A1A1A;--border-error:#B3261E;--border-success:#1E7B34;
-  --ink-black:#1A1A1A;--frame-gray:#B8BBBE;--page-bg:#E8E9EB;--ice-white:#F9FAFB;
-  --pastel-blue:#A5D8FF;--pastel-yellow:#FFF9E6;--pastel-green:#C3E8BD;
-  --pastel-pink:#FADADD;--pastel-orange:#FFE0C2;--pastel-lavender:#E8DCF5;
-  --hard-shadow:4px 4px 0px rgba(51,51,51,0.4);
-  --radius-sm:6px;--radius-md:12px 8px 14px 6px;--radius-lg:18px 10px 20px 8px;
-  --shadow-sm:3px 3px 0px rgba(51,51,51,0.35);--shadow-md:5px 5px 0px rgba(51,51,51,0.45);
-  --spacing-gap:1.5rem;--transition-fast:140ms;--transition-normal:240ms;--ease-standard:ease-out;
-  --z-dropdown:20;--z-modal:50;--z-toast:60;
-  --font-title:'Permanent Marker',cursive;--font-hand:'Caveat',cursive;
-  --font-body:'Kalam',cursive;--font-label:'Patrick Hand',cursive;
-  --on-accent:#1A1A1A;
-}
-:root[data-theme="dark"]{
-  --primary:#7FB6E8;--secondary:#F0B35C;
-  --bg-primary:#24262B;--bg-secondary:#17181C;
-  --text-primary:#F2F2F2;--text-secondary:#C4C7CC;
-  --text-success:#7BD88F;--text-error:#F28B82;
-  --border-default:#E8E9EB;--border-error:#F28B82;--border-success:#7BD88F;
-  --ink-black:#F2F2F2;--frame-gray:#3A3D43;--page-bg:#17181C;--ice-white:#2A2C31;
-  --pastel-blue:#3E5F7E;--pastel-yellow:#5C5334;--pastel-green:#3E5C3A;
-  --pastel-pink:#6B4548;--pastel-orange:#6B4E33;--pastel-lavender:#54486B;
-  --hard-shadow:4px 4px 0px rgba(0,0,0,0.55);
-  --shadow-sm:3px 3px 0px rgba(0,0,0,0.5);--shadow-md:5px 5px 0px rgba(0,0,0,0.6);
-  --on-accent:#101216;
-}
-*{margin:0;padding:0;box-sizing:border-box}
-[hidden]{display:none!important}
-html{scroll-behavior:smooth}
-body{
-  font-family:var(--font-body);color:var(--text-primary);
-  background:var(--page-bg);line-height:1.6;font-size:1.05rem;
-  overflow-x:hidden;
-}
-img,svg{max-width:100%;display:block}
-a{color:var(--primary)}
-.wrap{max-width:1200px;margin:0 auto;padding:0 1.25rem}
-@media(min-width:768px){.wrap{padding:0 2rem}}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nimbus | Visual Sketchnote Workflows</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:ital,wght@0,500;0,700;1,500;1,700&family=Kalam:wght@400;700&family=Patrick+Hand&family=Permanent+Marker&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("theme");
+        var theme = saved === "dark" || saved === "light"
+          ? saved
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.dataset.theme = theme;
+        if (theme === "dark") {
+          document.documentElement.classList.add("dark");
+        }
+      } catch (e) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
+  <style>
+    @layer tokens, base, layout, components, utilities;
 
-/* Whiteboard frame */
-.board{
-  background:var(--ice-white);
-  border:10px solid transparent;
-  border-image:linear-gradient(135deg,#C8CACD,#D8DADD,#C0C2C5,#B0B2B5) 1;
-  box-shadow:inset 0 0 0 2px rgba(51,51,51,0.25),8px 8px 0px rgba(51,51,51,0.3);
-  margin:1rem;position:relative;
-}
-:root[data-theme="dark"] .board{
-  border-image:linear-gradient(135deg,#4A4D53,#3A3D43,#33363B,#2C2F34) 1;
-  box-shadow:inset 0 0 0 2px rgba(0,0,0,0.5),8px 8px 0px rgba(0,0,0,0.5);
-}
-.board::before{
-  content:"";position:absolute;inset:0;pointer-events:none;opacity:.06;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
-}
-/* Markers + eraser tray */
-.tray{position:relative;display:flex;align-items:center;justify-content:flex-end;gap:1rem;padding:0 2rem;height:34px}
-.marker{width:110px;height:16px;border-radius:8px 3px 3px 8px;border:2.5px solid var(--ink-black);position:relative;transform:rotate(-2deg)}
-.marker::after{content:"";position:absolute;right:-2px;top:-2px;width:26px;height:16px;border-radius:0 8px 8px 0;border:2.5px solid var(--ink-black)}
-.marker--blue{background:var(--pastel-blue)}.marker--blue::after{background:var(--pastel-blue)}
-.marker--pink{background:var(--pastel-pink);transform:rotate(1.5deg)}.marker--pink::after{background:var(--pastel-pink)}
-.eraser{width:70px;height:24px;background:var(--pastel-lavender);border:2.5px solid var(--ink-black);border-radius:5px 8px 6px 4px;transform:rotate(-1deg);box-shadow:var(--shadow-sm)}
+    @layer tokens {
+      :root {
+        color-scheme: light;
+        --ink-black: #1A1A1A;
+        --frame-gray: #B8BBBE;
+        --page-bg: #E8E9EB;
+        --ice-white: #F9FAFB;
+        --bg-primary: #F9FAFB;
+        --bg-secondary: #F1F3F5;
+        --bg-elevated: #FEFEFE;
+        --text-primary: #1A1A1A;
+        --text-secondary: #3E4247;
+        --text-muted: #575B62;
+        --text-success: #165B33;
+        --text-error: #9B1C1C;
+        --pastel-blue: #A5D8FF;
+        --pastel-yellow: #FFF9E6;
+        --pastel-green: #C3E8BD;
+        --pastel-pink: #FADADD;
+        --pastel-orange: #FFE0C2;
+        --pastel-lavender: #E8DCF5;
+        --primary: #A5D8FF;
+        --primary-hover: #8CCBFF;
+        --on-primary: #1A1A1A;
+        --secondary: #FFF9E6;
+        --accent-ink: #0F4C81;
+        --border-default: #1A1A1A;
+        --border-subtle: #C9CDD2;
+        --border-success: #1E7E45;
+        --border-error: #B91C1C;
+        --tape-bg: rgba(255, 249, 230, 0.85);
+        --marker-red: #E04F5F;
+        --marker-blue: #3A86FF;
+        --marker-green: #38B000;
+        --eraser-body: #2B2D30;
+        --eraser-felt: #6C7075;
+        --frame-grad: linear-gradient(135deg, #C8CACD, #D8DADD, #C0C2C5, #B0B2B5);
+        --frame-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 10px 24px rgba(26, 26, 26, 0.14);
+        --hard-shadow: 4px 4px 0px rgba(51, 51, 51, 0.4);
+        --shadow-sm: 4px 4px 0px rgba(51, 51, 51, 0.4);
+        --shadow-md: 6px 6px 0px rgba(51, 51, 51, 0.45);
+        --shadow-pressed: 2px 2px 0px rgba(51, 51, 51, 0.4);
+        --scrim-surface: rgba(249, 250, 251, 0.92);
+        --noise-svg: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+        --radius-sm: 6px;
+        --radius-md: 12px;
+        --radius-lg: 18px;
+        --spacing-gap: 1.5rem;
+        --font-title: "Permanent Marker", cursive;
+        --font-hand: "Caveat", cursive;
+        --font-body: "Kalam", cursive;
+        --font-label: "Patrick Hand", cursive;
+        --font-base: "Kalam", cursive;
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+        --ease-standard: cubic-bezier(0.23, 1, 0.32, 1);
+        --transition-fast: 150ms;
+        --transition-normal: 220ms;
+        --z-header: 40;
+        --z-dropdown: 50;
+        --z-modal: 60;
+        --z-toast: 70;
+      }
 
-/* Nav */
-.nav{position:sticky;top:0;z-index:var(--z-dropdown);background:var(--ice-white);border-bottom:3px solid var(--ink-black)}
-.nav__inner{display:flex;align-items:center;justify-content:space-between;height:68px;gap:1rem}
-.nav__logo{font-family:var(--font-title);font-size:1.35rem;color:var(--text-primary);text-decoration:none;transform:rotate(-2deg);display:flex;align-items:center;gap:.5rem}
-.nav__logo-dot{width:14px;height:14px;background:var(--pastel-blue);border:2.5px solid var(--ink-black);border-radius:50%}
-.nav__links{display:flex;align-items:center;gap:1.75rem;list-style:none}
-.nav__links a{font-family:var(--font-label);font-size:1.1rem;color:var(--text-primary);text-decoration:none;border-bottom:2px dashed transparent;padding:2px 0}
-.nav__links a:hover{border-bottom-color:var(--primary)}
-.nav__actions{display:flex;align-items:center;gap:.75rem}
-.menu-btn{display:none}
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --ink-black: #F2F2F2;
+        --frame-gray: #464A50;
+        --page-bg: #101214;
+        --ice-white: #1A1D20;
+        --bg-primary: #1A1D20;
+        --bg-secondary: #22262A;
+        --bg-elevated: #282D32;
+        --text-primary: #F2F2F2;
+        --text-secondary: #D0D5DC;
+        --text-muted: #A9B1BB;
+        --text-success: #86EFAC;
+        --text-error: #FCA5A5;
+        --pastel-blue: #1E3B55;
+        --pastel-yellow: #3A341C;
+        --pastel-green: #1F3B27;
+        --pastel-pink: #44242B;
+        --pastel-orange: #422D1C;
+        --pastel-lavender: #332744;
+        --primary: #2B5B84;
+        --primary-hover: #356D9E;
+        --on-primary: #F2F2F2;
+        --secondary: #3A341C;
+        --accent-ink: #90CDF4;
+        --border-default: #D5D9DF;
+        --border-subtle: #434952;
+        --border-success: #4ADE80;
+        --border-error: #F87171;
+        --tape-bg: rgba(58, 52, 28, 0.85);
+        --marker-red: #C73E4D;
+        --marker-blue: #2F6FD6;
+        --marker-green: #2D8A00;
+        --eraser-body: #3A3E44;
+        --eraser-felt: #888E96;
+        --frame-grad: linear-gradient(135deg, #35393E, #464B52, #2F3338, #25282C);
+        --frame-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 28px rgba(0, 0, 0, 0.55);
+        --hard-shadow: 4px 4px 0px rgba(0, 0, 0, 0.65);
+        --shadow-sm: 4px 4px 0px rgba(0, 0, 0, 0.65);
+        --shadow-md: 6px 6px 0px rgba(0, 0, 0, 0.72);
+        --shadow-pressed: 2px 2px 0px rgba(0, 0, 0, 0.65);
+        --scrim-surface: rgba(26, 29, 32, 0.92);
+      }
 
-/* Theme toggle */
-#theme-toggle{
-  width:46px;height:46px;display:flex;align-items:center;justify-content:center;
-  background:var(--pastel-yellow);border:2.5px solid var(--ink-black);
-  border-radius:10px 6px 12px 5px;box-shadow:var(--shadow-sm);cursor:pointer;
-  transition:transform var(--transition-fast) var(--ease-standard),box-shadow var(--transition-fast) var(--ease-standard);
-}
-#theme-toggle .material-symbols-rounded{font-size:24px;color:var(--text-primary)}
-#theme-toggle .icon-moon{display:none}
-:root[data-theme="dark"] #theme-toggle .icon-sun{display:none}
-:root[data-theme="dark"] #theme-toggle .icon-moon{display:block}
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          color-scheme: dark;
+          --ink-black: #F2F2F2;
+          --frame-gray: #464A50;
+          --page-bg: #101214;
+          --ice-white: #1A1D20;
+          --bg-primary: #1A1D20;
+          --bg-secondary: #22262A;
+          --bg-elevated: #282D32;
+          --text-primary: #F2F2F2;
+          --text-secondary: #D0D5DC;
+          --text-muted: #A9B1BB;
+          --text-success: #86EFAC;
+          --text-error: #FCA5A5;
+          --pastel-blue: #1E3B55;
+          --pastel-yellow: #3A341C;
+          --pastel-green: #1F3B27;
+          --pastel-pink: #44242B;
+          --pastel-orange: #422D1C;
+          --pastel-lavender: #332744;
+          --primary: #2B5B84;
+          --primary-hover: #356D9E;
+          --on-primary: #F2F2F2;
+          --secondary: #3A341C;
+          --accent-ink: #90CDF4;
+          --border-default: #D5D9DF;
+          --border-subtle: #434952;
+          --border-success: #4ADE80;
+          --border-error: #F87171;
+          --tape-bg: rgba(58, 52, 28, 0.85);
+          --frame-grad: linear-gradient(135deg, #35393E, #464B52, #2F3338, #25282C);
+          --frame-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 28px rgba(0, 0, 0, 0.55);
+          --hard-shadow: 4px 4px 0px rgba(0, 0, 0, 0.65);
+          --shadow-sm: 4px 4px 0px rgba(0, 0, 0, 0.65);
+          --shadow-md: 6px 6px 0px rgba(0, 0, 0, 0.72);
+          --shadow-pressed: 2px 2px 0px rgba(0, 0, 0, 0.65);
+          --scrim-surface: rgba(26, 29, 32, 0.92);
+        }
+      }
+    }
 
-/* Buttons */
-.btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
-  font-family:var(--font-label);font-size:1.15rem;color:var(--on-accent);
-  background:var(--pastel-yellow);border:2.5px solid var(--ink-black);
-  border-radius:12px 8px 14px 6px;box-shadow:var(--hard-shadow);
-  min-height:46px;padding:.55rem 1.5rem;cursor:pointer;text-decoration:none;
-  transition:transform var(--transition-fast) var(--ease-standard),box-shadow var(--transition-fast) var(--ease-standard);
-}
-.btn-primary{background:var(--pastel-blue)}
-.btn-danger{background:var(--pastel-pink)}
-.btn-ghost{background:var(--ice-white)}
-.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0px rgba(51,51,51,0.4)}
-.btn:focus-visible,#theme-toggle:focus-visible,.menu-btn:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
-.btn:disabled{opacity:.5;filter:grayscale(1);cursor:not-allowed}
-@media(hover:hover) and (pointer:fine){
-  .btn:hover{box-shadow:6px 6px 0px rgba(51,51,51,0.4);transform:translateY(-2px)}
-  #theme-toggle:hover{transform:translateY(-2px);box-shadow:5px 5px 0px rgba(51,51,51,0.4)}
-}
+    @layer base {
+      *, *::before, *::after {
+        box-sizing: border-box;
+      }
 
-/* Sections */
-section{padding:clamp(4rem,8vw,6.5rem) 0;position:relative}
-.section-head{max-width:60ch;margin-bottom:3rem}
-.section-title{font-family:var(--font-title);font-size:clamp(1.9rem,4vw,2.75rem);letter-spacing:-0.02em;line-height:1.1;text-transform:uppercase;transform:rotate(-1deg)}
-.section-sub{font-size:1.1rem;color:var(--text-secondary);max-width:52ch;margin-top:.75rem}
-.eyebrow{font-family:var(--font-label);text-transform:uppercase;letter-spacing:.18em;font-size:.85rem;color:var(--secondary);display:block;margin-bottom:.5rem}
+      html {
+        scroll-behavior: smooth;
+        overflow-x: hidden;
+        max-width: 100%;
+        font-size: 16px;
+      }
 
-/* Hero */
-.hero{padding-top:4rem}
-.hero__grid{display:flex;align-items:center;gap:3rem;flex-wrap:wrap}
-.hero__text{flex:1 1 420px;min-width:0}
-.hero__title{font-family:var(--font-title);font-size:clamp(2.25rem,5vw,3.75rem);line-height:1.08;letter-spacing:-0.02em;text-transform:uppercase;transform:rotate(-2deg)}
-.hero__title em{font-style:normal;background:var(--pastel-yellow);padding:0 .35em;border:2.5px solid var(--ink-black);border-radius:10px 6px 12px 5px;display:inline-block;box-shadow:var(--shadow-sm)}
-.hero__sub{margin:1.25rem 0 1.75rem;font-size:1.15rem;color:var(--text-secondary);max-width:44ch}
-.hero__note{font-family:var(--font-hand);font-style:italic;font-size:1.35rem;color:var(--primary);display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem}
-.hero__cta{display:flex;gap:1rem;flex-wrap:wrap;align-items:center}
-.hero__visual{flex:1 1 380px;min-width:0;display:flex;justify-content:center}
-.doodle-frame{background:var(--pastel-yellow);border:3px solid var(--ink-black);border-radius:16px 10px 18px 8px;box-shadow:var(--shadow-md);padding:1.5rem;transform:rotate(1.5deg);max-width:420px;width:100%}
-.doodle{stroke:var(--ink-black);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;fill:none}
-.doodle .fill-blue{fill:var(--pastel-blue)}.doodle .fill-green{fill:var(--pastel-green)}
-.doodle .fill-pink{fill:var(--pastel-pink)}.doodle .fill-orange{fill:var(--pastel-orange)}
-.doodle .fill-lav{fill:var(--pastel-lavender)}.doodle .fill-yellow{fill:var(--pastel-yellow)}
-.doodle .fill-white{fill:var(--ice-white)}
+      body {
+        margin: 0;
+        overflow-x: hidden;
+        max-width: 100%;
+        min-height: 100dvh;
+        background-color: var(--page-bg);
+        color: var(--text-primary);
+        font-family: var(--font-body);
+        font-size: 1.0625rem;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
 
-/* Features */
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.75rem}
-.card{
-  display:flex;flex-direction:column;gap:.9rem;background:#fefefe;
-  border:2.5px solid var(--ink-black);border-radius:14px 8px 16px 6px;
-  box-shadow:var(--hard-shadow);padding:1.75rem;position:relative;
-  transition:transform var(--transition-normal) var(--ease-standard),box-shadow var(--transition-normal) var(--ease-standard);
-}
-:root[data-theme="dark"] .card{background:var(--ice-white)}
-.card::before{content:"";position:absolute;top:0;left:0;right:0;height:12px;border-radius:11px 6px 0 0}
-.card--blue::before{background:var(--pastel-blue)}
-.card--green::before{background:var(--pastel-green)}
-.card--pink::before{background:var(--pastel-pink)}
-.card__icon{width:64px;height:64px}
-.card__title{font-family:var(--font-label);font-size:1.4rem}
-.card__text{color:var(--text-secondary);font-size:1rem}
-.card:focus-within{border-width:3.5px}
-@media(hover:hover) and (pointer:fine){.card:hover{transform:translateY(-4px) rotate(-.5deg);box-shadow:7px 7px 0px rgba(51,51,51,0.45)}}
+      img, svg, pre, code {
+        max-width: 100%;
+      }
 
-/* Timeline */
-.timeline{display:grid;grid-template-columns:35% 65%;gap:0 2rem;position:relative}
-.timeline__rail{position:relative;display:flex;flex-direction:column;align-items:center;gap:5rem;padding:1rem 0}
-.timeline__rail::before{content:"";position:absolute;top:30px;bottom:30px;left:50%;border-left:3px dashed var(--ink-black);opacity:.7}
-.step-circle{
-  width:72px;height:72px;border-radius:50%;border:3px solid var(--ink-black);
-  display:flex;align-items:center;justify-content:center;position:relative;z-index:1;
-  font-family:var(--font-title);font-size:1.9rem;color:var(--on-accent);
-  box-shadow:var(--shadow-sm);flex-shrink:0;
-}
-.step-circle--1{background:var(--pastel-blue);transform:rotate(-3deg)}
-.step-circle--2{background:var(--pastel-green);transform:rotate(2deg)}
-.step-circle--3{background:var(--pastel-pink);transform:rotate(-2deg)}
-.timeline__items{display:flex;flex-direction:column;gap:5rem;padding:1rem 0}
-.step-box{
-  background:var(--pastel-yellow);border:2.5px solid var(--ink-black);
-  border-radius:14px 8px 16px 6px;box-shadow:var(--hard-shadow);padding:1.5rem 1.75rem;
-  position:relative;display:flex;flex-direction:column;gap:.6rem;
-}
-.step-box::before{
-  content:"";position:absolute;left:-2.4rem;top:32px;width:2.2rem;height:3px;
-  background:var(--ink-black);
-}
-.step-box::after{
-  content:"";position:absolute;left:-2.55rem;top:26px;border:8px solid transparent;border-left:11px solid var(--ink-black);
-}
-.step-box h3{font-family:var(--font-label);font-size:1.35rem}
-.step-box p{color:var(--text-secondary);font-size:1rem}
-.step-shot{border:2.5px solid var(--ink-black);border-radius:10px 14px 8px 12px;overflow:hidden;box-shadow:var(--shadow-sm);margin-top:.5rem}
-.step-note{font-family:var(--font-hand);font-style:italic;font-size:1.25rem;color:var(--primary)}
+      img {
+        display: block;
+        height: auto;
+      }
 
-/* Testimonials */
-.quotes{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
-.note-card{
-  border:2.5px solid var(--ink-black);box-shadow:var(--hard-shadow);
-  padding:2rem 1.75rem 1.5rem;position:relative;display:flex;flex-direction:column;gap:1rem;
-}
-.note-card--1{background:var(--pastel-orange);transform:rotate(-1.5deg)}
-.note-card--2{background:var(--pastel-lavender);transform:rotate(1deg)}
-.note-card::before{
-  content:"";position:absolute;top:-14px;left:50%;transform:translateX(-50%) rotate(-2deg);
-  width:90px;height:26px;background:rgba(165,216,255,.75);border:2px solid var(--ink-black);border-radius:3px;
-}
-.note-card blockquote{font-family:var(--font-hand);font-style:italic;font-size:1.45rem;line-height:1.35}
-.note-card figcaption{font-family:var(--font-label);font-size:1rem;display:flex;align-items:center;gap:.75rem}
-.monogram{width:44px;height:44px;border-radius:50%;border:2.5px solid var(--ink-black);display:flex;align-items:center;justify-content:center;font-family:var(--font-title);font-size:1rem;background:var(--ice-white);color:var(--text-primary);flex-shrink:0}
+      h1, h2, h3, h4, p, ul, ol {
+        margin: 0;
+      }
 
-/* Pricing */
-.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.75rem;align-items:stretch}
-.tier{display:flex;flex-direction:column;gap:1rem;background:#fefefe;border:2.5px solid var(--ink-black);border-radius:14px 8px 16px 6px;box-shadow:var(--hard-shadow);padding:2rem 1.75rem;position:relative}
-:root[data-theme="dark"] .tier{background:var(--ice-white)}
-.tier--featured{background:var(--pastel-blue);border-width:3.5px;transform:rotate(-1deg)}
-:root[data-theme="dark"] .tier--featured{background:var(--pastel-blue)}
-.tier__badge{
-  position:absolute;top:-16px;right:1.25rem;background:var(--pastel-pink);
-  border:2.5px solid var(--ink-black);border-radius:8px 5px 10px 4px;
-  font-family:var(--font-label);padding:.15rem .8rem;transform:rotate(3deg);
-  box-shadow:var(--shadow-sm);color:var(--on-accent);
-}
-.tier__name{font-family:var(--font-label);font-size:1.35rem}
-.tier__price{font-family:var(--font-title);font-size:2.4rem;line-height:1}
-.tier__price span{font-family:var(--font-body);font-size:1rem;color:var(--text-secondary)}
-.tier ul{list-style:none;display:flex;flex-direction:column;gap:.5rem;flex:1}
-.tier li{display:flex;align-items:center;gap:.5rem;font-size:1rem}
-.tier li .material-symbols-rounded{font-size:20px;color:var(--text-success)}
-.tier .btn{width:100%}
+      a {
+        color: inherit;
+      }
 
-/* FAQ */
-.faq{max-width:760px}
-.faq details{background:#fefefe;border:2.5px solid var(--ink-black);border-radius:12px 7px 14px 6px;box-shadow:var(--shadow-sm);margin-bottom:1.25rem;overflow:hidden}
-:root[data-theme="dark"] .faq details{background:var(--ice-white)}
-.faq summary{
-  list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:1rem;
-  font-family:var(--font-label);font-size:1.2rem;padding:1.1rem 1.4rem;min-height:44px;
-}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary .material-symbols-rounded{transition:transform var(--transition-normal) var(--ease-standard);flex-shrink:0}
-.faq details[open] summary .material-symbols-rounded{transform:rotate(180deg)}
-.faq summary:focus-visible{outline:3px solid var(--primary);outline-offset:-3px}
-.faq details p{padding:0 1.4rem 1.25rem;color:var(--text-secondary)}
+      :focus-visible {
+        outline: 3px solid var(--accent-ink);
+        outline-offset: 3px;
+      }
 
-/* Final CTA */
-.cta-band{background:var(--pastel-blue);border:3px solid var(--ink-black);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);padding:clamp(2rem,5vw,3.5rem);display:flex;flex-direction:column;align-items:flex-start;gap:1.25rem;transform:rotate(-.5deg)}
-.cta-band h2{font-family:var(--font-title);font-size:clamp(1.8rem,4vw,2.6rem);text-transform:uppercase;letter-spacing:-0.02em;color:var(--on-accent)}
-.cta-band p{color:var(--on-accent);max-width:52ch}
-.signup{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end;width:100%;max-width:560px}
-.input-group{display:flex;flex-direction:column;gap:.35rem;flex:1 1 260px}
-.input-group label{font-family:var(--font-label);font-size:1.05rem;color:var(--on-accent)}
-.input-group input{
-  font-family:var(--font-body);font-size:1.05rem;color:var(--text-primary);
-  background:var(--ice-white);border:2.5px solid var(--ink-black);border-radius:10px 6px 12px 5px;
-  min-height:46px;padding:.5rem .9rem;box-shadow:var(--shadow-sm);
-}
-.input-group input:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
-.input-group input[aria-invalid="true"]{border-color:var(--border-error)}
-.input-group .helper{font-size:.9rem;color:var(--on-accent);opacity:.85}
-.input-group .error{font-size:.95rem;color:var(--text-error);font-family:var(--font-label)}
-.form-status{font-family:var(--font-label);font-size:1.05rem;color:var(--text-success)}
+      section[id] {
+        scroll-margin-top: 5rem;
+      }
+    }
 
-/* Footer */
-footer{border-top:3px solid var(--ink-black);padding:2.5rem 0 2rem;background:var(--ice-white)}
-.footer__inner{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap}
-.footer__links{display:flex;gap:1.5rem;list-style:none;flex-wrap:wrap}
-.footer__links a{font-family:var(--font-label);color:var(--text-primary);text-decoration:none;border-bottom:2px dashed transparent}
-.footer__links a:hover{border-bottom-color:var(--primary)}
-.footer__copy{font-family:var(--font-label);color:var(--text-secondary)}
-.footer__divider{width:120px;margin:0}
+    @layer layout {
+      .container {
+        width: 100%;
+        max-width: 1200px;
+        margin-inline: auto;
+        padding-inline: 1.25rem;
+      }
 
-/* Reveal */
-.reveal{opacity:1}
-.js .reveal{opacity:0;transform:translateY(24px);transition:opacity 500ms var(--ease-standard),transform 500ms var(--ease-standard)}
-.js .reveal.is-visible{opacity:1;transform:none}
+      @media (min-width: 768px) {
+        .container {
+          padding-inline: 2rem;
+        }
+      }
 
-/* Responsive */
-@media(max-width:900px){
-  .cards,.pricing-grid{grid-template-columns:1fr}
-  .tier--featured{transform:none}
-  .quotes{grid-template-columns:1fr}
-}
-@media(max-width:768px){
-  .timeline{grid-template-columns:1fr}
-  .timeline__rail{flex-direction:row;justify-content:center;gap:2.5rem;padding:0 0 1rem}
-  .timeline__rail::before{display:none}
-  .timeline__items{gap:2.5rem;padding:0}
-  .step-box::before,.step-box::after{display:none}
-  .nav__links{
-    display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;
-    background:var(--ice-white);border-bottom:3px solid var(--ink-black);
-    padding:1.25rem 1.5rem;gap:1rem;align-items:flex-start;
-  }
-  .nav__links.is-open{display:flex}
-  .menu-btn{
-    display:flex;align-items:center;justify-content:center;width:46px;height:46px;
-    background:var(--pastel-green);border:2.5px solid var(--ink-black);border-radius:10px 6px 12px 5px;
-    box-shadow:var(--shadow-sm);cursor:pointer;color:var(--text-primary);
-  }
-  .hero{padding-top:2.5rem}
-  .tray{display:none}
-}
-@media(max-width:640px){
-  .doodle-frame{transform:none}
-  .note-card--1,.note-card--2,.cta-band{transform:none}
-  .board{margin:.5rem;border-width:7px}
-}
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}
-  .js .reveal{transform:none;transition:opacity 200ms ease}
-}
-@media(prefers-reduced-transparency:reduce){
-  .board::before{display:none}
-}
-</style>
+      .board-shell {
+        padding: 1rem 0.75rem 2rem;
+      }
+
+      @media (min-width: 768px) {
+        .board-shell {
+          padding: 1.5rem 2rem 3rem;
+        }
+      }
+
+      .aluminum-frame {
+        position: relative;
+        max-width: 1200px;
+        margin-inline: auto;
+        padding: 0.625rem;
+        border-radius: var(--radius-lg);
+        background: var(--frame-grad);
+        border: 2px solid var(--border-default);
+        box-shadow: var(--frame-shadow);
+      }
+
+      @media (min-width: 768px) {
+        .aluminum-frame {
+          padding: 0.875rem;
+        }
+      }
+
+      .whiteboard {
+        position: relative;
+        background-color: var(--bg-primary);
+        background-image: var(--noise-svg);
+        border: 2px solid var(--border-default);
+        border-radius: calc(var(--radius-lg) - 6px);
+        overflow: hidden;
+      }
+
+      .section {
+        padding-block: clamp(3rem, 6vw, 5rem);
+        border-bottom: 2px dashed var(--border-subtle);
+      }
+
+      .section:last-of-type {
+        border-bottom: 0;
+      }
+
+      .section-head {
+        max-width: 40rem;
+        margin-bottom: 2.5rem;
+      }
+
+      .section-eyebrow {
+        display: inline-block;
+        font-family: var(--font-label);
+        font-size: 0.875rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 0.125rem 0.625rem;
+        border-radius: var(--radius-sm);
+        background-color: var(--pastel-yellow);
+        border: 2px solid var(--border-default);
+        color: var(--text-primary);
+        margin-bottom: 0.75rem;
+      }
+
+      .section-title {
+        font-family: var(--font-title);
+        font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+        line-height: 1.12;
+        letter-spacing: -0.02em;
+        text-transform: uppercase;
+        color: var(--text-primary);
+        margin-bottom: 0.75rem;
+      }
+
+      .section-sub {
+        font-size: 1.0625rem;
+        color: var(--text-secondary);
+        max-width: 60ch;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.5rem;
+      }
+
+      .timeline-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 35%) minmax(0, 65%);
+        gap: 2.5rem 2rem;
+        align-items: start;
+      }
+
+      @media (max-width: 767px) {
+        .grid-3,
+        .timeline-grid {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 1.5rem;
+        }
+      }
+    }
+
+    @layer components {
+      .skip-link {
+        position: absolute;
+        left: 1rem;
+        top: -4rem;
+        z-index: var(--z-toast);
+        padding: 0.625rem 1rem;
+        background-color: var(--primary);
+        color: var(--on-primary);
+        border: 2px solid var(--border-default);
+        border-radius: var(--radius-sm);
+        font-family: var(--font-label);
+        font-size: 1rem;
+        text-decoration: none;
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .skip-link:focus {
+        top: 0.75rem;
+      }
+
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: var(--z-header);
+        width: 100%;
+        border-radius: 0;
+        background-color: var(--scrim-surface);
+        backdrop-filter: blur(8px);
+        border-bottom: 2px solid var(--border-default);
+      }
+
+      @media (prefers-reduced-transparency: reduce) {
+        .site-header {
+          backdrop-filter: none;
+          background-color: var(--bg-primary);
+        }
+      }
+
+      .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 68px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.625rem;
+        text-decoration: none;
+        font-family: var(--font-title);
+        font-size: 1.375rem;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+        flex-shrink: 0;
+      }
+
+      .brand-mark {
+        width: 34px;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--pastel-yellow);
+        border: 2px solid var(--border-default);
+        border-radius: var(--radius-sm);
+        box-shadow: 2px 2px 0px rgba(51, 51, 51, 0.35);
+      }
+
+      .nav-desktop {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .nav-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0.5rem 0.75rem;
+        font-family: var(--font-label);
+        font-size: 1.0625rem;
+        text-decoration: none;
+        color: var(--text-primary);
+        border-radius: var(--radius-sm);
+        transition: background-color var(--transition-fast) var(--ease-out), transform var(--transition-fast) var(--ease-out);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .nav-link:hover {
+          background-color: var(--pastel-yellow);
+        }
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        flex-shrink: 0;
+      }
+
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0.5rem;
+        background-color: var(--bg-elevated);
+        color: var(--text-primary);
+        border: 2px solid var(--border-default);
+        border-radius: var(--radius-sm);
+        box-shadow: 3px 3px 0px rgba(51, 51, 51, 0.35);
+        cursor: pointer;
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .icon-btn:active {
+        transform: translate(2px, 2px);
+      }
+
+      .menu-toggle {
+        display: none;
+      }
+
+      .mobile-nav {
+        border-top: 2px solid var(--border-default);
+        background-color: var(--bg-primary);
+        padding: 1rem 1.25rem 1.25rem;
+      }
+
+      .mobile-nav-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      @media (max-width: 767px) {
+        .nav-desktop,
+        .header-cta {
+          display: none;
+        }
+
+        .menu-toggle {
+          display: inline-flex;
+        }
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0.625rem 1.25rem;
+        font-family: var(--font-label);
+        font-size: 1.0625rem;
+        line-height: 1.2;
+        text-decoration: none;
+        white-space: nowrap;
+        border: 2.5px solid var(--border-default);
+        border-radius: var(--radius-sm);
+        box-shadow: var(--shadow-sm);
+        cursor: pointer;
+        transition: transform var(--transition-fast) var(--ease-out), box-shadow var(--transition-fast) var(--ease-out), background-color var(--transition-fast) var(--ease-out);
+      }
+
+      .btn-primary {
+        background-color: var(--primary);
+        color: var(--on-primary);
+      }
+
+      .btn-ghost {
+        background-color: var(--bg-elevated);
+        color: var(--text-primary);
+      }
+
+      .btn-accent-green {
+        background-color: var(--pastel-green);
+        color: var(--text-primary);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .btn:hover {
+          transform: translate(-2px, -2px);
+          box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary:hover {
+          background-color: var(--primary-hover);
+        }
+      }
+
+      .btn:active {
+        transform: translate(2px, 2px);
+        box-shadow: var(--shadow-pressed);
+      }
+
+      .btn[disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .hero {
+        padding-block: clamp(2.25rem, 4.5vw, 4rem);
+        border-bottom: 2px dashed var(--border-subtle);
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        gap: 2.5rem;
+        align-items: center;
+      }
+
+      .hero-copy {
+        min-width: 0;
+      }
+
+      .hero-note {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-family: var(--font-hand);
+        font-style: italic;
+        font-size: 1.375rem;
+        font-weight: 700;
+        color: var(--accent-ink);
+        margin-bottom: 0.625rem;
+      }
+
+      .hero-title {
+        font-family: var(--font-title);
+        font-size: clamp(2.125rem, 4.2vw, 3.375rem);
+        line-height: 1.08;
+        letter-spacing: -0.02em;
+        text-transform: uppercase;
+        color: var(--text-primary);
+        transform: rotate(-1.5deg);
+        transform-origin: left center;
+        margin-bottom: 1.125rem;
+        max-width: 14ch;
+      }
+
+      .hero-sub {
+        font-size: 1.125rem;
+        color: var(--text-secondary);
+        max-width: 44ch;
+        margin-bottom: 1.5rem;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.875rem;
+        align-items: center;
+      }
+
+      .hero-visual {
+        min-width: 0;
+        position: relative;
+        background-color: var(--pastel-yellow);
+        border: 2.5px solid var(--border-default);
+        border-radius: var(--radius-md);
+        padding: 1.5rem;
+        box-shadow: var(--shadow-md);
+      }
+
+      .tape-strip {
+        display: inline-block;
+        font-family: var(--font-hand);
+        font-size: 1rem;
+        font-weight: 700;
+        padding: 0.125rem 0.75rem;
+        background-color: var(--pastel-blue);
+        border: 2px solid var(--border-default);
+        border-radius: var(--radius-sm);
+        margin-bottom: 1rem;
+      }
+
+      .sketch-board-flow {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        gap: 0.75rem;
+        align-items: center;
+      }
+
+      .sketch-node {
+        background-color: var(--bg-elevated);
+        border: 2px solid var(--border-default);
+        border-radius: calc(var(--radius-md) - 4px);
+        padding: 0.875rem;
+        text-align: center;
+      }
+
+      .sketch-node-title {
+        font-family: var(--font-label);
+        font-size: 1rem;
+        color: var(--text-primary);
+        margin-top: 0.375rem;
+      }
+
+      .sketch-caption {
+        margin-top: 1rem;
+        font-family: var(--font-hand);
+        font-style: italic;
+        font-size: 1.25rem;
+        color: var(--text-secondary);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .card {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+        background-color: var(--bg-elevated);
+        border: 2.5px solid var(--border-default);
+        border-radius: var(--radius-md);
+        padding: 1.5rem;
+        box-shadow: var(--shadow-sm);
+        transition: transform var(--transition-fast) var(--ease-out), box-shadow var(--transition-fast) var(--ease-out);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .card:hover {
+          transform: translateY(-3px);
+          box-shadow: var(--shadow-md);
+        }
+      }
+
+      .card-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        align-self: flex-start;
+        padding: 0.375rem 0.75rem;
+        border: 2px solid var(--border-default);
+        border-radius: calc(var(--radius-md) - 6px);
+        font-family: var(--font-label);
+        font-size: 0.9375rem;
+        color: var(--text-primary);
+      }
+
+      .card-badge--blue { background-color: var(--pastel-blue); }
+      .card-badge--green { background-color: var(--pastel-green); }
+      .card-badge--pink { background-color: var(--pastel-pink); }
+
+      .card-title {
+        font-family: var(--font-label);
+        font-size: 1.375rem;
+        line-height: 1.2;
+        color: var(--text-primary);
+      }
+
+      .card-text {
+        color: var(--text-secondary);
+      }
+
+      .timeline-step-col {
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .step-circle {
+        width: 68px;
+        height: 68px;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 2.5px solid var(--border-default);
+        border-radius: 50%;
+        font-family: var(--font-title);
+        font-size: 1.5rem;
+        font-variant-numeric: tabular-nums;
+        box-shadow: var(--shadow-sm);
+        color: var(--text-primary);
+      }
+
+      .step-circle--1 { background-color: var(--pastel-blue); }
+      .step-circle--2 { background-color: var(--pastel-green); }
+      .step-circle--3 { background-color: var(--pastel-orange); }
+
+      .step-meta {
+        min-width: 0;
+      }
+
+      .step-label {
+        font-family: var(--font-label);
+        font-size: 1.25rem;
+        color: var(--text-primary);
+      }
+
+      .step-hand {
+        font-family: var(--font-hand);
+        font-style: italic;
+        font-size: 1.25rem;
+        color: var(--text-secondary);
+      }
+
+      .content-box {
+        min-width: 0;
+        background-color: var(--bg-elevated);
+        border: 2.5px solid var(--border-default);
+        border-radius: var(--radius-md);
+        padding: 1.25rem;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .content-box-img {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        border: 2px solid var(--border-default);
+        border-radius: calc(var(--radius-md) - 4px);
+        margin-bottom: 1rem;
+      }
+
+      .content-box-note {
+        font-family: var(--font-hand);
+        font-style: italic;
+        font-size: 1.375rem;
+        color: var(--accent-ink);
+        margin-bottom: 0.375rem;
+      }
+
+      .sticky-note {
+        min-width: 0;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.25rem;
+        padding: 1.5rem;
+        border: 2.5px solid var(--border-default);
+        border-radius: var(--radius-sm);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .sticky-note--yellow {
+        background-color: var(--pastel-yellow);
+        transform: rotate(-1.5deg);
+      }
+
+      .sticky-note--green {
+        background-color: var(--pastel-green);
+        transform: rotate(1deg);
+      }
+
+      .sticky-note--pink {
+        background-color: var(--pastel-pink);
+        transform: rotate(-1deg);
+      }
+
+      .sticky-quote {
+        font-family: var(--font-hand);
+        font-style: italic;
+        font-size: 1.4375rem;
+        line-height: 1.3;
+        color: var(--text-primary);
+      }
+
+      .sticky-author {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-family: var(--font-label);
+        font-size: 1rem;
+        color: var(--text-secondary);
+      }
+
+      .monogram {
+        width: 40px;
+        height: 40px;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--bg-elevated);
+        color: var(--text-primary);
+        border: 2px solid var(--border-default);
+        border-radius: 50%;
+        font-family: var(--font-title);
+        font-size: 0.875rem;
+      }
+
+      .pricing-card {
+        min-width: 0;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.25rem;
+        background-color: var(--bg-elevated);
+        border: 2.5px solid var(--border-default);
+        border-radius: var(--radius-md);
+        padding: 1.75rem 1.5rem;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .pricing-card--featured {
+        background-color: var(--pastel-blue);
+        box-shadow: var(--shadow-md);
+      }
+
+      :root[data-theme="dark"] .pricing-card--featured {
+        background-color: var(--pastel-blue);
+      }
+
+      .popular-badge {
+        position: absolute;
+        top: -0.875rem;
+        right: 1rem;
+        padding: 0.25rem 0.75rem;
+        background-color: var(--pastel-yellow);
+        color: var(--text-primary);
+        border: 2px solid var(--border-default);
+        border-radius: var(--radius-sm);
+        font-family: var(--font-label);
+        font-size: 0.875rem;
+        transform: rotate(2deg);
+        box-shadow: 2px 2px 0px rgba(51, 51, 51, 0.35);
+      }
+
+      .price-figure {
+        font-family: var(--font-title);
+        font-size: 2.5rem;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-primary);
+      }
+
+      .price-unit {
+        font-family: var(--font-label);
+        font-size: 1rem;
+        color: var(--text-secondary);
+      }
+
+      .price-list {
+        list-style: none;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        color: var(--text-secondary);
+      }
+
+      .price-list li {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .faq-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        max-width: 48rem;
+      }
+
+      .faq-item {
+        background-color: var(--bg-elevated);
+        border: 2.5px solid var(--border-default);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .faq-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1rem 1.25rem;
+        min-height: 44px;
+        font-family: var(--font-label);
+        font-size: 1.1875rem;
+        color: var(--text-primary);
+        cursor: pointer;
+        list-style: none;
+      }
+
+      .faq-summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .faq-chevron {
+        flex-shrink: 0;
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .faq-item[open] .faq-chevron {
+        transform: rotate(180deg);
+      }
+
+      .faq-body {
+        padding: 0 1.25rem 1.125rem;
+        color: var(--text-secondary);
+        border-top: 2px dashed var(--border-subtle);
+        padding-top: 0.875rem;
+      }
+
+      .cta-band {
+        background-color: var(--pastel-blue);
+        border: 2.5px solid var(--border-default);
+        border-radius: var(--radius-md);
+        padding: clamp(1.75rem, 4vw, 3rem);
+        box-shadow: var(--shadow-md);
+      }
+
+      .cta-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+        gap: 2rem;
+        align-items: end;
+      }
+
+      .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+        min-width: 0;
+      }
+
+      .input-label {
+        font-family: var(--font-label);
+        font-size: 1rem;
+        color: var(--text-primary);
+      }
+
+      .input-row {
+        display: flex;
+        gap: 0.75rem;
+        align-items: stretch;
+      }
+
+      .input-field {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 44px;
+        padding: 0.5rem 0.875rem;
+        font-family: var(--font-body);
+        font-size: 1rem;
+        color: var(--text-primary);
+        background-color: var(--bg-elevated);
+        border: 2.5px solid var(--border-default);
+        border-radius: var(--radius-sm);
+      }
+
+      .input-field[aria-invalid="true"] {
+        border-color: var(--border-error);
+      }
+
+      .form-feedback {
+        min-height: 1.375rem;
+        font-family: var(--font-label);
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+      }
+
+      .form-feedback--error {
+        color: var(--text-error);
+      }
+
+      .form-feedback--success {
+        color: var(--text-success);
+      }
+
+      .site-footer {
+        padding-block: 2rem;
+        background-color: var(--bg-secondary);
+        border-top: 2px solid var(--border-default);
+      }
+
+      .footer-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        font-family: var(--font-label);
+        font-size: 1rem;
+      }
+
+      .footer-links a {
+        text-decoration: none;
+        padding: 0.25rem 0.375rem;
+        border-radius: var(--radius-sm);
+      }
+
+      .footer-copy {
+        font-family: var(--font-label);
+        font-size: 1rem;
+        color: var(--text-secondary);
+      }
+
+      .marker-tray {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 1.25rem;
+        padding: 0.75rem 2rem 0.25rem;
+      }
+
+      .expo-marker {
+        width: 92px;
+        height: 14px;
+        background-color: var(--bg-elevated);
+        border: 2px solid var(--border-default);
+        border-radius: 999px;
+        position: relative;
+        box-shadow: 2px 2px 0px rgba(51, 51, 51, 0.35);
+      }
+
+      .expo-marker--blue {
+        transform: rotate(-3deg);
+        background: linear-gradient(90deg, var(--marker-blue) 26%, var(--bg-elevated) 26%);
+      }
+
+      .expo-marker--green {
+        transform: rotate(2deg);
+        background: linear-gradient(90deg, var(--marker-green) 26%, var(--bg-elevated) 26%);
+      }
+
+      .expo-marker--red {
+        transform: rotate(-1.5deg);
+        background: linear-gradient(90deg, var(--marker-red) 26%, var(--bg-elevated) 26%);
+      }
+
+      .board-eraser {
+        width: 84px;
+        height: 22px;
+        background: linear-gradient(180deg, var(--eraser-body) 62%, var(--eraser-felt) 62%);
+        border: 2px solid var(--border-default);
+        border-radius: var(--radius-sm);
+        box-shadow: 2px 2px 0px rgba(51, 51, 51, 0.35);
+      }
+
+      .timeline-connector {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 0.75rem;
+      }
+
+      @media (max-width: 767px) {
+        .hero-grid,
+        .cta-grid,
+        .sketch-board-flow {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .hero-title,
+        .sticky-note--yellow,
+        .sticky-note--green,
+        .sticky-note--pink,
+        .popular-badge {
+          transform: none;
+        }
+
+        .popular-badge {
+          position: static;
+          align-self: flex-start;
+        }
+
+        .input-row {
+          flex-direction: column;
+        }
+
+        .marker-tray,
+        .timeline-arrow-h,
+        .sketch-arrow-h {
+          display: none;
+        }
+      }
+
+      .reveal-target {
+        opacity: 1;
+        transform: translateY(0);
+        transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+      }
+
+      .reveal-pending {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        .btn,
+        .card,
+        .faq-chevron,
+        .reveal-target {
+          transition: opacity 150ms linear;
+          transform: none;
+        }
+      }
+    }
+
+    @layer utilities {
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+    }
+  </style>
+<style id="pd-icon-fix">.material-symbols-outlined{font-family:'Material Symbols Outlined'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
-<div class="board">
-  <header class="nav">
-    <div class="wrap nav__inner">
-      <a class="nav__logo" href="#top"><span class="nav__logo-dot" aria-hidden="true"></span>Nimbus Board</a>
-      <nav aria-label="Main navigation">
-        <ul class="nav__links" id="nav-links">
-          <li><a href="#features">Features</a></li>
-          <li><a href="#how">How It Works</a></li>
-          <li><a href="#pricing">Pricing</a></li>
-          <li><a href="#faq">FAQ</a></li>
-        </ul>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M4 17L10 7L15 14L20 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>Nimbus</span>
+      </a>
+
+      <nav class="nav-desktop" aria-label="Primary navigation">
+        <a class="nav-link" href="#features">Features</a>
+        <a class="nav-link" href="#workflow">Workflow</a>
+        <a class="nav-link" href="#pricing">Pricing</a>
+        <a class="nav-link" href="#faq">FAQ</a>
       </nav>
-      <div class="nav__actions">
-        <button id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
-          <span class="material-symbols-rounded icon-sun" aria-hidden="true">light_mode</span>
-          <span class="material-symbols-rounded icon-moon" aria-hidden="true">dark_mode</span>
+
+      <div class="header-actions">
+        <a class="btn btn-primary header-cta" href="#cta">Start Sketching</a>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+          <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
         </button>
-        <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
-          <span class="material-symbols-rounded" aria-hidden="true">menu</span>
+        <button id="menu-toggle" class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+          <span class="material-symbols-outlined" aria-hidden="true">menu</span>
         </button>
       </div>
     </div>
+
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+      <div class="mobile-nav-list">
+        <a class="nav-link" href="#features">Features</a>
+        <a class="nav-link" href="#workflow">Workflow</a>
+        <a class="nav-link" href="#pricing">Pricing</a>
+        <a class="nav-link" href="#faq">FAQ</a>
+        <a class="btn btn-primary" href="#cta">Start Sketching</a>
+      </div>
+    </nav>
   </header>
 
-  <main id="top">
-    <!-- HERO -->
-    <section class="hero">
-      <div class="wrap hero__grid">
-        <div class="hero__text reveal">
-          <p class="hero__note">
-            <svg width="46" height="30" viewBox="0 0 46 30" class="doodle" aria-hidden="true"><path d="M4 26 C 14 6, 30 4, 42 10 M 34 4 L 42 10 L 33 15"/></svg>
-            sketch it, ship it
-          </p>
-          <h1 class="hero__title">Plan Projects Like a <em>Whiteboard</em> Session</h1>
-          <p class="hero__sub">Nimbus Board turns messy brainstorms into clear, step-by-step project plans your whole team can follow.</p>
-          <div class="hero__cta">
-            <a class="btn btn-primary" href="#cta">Start Planning</a>
-            <a class="btn btn-ghost" href="#how">See the Steps</a>
-          </div>
-        </div>
-        <div class="hero__visual reveal">
-          <div class="doodle-frame">
-            <svg viewBox="0 0 320 220" class="doodle" role="img" aria-label="Doodle of a laptop with a download arrow and checklist">
-              <rect x="40" y="60" width="200" height="120" rx="8" class="fill-white"/>
-              <path d="M30 180 L 250 180 L 265 200 L 15 200 Z" class="fill-lav"/>
-              <rect x="60" y="80" width="90" height="10" rx="4" class="fill-blue"/>
-              <rect x="60" y="100" width="130" height="8" rx="4"/>
-              <rect x="60" y="118" width="110" height="8" rx="4"/>
-              <rect x="60" y="140" width="40" height="22" rx="6" class="fill-green"/>
-              <path d="M 268 30 L 268 80 M 252 64 L 268 82 L 284 64" stroke-width="4.5"/>
-              <circle cx="268" cy="26" r="10" class="fill-orange"/>
-              <path d="M 285 120 l 8 8 l 16 -18" class="tick"/>
-            </svg>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- FEATURES -->
-    <section id="features">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <span class="eyebrow">Why Nimbus</span>
-          <h2 class="section-title">Everything Stays on the Board</h2>
-          <p class="section-sub">Three tools that keep your plans visible, editable, and impossible to lose in a chat thread.</p>
-        </div>
-        <div class="cards">
-          <article class="card card--blue reveal">
-            <svg viewBox="0 0 64 64" class="doodle card__icon" aria-hidden="true">
-              <circle cx="32" cy="32" r="12" class="fill-blue"/>
-              <path d="M32 8 v8 M32 48 v8 M8 32 h8 M48 32 h8 M15 15 l6 6 M43 43 l6 6 M49 15 l-6 6 M21 43 l-6 6"/>
-            </svg>
-            <h3 class="card__title">Drag-and-Drop Steps</h3>
-            <p class="card__text">Rearrange project phases like sticky notes. Dependencies redraw themselves, so the plan stays honest.</p>
-          </article>
-          <article class="card card--green reveal">
-            <svg viewBox="0 0 64 64" class="doodle card__icon" aria-hidden="true">
-              <path d="M10 40 L 10 24 L 38 14 L 38 50 L 10 40 Z" class="fill-green"/>
-              <path d="M38 20 C 48 22, 52 28, 52 32 C 52 36, 48 42, 38 44"/>
-              <path d="M16 42 L 20 56 L 28 56 L 26 44"/>
-            </svg>
-            <h3 class="card__title">Team Announcements</h3>
-            <p class="card__text">Pin updates to the top of any board. Everyone sees the same note, in the same place, every time.</p>
-          </article>
-          <article class="card card--pink reveal">
-            <svg viewBox="0 0 64 64" class="doodle card__icon" aria-hidden="true">
-              <circle cx="32" cy="32" r="24" class="fill-pink"/>
-              <path d="M26 20 L 46 32 L 26 44 Z" class="fill-white"/>
-            </svg>
-            <h3 class="card__title">Replay Any Session</h3>
-            <p class="card__text">Every board records its history. Scrub back to Tuesday's version and see exactly what changed.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- HOW IT WORKS -->
-    <section id="how">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <h2 class="section-title">How It Works</h2>
-          <p class="section-sub">Three steps from blank board to a plan the whole team trusts.</p>
-        </div>
-        <div class="timeline">
-          <div class="timeline__rail" aria-hidden="true">
-            <div class="step-circle step-circle--1">1</div>
-            <div class="step-circle step-circle--2">2</div>
-            <div class="step-circle step-circle--3">3</div>
-          </div>
-          <div class="timeline__items">
-            <article class="step-box reveal">
-              <h3>Sketch the Big Picture</h3>
-              <p>Open a fresh board and dump every idea onto it. No structure required at this stage.</p>
-              <div class="step-shot">
-                <img src="https://picsum.photos/seed/whiteboard-sketch/640/300" alt="A rough project sketch board with scattered notes" width="640" height="300">
+  <div id="top" class="board-shell">
+    <div class="aluminum-frame">
+      <div class="whiteboard">
+        <main id="main-content">
+          <section class="hero" aria-labelledby="hero-heading">
+            <div class="container hero-grid">
+              <div class="hero-copy">
+                <div class="hero-note">
+                  <span>Start here, draw freely</span>
+                  <svg width="44" height="22" viewBox="0 0 44 22" fill="none" aria-hidden="true">
+                    <path d="M2 16C12 4 28 4 39 13" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M33 15L40 14L37 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <h1 id="hero-heading" class="hero-title">SKETCH YOUR WORKFLOWS FAST</h1>
+                <p class="hero-sub">Turn rough whiteboard diagrams into structured, shareable steps your whole product team can ship from today.</p>
+                <div class="hero-actions">
+                  <a class="btn btn-primary" href="#cta">Start Sketching</a>
+                  <a class="btn btn-ghost" href="#workflow">See Workflow</a>
+                </div>
               </div>
-              <p class="step-note">messy is fine here!</p>
-            </article>
-            <article class="step-box reveal">
-              <h3>Group Into Steps</h3>
-              <p>Drag related notes together and number them. Nimbus draws the connectors and timeline for you.</p>
-              <div class="step-shot">
-                <img src="https://picsum.photos/seed/whiteboard-steps/640/300" alt="Notes grouped into a numbered vertical timeline" width="640" height="300">
+
+              <div class="hero-visual">
+                <span class="tape-strip">Board #14: Sprint Map</span>
+                <div class="sketch-board-flow">
+                  <div class="sketch-node">
+                    <svg width="56" height="48" viewBox="0 0 64 54" fill="none" aria-hidden="true">
+                      <rect x="8" y="8" width="48" height="30" rx="4" fill="var(--pastel-blue)" stroke="currentColor" stroke-width="3"/>
+                      <path d="M4 42H60" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                      <path d="M32 14V28M26 23L32 29L38 23" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <div class="sketch-node-title">Import Notes</div>
+                  </div>
+
+                  <svg class="sketch-arrow-h" width="38" height="24" viewBox="0 0 38 24" fill="none" aria-hidden="true">
+                    <path d="M3 13C12 6 24 6 34 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M28 15L35 12L31 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+
+                  <div class="sketch-node">
+                    <svg width="56" height="48" viewBox="0 0 64 54" fill="none" aria-hidden="true">
+                      <path d="M10 14H26L31 20H54V44H10V14Z" fill="var(--pastel-green)" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+                      <path d="M25 32L30 37L40 26" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <div class="sketch-node-title">Ship Specs</div>
+                  </div>
+                </div>
+                <div class="sketch-caption">
+                  <span>Auto-aligned connectors &amp; live tasks</span>
+                  <svg width="32" height="32" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                    <path d="M10 8L28 20L19 22L22 31L18 33L15 24L9 29V8Z" fill="var(--pastel-pink)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+                  </svg>
+                </div>
               </div>
-              <p class="step-note">arrows draw themselves</p>
-            </article>
-            <article class="step-box reveal">
-              <h3>Share the Plan</h3>
-              <p>Send one link. Teammates can comment, check off steps, and replay how the plan evolved.</p>
-              <div class="step-shot">
-                <img src="https://picsum.photos/seed/whiteboard-share/640/300" alt="A shared board with comments and checked-off steps" width="640" height="300">
-              </div>
-              <p class="step-note">one link, whole team</p>
-            </article>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TESTIMONIALS -->
-    <section id="testimonials">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <h2 class="section-title">Notes From Real Teams</h2>
-        </div>
-        <div class="quotes">
-          <figure class="note-card note-card--1 reveal">
-            <blockquote>&ldquo;Our sprint planning went from ninety minutes of arguing to twenty minutes of moving notes around. The timeline view settled every debate.&rdquo;</blockquote>
-            <figcaption><span class="monogram" aria-hidden="true">MR</span>Marta Reyes, Engineering Lead at Fieldkit</figcaption>
-          </figure>
-          <figure class="note-card note-card--2 reveal">
-            <blockquote>&ldquo;Clients finally understand our process. We share one board link and they watch each phase check itself off in real time.&rdquo;</blockquote>
-            <figcaption><span class="monogram" aria-hidden="true">DO</span>David Okafor, Founder of Studio Meridian</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <!-- PRICING -->
-    <section id="pricing">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <h2 class="section-title">Pick Your Plan</h2>
-          <p class="section-sub">Every plan includes unlimited viewers and board history. Upgrade only when your team grows.</p>
-        </div>
-        <div class="pricing-grid">
-          <article class="tier reveal">
-            <h3 class="tier__name">Solo</h3>
-            <p class="tier__price">$0<span> / forever</span></p>
-            <ul>
-              <li><span class="material-symbols-rounded" aria-hidden="true">check</span>3 active boards</li>
-              <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Timeline and connectors</li>
-              <li><span class="material-symbols-rounded" aria-hidden="true">check</span>7-day board history</li>
-            </ul>
-            <a class="btn btn-ghost" href="#cta">Start Free</a>
-          </article>
-          <article class="tier tier--featured reveal">
-            <span class="tier__badge">Most Popular</span>
-            <h3 class="tier__name">Team</h3>
-            <p class="tier__price">$12<span> / user / month</span></p>
-            <ul>
-              <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Unlimited boards</li>
-              <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Session replay and comments</li>
-              <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Unlimited history</li>
-              <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Priority support</li>
-            </ul>
-            <a class="btn btn-primary" href="#cta">Start Trial</a>
-          </article>
-          <article class="tier reveal">
-            <h3 class="tier__name">Company</h3>
-            <p class="tier__price">$29<span> / user / month</span></p>
-            <ul>
-              <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Everything in Team</li>
-              <li><span class="material-symbols-rounded" aria-hidden="true">check</span>SSO and audit logs</li>
-              <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Dedicated onboarding</li>
-            </ul>
-            <a class="btn btn-ghost" href="#cta">Contact Sales</a>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- FAQ -->
-    <section id="faq">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <h2 class="section-title">Quick Answers</h2>
-        </div>
-        <div class="faq reveal">
-          <details>
-            <summary>Can I import boards from other tools?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-            <p>Yes. Nimbus imports from Miro, FigJam, and plain CSV outlines. Sticky notes become cards, and your column order becomes the timeline.</p>
-          </details>
-          <details>
-            <summary>Does the free plan expire?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-            <p>No. The Solo plan is free forever with three active boards. You only pay when you need unlimited boards, replay, or team features.</p>
-          </details>
-          <details>
-            <summary>How does session replay work?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-            <p>Every edit is versioned automatically. Open the history panel and scrub a slider to watch the board evolve, then restore any earlier state with one click.</p>
-          </details>
-        </div>
-      </div>
-    </section>
-
-    <!-- FINAL CTA -->
-    <section id="cta">
-      <div class="wrap">
-        <div class="cta-band reveal">
-          <h2>Ready to Fill the Board?</h2>
-          <p>Join with your email and get a free Solo board in under a minute. No card required.</p>
-          <form class="signup" id="signup-form" novalidate>
-            <div class="input-group">
-              <label for="email">Work email</label>
-              <input type="email" id="email" name="email" autocomplete="email" aria-describedby="email-helper email-error" required>
-              <span class="helper" id="email-helper">We send one welcome email, nothing else.</span>
-              <span class="error" id="email-error" hidden>Please enter a valid email address.</span>
             </div>
-            <button class="btn btn-danger" type="submit" id="signup-btn">Get My Board</button>
-          </form>
-          <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
-        </div>
+          </section>
+
+          <section id="features" class="section" aria-labelledby="features-heading">
+            <div class="container">
+              <div class="section-head">
+                <span class="section-eyebrow">Core Toolkit</span>
+                <h2 id="features-heading" class="section-title">BUILT FOR HAND-DRAWN CLARITY</h2>
+                <p class="section-sub">Keep the warmth of dry-erase thinking while gaining clean structure, async reviews, and instant exports.</p>
+              </div>
+
+              <div class="grid-3">
+                <article class="card reveal-target">
+                  <span class="card-badge card-badge--blue">
+                    <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                      <circle cx="16" cy="16" r="5" stroke="currentColor" stroke-width="2.5"/>
+                      <path d="M16 4V8M16 24V28M4 16H8M24 16H28M7.5 7.5L10.5 10.5M21.5 21.5L24.5 24.5M24.5 7.5L21.5 10.5M10.5 21.5L7.5 24.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                    <span>Smart Connectors</span>
+                  </span>
+                  <h3 class="card-title">Snap arrows without rigid grids</h3>
+                  <p class="card-text">Draw freehand links between steps and let Nimbus keep every arrow crisp when cards move.</p>
+                </article>
+
+                <article class="card reveal-target">
+                  <span class="card-badge card-badge--green">
+                    <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                      <path d="M6 13H12L23 7V25L12 19H6V13Z" fill="var(--pastel-yellow)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+                      <path d="M26 12C27.5 14 27.5 18 26 20" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                    <span>Voice Callouts</span>
+                  </span>
+                  <h3 class="card-title">Pin short audio notes to sticky cards</h3>
+                  <p class="card-text">Drop a 20-second voice walkthrough directly onto any diagram block for async team handoffs.</p>
+                </article>
+
+                <article class="card reveal-target">
+                  <span class="card-badge card-badge--pink">
+                    <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                      <circle cx="16" cy="16" r="11" fill="var(--pastel-orange)" stroke="currentColor" stroke-width="2.5"/>
+                      <path d="M13 11L22 16L13 21V11Z" fill="var(--bg-elevated)" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Step Playback</span>
+                  </span>
+                  <h3 class="card-title">Replay complex flows step by step</h3>
+                  <p class="card-text">Walk stakeholders through branches in sequence instead of dumping an entire wall of boxes at once.</p>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <section id="workflow" class="section" aria-labelledby="workflow-heading">
+            <div class="container">
+              <div class="section-head">
+                <h2 id="workflow-heading" class="section-title">THREE STEPS FROM MARKER TO SPEC</h2>
+                <p class="section-sub">Follow the vertical timeline from quick capture to an exported build checklist.</p>
+              </div>
+
+              <div class="timeline-grid">
+                <div class="timeline-step-col reveal-target">
+                  <div class="step-circle step-circle--1">01</div>
+                  <div class="step-meta">
+                    <h3 class="step-label">Capture Rough Ideas</h3>
+                    <p class="step-hand">Snap a board photo or sketch live</p>
+                  </div>
+                  <svg class="timeline-arrow-h" width="44" height="24" viewBox="0 0 44 24" fill="none" aria-hidden="true">
+                    <path d="M2 14C14 5 28 5 40 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M34 15L41 12L37 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+
+                <div class="content-box reveal-target">
+                  <img class="content-box-img" src="https://picsum.photos/seed/nimbus-sketch-capture/640/360" alt="Team sketching workflow cards on a shared whiteboard canvas" width="640" height="360" loading="lazy">
+                  <p class="content-box-note">Note: Auto-crops glare and straightens edges</p>
+                  <p class="card-text">Drop whiteboard photos or start on an open canvas. Nimbus turns rough rectangles into editable cards.</p>
+                </div>
+
+                <div class="timeline-step-col reveal-target">
+                  <div class="step-circle step-circle--2">02</div>
+                  <div class="step-meta">
+                    <h3 class="step-label">Wire Your Sequence</h3>
+                    <p class="step-hand">Group branches &amp; assign owners</p>
+                  </div>
+                  <svg class="timeline-arrow-h" width="44" height="24" viewBox="0 0 44 24" fill="none" aria-hidden="true">
+                    <path d="M2 14C14 5 28 5 40 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M34 15L41 12L37 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+
+                <div class="content-box reveal-target">
+                  <img class="content-box-img" src="https://picsum.photos/seed/nimbus-sequence-map/640/360" alt="Structured step cards connected with clean sequence arrows" width="640" height="360" loading="lazy">
+                  <p class="content-box-note">Note: Add sticky callouts for edge cases</p>
+                  <p class="card-text">Connect decisions with curved arrows, tag open questions in margin notes, and number every milestone.</p>
+                </div>
+
+                <div class="timeline-step-col reveal-target">
+                  <div class="step-circle step-circle--3">03</div>
+                  <div class="step-meta">
+                    <h3 class="step-label">Export Ready Tasks</h3>
+                    <p class="step-hand">Sync straight into sprint tickets</p>
+                  </div>
+                  <svg class="timeline-arrow-h" width="44" height="24" viewBox="0 0 44 24" fill="none" aria-hidden="true">
+                    <path d="M2 14C14 5 28 5 40 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M34 15L41 12L37 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+
+                <div class="content-box reveal-target">
+                  <img class="content-box-img" src="https://picsum.photos/seed/nimbus-export-tasks/640/360" alt="Exported sprint checklist generated from visual workflow steps" width="640" height="360" loading="lazy">
+                  <p class="content-box-note">Note: One click sends clean markdown or SVG</p>
+                  <p class="card-text">Turn finalized timeline columns into structured checklists for engineering without retyping a single line.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="section" aria-labelledby="testimonials-heading">
+            <div class="container">
+              <div class="section-head">
+                <h2 id="testimonials-heading" class="section-title">STICKY NOTES FROM PRODUCT TEAMS</h2>
+                <p class="section-sub">How design and engineering leads use Nimbus during architecture reviews and sprint planning.</p>
+              </div>
+
+              <div class="grid-3">
+                <figure class="sticky-note sticky-note--yellow reveal-target">
+                  <blockquote class="sticky-quote">&ldquo;We replaced three sprawling slide decks with one Nimbus timeline. New hires grasp our checkout flow in ten minutes.&rdquo;</blockquote>
+                  <figcaption class="sticky-author">
+                    <span class="monogram" aria-hidden="true">MK</span>
+                    <span>Maya Kapoor, Staff Designer at Harborline</span>
+                  </figcaption>
+                </figure>
+
+                <figure class="sticky-note sticky-note--green reveal-target">
+                  <blockquote class="sticky-quote">&ldquo;Pinning short voice notes onto sticky cards saved us four status meetings every week across time zones.&rdquo;</blockquote>
+                  <figcaption class="sticky-author">
+                    <span class="monogram" aria-hidden="true">DR</span>
+                    <span>Devon Ruiz, Engineering Lead at ParcelGrid</span>
+                  </figcaption>
+                </figure>
+
+                <figure class="sticky-note sticky-note--pink reveal-target">
+                  <blockquote class="sticky-quote">&ldquo;It feels like sketching on a studio wall, except every arrow stays connected when scope shifts mid-sprint.&rdquo;</blockquote>
+                  <figcaption class="sticky-author">
+                    <span class="monogram" aria-hidden="true">SL</span>
+                    <span>Sora Lindqvist, PM at Brightdock</span>
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </section>
+
+          <section id="pricing" class="section" aria-labelledby="pricing-heading">
+            <div class="container">
+              <div class="section-head">
+                <span class="section-eyebrow">Simple Plans</span>
+                <h2 id="pricing-heading" class="section-title">PICK YOUR BOARD SIZE</h2>
+                <p class="section-sub">Start with unlimited personal boards and upgrade only when your team collaborates live.</p>
+              </div>
+
+              <div class="grid-3">
+                <article class="pricing-card reveal-target">
+                  <div>
+                    <h3 class="card-title">Solo Sketch</h3>
+                    <p class="price-figure">$0 <span class="price-unit">/ month</span></p>
+                  </div>
+                  <ul class="price-list">
+                    <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Unlimited personal boards</span></li>
+                    <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>PNG and SVG exports</span></li>
+                    <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>30-day board history</span></li>
+                  </ul>
+                  <a class="btn btn-ghost" href="#cta">Start Free</a>
+                </article>
+
+                <article class="pricing-card pricing-card--featured reveal-target">
+                  <span class="popular-badge">Most Popular</span>
+                  <div>
+                    <h3 class="card-title">Team Studio</h3>
+                    <p class="price-figure">$18 <span class="price-unit">/ seat / month</span></p>
+                  </div>
+                  <ul class="price-list">
+                    <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Live multiplayer boards</span></li>
+                    <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Voice callouts &amp; step replay</span></li>
+                    <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Markdown &amp; ticket export</span></li>
+                  </ul>
+                  <a class="btn btn-primary" href="#cta">Try Team Studio</a>
+                </article>
+
+                <article class="pricing-card reveal-target">
+                  <div>
+                    <h3 class="card-title">Organization</h3>
+                    <p class="price-figure">$42 <span class="price-unit">/ seat / month</span></p>
+                  </div>
+                  <ul class="price-list">
+                    <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>SSO &amp; domain controls</span></li>
+                    <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Unlimited version snapshots</span></li>
+                    <li><span class="material-symbols-outlined" aria-hidden="true">check</span><span>Dedicated onboarding support</span></li>
+                  </ul>
+                  <a class="btn btn-accent-green" href="#cta">Contact Sales</a>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <section id="faq" class="section" aria-labelledby="faq-heading">
+            <div class="container">
+              <div class="section-head">
+                <h2 id="faq-heading" class="section-title">FREQUENTLY ASKED QUESTIONS</h2>
+                <p class="section-sub">Quick answers about exports, offline boards, and team permissions.</p>
+              </div>
+
+              <div class="faq-stack" data-faq-group>
+                <details class="faq-item" open>
+                  <summary class="faq-summary">
+                    <span>Can I import photos of physical whiteboards?</span>
+                    <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+                  </summary>
+                  <div class="faq-body">
+                    <p>Yes. Upload any JPEG or PNG board photo and Nimbus detects sticky clusters, cleans glare, and builds editable cards in seconds.</p>
+                  </div>
+                </details>
+
+                <details class="faq-item">
+                  <summary class="faq-summary">
+                    <span>Does Nimbus work offline during workshops?</span>
+                    <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+                  </summary>
+                  <div class="faq-body">
+                    <p>Yes. Boards cache locally in your browser so you can keep sketching without Wi-Fi and sync edits automatically when back online.</p>
+                  </div>
+                </details>
+
+                <details class="faq-item">
+                  <summary class="faq-summary">
+                    <span>How do external clients view a workflow?</span>
+                    <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+                  </summary>
+                  <div class="faq-body">
+                    <p>Share a read-only step-playback link with optional passcode protection. Clients can leave margin comments without creating an account.</p>
+                  </div>
+                </details>
+
+                <details class="faq-item">
+                  <summary class="faq-summary">
+                    <span>What formats can we export for documentation?</span>
+                    <span class="material-symbols-outlined faq-chevron" aria-hidden="true">expand_more</span>
+                  </summary>
+                  <div class="faq-body">
+                    <p>Export any timeline as crisp SVG vectors, high-resolution PNGs, or structured Markdown checklists ready for your docs repo.</p>
+                  </div>
+                </details>
+              </div>
+              <p id="faq-live" class="sr-only" aria-live="polite"></p>
+            </div>
+          </section>
+
+          <section id="cta" class="section" aria-labelledby="cta-heading">
+            <div class="container">
+              <div class="cta-band">
+                <div class="cta-grid">
+                  <div>
+                    <h2 id="cta-heading" class="section-title">GRAB A MARKER AND START</h2>
+                    <p class="section-sub">Enter your work email for an instant Nimbus workspace link. No credit card required.</p>
+                  </div>
+
+                  <form id="cta-form" novalidate>
+                    <div class="input-group">
+                      <label class="input-label" for="cta-email">Work email</label>
+                      <div class="input-row">
+                        <input id="cta-email" class="input-field" name="email" type="email" autocomplete="email" placeholder="you@company.com" required aria-describedby="cta-feedback">
+                        <button class="btn btn-primary" type="submit">Send Invite</button>
+                      </div>
+                      <p id="cta-feedback" class="form-feedback" aria-live="polite">We send one workspace link and zero spam.</p>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <footer class="site-footer">
+          <div class="container footer-inner">
+            <div class="footer-links">
+              <a href="#features">Features</a>
+              <a href="#workflow">Workflow</a>
+              <a href="#pricing">Pricing</a>
+              <a href="#faq">FAQ</a>
+            </div>
+            <svg width="72" height="16" viewBox="0 0 72 16" fill="none" aria-hidden="true">
+              <path d="M2 8C12 2 22 14 32 8C42 2 52 14 62 8C66 5 69 7 70 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <p class="footer-copy">&copy; 2026 Nimbus Studio. All rights reserved.</p>
+          </div>
+        </footer>
       </div>
-    </section>
-  </main>
 
-  <footer>
-    <div class="wrap footer__inner">
-      <p class="footer__copy">&copy; 2026 Nimbus Board. Drawn with care.</p>
-      <svg class="footer__divider doodle" viewBox="0 0 120 14" aria-hidden="true"><path d="M4 8 C 25 2, 45 12, 65 7 C 85 2, 100 12, 116 6"/></svg>
-      <ul class="footer__links">
-        <li><a href="#features">Features</a></li>
-        <li><a href="#pricing">Pricing</a></li>
-        <li><a href="#faq">FAQ</a></li>
-        <li><a href="#cta">Sign Up</a></li>
-      </ul>
+      <div class="marker-tray" aria-hidden="true">
+        <div class="expo-marker expo-marker--blue"></div>
+        <div class="expo-marker expo-marker--green"></div>
+        <div class="expo-marker expo-marker--red"></div>
+        <div class="board-eraser"></div>
+      </div>
     </div>
-  </footer>
-
-  <div class="tray" aria-hidden="true">
-    <div class="marker marker--blue"></div>
-    <div class="eraser"></div>
-    <div class="marker marker--pink"></div>
   </div>
-</div>
 
-<script>
-(function(){
-  document.body.classList.add("js");
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var toggle = document.getElementById("theme-toggle");
+      var menuToggle = document.getElementById("menu-toggle");
+      var mobileNav = document.getElementById("mobile-nav");
+      var ctaForm = document.getElementById("cta-form");
+      var ctaEmail = document.getElementById("cta-email");
+      var ctaFeedback = document.getElementById("cta-feedback");
+      var faqLive = document.getElementById("faq-live");
 
-  /* Theme toggle */
-  var toggle=document.getElementById("theme-toggle");
-  function syncToggle(){
-    var dark=document.documentElement.dataset.theme==="dark";
-    toggle.setAttribute("aria-pressed",String(dark));
-    toggle.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode");
-  }
-  toggle.addEventListener("click",function(){
-    var next=document.documentElement.dataset.theme==="dark"?"light":"dark";
-    document.documentElement.dataset.theme=next;
-    localStorage.setItem("theme",next);
-    syncToggle();
-  });
-  syncToggle();
-
-  /* Mobile menu */
-  var menuBtn=document.querySelector(".menu-btn");
-  var navLinks=document.getElementById("nav-links");
-  function closeMenu(){navLinks.classList.remove("is-open");menuBtn.setAttribute("aria-expanded","false");}
-  menuBtn.addEventListener("click",function(){
-    var open=navLinks.classList.toggle("is-open");
-    menuBtn.setAttribute("aria-expanded",String(open));
-  });
-  navLinks.addEventListener("click",function(e){if(e.target.tagName==="A")closeMenu();});
-  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeMenu();});
-
-  /* Scroll reveal */
-  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var items=document.querySelectorAll(".reveal");
-  if(reduced||!("IntersectionObserver" in window)){
-    items.forEach(function(el){el.classList.add("is-visible");});
-  }else{
-    var io=new IntersectionObserver(function(entries){
-      entries.forEach(function(entry){
-        if(entry.isIntersecting){
-          var el=entry.target;
-          var idx=Array.prototype.indexOf.call(el.parentNode.children,el);
-          el.style.transitionDelay=(Math.min(idx,5)*60)+"ms";
-          el.classList.add("is-visible");
-          io.unobserve(el);
+      function syncThemeUi(theme) {
+        var isDark = theme === "dark";
+        if (!toggle) return;
+        toggle.setAttribute("aria-pressed", String(isDark));
+        toggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+        var icon = toggle.querySelector(".material-symbols-outlined");
+        if (icon) {
+          icon.textContent = isDark ? "light_mode" : "dark_mode";
         }
-      });
-    },{threshold:0.12});
-    items.forEach(function(el){io.observe(el);});
-  }
+      }
 
-  /* Signup form */
-  var form=document.getElementById("signup-form");
-  var email=document.getElementById("email");
-  var err=document.getElementById("email-error");
-  var status=document.getElementById("form-status");
-  var btn=document.getElementById("signup-btn");
-  form.addEventListener("submit",function(e){
-    e.preventDefault();
-    var val=email.value.trim();
-    var valid=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
-    if(!valid){
-      email.setAttribute("aria-invalid","true");
-      err.hidden=false;
-      status.textContent="";
-      email.focus();
-      return;
-    }
-    email.setAttribute("aria-invalid","false");
-    err.hidden=true;
-    btn.disabled=true;
-    btn.textContent="Saving...";
-    setTimeout(function(){
-      btn.disabled=false;
-      btn.textContent="Get My Board";
-      status.textContent="You are on the list. Check your inbox for the board link.";
-      form.reset();
-    },700);
-  });
-})();
-</script>
+      syncThemeUi(root.dataset.theme || "light");
+
+      if (toggle) {
+        toggle.addEventListener("click", function () {
+          var next = root.dataset.theme === "dark" ? "light" : "dark";
+          root.dataset.theme = next;
+          root.classList.toggle("dark", next === "dark");
+          try {
+            localStorage.setItem("theme", next);
+          } catch (e) {}
+          syncThemeUi(next);
+        });
+      }
+
+      function setMenuOpen(open) {
+        if (!menuToggle || !mobileNav) return;
+        menuToggle.setAttribute("aria-expanded", String(open));
+        menuToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+        mobileNav.hidden = !open;
+        var icon = menuToggle.querySelector(".material-symbols-outlined");
+        if (icon) {
+          icon.textContent = open ? "close" : "menu";
+        }
+      }
+
+      if (menuToggle && mobileNav) {
+        menuToggle.addEventListener("click", function () {
+          var isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+          setMenuOpen(!isOpen);
+        });
+
+        mobileNav.addEventListener("click", function (event) {
+          if (event.target.closest("a")) {
+            setMenuOpen(false);
+          }
+        });
+
+        document.addEventListener("keydown", function (event) {
+          if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
+            setMenuOpen(false);
+            menuToggle.focus();
+          }
+        });
+      }
+
+      if (ctaForm && ctaEmail && ctaFeedback) {
+        ctaForm.addEventListener("submit", function (event) {
+          event.preventDefault();
+          var val = ctaEmail.value.trim();
+          var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+          if (!valid) {
+            ctaEmail.setAttribute("aria-invalid", "true");
+            ctaFeedback.textContent = "Please enter a valid work email address.";
+            ctaFeedback.className = "form-feedback form-feedback--error";
+            ctaEmail.focus();
+            return;
+          }
+          ctaEmail.setAttribute("aria-invalid", "false");
+          ctaFeedback.textContent = "Invite link sent to " + val + ". Check your inbox.";
+          ctaFeedback.className = "form-feedback form-feedback--success";
+          ctaForm.reset();
+        });
+      }
+
+      var faqItems = document.querySelectorAll(".faq-item");
+      faqItems.forEach(function (item) {
+        item.addEventListener("toggle", function () {
+          if (!faqLive) return;
+          var label = item.querySelector(".faq-summary span");
+          if (label) {
+            faqLive.textContent = label.textContent + (item.open ? " expanded." : " collapsed.");
+          }
+        });
+      });
+
+      var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var targets = document.querySelectorAll(".reveal-target");
+      if (!reducedMotion && "IntersectionObserver" in window && targets.length) {
+        targets.forEach(function (el) {
+          el.classList.add("reveal-pending");
+        });
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.remove("reveal-pending");
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        targets.forEach(function (el) {
+          observer.observe(el);
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

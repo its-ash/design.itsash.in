@@ -5,8 +5,8 @@ defineProps<{ total: string; groups: { label: string; items: { id: string; name:
 <template>
   <section class="dir" aria-labelledby="dir-h">
     <div class="dir__head">
-      <h2 id="dir-h" class="dir__title">The full index</h2>
-      <p class="dir__sub">All {{ total }} styles, filed by category. Open a drawer to scan names.</p>
+      <h2 id="dir-h" class="dir__title">Full directory</h2>
+      <p class="dir__sub">All {{ total }} styles organized by category. Expand any group to browse titles.</p>
     </div>
     <div class="dir__cols">
       <details v-for="g in groups" :key="g.label" class="dir__grp">
@@ -16,7 +16,10 @@ defineProps<{ total: string; groups: { label: string; items: { id: string; name:
         </summary>
         <ol class="dir__list">
           <li v-for="i in g.items" :key="i.id">
-            <a :href="`/design/${i.id}/`" class="dir__link"><span class="dir__num mono">{{ i.num }}</span>{{ i.name }}</a>
+            <a :href="`/design/${i.id}/`" class="dir__link">
+              <span class="dir__num mono">{{ i.num }}</span>
+              <span class="dir__name">{{ i.name }}</span>
+            </a>
           </li>
         </ol>
       </details>
@@ -28,19 +31,22 @@ defineProps<{ total: string; groups: { label: string; items: { id: string; name:
 .dir {
   display: grid;
   gap: 1.5rem;
-  padding: clamp(2.5rem, 6vw, 4.5rem) 0 1rem;
-  border-top: 1px solid var(--text);
+  margin-top: 3rem;
+  padding: 2.5rem 0 1rem;
+  border-top: 1px solid var(--border);
 }
 
 .dir__title {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: 400;
-  line-height: 1;
+  font-size: clamp(1.375rem, 2.4vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
 }
 
 .dir__sub {
-  margin-top: 0.5rem;
+  margin-top: 0.375rem;
+  font-size: 0.9375rem;
   color: var(--text-dim);
 }
 
@@ -62,8 +68,9 @@ defineProps<{ total: string; groups: { label: string; items: { id: string; name:
   min-height: 48px;
   cursor: pointer;
   list-style: none;
-  font-size: 1rem;
-  font-weight: 500;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text);
 }
 
 .dir__sum::-webkit-details-marker {
@@ -96,18 +103,24 @@ defineProps<{ total: string; groups: { label: string; items: { id: string; name:
 
 .dir__link {
   display: flex;
-  gap: 0.75rem;
+  align-items: baseline;
+  gap: 0.625rem;
   padding: 0.25rem 0;
-  font-size: 0.9063rem;
+  font-size: 0.875rem;
   color: var(--text-dim);
   text-decoration: none;
+  transition: color var(--transition-fast);
 }
 
 .dir__num {
-  min-width: 2.75rem;
+  min-width: 2.5rem;
   font-size: 0.75rem;
-  line-height: 1.9;
   color: var(--text-faint);
+}
+
+.dir__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 @media (hover: hover) and (pointer: fine) {

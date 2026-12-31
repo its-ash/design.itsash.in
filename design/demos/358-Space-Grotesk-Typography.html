@@ -1,346 +1,1750 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nimbus — On-chain analytics for teams that ship</title>
-<meta name="description" content="Nimbus turns raw on-chain data into live dashboards, alerts and reports for Web3 teams.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blockstrand | On-Chain Execution Telemetry</title>
+<meta name="description" content="Stream decoded EVM call traces, storage slot mutations, and finality proofs across twelve networks with sub-second indexing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap" rel="stylesheet">
+<script>
+(function(){try{var t=localStorage.getItem("theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="dark";}})();
+</script>
 <style>
-:root{--primary:#FFE3C3;--secondary:#73001C;--bg-primary:#73001C;--bg-secondary:#8A0023;--bg-inset:#5C0016;--text-primary:#FFE3C3;--text-secondary:#E3C3A4;--text-success:#7BE3A2;--text-error:#FF8A8A;--border-default:rgba(255,227,195,.25);--border-strong:rgba(255,227,195,.55);--border-success:rgba(123,227,162,.55);--border-error:rgba(255,138,138,.65);--radius-sm:2px;--radius-md:4px;--radius-lg:8px;--shadow-sm:0 2px 8px rgba(0,0,0,.3);--shadow-md:0 12px 32px rgba(0,0,0,.45);--spacing-gap:1.5rem;--transition-fast:150ms;--transition-normal:300ms;--ease-standard:cubic-bezier(.22,1,.36,1);--z-header:50;--z-dropdown:100;--z-modal:200;--z-toast:300;--font-base:'Space Grotesk',sans-serif}
-html.theme-light{--primary:#73001C;--secondary:#FFE3C3;--bg-primary:#FFE3C3;--bg-secondary:#F6DCC2;--bg-inset:#ECCDAC;--text-primary:#73001C;--text-secondary:#5C0016;--text-success:#085C36;--text-error:#B3171B;--border-default:rgba(115,0,28,.28);--border-strong:rgba(115,0,28,.55);--border-success:rgba(8,92,54,.5);--border-error:rgba(179,23,27,.55);--shadow-sm:0 2px 8px rgba(115,0,28,.14);--shadow-md:0 12px 32px rgba(115,0,28,.2)}
-@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{font:400 1rem/1.6 var(--font-base);letter-spacing:0;background:var(--bg-primary);color:var(--text-primary);text-align:left;overflow-x:clip}
-section{scroll-margin-top:4.5rem;padding-block:clamp(4rem,9vw,7rem)}
-h1,h2,h3,.price,.step__num{font-weight:700;letter-spacing:-.03em;line-height:.9;padding-block:.07em}
-h1{font-size:clamp(2.9rem,9vw,8rem);max-width:11ch}
-h2{font-size:clamp(2.1rem,5vw,3.6rem)}
-h3{font-size:clamp(1.15rem,2vw,1.45rem)}
-p,li,figcaption{color:var(--text-secondary)}
-a{color:inherit}
-.eyebrow{font-size:.78rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--text-secondary)}
-.eyebrow--hot{color:var(--primary)}
-.ms{font-family:'Material Symbols Outlined';font-weight:400;font-size:1.15rem;line-height:1;display:inline-block}
-.wrap{max-width:72rem;margin-inline:auto;padding-inline:clamp(1rem,4vw,2.5rem)}
-.band{background:var(--bg-inset)}
-.sec-head{display:flex;flex-direction:column;align-items:flex-start;gap:.9rem;max-width:34rem;margin-bottom:clamp(2rem,5vw,3.5rem)}
-.row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--spacing-gap)}
-.grid{align-items:stretch}
-.grid>*{flex:1 1 260px;min-width:0}
-.skip{position:absolute;left:-999px}
-.skip:focus{left:1rem;top:1rem;z-index:var(--z-modal);background:var(--secondary);color:var(--primary);padding:.75rem 1.1rem;border-radius:var(--radius-md);text-decoration:none}
-:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;min-width:44px;padding:.7rem 1.4rem;font:500 1rem var(--font-base);border-radius:var(--radius-md);border:1.5px solid transparent;cursor:pointer;text-decoration:none;position:relative;transition:filter var(--transition-fast) var(--ease-standard),box-shadow var(--transition-fast),transform var(--transition-fast),background-color var(--transition-fast),color var(--transition-fast),border-color var(--transition-fast)}
-.btn--primary{background:var(--primary);color:var(--secondary)}
-.btn--secondary{background:transparent;color:var(--text-primary);border-color:var(--text-primary)}
-.btn--invert{background:var(--secondary);color:var(--primary)}
-.btn--danger{background:var(--text-error);color:var(--bg-inset)}
-.btn:hover{filter:brightness(1.1);box-shadow:var(--shadow-sm)}
-.btn--secondary:hover{background:var(--text-primary);color:var(--bg-primary);filter:none}
-.btn:active{transform:scale(.97)}
-.btn:disabled,.btn[aria-disabled="true"]{opacity:.5;filter:grayscale(1);cursor:not-allowed}
-.btn.is-loading{pointer-events:none}
-.btn.is-loading>*{visibility:hidden}
-.btn.is-loading::after{content:"progress_activity";font-family:'Material Symbols Outlined';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;animation:spin 1s linear infinite}
-.btn.is-success{background:transparent;color:var(--text-success);border-color:var(--border-success)}
-.btn.is-error{background:transparent;color:var(--text-error);border-color:var(--border-error)}
-@keyframes spin{to{transform:rotate(360deg)}}
-.btn--sm{padding:.45rem 1rem;font-size:.9rem}
-.card{display:flex;flex-direction:column;align-items:flex-start;gap:.9rem;background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-lg);padding:1.75rem;box-shadow:var(--shadow-sm);color:var(--text-primary);transition:transform var(--transition-normal) var(--ease-standard),box-shadow var(--transition-normal),border-color var(--transition-normal)}
-.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--border-strong)}
-.card:focus-within{border-color:var(--primary)}
-.card__icon{font-size:2rem;color:var(--primary);background:var(--bg-inset);padding:.5rem;border-radius:var(--radius-md)}
-.card--featured{position:relative;background:var(--primary);color:var(--secondary);border-color:var(--primary)}
-.card--featured :is(p,li,.eyebrow,.tier__per){color:inherit}
-.card--featured .tick{color:var(--secondary)}
-.card--skeleton{pointer-events:none;color:transparent;position:relative;overflow:hidden}
-.card--skeleton::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,var(--border-default) 50%,transparent 70%);animation:shimmer 1.6s infinite}
-@keyframes shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
-.card--empty{border-style:dashed;color:var(--text-secondary)}
-.badge{position:absolute;top:-.85rem;left:1.75rem;background:var(--secondary);color:var(--primary);padding:.25rem .6rem;border-radius:var(--radius-sm);font-size:.72rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase}
-.tier .btn{margin-top:auto}
-.tier__price{display:flex;align-items:baseline;gap:.4rem}
-.price{font-size:clamp(2.6rem,4vw,3.4rem)}
-.tier__per{font-size:.9rem;color:var(--text-secondary)}
-.tier__list{list-style:none;display:flex;flex-direction:column;align-items:flex-start;gap:.55rem}
-.tier__list li{display:flex;align-items:center;gap:.5rem;font-size:.95rem}
-.tick{color:var(--text-success);flex-shrink:0}
-.steps{list-style:none}
-.step{display:flex;flex-direction:column;align-items:flex-start;gap:1rem;flex:1 1 240px;min-width:0}
-.step__num{font-size:clamp(4rem,9vw,6.5rem);color:var(--primary)}
-.quote{gap:1rem}
-.quote__glyph{font-size:2.4rem;color:var(--primary)}
-.quote blockquote{font-size:1.05rem;color:var(--text-primary)}
-.quote figcaption{font-size:.9rem;font-weight:500}
-.faq{display:flex;flex-direction:column;align-items:flex-start;gap:.75rem}
-.faq__item{width:100%;background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-lg)}
-.faq__item[open]{border-color:var(--primary)}
-.faq__q{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:44px;padding:1rem 1.25rem;cursor:pointer;font-weight:700;letter-spacing:-.01em;list-style:none;color:var(--text-primary)}
-.faq__q::-webkit-details-marker{display:none}
-.faq__chev{color:var(--primary);flex-shrink:0;transition:transform var(--transition-normal) var(--ease-standard)}
-.faq__item[open] .faq__chev{transform:rotate(180deg)}
-.faq__a{padding:0 1.25rem 1.25rem;max-width:65ch}
-.site-header{position:sticky;top:0;z-index:var(--z-header);background:var(--bg-primary);border-bottom:1px solid var(--border-default)}
-.header-row{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.5rem;padding-block:.85rem}
-.brand{font-weight:700;letter-spacing:-.03em;line-height:.9;padding-block:.07em;font-size:1.35rem;text-decoration:none;color:var(--text-primary)}
-.nav{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;margin-inline:auto}
-.nav a{display:inline-flex;align-items:center;min-height:44px;padding-inline:.35rem;color:var(--text-secondary);text-decoration:none;font-size:.95rem;transition:color var(--transition-fast)}
-.nav a:hover{color:var(--text-primary)}
-.header-actions{display:flex;align-items:center;gap:.6rem}
-.hero{display:flex;align-items:center;min-height:min(72vh,42rem)}
-.hero .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:1.5rem}
-.hero__sub{max-width:44ch;font-size:clamp(1.05rem,1.6vw,1.3rem)}
-.cta{background:var(--primary);color:var(--secondary)}
-.cta .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:1.25rem}
-.cta :is(p,.eyebrow){color:inherit}
-.cta .eyebrow{opacity:.75}
-.cta h2{max-width:20ch}
-.cta :focus-visible{outline-color:var(--secondary)}
-.site-footer{background:var(--bg-inset);border-top:1px solid var(--border-default)}
-.footer-grid{display:flex;flex-wrap:wrap;align-items:flex-start;gap:2.5rem 3rem;padding-block:3.5rem}
-.footer__brand{flex:1 1 240px;min-width:0;max-width:32ch;display:flex;flex-direction:column;align-items:flex-start;gap:1rem}
-.footer__col{display:flex;flex-direction:column;align-items:flex-start;gap:.35rem;flex:1 1 150px;min-width:0}
-.site-footer h3{font-size:1rem;margin-bottom:.5rem}
-.footer__col a{display:inline-flex;align-items:center;min-height:44px;color:var(--text-secondary);text-decoration:none;font-size:.95rem;transition:color var(--transition-fast)}
-.footer__col a:hover{color:var(--text-primary)}
-.footer-bottom{display:flex;align-items:center;padding-block:1.5rem;border-top:1px solid var(--border-default);font-size:.9rem}
-.newsletter{display:flex;flex-direction:column;align-items:flex-start;gap:1rem;width:100%;max-width:24rem}
-.form-group{display:flex;flex-direction:column;align-items:flex-start;gap:.5rem;width:100%}
-input{width:100%;min-height:44px;background:var(--bg-primary);border:1.5px solid var(--border-default);border-radius:var(--radius-md);padding:.55rem .9rem;color:var(--text-primary);font:inherit;transition:border-color var(--transition-fast)}
-input::placeholder{color:var(--text-secondary);opacity:.7}
-input:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-color:var(--primary)}
-input.is-valid{border-color:var(--text-success)}
-input.is-invalid{border-color:var(--text-error)}
-input:disabled{opacity:.5;cursor:not-allowed}
-.field__msg{min-height:1.4rem;font-size:.9rem;display:flex;align-items:center;gap:.35rem;color:var(--text-secondary)}
-.field__msg.is-error{color:var(--text-error)}
-.field__msg.is-success{color:var(--text-success)}
-.social{display:flex;align-items:center;gap:.75rem;list-style:none;margin-top:.75rem}
-.social a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border:1px solid var(--border-default);border-radius:var(--radius-md);color:var(--text-secondary);text-decoration:none;transition:color var(--transition-fast),border-color var(--transition-fast)}
-.social a:hover{color:var(--text-primary);border-color:var(--primary)}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@layer tokens, base, layout, components, utilities;
+
+@layer tokens {
+  :root {
+    color-scheme: light;
+    --primary: #73001C;
+    --on-primary: #FFE3C3;
+    --secondary: #5C0016;
+    --bg-primary: #FDF3E7;
+    --bg-secondary: #F8E5CE;
+    --bg-inset: #F1D5B4;
+    --bg-elevated: #FFF9F2;
+    --text-primary: #5C0016;
+    --text-secondary: #6E1A2E;
+    --text-success: #0F5E34;
+    --text-error: #A61C1C;
+    --surface-featured: #73001C;
+    --on-featured: #FFE3C3;
+    --on-featured-muted: #E3C3A4;
+    --border-default: rgba(115, 0, 28, 0.22);
+    --border-strong: rgba(115, 0, 28, 0.48);
+    --border-featured: rgba(255, 227, 195, 0.28);
+    --border-success: rgba(15, 94, 52, 0.55);
+    --border-error: rgba(166, 28, 28, 0.65);
+    --badge-bg: rgba(115, 0, 28, 0.1);
+    --badge-featured-bg: rgba(255, 227, 195, 0.16);
+    --track-bg: rgba(115, 0, 28, 0.14);
+    --shadow-sm: 0 2px 10px rgba(92, 0, 22, 0.08);
+    --shadow-md: 0 10px 28px rgba(92, 0, 22, 0.12);
+    --radius-sm: 2px;
+    --radius-md: 4px;
+    --radius-lg: 8px;
+    --spacing-gap: 1.5rem;
+    --container-max: 72rem;
+    --transition-fast: 150ms;
+    --transition-normal: 250ms;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --z-header: 50;
+    --z-dropdown: 100;
+    --z-modal: 200;
+    --z-toast: 300;
+    --font-base: 'Space Grotesk', sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --primary: #FFE3C3;
+      --on-primary: #73001C;
+      --secondary: #E3C3A4;
+      --bg-primary: #73001C;
+      --bg-secondary: #8A0023;
+      --bg-inset: #5C0016;
+      --bg-elevated: #99082C;
+      --text-primary: #FFE3C3;
+      --text-secondary: #E3C3A4;
+      --text-success: #7BE3A2;
+      --text-error: #FF9E9E;
+      --surface-featured: #FFE3C3;
+      --on-featured: #73001C;
+      --on-featured-muted: #5C0016;
+      --border-default: rgba(255, 227, 195, 0.25);
+      --border-strong: rgba(255, 227, 195, 0.55);
+      --border-featured: rgba(115, 0, 28, 0.25);
+      --border-success: rgba(123, 227, 162, 0.6);
+      --border-error: rgba(255, 158, 158, 0.7);
+      --badge-bg: rgba(255, 227, 195, 0.14);
+      --badge-featured-bg: rgba(115, 0, 28, 0.12);
+      --track-bg: rgba(255, 227, 195, 0.16);
+      --shadow-sm: 0 2px 12px rgba(24, 0, 6, 0.35);
+      --shadow-md: 0 12px 32px rgba(24, 0, 6, 0.45);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --primary: #FFE3C3;
+    --on-primary: #73001C;
+    --secondary: #E3C3A4;
+    --bg-primary: #73001C;
+    --bg-secondary: #8A0023;
+    --bg-inset: #5C0016;
+    --bg-elevated: #99082C;
+    --text-primary: #FFE3C3;
+    --text-secondary: #E3C3A4;
+    --text-success: #7BE3A2;
+    --text-error: #FF9E9E;
+    --surface-featured: #FFE3C3;
+    --on-featured: #73001C;
+    --on-featured-muted: #5C0016;
+    --border-default: rgba(255, 227, 195, 0.25);
+    --border-strong: rgba(255, 227, 195, 0.55);
+    --border-featured: rgba(115, 0, 28, 0.25);
+    --border-success: rgba(123, 227, 162, 0.6);
+    --border-error: rgba(255, 158, 158, 0.7);
+    --badge-bg: rgba(255, 227, 195, 0.14);
+    --badge-featured-bg: rgba(115, 0, 28, 0.12);
+    --track-bg: rgba(255, 227, 195, 0.16);
+    --shadow-sm: 0 2px 12px rgba(24, 0, 6, 0.35);
+    --shadow-md: 0 12px 32px rgba(24, 0, 6, 0.45);
+  }
+}
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    margin: 0;
+    max-width: 100%;
+    overflow-x: hidden;
+    font-family: var(--font-base);
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.6;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote {
+    margin: 0;
+    text-align: left;
+  }
+
+  ul, ol {
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button, input {
+    font-family: inherit;
+  }
+
+  svg, img, pre, code {
+    max-width: 100%;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+  }
+
+  section[id] {
+    scroll-margin-top: 5rem;
+  }
+
+  .material-symbols-outlined {
+    font-family: 'Material Symbols Outlined';
+    font-weight: 400;
+    font-style: normal;
+    font-size: 1.25rem;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    flex-shrink: 0;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -100%;
+    z-index: var(--z-toast);
+    padding: 0.75rem 1.25rem;
+    background-color: var(--primary);
+    color: var(--on-primary);
+    font-weight: 700;
+    font-size: 0.875rem;
+    border-radius: var(--radius-md);
+  }
+
+  .skip-link:focus-visible {
+    top: 0.75rem;
+  }
+}
+
+@layer layout {
+  .container {
+    width: 100%;
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+    min-width: 0;
+  }
+
+  .band {
+    padding-block: clamp(4rem, 7vw, 6rem);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .band--primary {
+    background-color: var(--bg-primary);
+  }
+
+  .band--secondary {
+    background-color: var(--bg-secondary);
+  }
+
+  .band--inset {
+    background-color: var(--bg-inset);
+  }
+
+  .band--cta {
+    background-color: var(--surface-featured);
+    color: var(--on-featured);
+    border-bottom: 0;
+  }
+
+  .section-head {
+    max-width: 42rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+    min-width: 0;
+  }
+
+  .eyebrow {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    margin-bottom: 0.75rem;
+  }
+
+  .display-title {
+    font-size: clamp(2.125rem, 4.5vw, 3.25rem);
+    font-weight: 700;
+    line-height: 0.96;
+    letter-spacing: -0.03em;
+    padding-block: 0.25rem;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+
+  .section-sub {
+    margin-top: 0.875rem;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    max-width: 58ch;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--spacing-gap);
+  }
+
+  @media (min-width: 768px) {
+    .container {
+      padding-inline: 2rem;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .grid-3 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+@layer components {
+  /* Header */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    width: 100%;
+    height: 4.5rem;
+    background-color: var(--bg-primary);
+    border-bottom: 1px solid var(--border-default);
+    border-radius: 0;
+  }
+
+  .site-header__inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--text-primary);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .brand__mark {
+    font-size: 1.375rem;
+    color: var(--primary);
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: 0;
+  }
+
+  .nav__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    border-radius: var(--radius-md);
+    white-space: nowrap;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+    background-color: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .icon-btn:active {
+    transform: scale(0.97);
+  }
+
+  .menu-toggle {
+    display: none;
+  }
+
+  .mobile-nav {
+    position: fixed;
+    top: 4.5rem;
+    left: 0;
+    right: 0;
+    z-index: var(--z-dropdown);
+    background-color: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-strong);
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    box-shadow: var(--shadow-md);
+  }
+
+  .mobile-nav__link {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding: 0.625rem 1.125rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.1;
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    text-align: center;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn--primary {
+    background-color: var(--primary);
+    color: var(--on-primary);
+    border-color: var(--primary);
+  }
+
+  .btn--secondary {
+    background-color: transparent;
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+
+  .btn--inverted {
+    background-color: var(--on-featured);
+    color: var(--surface-featured);
+    border-color: var(--on-featured);
+  }
+
+  .btn--inverted-outline {
+    background-color: transparent;
+    color: var(--on-featured);
+    border-color: var(--border-featured);
+  }
+
+  /* Hero */
+  .hero {
+    padding-block: clamp(2.25rem, 4.5vw, 4rem);
+    border-bottom: 1px solid var(--border-default);
+    background-color: var(--bg-primary);
+  }
+
+  .hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: clamp(2rem, 4vw, 3.5rem);
+    align-items: center;
+  }
+
+  .hero__content {
+    min-width: 0;
+  }
+
+  .hero__title {
+    font-size: clamp(2.5rem, 5.4vw, 4.5rem);
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    padding-block: 0.375rem;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+
+  .hero__sub {
+    margin-top: 1rem;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    max-width: 48ch;
+  }
+
+  .hero__actions {
+    margin-top: 1.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.875rem;
+  }
+
+  /* Hero Telemetry Visual */
+  .telemetry {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    box-shadow: var(--shadow-md);
+    min-width: 0;
+  }
+
+  .telemetry__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 0.875rem;
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .telemetry__block-id {
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    border-radius: var(--radius-sm);
+    background-color: var(--badge-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+    white-space: nowrap;
+  }
+
+  .badge .material-symbols-outlined {
+    font-size: 0.9375rem;
+  }
+
+  .badge--featured {
+    background-color: var(--badge-featured-bg);
+    color: var(--on-featured);
+    border-color: var(--border-featured);
+  }
+
+  .telemetry__rows {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .telemetry__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr) minmax(0, 0.7fr);
+    gap: 0.75rem;
+    align-items: center;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--border-default);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.875rem;
+  }
+
+  .telemetry__label {
+    color: var(--text-secondary);
+    min-width: 0;
+  }
+
+  .telemetry__val {
+    font-weight: 700;
+    color: var(--text-primary);
+    text-align: right;
+  }
+
+  .telemetry__meta {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    text-align: right;
+  }
+
+  .telemetry__bars {
+    padding-top: 1rem;
+    display: grid;
+    gap: 0.625rem;
+  }
+
+  .bar-row {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr) 3.25rem;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bar-row__name {
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .bar-row__track {
+    height: 0.5rem;
+    background-color: var(--track-bg);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  .bar-row__fill {
+    height: 100%;
+    background-color: var(--primary);
+    border-radius: var(--radius-sm);
+  }
+
+  .bar-row__fill--a { width: 92%; }
+  .bar-row__fill--b { width: 78%; }
+  .bar-row__fill--c { width: 64%; }
+
+  .bar-row__pct {
+    text-align: right;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .telemetry__dna {
+    margin-top: 1rem;
+    padding-top: 0.875rem;
+    border-top: 1px solid var(--border-default);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .telemetry__hash {
+    font-weight: 500;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  /* Cards */
+  .card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.875rem;
+    padding: 1.5rem;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    min-width: 0;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .band--secondary .card,
+  .band--primary .card {
+    background-color: var(--bg-secondary);
+  }
+
+  .band--inset .card {
+    background-color: var(--bg-primary);
+  }
+
+  .card__icon-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    background-color: var(--badge-bg);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+  }
+
+  .card__title {
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    padding-block: 0.125rem;
+    color: var(--text-primary);
+  }
+
+  .card__body {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  /* How it works (Stacked numbered list) */
+  .steps {
+    border-top: 1px solid var(--border-default);
+  }
+
+  .step-row {
+    display: grid;
+    grid-template-columns: minmax(0, 7.5rem) minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+    padding-block: 2rem;
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .step-row__num {
+    font-size: clamp(2.5rem, 4.5vw, 3.75rem);
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    padding-block: 0.25rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--primary);
+  }
+
+  .step-row__title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    padding-block: 0.125rem;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+  }
+
+  .step-row__desc {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    max-width: 48ch;
+  }
+
+  .step-row__spec {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.375rem;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+  }
+
+  .step-row__spec-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  /* Testimonials */
+  .quote-card__glyph {
+    font-size: 1.75rem;
+    color: var(--primary);
+  }
+
+  .quote-card__text {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text-primary);
+  }
+
+  .quote-card__author {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    width: 100%;
+    border-top: 1px solid var(--border-default);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .monogram {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius-md);
+    background-color: var(--primary);
+    color: var(--on-primary);
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+
+  .quote-card__name {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .quote-card__role {
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+  }
+
+  /* Pricing */
+  .pricing-card {
+    height: 100%;
+  }
+
+  .pricing-card--featured {
+    background-color: var(--surface-featured);
+    color: var(--on-featured);
+    border-color: var(--border-featured);
+    box-shadow: var(--shadow-md);
+  }
+
+  :root[data-theme="dark"] .pricing-card--featured {
+    background-color: var(--surface-featured);
+    color: var(--on-featured);
+    border-color: var(--border-featured);
+  }
+
+  .pricing-card__head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .pricing-card__tier {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .pricing-card__price {
+    font-size: clamp(2.25rem, 4vw, 3rem);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    padding-block: 0.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pricing-card__period {
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--text-secondary);
+  }
+
+  .pricing-card--featured .pricing-card__period,
+  .pricing-card--featured .card__body {
+    color: var(--on-featured-muted);
+  }
+
+  .pricing-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding-block: 1rem;
+    border-top: 1px solid var(--border-default);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .pricing-card--featured .pricing-list {
+    border-color: var(--border-featured);
+  }
+
+  .pricing-list__item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pricing-list__item .material-symbols-outlined {
+    font-size: 1.125rem;
+  }
+
+  .pricing-card__cta {
+    width: 100%;
+    margin-top: auto;
+  }
+
+  /* FAQ (Supporting-pane + native details) */
+  .faq__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  .faq__list {
+    border-top: 1px solid var(--border-default);
+    min-width: 0;
+  }
+
+  .faq__item {
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .faq__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.5rem;
+    padding-block: 1rem;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text-primary);
+    cursor: pointer;
+    list-style: none;
+    text-align: left;
+  }
+
+  .faq__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__chevron {
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+
+  .faq__item[open] .faq__chevron {
+    transform: rotate(180deg);
+  }
+
+  .faq__answer {
+    padding-bottom: 1.25rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    max-width: 62ch;
+  }
+
+  /* Final CTA Inverted Band */
+  .cta-band__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: clamp(2rem, 4vw, 3.5rem);
+    align-items: center;
+  }
+
+  .cta-band__eyebrow {
+    color: var(--on-featured-muted);
+  }
+
+  .cta-band__title {
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    padding-block: 0.25rem;
+    color: var(--on-featured);
+    text-wrap: balance;
+  }
+
+  .cta-band__sub {
+    margin-top: 1rem;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--on-featured-muted);
+    max-width: 48ch;
+  }
+
+  .cta-form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .cta-form__label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--on-featured);
+  }
+
+  .cta-form__row {
+    width: 100%;
+    display: flex;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+
+  .cta-form__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.875rem;
+    font-size: 1rem;
+    color: var(--on-featured);
+    background-color: transparent;
+    border: 1.5px solid var(--border-featured);
+    border-radius: var(--radius-md);
+  }
+
+  .cta-form__input::placeholder {
+    color: var(--on-featured-muted);
+    opacity: 0.85;
+  }
+
+  .cta-form__input:focus-visible {
+    outline: 2px solid var(--on-featured);
+    outline-offset: 2px;
+  }
+
+  .cta-form__feedback {
+    min-height: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--on-featured-muted);
+  }
+
+  .cta-form__feedback[data-state="error"] {
+    color: var(--on-featured);
+  }
+
+  .cta-form__feedback[data-state="success"] {
+    color: var(--on-featured);
+  }
+
+  /* Footer */
+  .site-footer {
+    background-color: var(--bg-inset);
+    padding-block: clamp(3rem, 6vw, 4.5rem) 2rem;
+    border-top: 1px solid var(--border-default);
+  }
+
+  .footer__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .footer__desc {
+    margin-top: 0.875rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    max-width: 34ch;
+  }
+
+  .footer__col-title {
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    margin-bottom: 0.875rem;
+  }
+
+  .footer__links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .footer__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+  }
+
+  .footer__bottom {
+    padding-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  .footer__socials {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* Hover states gated for pointer devices */
+  @media (hover: hover) and (pointer: fine) {
+    .nav__link:hover {
+      background-color: var(--badge-bg);
+      color: var(--text-primary);
+    }
+
+    .icon-btn:hover {
+      background-color: var(--badge-bg);
+      transform: translateY(-1px);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn--secondary:hover {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    .footer__link:hover {
+      color: var(--text-primary);
+    }
+  }
+
+  /* Responsive <= 960px and < 768px */
+  @media (max-width: 960px) {
+    .hero__grid,
+    .faq__layout,
+    .cta-band__inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .step-row {
+      grid-template-columns: minmax(0, 5.5rem) minmax(0, 1fr);
+    }
+
+    .step-row__spec {
+      grid-column: 1 / -1;
+    }
+
+    .footer__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 767px) {
+    .nav,
+    .header__cta {
+      display: none;
+    }
+
+    .menu-toggle {
+      display: inline-flex;
+    }
+
+    .step-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+
+    .telemetry__row {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    }
+
+    .telemetry__meta {
+      display: none;
+    }
+
+    .cta-form__row {
+      flex-direction: column;
+    }
+
+    .footer__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+@layer utilities {
+  .reveal-ready [data-reveal] {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+  }
+
+  .reveal-ready [data-reveal="visible"] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *, *::before, *::after {
+      transition-duration: 150ms !important;
+    }
+
+    .reveal-ready [data-reveal] {
+      transform: none !important;
+      opacity: 1 !important;
+    }
+  }
+}
+
+[hidden] {
+  display: none !important;
+}
 </style>
+<style id="pd-icon-fix">.material-symbols-outlined{font-family:'Material Symbols Outlined'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<a href="#main" class="skip-link">Skip to main content</a>
+
 <header class="site-header">
-  <div class="wrap header-row">
-    <a class="brand" href="#main">Nimbus</a>
-    <nav class="nav" aria-label="Primary">
-      <a href="#features">Features</a>
-      <a href="#how">How it works</a>
-      <a href="#pricing">Pricing</a>
-      <a href="#faq">FAQ</a>
+  <div class="container site-header__inner">
+    <a href="#top" class="brand">
+      <span class="material-symbols-outlined brand__mark" aria-hidden="true">deployed_code</span>
+      <span>Blockstrand</span>
+    </a>
+
+    <nav class="nav" aria-label="Primary navigation">
+      <a href="#features" class="nav__link">Features</a>
+      <a href="#how-it-works" class="nav__link">Workflow</a>
+      <a href="#pricing" class="nav__link">Pricing</a>
+      <a href="#faq" class="nav__link">FAQ</a>
     </nav>
+
     <div class="header-actions">
-      <button class="btn btn--secondary btn--sm" id="themeToggle" aria-pressed="false" aria-label="Toggle color theme"><span class="ms" aria-hidden="true">light_mode</span><span>Theme</span></button>
-      <a class="btn btn--primary btn--sm" href="#cta">Get access</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+        <span id="theme-icon" class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+      </button>
+      <a href="#cta" class="btn btn--primary header__cta">Start Indexing</a>
+      <button id="menu-toggle" class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open navigation menu">
+        <span id="menu-icon" class="material-symbols-outlined" aria-hidden="true">menu</span>
+      </button>
     </div>
   </div>
 </header>
+
+<div id="mobile-nav" class="mobile-nav" hidden>
+  <a href="#features" class="mobile-nav__link">Features</a>
+  <a href="#how-it-works" class="mobile-nav__link">Workflow</a>
+  <a href="#pricing" class="mobile-nav__link">Pricing</a>
+  <a href="#faq" class="mobile-nav__link">FAQ</a>
+  <a href="#cta" class="btn btn--primary">Start Indexing</a>
+</div>
+
 <main id="main">
-  <section class="hero" aria-labelledby="hero-t">
-    <div class="wrap">
-      <p class="eyebrow eyebrow--hot">On-chain analytics · v2.0</p>
-      <h1 id="hero-t">Decode the whole chain.</h1>
-      <p class="hero__sub">Nimbus turns raw blocks into live dashboards, alerts and reports — so your team ships on data, not vibes.</p>
-      <div class="row">
-        <a class="btn btn--primary" href="#pricing">Start analyzing<span class="ms" aria-hidden="true">arrow_forward</span></a>
-        <a class="btn btn--secondary" href="#how">See how it works</a>
+  <section id="top" class="hero" aria-labelledby="hero-title">
+    <div class="container hero__grid">
+      <div class="hero__content">
+        <span class="eyebrow">On-chain execution telemetry</span>
+        <h1 id="hero-title" class="hero__title">Decode every block state diff</h1>
+        <p class="hero__sub">Stream decoded EVM call traces, storage slot mutations, and finality proofs across twelve networks with sub-second indexing.</p>
+        <div class="hero__actions">
+          <a href="#cta" class="btn btn--primary">
+            <span>Start Indexing</span>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </a>
+          <a href="#how-it-works" class="btn btn--secondary">Explore Schema</a>
+        </div>
+      </div>
+
+      <aside class="telemetry" aria-label="Live chain telemetry snapshot">
+        <div class="telemetry__top">
+          <span class="telemetry__block-id">BLOCK #21,940,812</span>
+          <span class="badge">
+            <span class="material-symbols-outlined" aria-hidden="true">verified</span>
+            <span>FINALIZED</span>
+          </span>
+        </div>
+
+        <div class="telemetry__rows">
+          <div class="telemetry__row">
+            <span class="telemetry__label">State Diffs Indexed</span>
+            <span class="telemetry__val">14,820 slots</span>
+            <span class="telemetry__meta">182 ms</span>
+          </div>
+          <div class="telemetry__row">
+            <span class="telemetry__label">Trace Decode Rate</span>
+            <span class="telemetry__val">99.98 %</span>
+            <span class="telemetry__meta">12 chains</span>
+          </div>
+          <div class="telemetry__row">
+            <span class="telemetry__label">Reorg Rollback Window</span>
+            <span class="telemetry__val">0.42 s</span>
+            <span class="telemetry__meta">p95 lag</span>
+          </div>
+        </div>
+
+        <div class="telemetry__bars" aria-label="Network decoder coverage">
+          <div class="bar-row">
+            <span class="bar-row__name">MAINNET</span>
+            <div class="bar-row__track"><div class="bar-row__fill bar-row__fill--a"></div></div>
+            <span class="bar-row__pct">92 %</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-row__name">ARBITRUM</span>
+            <div class="bar-row__track"><div class="bar-row__fill bar-row__fill--b"></div></div>
+            <span class="bar-row__pct">78 %</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-row__name">BASE</span>
+            <div class="bar-row__track"><div class="bar-row__fill bar-row__fill--c"></div></div>
+            <span class="bar-row__pct">64 %</span>
+          </div>
+        </div>
+
+        <div class="telemetry__dna">
+          <span>SLOT 0x04a9...7f1c</span>
+          <span class="telemetry__hash">0x8c12e4 -> 0x9b40f1</span>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="features" class="band band--inset" aria-labelledby="features-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2 id="features-title" class="display-title">Built for protocol engineering teams</h2>
+        <p class="section-sub">Replace fragile RPC polling scripts with deterministic state pipelines and typed query endpoints.</p>
+      </div>
+
+      <div class="grid-3">
+        <article class="card" data-reveal>
+          <div class="card__icon-wrap">
+            <span class="material-symbols-outlined" aria-hidden="true">memory</span>
+          </div>
+          <h3 class="card__title">Full Call Trace Decoding</h3>
+          <p class="card__body">Capture internal transfers, delegatecall frames, and reverted sub-calls across custom proxy contracts without running archive nodes.</p>
+        </article>
+
+        <article class="card" data-reveal>
+          <div class="card__icon-wrap">
+            <span class="material-symbols-outlined" aria-hidden="true">rebase_edit</span>
+          </div>
+          <h3 class="card__title">Automatic Reorg Healing</h3>
+          <p class="card__body">Every downstream table tracks canonical block hashes and rolls back orphaned slots automatically before stale balances hit your warehouse.</p>
+        </article>
+
+        <article class="card" data-reveal>
+          <div class="card__icon-wrap">
+            <span class="material-symbols-outlined" aria-hidden="true">bolt</span>
+          </div>
+          <h3 class="card__title">Sub-Second Parquet Streams</h3>
+          <p class="card__body">Push typed event logs and storage diffs directly into Kafka, ClickHouse, or S3 partitions within 350 milliseconds of block sealing.</p>
+        </article>
       </div>
     </div>
   </section>
-  <section class="band" id="features" aria-labelledby="features-t">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="eyebrow">Features</p>
-        <h2 id="features-t">Built for the teams reading the chain.</h2>
+
+  <section id="how-it-works" class="band band--secondary" aria-labelledby="workflow-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2 id="workflow-title" class="display-title">Three steps from ABI to live warehouse</h2>
+        <p class="section-sub">Point Blockstrand at any verified contract address and generate deterministic schemas in minutes.</p>
       </div>
-      <div class="row grid">
-        <article class="card">
-          <span class="ms card__icon" aria-hidden="true">monitoring</span>
-          <h3>Real-time pipelines</h3>
-          <p>Stream decoded events from Ethereum, L2s and Solana the moment blocks land — normalized, deduped and ready to query.</p>
-        </article>
-        <article class="card">
-          <span class="ms card__icon" aria-hidden="true">notifications_active</span>
-          <h3>Alerts that fire first</h3>
-          <p>Set thresholds on any metric or wallet and get pinged on Slack or Telegram before the market finishes reacting.</p>
-        </article>
-        <article class="card">
-          <span class="ms card__icon" aria-hidden="true">key</span>
-          <h3>Read-only by design</h3>
-          <p>Connect a public endpoint or a burner key. Nimbus never custodies assets, signs transactions or touches your treasury.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-  <section id="how" aria-labelledby="how-t">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="eyebrow">How it works</p>
-        <h2 id="how-t">From block to boardroom in three moves.</h2>
-      </div>
-      <ol class="row grid steps">
-        <li class="step">
-          <span class="step__num" aria-hidden="true">01</span>
-          <h3>Connect</h3>
-          <p>Point Nimbus at any supported network. Historical sync finishes in minutes, not days.</p>
+
+      <ol class="steps">
+        <li class="step-row" data-reveal>
+          <span class="step-row__num" aria-hidden="true">01</span>
+          <div>
+            <h3 class="step-row__title">Register Contracts and ABIs</h3>
+            <p class="step-row__desc">Import verified contract addresses or upload private Solidity interfaces. Blockstrand resolves proxy implementations and storage layouts automatically.</p>
+          </div>
+          <div class="step-row__spec">
+            <span class="step-row__spec-item"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>EIP-1967 proxy resolution</span>
+            <span class="step-row__spec-item"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Diamond facet indexing</span>
+          </div>
         </li>
-        <li class="step">
-          <span class="step__num" aria-hidden="true">02</span>
-          <h3>Query</h3>
-          <p>Drag and drop metrics, or write plain SQL against fully decoded tables — no subgraph wrangling.</p>
+
+        <li class="step-row" data-reveal>
+          <span class="step-row__num" aria-hidden="true">02</span>
+          <div>
+            <h3 class="step-row__title">Backfill Historical Genesis</h3>
+            <p class="step-row__desc">Parallelized archive workers replay millions of blocks concurrently, validating Merkle state roots at every checkpoint boundary.</p>
+          </div>
+          <div class="step-row__spec">
+            <span class="step-row__spec-item"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>120,000 blocks per minute</span>
+            <span class="step-row__spec-item"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Merkle root checksums</span>
+          </div>
         </li>
-        <li class="step">
-          <span class="step__num" aria-hidden="true">03</span>
-          <h3>Ship</h3>
-          <p>Share a live report with your team, holders or the public. One link, always current, no screenshots.</p>
+
+        <li class="step-row" data-reveal>
+          <span class="step-row__num" aria-hidden="true">03</span>
+          <div>
+            <h3 class="step-row__title">Query via SQL or gRPC</h3>
+            <p class="step-row__desc">Consume real-time head updates through gRPC streams or run ad-hoc historical analytics against columnar tables with zero lock contention.</p>
+          </div>
+          <div class="step-row__spec">
+            <span class="step-row__spec-item"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Typed Protobuf contracts</span>
+            <span class="step-row__spec-item"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>99.99% uptime SLA</span>
+          </div>
         </li>
       </ol>
     </div>
   </section>
-  <section class="band" id="stories" aria-labelledby="stories-t">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="eyebrow">Testimonials</p>
-        <h2 id="stories-t">Teams that stopped guessing.</h2>
+
+  <section id="testimonials" class="band band--primary" aria-labelledby="testimonials-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2 id="testimonials-title" class="display-title">Trusted by data teams in production</h2>
+        <p class="section-sub">Engineering leads rely on Blockstrand to power risk monitors, liquidation bots, and protocol dashboards.</p>
       </div>
-      <div class="row grid">
-        <figure class="card quote">
-          <span class="ms quote__glyph" aria-hidden="true">format_quote</span>
-          <blockquote>Nimbus replaced three dashboards and a very tired spreadsheet. Our community asks fewer questions because the data is simply there.</blockquote>
-          <figcaption>Mara Chen — Head of Ops, Ledgerline DAO</figcaption>
-        </figure>
-        <figure class="card quote">
-          <span class="ms quote__glyph" aria-hidden="true">format_quote</span>
-          <blockquote>We caught an unusual treasury movement in under a minute and froze the multisig before anything moved. The alerts alone pay for the plan.</blockquote>
-          <figcaption>Dev Okoye — Core Contributor, Vault12 Labs</figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-  <section id="pricing" aria-labelledby="pricing-t">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="eyebrow">Pricing</p>
-        <h2 id="pricing-t">Pay for signal, not infrastructure.</h2>
-      </div>
-      <div class="row grid">
-        <article class="card tier">
-          <p class="eyebrow">Explorer</p>
-          <p class="tier__price"><span class="price">$0</span><span class="tier__per">/mo</span></p>
-          <ul class="tier__list">
-            <li><span class="ms tick" aria-hidden="true">check</span>3 live dashboards</li>
-            <li><span class="ms tick" aria-hidden="true">check</span>7-day query history</li>
-            <li><span class="ms tick" aria-hidden="true">check</span>Community support</li>
-          </ul>
-          <a class="btn btn--secondary" href="#cta">Start free</a>
+
+      <div class="grid-3">
+        <article class="card" data-reveal>
+          <span class="material-symbols-outlined quote-card__glyph" aria-hidden="true">format_quote</span>
+          <blockquote class="quote-card__text">We retired six custom Go indexers after moving storage slot diffs onto Blockstrand. Reorg alerts dropped to zero within a week.</blockquote>
+          <div class="quote-card__author">
+            <span class="monogram" aria-hidden="true">NO</span>
+            <div>
+              <p class="quote-card__name">Nadia Okafor</p>
+              <p class="quote-card__role">Validator Ops Lead, RelayVault</p>
+            </div>
+          </div>
         </article>
-        <article class="card card--featured tier">
-          <p class="badge">Most popular</p>
-          <p class="eyebrow">Analyst</p>
-          <p class="tier__price"><span class="price">$49</span><span class="tier__per">/mo</span></p>
-          <ul class="tier__list">
-            <li><span class="ms tick" aria-hidden="true">check</span>Unlimited dashboards</li>
-            <li><span class="ms tick" aria-hidden="true">check</span>Full history + SQL access</li>
-            <li><span class="ms tick" aria-hidden="true">check</span>Real-time smart alerts</li>
-            <li><span class="ms tick" aria-hidden="true">check</span>Slack &amp; Telegram delivery</li>
-          </ul>
-          <a class="btn btn--invert" href="#cta">Go Analyst</a>
+
+        <article class="card" data-reveal>
+          <span class="material-symbols-outlined quote-card__glyph" aria-hidden="true">format_quote</span>
+          <blockquote class="quote-card__text">Backfilling four years of multi-chain pool events took under forty minutes instead of three days of rate-limited RPC retries.</blockquote>
+          <div class="quote-card__author">
+            <span class="monogram" aria-hidden="true">TK</span>
+            <div>
+              <p class="quote-card__name">Tomasz Kowalski</p>
+              <p class="quote-card__role">Protocol Engineer, ArcLedger</p>
+            </div>
+          </div>
         </article>
-        <article class="card tier">
-          <p class="eyebrow">Team</p>
-          <p class="tier__price"><span class="price">$199</span><span class="tier__per">/mo</span></p>
-          <ul class="tier__list">
-            <li><span class="ms tick" aria-hidden="true">check</span>Everything in Analyst</li>
-            <li><span class="ms tick" aria-hidden="true">check</span>10 seats + shared workspaces</li>
-            <li><span class="ms tick" aria-hidden="true">check</span>SSO &amp; audit log</li>
-          </ul>
-          <a class="btn btn--secondary" href="#cta">Contact sales</a>
+
+        <article class="card" data-reveal>
+          <span class="material-symbols-outlined quote-card__glyph" aria-hidden="true">format_quote</span>
+          <blockquote class="quote-card__text">Having decoded internal call frames alongside our ClickHouse tables cut collateral audit prep from days to twenty minutes.</blockquote>
+          <div class="quote-card__author">
+            <span class="monogram" aria-hidden="true">KT</span>
+            <div>
+              <p class="quote-card__name">Kenji Takahashi</p>
+              <p class="quote-card__role">Head of Data, MeridianFi</p>
+            </div>
+          </div>
         </article>
       </div>
     </div>
   </section>
-  <section class="band" id="faq" aria-labelledby="faq-t">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="eyebrow">FAQ</p>
-        <h2 id="faq-t">Questions we get a lot.</h2>
+
+  <section id="pricing" class="band band--inset" aria-labelledby="pricing-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2 id="pricing-title" class="display-title">Predictable volume-based tiers</h2>
+        <p class="section-sub">Start with a single mainnet pipeline or scale dedicated archive clusters across every rollup.</p>
       </div>
-      <div class="faq">
-        <details class="faq__item">
-          <summary class="faq__q">Which networks does Nimbus support?<span class="ms faq__chev" aria-hidden="true">expand_more</span></summary>
-          <p class="faq__a">Ethereum, Base, Arbitrum, Optimism, Polygon and Solana at launch, with new chains added monthly. Historical depth goes back to genesis on supported networks.</p>
+
+      <div class="grid-3">
+        <article class="card pricing-card" data-reveal>
+          <div class="pricing-card__head">
+            <h3 class="pricing-card__tier">Developer</h3>
+          </div>
+          <p class="pricing-card__price">$0 <span class="pricing-card__period">/ month</span></p>
+          <p class="card__body">For solo builders testing custom ABI schemas on testnets and mainnets.</p>
+          <ul class="pricing-list">
+            <li class="pricing-list__item"><span class="material-symbols-outlined" aria-hidden="true">check</span>250,000 decoded traces / mo</li>
+            <li class="pricing-list__item"><span class="material-symbols-outlined" aria-hidden="true">check</span>3 networks included</li>
+            <li class="pricing-list__item"><span class="material-symbols-outlined" aria-hidden="true">check</span>7-day SQL retention</li>
+          </ul>
+          <a href="#cta" class="btn btn--secondary pricing-card__cta">Start Free</a>
+        </article>
+
+        <article class="card pricing-card pricing-card--featured" data-reveal>
+          <div class="pricing-card__head">
+            <h3 class="pricing-card__tier">Protocol</h3>
+            <span class="badge badge--featured">Most popular</span>
+          </div>
+          <p class="pricing-card__price">$290 <span class="pricing-card__period">/ month</span></p>
+          <p class="card__body">For production DeFi and infrastructure teams requiring low-latency streams.</p>
+          <ul class="pricing-list">
+            <li class="pricing-list__item"><span class="material-symbols-outlined" aria-hidden="true">check</span>25M decoded traces / mo</li>
+            <li class="pricing-list__item"><span class="material-symbols-outlined" aria-hidden="true">check</span>All 12 EVM networks</li>
+            <li class="pricing-list__item"><span class="material-symbols-outlined" aria-hidden="true">check</span>Kafka &amp; ClickHouse sinks</li>
+            <li class="pricing-list__item"><span class="material-symbols-outlined" aria-hidden="true">check</span>Automatic reorg healing</li>
+          </ul>
+          <a href="#cta" class="btn btn--inverted pricing-card__cta">Start Indexing</a>
+        </article>
+
+        <article class="card pricing-card" data-reveal>
+          <div class="pricing-card__head">
+            <h3 class="pricing-card__tier">Cluster</h3>
+          </div>
+          <p class="pricing-card__price">$1,400 <span class="pricing-card__period">/ month</span></p>
+          <p class="card__body">Dedicated single-tenant indexing nodes with custom retention windows.</p>
+          <ul class="pricing-list">
+            <li class="pricing-list__item"><span class="material-symbols-outlined" aria-hidden="true">check</span>Unlimited trace throughput</li>
+            <li class="pricing-list__item"><span class="material-symbols-outlined" aria-hidden="true">check</span>Private VPC peering</li>
+            <li class="pricing-list__item"><span class="material-symbols-outlined" aria-hidden="true">check</span>99.99% uptime SLA</li>
+          </ul>
+          <a href="#cta" class="btn btn--secondary pricing-card__cta">Contact Sales</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="band band--secondary" aria-labelledby="faq-title">
+    <div class="container faq__layout">
+      <div class="section-head" data-reveal>
+        <h2 id="faq-title" class="display-title">Technical answers before you deploy</h2>
+        <p class="section-sub">Architecture details covering archive coverage, reorg safety, and warehouse exports.</p>
+      </div>
+
+      <div class="faq__list">
+        <details class="faq__item" open>
+          <summary class="faq__summary">
+            <span>How does Blockstrand handle chain reorganizations?</span>
+            <span class="material-symbols-outlined faq__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq__answer">Each indexed row stores its canonical block hash and finality status. When a fork occurs, Blockstrand emits compensating delete markers to streaming sinks and updates SQL views atomically within 450 milliseconds.</p>
         </details>
+
         <details class="faq__item">
-          <summary class="faq__q">Do you ever hold my keys or assets?<span class="ms faq__chev" aria-hidden="true">expand_more</span></summary>
-          <p class="faq__a">Never. Nimbus is read-only by default — we query public data and never custody funds, sign transactions or request spending approvals.</p>
+          <summary class="faq__summary">
+            <span>Can we decode unverified or private Solidity contracts?</span>
+            <span class="material-symbols-outlined faq__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq__answer">Yes. Upload compiled ABI JSON files or Foundry build artifacts directly to your private workspace. Interfaces remain isolated to your organization and never leave your tenant boundary.</p>
         </details>
+
         <details class="faq__item">
-          <summary class="faq__q">Can I change or cancel my plan?<span class="ms faq__chev" aria-hidden="true">expand_more</span></summary>
-          <p class="faq__a">Yes. Plans are month-to-month, upgrades apply instantly with prorated billing, and you can cancel in settings anytime — dashboards stay exportable for 90 days.</p>
+          <summary class="faq__summary">
+            <span>Which EVM networks and rollups are supported?</span>
+            <span class="material-symbols-outlined faq__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq__answer">Blockstrand maintains full archive state across Ethereum Mainnet, Arbitrum One, Base, Optimism, Polygon, Avalanche, Gnosis, Scroll, Linea, Blast, ZKsync Era, and Sepolia testnets.</p>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__summary">
+            <span>How fast are historical backfills for high-volume pools?</span>
+            <span class="material-symbols-outlined faq__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq__answer">Parallelized trace workers process roughly 120,000 blocks per minute per contract cluster. Multi-year DEX histories typically complete in under an hour.</p>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__summary">
+            <span>Do we need to manage our own archive RPC nodes?</span>
+            <span class="material-symbols-outlined faq__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq__answer">No. Blockstrand operates bare-metal Erigon and Reth archive clusters across three availability zones, or you can connect your own private node endpoints via VPC peering.</p>
         </details>
       </div>
     </div>
   </section>
-  <section class="cta" id="cta" aria-labelledby="cta-t">
-    <div class="wrap">
-      <p class="eyebrow">Early access</p>
-      <h2 id="cta-t">Stop guessing. Start decoding.</h2>
-      <p>Join 4,000+ analysts and builders getting launch pricing, weekly chain digests and first access to Nimbus 2.0.</p>
-      <a class="btn btn--invert" href="#pricing">Claim early access<span class="ms" aria-hidden="true">arrow_forward</span></a>
+
+  <section id="cta" class="band band--cta" aria-labelledby="cta-title">
+    <div class="container cta-band__inner">
+      <div>
+        <span class="eyebrow cta-band__eyebrow">Zero-ops archive indexing</span>
+        <h2 id="cta-title" class="cta-band__title">Ship your first state pipeline today</h2>
+        <p class="cta-band__sub">Request an API workspace key and start streaming decoded EVM traces in under five minutes.</p>
+      </div>
+
+      <form id="waitlist-form" class="cta-form" novalidate>
+        <label for="work-email" class="cta-form__label">Work email address</label>
+        <div class="cta-form__row">
+          <input id="work-email" name="email" type="email" class="cta-form__input" placeholder="you@protocol.xyz" autocomplete="email" required>
+          <button type="submit" class="btn btn--inverted">Start Indexing</button>
+        </div>
+        <div id="form-feedback" class="cta-form__feedback" aria-live="polite">
+          <span>No credit card required for Developer tier.</span>
+        </div>
+      </form>
     </div>
   </section>
 </main>
+
 <footer class="site-footer">
-  <div class="wrap footer-grid">
-    <div class="footer__brand">
-      <p class="brand">Nimbus</p>
-      <p>On-chain analytics for teams that ship. Read the chain like a ledger.</p>
-      <ul class="social">
-        <li><a href="mailto:hello@nimbus.xyz" aria-label="Email us"><span class="ms" aria-hidden="true">alternate_email</span></a></li>
-        <li><a href="#cta" aria-label="RSS feed"><span class="ms" aria-hidden="true">rss_feed</span></a></li>
-        <li><a href="#cta" aria-label="Community forum"><span class="ms" aria-hidden="true">forum</span></a></li>
-      </ul>
+  <div class="container">
+    <div class="footer__grid">
+      <div>
+        <a href="#top" class="brand">
+          <span class="material-symbols-outlined brand__mark" aria-hidden="true">deployed_code</span>
+          <span>Blockstrand</span>
+        </a>
+        <p class="footer__desc">Deterministic on-chain execution telemetry and storage diff streaming for protocol engineers.</p>
+      </div>
+
+      <div>
+        <h3 class="footer__col-title">Platform</h3>
+        <ul class="footer__links">
+          <li><a href="#features" class="footer__link">Call Trace Decoder</a></li>
+          <li><a href="#how-it-works" class="footer__link">Schema Registry</a></li>
+          <li><a href="#pricing" class="footer__link">Cluster Pricing</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer__col-title">Developers</h3>
+        <ul class="footer__links">
+          <li><a href="#faq" class="footer__link">Architecture FAQ</a></li>
+          <li><a href="#top" class="footer__link">Network Status</a></li>
+          <li><a href="#cta" class="footer__link">API Keys</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer__col-title">Company</h3>
+        <ul class="footer__links">
+          <li><a href="#testimonials" class="footer__link">Case Studies</a></li>
+          <li><a href="#cta" class="footer__link">Security Audits</a></li>
+          <li><a href="#cta" class="footer__link">Privacy Policy</a></li>
+        </ul>
+      </div>
     </div>
-    <nav class="footer__col" aria-label="Product">
-      <h3>Product</h3>
-      <a href="#features">Features</a>
-      <a href="#pricing">Pricing</a>
-      <a href="#how">Pipeline</a>
-    </nav>
-    <nav class="footer__col" aria-label="Company">
-      <h3>Company</h3>
-      <a href="#cta">About</a>
-      <a href="#cta">Careers</a>
-      <a href="#cta">Contact</a>
-    </nav>
-    <div class="footer__col">
-      <h3>Stay in the loop</h3>
-      <form class="newsletter" id="nlForm" novalidate>
-        <div class="form-group">
-          <label class="eyebrow" for="email">Email</label>
-          <input type="email" id="email" name="email" placeholder="you@protocol.xyz" autocomplete="email" aria-describedby="emailMsg">
-          <p class="field__msg" id="emailMsg" aria-live="polite"></p>
-        </div>
-        <button class="btn btn--primary" type="submit" id="nlBtn"><span>Subscribe</span></button>
-      </form>
+
+    <div class="footer__bottom">
+      <p>&copy; 2026 Blockstrand Labs. All rights reserved.</p>
+      <div class="footer__socials" aria-label="Developer channels">
+        <a href="#cta" class="icon-btn" aria-label="Blockstrand CLI documentation">
+          <span class="material-symbols-outlined" aria-hidden="true">terminal</span>
+        </a>
+        <a href="#cta" class="icon-btn" aria-label="Blockstrand network hub">
+          <span class="material-symbols-outlined" aria-hidden="true">hub</span>
+        </a>
+        <a href="#cta" class="icon-btn" aria-label="Blockstrand engineering feed">
+          <span class="material-symbols-outlined" aria-hidden="true">rss_feed</span>
+        </a>
+      </div>
     </div>
   </div>
-  <div class="wrap footer-bottom"><p>© 2026 Nimbus Labs, Inc. All rights reserved.</p></div>
 </footer>
+
 <script>
 (function(){
-var root=document.documentElement,tgl=document.getElementById('themeToggle');
-tgl.addEventListener('click',function(){var on=root.classList.toggle('theme-light');tgl.setAttribute('aria-pressed',on);tgl.firstElementChild.textContent=on?'dark_mode':'light_mode';});
-var f=document.getElementById('nlForm'),em=document.getElementById('email'),btn=document.getElementById('nlBtn'),msg=document.getElementById('emailMsg'),rx=/^\S+@\S+\.\S+$/;
-function say(text,icon,cls){msg.className='field__msg'+(cls?' '+cls:'');msg.innerHTML=text?'<span class="ms" aria-hidden="true">'+icon+'</span>'+text:'';em.classList.toggle('is-invalid',cls==='is-error');em.classList.toggle('is-valid',cls==='is-success');}
-em.addEventListener('blur',function(){if(!em.value)return;var ok=rx.test(em.value);say(ok?'Looks good — we will keep this to ourselves.':'Please enter a valid email address.',ok?'check_circle':'error',ok?'is-success':'is-error');});
-f.addEventListener('submit',function(ev){ev.preventDefault();if(!rx.test(em.value)){say('Please enter a valid email address to subscribe.','error','is-error');em.focus();return;}btn.classList.add('is-loading');btn.setAttribute('aria-busy','true');setTimeout(function(){btn.classList.remove('is-loading');btn.classList.add('is-success');btn.removeAttribute('aria-busy');btn.innerHTML='<span class="ms" aria-hidden="true">check_circle</span><span>Subscribed</span>';say('You are on the list — see you at launch.','check_circle','is-success');},900);});
+  var root = document.documentElement;
+  var toggleBtn = document.getElementById("theme-toggle");
+  var themeIcon = document.getElementById("theme-icon");
+
+  function syncThemeUI(theme) {
+    if (!toggleBtn || !themeIcon) return;
+    var isDark = theme === "dark";
+    toggleBtn.setAttribute("aria-pressed", isDark ? "true" : "false");
+    toggleBtn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+    themeIcon.textContent = isDark ? "light_mode" : "dark_mode";
+  }
+
+  syncThemeUI(root.dataset.theme === "dark" ? "dark" : "light");
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", function () {
+      var next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try { localStorage.setItem("theme", next); } catch (e) {}
+      syncThemeUI(next);
+    });
+  }
+
+  var menuBtn = document.getElementById("menu-toggle");
+  var menuIcon = document.getElementById("menu-icon");
+  var mobileNav = document.getElementById("mobile-nav");
+
+  function setMenuOpen(open) {
+    if (!menuBtn || !mobileNav || !menuIcon) return;
+    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    menuBtn.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+    menuIcon.textContent = open ? "close" : "menu";
+    mobileNav.hidden = !open;
+    if (open) {
+      var firstLink = mobileNav.querySelector("a");
+      if (firstLink) firstLink.focus();
+    }
+  }
+
+  if (menuBtn && mobileNav) {
+    menuBtn.addEventListener("click", function () {
+      setMenuOpen(mobileNav.hidden);
+    });
+
+    mobileNav.addEventListener("click", function (ev) {
+      if (ev.target && ev.target.tagName === "A") {
+        setMenuOpen(false);
+      }
+    });
+
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && !mobileNav.hidden) {
+        setMenuOpen(false);
+        menuBtn.focus();
+      }
+    });
+
+    document.addEventListener("click", function (ev) {
+      if (!mobileNav.hidden && !mobileNav.contains(ev.target) && !menuBtn.contains(ev.target)) {
+        setMenuOpen(false);
+      }
+    });
+  }
+
+  var form = document.getElementById("waitlist-form");
+  var emailInput = document.getElementById("work-email");
+  var feedback = document.getElementById("form-feedback");
+
+  if (form && emailInput && feedback) {
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var val = emailInput.value.trim();
+      var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+      if (!valid) {
+        feedback.dataset.state = "error";
+        feedback.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">error</span><span>Enter a valid work email address.</span>';
+        emailInput.setAttribute("aria-invalid", "true");
+        emailInput.focus();
+        return;
+      }
+      emailInput.removeAttribute("aria-invalid");
+      feedback.dataset.state = "success";
+      feedback.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">check_circle</span><span>Workspace invite queued for ' + val.replace(/[<>&"']/g, "") + '.</span>';
+      form.reset();
+    });
+  }
+
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduceMotion && "IntersectionObserver" in window) {
+    root.classList.add("reveal-ready");
+    var revealEls = document.querySelectorAll("[data-reveal]");
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.setAttribute("data-reveal", "visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    revealEls.forEach(function (el) { observer.observe(el); });
+  }
 })();
 </script>
 </body>

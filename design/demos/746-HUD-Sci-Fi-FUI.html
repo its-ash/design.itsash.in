@@ -1,834 +1,2310 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="VANTA-9 mission control telemetry platform. Real-time node monitoring, threat triage and uplink orchestration.">
-<meta name="theme-color" content="#030608" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#EEF3F6" media="(prefers-color-scheme: light)">
-<title>VANTA-9 // Mission Control Telemetry</title>
-<script>
-(function(){var t=localStorage.getItem("hud-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";}document.documentElement.dataset.theme=t;})();
-</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block" rel="stylesheet">
-<style>
-/* ============ TOKENS ============ */
-:root{
-color-scheme:dark;
---primary:#00FFFF;--secondary:#0080FF;--alert:#FF0000;
---bg-primary:#030608;--bg-secondary:#0A1118;--panel-bg:rgba(0,0,0,0.8);
---text-primary:#DFF7FF;--text-secondary:#8FB8C6;
---text-success:#00FF9C;--text-error:#FF5C5C;
---on-primary:#030608;
---border-default:rgba(0,255,255,0.5);--border-subtle:rgba(0,255,255,0.25);
---border-error:rgba(255,0,0,0.7);--border-success:rgba(0,255,156,0.6);
---grid-line:#333333;
---glow-cyan:0 0 5px rgba(0,255,255,0.8);--glow-blue:0 0 8px rgba(0,128,255,0.6);
---radius-sm:2px;--radius-md:2px;--radius-lg:4px;
---shadow-sm:0 0 8px rgba(0,255,255,0.15);--shadow-md:0 0 20px rgba(0,255,255,0.3);
---spacing-gap:1.5rem;
---transition-fast:120ms;--transition-normal:250ms;
---ease-standard:cubic-bezier(0.2,0.8,0.2,1);
---z-header:900;--z-modal:2000;
---font-display:'Orbitron','Share Tech Mono',monospace;
---font-base:'Share Tech Mono','Courier New',monospace;
---header-h:64px;
-}
-:root[data-theme="light"]{
-color-scheme:light;
---primary:#0066CC;--secondary:#004C99;--alert:#C40000;
---bg-primary:#EEF3F6;--bg-secondary:#E3EBF0;--panel-bg:#E3EBF0;
---text-primary:#0A141B;--text-secondary:#3E5A68;
---text-success:#007A4D;--text-error:#C40000;
---on-primary:#FFFFFF;
---border-default:rgba(0,102,204,0.45);--border-subtle:rgba(0,102,204,0.22);
---border-error:rgba(196,0,0,0.6);--border-success:rgba(0,122,77,0.55);
---grid-line:#C9D4DA;
---glow-cyan:none;--glow-blue:none;
---shadow-sm:0 2px 6px rgba(10,30,50,0.15);--shadow-md:0 6px 18px rgba(10,30,50,0.15);
-}
-@media (prefers-color-scheme: light){
-:root:not([data-theme]){
-color-scheme:light;
---primary:#0066CC;--secondary:#004C99;--alert:#C40000;
---bg-primary:#EEF3F6;--bg-secondary:#E3EBF0;--panel-bg:#E3EBF0;
---text-primary:#0A141B;--text-secondary:#3E5A68;
---text-success:#007A4D;--text-error:#C40000;
---on-primary:#FFFFFF;
---border-default:rgba(0,102,204,0.45);--border-subtle:rgba(0,102,204,0.22);
---border-error:rgba(196,0,0,0.6);--border-success:rgba(0,122,77,0.55);
---grid-line:#C9D4DA;
---glow-cyan:none;--glow-blue:none;
---shadow-sm:0 2px 6px rgba(10,30,50,0.15);--shadow-md:0 6px 18px rgba(10,30,50,0.15);
-}
-}
-/* ============ BASE ============ */
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-[hidden]{display:none!important}
-html{scroll-behavior:smooth}
-body{
-font-family:var(--font-base);font-size:1rem;line-height:1.6;
-color:var(--text-primary);background:var(--bg-primary);
-overflow-x:hidden;min-height:100dvh;
-}
-body::before{
-content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
-background:
-repeating-linear-gradient(0deg,var(--grid-line) 0 1px,transparent 1px 64px),
-repeating-linear-gradient(90deg,var(--grid-line) 0 1px,transparent 1px 64px);
-opacity:0.35;
-}
-body::after{
-content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
-background:radial-gradient(ellipse at 50% 30%,transparent 40%,var(--bg-primary) 100%);
-opacity:0.7;
-}
-h1,h2,h3{font-family:var(--font-display);letter-spacing:-0.01em;line-height:1.1;font-weight:700}
-h1{font-size:clamp(2rem,5vw,3.5rem)}
-h2{font-size:clamp(1.5rem,3.5vw,2.25rem)}
-h3{font-size:1.05rem}
-a{color:inherit;text-decoration:none}
-img{max-width:100%}
-button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:none;cursor:pointer}
-:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-::selection{background:var(--primary);color:var(--on-primary)}
-.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;font-size:1.25rem;line-height:1;user-select:none}
-.skip-link{position:fixed;top:-100%;left:1rem;z-index:3000;background:var(--primary);color:var(--on-primary);padding:0.75rem 1.25rem;transition:top var(--transition-fast) var(--ease-standard)}
-.skip-link:focus{top:1rem}
-.container{max-width:1200px;margin-inline:auto;padding-inline:1.25rem;position:relative;z-index:1}
-@media(min-width:768px){.container{padding-inline:2rem}}
-section{padding-block:clamp(4rem,8vw,7rem);position:relative}
-.section-head{margin-bottom:2.5rem;max-width:65ch}
-.section-head p{color:var(--text-secondary);margin-top:0.75rem}
-.eyebrow{font-size:0.8rem;letter-spacing:0.15em;color:var(--primary);text-shadow:var(--glow-cyan);display:flex;align-items:center;gap:0.6rem;margin-bottom:0.75rem}
-/* blinking marker */
-.marker{display:inline-block;width:8px;height:8px;background:var(--primary);box-shadow:var(--glow-cyan);animation:blink 1.2s steps(2) infinite;flex:none}
-.marker--success{background:var(--text-success)}
-@keyframes blink{50%{opacity:0.15}}
-/* crosshair decorations */
-.crosshair{position:relative}
-.crosshair::before,.crosshair::after{content:"+";position:absolute;color:var(--border-default);font-size:1rem;line-height:1;pointer-events:none}
-.crosshair::before{top:0.5rem;left:0.25rem}
-.crosshair::after{bottom:0.5rem;right:0.25rem}
-/* viewport frame */
-.hud-frame{position:fixed;inset:0;pointer-events:none;z-index:800}
-.hud-frame span{position:absolute;width:24px;height:24px;border:1px solid var(--border-default)}
-.hud-frame span:nth-child(1){top:10px;left:10px;border-right:none;border-bottom:none}
-.hud-frame span:nth-child(2){top:10px;right:10px;border-left:none;border-bottom:none}
-.hud-frame span:nth-child(3){bottom:10px;left:10px;border-right:none;border-top:none}
-.hud-frame span:nth-child(4){bottom:10px;right:10px;border-left:none;border-top:none}
-@media(max-width:479px){.hud-frame{display:none}}
-/* ============ BUTTONS ============ */
-.btn{
-position:relative;display:flex;align-items:center;justify-content:center;gap:0.5rem;
-min-height:44px;min-width:44px;padding:0.7rem 1.5rem;
-font-family:var(--font-base);font-size:0.9rem;letter-spacing:0.08em;text-transform:uppercase;
-border:1px solid var(--border-default);background:transparent;color:var(--primary);
-border-radius:var(--radius-sm);overflow:hidden;
-transition:transform var(--transition-fast) var(--ease-standard),box-shadow var(--transition-normal) var(--ease-standard),background var(--transition-normal) var(--ease-standard),color var(--transition-normal) var(--ease-standard),border-color var(--transition-normal) var(--ease-standard);
-}
-.btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(105deg,transparent,rgba(255,255,255,0.25),transparent);transform:skewX(-20deg);pointer-events:none}
-@media(hover:hover) and (pointer:fine){
-.btn:hover{box-shadow:var(--shadow-md);border-color:var(--primary)}
-.btn:hover::after{animation:sweep 500ms var(--ease-standard)}
-}
-@keyframes sweep{to{left:120%}}
-.btn:active{transform:scale(0.97)}
-.btn--primary{background:var(--primary);color:var(--on-primary);border-color:var(--primary);font-weight:700}
-.btn--danger{border-color:var(--border-error);color:var(--text-error)}
-.btn--danger:hover{box-shadow:0 0 16px rgba(255,0,0,0.35)}
-.btn[disabled]{opacity:0.5;filter:grayscale(0.8);cursor:not-allowed;pointer-events:none}
-.btn.is-loading{pointer-events:none}
-.btn.is-loading .btn__label{visibility:hidden}
-.btn.is-loading::before{
-content:"";position:absolute;width:20px;height:20px;border-radius:50%;
-background:conic-gradient(var(--on-primary) 0 25%,transparent 25% 100%);
--webkit-mask:radial-gradient(farthest-side,transparent 60%,#000 61%);mask:radial-gradient(farthest-side,transparent 60%,#000 61%);
-animation:spin 700ms linear infinite;
-}
-.btn--ghost.is-loading::before{background:conic-gradient(var(--primary) 0 25%,transparent 25% 100%)}
-@keyframes spin{to{transform:rotate(360deg)}}
-.btn.is-success{border-color:var(--border-success);color:var(--text-success);background:transparent}
-.btn.is-error{border-color:var(--border-error);color:var(--text-error);background:transparent}
-/* ============ HUD PANEL ============ */
-.hud-panel{
-position:relative;display:flex;flex-direction:column;gap:1rem;
-background:var(--panel-bg);border:1px solid var(--border-subtle);
-border-radius:var(--radius-md);padding:1.5rem;
-transition:transform var(--transition-normal) var(--ease-standard),box-shadow var(--transition-normal) var(--ease-standard),border-color var(--transition-normal) var(--ease-standard);
-overflow:hidden;
-}
-.hud-panel::before,.hud-panel::after{content:"";position:absolute;width:14px;height:14px;pointer-events:none;transition:border-color var(--transition-normal)}
-.hud-panel::before{top:-1px;left:-1px;border-top:1px solid var(--primary);border-left:1px solid var(--primary)}
-.hud-panel::after{bottom:-1px;right:-1px;border-bottom:1px solid var(--primary);border-right:1px solid var(--primary)}
-.hud-panel__index{font-size:0.72rem;letter-spacing:0.15em;color:var(--text-secondary);display:flex;align-items:center;gap:0.5rem}
-@media(hover:hover) and (pointer:fine){
-.hud-panel--interactive:hover{border-color:var(--border-default);box-shadow:var(--shadow-md);transform:translateY(-2px)}
-.hud-panel--interactive:hover .hud-panel__scan{animation:panelscan 900ms var(--ease-standard)}
-}
-.hud-panel:focus-within{border-color:var(--border-default)}
-.hud-panel__scan{position:absolute;top:-10%;left:0;width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--primary),transparent);opacity:0;pointer-events:none}
-@keyframes panelscan{0%{top:-1%;opacity:1}100%{top:101%;opacity:1}}
-/* ============ HEADER ============ */
-.nav{
-position:fixed;top:0;left:0;right:0;z-index:var(--z-header);height:var(--header-h);
-display:flex;align-items:center;gap:var(--spacing-gap);
-background:rgba(3,6,8,0.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-border-bottom:1px solid var(--border-subtle);padding-inline:1.25rem;
-}
-:root[data-theme="light"] .nav{background:rgba(238,243,246,0.85)}
-@media(prefers-reduced-transparency:reduce){.nav{background:var(--bg-primary);backdrop-filter:none}}
-.nav__brand{font-family:var(--font-display);font-weight:700;letter-spacing:0.12em;font-size:1rem;display:flex;align-items:center;gap:0.4rem;text-shadow:var(--glow-cyan)}
-.nav__brand::before{content:"[";color:var(--primary)}
-.nav__brand::after{content:"]";color:var(--primary)}
-.nav__links{display:none;align-items:center;gap:1.5rem;margin-left:auto}
-.nav__link{position:relative;font-size:0.85rem;letter-spacing:0.08em;color:var(--text-secondary);padding:0.4rem 0;transition:color var(--transition-fast)}
-.nav__link::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:1px;background:var(--primary);transform:scaleX(0);transform-origin:left;transition:transform var(--transition-normal) var(--ease-standard)}
-@media(hover:hover) and (pointer:fine){.nav__link:hover{color:var(--primary)}.nav__link:hover::after{transform:scaleX(1)}}
-.nav__link:focus-visible{color:var(--primary)}
-.nav__link:focus-visible::after{transform:scaleX(1)}
-.nav__actions{display:flex;align-items:center;gap:0.75rem;margin-left:auto}
-.nav__toggle,.nav__menu-btn{
-display:flex;align-items:center;justify-content:center;width:44px;height:44px;
-border:1px solid var(--border-subtle);border-radius:var(--radius-sm);color:var(--primary);
-transition:border-color var(--transition-fast),box-shadow var(--transition-fast);
-}
-@media(hover:hover) and (pointer:fine){.nav__toggle:hover,.nav__menu-btn:hover{border-color:var(--primary);box-shadow:var(--shadow-sm)}}
-.nav__toggle .icon-sun{display:none}
-:root[data-theme="light"] .nav__toggle .icon-sun{display:block}
-:root[data-theme="light"] .nav__toggle .icon-moon{display:none}
-@media(min-width:768px){
-.nav__links{display:flex}
-.nav__actions{margin-left:0}
-.nav__menu-btn{display:none}
-}
-@media(max-width:767px){
-.nav__links{
-position:fixed;top:var(--header-h);left:0;right:0;z-index:var(--z-header);
-flex-direction:column;align-items:stretch;gap:0;padding:1rem 1.25rem 1.5rem;
-background:var(--bg-secondary);border-bottom:1px solid var(--border-default);
-}
-.nav__links.is-open{display:flex}
-.nav__link{padding:0.85rem 0;border-bottom:1px solid var(--border-subtle)}
-}
-/* ============ HERO ============ */
-.hero{min-height:calc(100svh - var(--header-h));padding-top:calc(var(--header-h) + 2rem);display:flex;align-items:center}
-.hero__inner{display:flex;flex-direction:column;gap:2.5rem;width:100%}
-@media(min-width:1024px){.hero__inner{flex-direction:row;align-items:center;gap:3rem}.hero__copy{flex:1}.hero__visual{flex:1}}
-.hero__copy{display:flex;flex-direction:column;gap:1.25rem;align-items:flex-start}
-.hero__title .glow{color:var(--primary);text-shadow:var(--glow-cyan)}
-.hero__sub{color:var(--text-secondary);max-width:46ch}
-.hero__ctas{display:flex;flex-wrap:wrap;gap:1rem}
-/* telemetry panel */
-.telemetry{gap:1.25rem}
-.telemetry__scan{position:absolute;left:0;top:0;width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--primary),transparent);animation:heroscan 5s linear infinite;pointer-events:none;opacity:0.8}
-@keyframes heroscan{0%{top:0}100%{top:100%}}
-.telemetry__grid{display:flex;gap:1rem;flex-wrap:wrap}
-.telemetry__stat{flex:1;min-width:90px;border:1px solid var(--border-subtle);padding:0.75rem;display:flex;flex-direction:column;gap:0.25rem}
-.telemetry__label{font-size:0.68rem;letter-spacing:0.12em;color:var(--text-secondary)}
-.telemetry__value{font-family:var(--font-display);font-size:1.4rem;color:var(--primary);text-shadow:var(--glow-cyan)}
-.telemetry__wave{height:72px;border:1px solid var(--border-subtle);position:relative;overflow:hidden;
-background:
-linear-gradient(90deg,transparent 49%,var(--border-subtle) 50%,transparent 51%) 0 0/24px 100%,
-linear-gradient(0deg,transparent 49%,var(--border-subtle) 50%,transparent 51%) 0 0/100% 18px;
-}
-.telemetry__wave::before{
-content:"";position:absolute;inset:0;
-background:linear-gradient(90deg,var(--secondary),var(--primary),var(--secondary),var(--primary));
--webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 72' preserveAspectRatio='none'%3E%3Cpath d='M0 50 L30 50 L40 20 L55 60 L70 38 L100 44 L130 44 L140 12 L155 58 L170 40 L210 46 L240 46 L250 22 L265 62 L280 36 L320 42 L350 42 L360 18 L375 56 L400 44 L400 72 L0 72 Z' fill='black'/%3E%3C/svg%3E") 0 0/200% 100% repeat-x;
-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 72' preserveAspectRatio='none'%3E%3Cpath d='M0 50 L30 50 L40 20 L55 60 L70 38 L100 44 L130 44 L140 12 L155 58 L170 40 L210 46 L240 46 L250 22 L265 62 L280 36 L320 42 L350 42 L360 18 L375 56 L400 44 L400 72 L0 72 Z' fill='black'/%3E%3C/svg%3E") 0 0/200% 100% repeat-x;
-opacity:0.55;animation:wave 6s linear infinite;
-}
-@keyframes wave{to{background-position:0 0;transform:translateX(0)}from{transform:translateX(0)}}
-.telemetry__wave::before{animation:wavemove 8s linear infinite}
-@keyframes wavemove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.telemetry__foot{display:flex;align-items:center;gap:0.5rem;font-size:0.72rem;letter-spacing:0.12em;color:var(--text-secondary)}
-/* ============ TICKER ============ */
-.ticker{border-block:1px solid var(--border-subtle);background:var(--bg-secondary);overflow:hidden;padding-block:0.6rem;position:relative;z-index:1}
-.ticker__track{display:flex;gap:0;width:max-content;animation:ticker 28s linear infinite}
-.ticker:hover .ticker__track,.ticker:focus-within .ticker__track{animation-play-state:paused}
-.ticker__seg{display:flex;gap:2.5rem;padding-right:2.5rem;white-space:nowrap;font-size:0.8rem;letter-spacing:0.12em;color:var(--text-secondary)}
-.ticker__seg b{color:var(--primary);font-weight:400}
-@keyframes ticker{to{transform:translateX(-50%)}}
-/* ============ FEATURES ============ */
-.features__row{display:flex;flex-wrap:wrap;gap:var(--spacing-gap)}
-.feature-card{flex:1 1 280px;min-height:240px}
-.feature-card__icon{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border:1px solid var(--border-default);color:var(--primary);box-shadow:var(--shadow-sm)}
-.feature-card__icon .material-symbols-outlined{font-size:1.5rem}
-.feature-card p{color:var(--text-secondary);font-size:0.92rem}
-.databar{display:flex;gap:3px;height:8px;margin-top:auto}
-.databar i{flex:1;background:var(--border-subtle)}
-.databar i:nth-child(-n+4){background:var(--primary);opacity:0.7}
-.feature-card:nth-child(2) .databar i:nth-child(-n+6){background:var(--primary);opacity:0.7}
-.feature-card:nth-child(2) .databar i:nth-child(n+5){background:var(--border-subtle)}
-.feature-card:nth-child(3) .databar i:nth-child(-n+3){background:var(--primary);opacity:0.7}
-.feature-card:nth-child(3) .databar i:nth-child(n+4){background:var(--border-subtle)}
-/* ============ STEPS ============ */
-.steps{display:flex;flex-direction:column;gap:2rem;position:relative}
-.steps__line{position:absolute;background:var(--border-default);transform-origin:top;transform:scaleY(0);transition:transform 1.2s var(--ease-standard) 200ms;left:23px;top:24px;bottom:24px;width:1px}
-.steps.is-visible .steps__line{transform:scaleY(1)}
-.step{display:flex;gap:1.25rem;align-items:flex-start;position:relative}
-.step__num{
-flex:none;display:flex;align-items:center;justify-content:center;width:48px;height:48px;
-font-family:var(--font-display);color:var(--primary);border:1px solid var(--border-default);
-background:var(--bg-primary);box-shadow:var(--shadow-sm);text-shadow:var(--glow-cyan);position:relative;z-index:1;
-}
-.step__body{display:flex;flex-direction:column;gap:0.35rem}
-.step__label{font-size:0.72rem;letter-spacing:0.15em;color:var(--text-secondary)}
-.step__body p{color:var(--text-secondary);font-size:0.92rem;max-width:52ch}
-@media(min-width:768px){
-.steps{flex-direction:row;gap:var(--spacing-gap)}
-.steps__line{left:24px;right:24px;top:24px;bottom:auto;width:auto;height:1px;transform:scaleX(0);transform-origin:left}
-.steps.is-visible .steps__line{transform:scaleX(1)}
-.step{flex-direction:column;flex:1}
-}
-/* ============ TESTIMONIALS ============ */
-.quotes{display:flex;flex-wrap:wrap;gap:var(--spacing-gap)}
-.quote{flex:1 1 300px}
-.quote__text{font-size:0.95rem;line-height:1.6}
-.quote__text::before{content:"\201C";color:var(--primary)}
-.quote__text::after{content:"\201D";color:var(--primary)}
-.quote__meta{display:flex;align-items:center;gap:0.85rem;margin-top:auto}
-.quote__avatar{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border-default);font-family:var(--font-display);font-size:0.85rem;color:var(--primary);position:relative}
-.quote__avatar::before{content:"";position:absolute;inset:-4px;border:1px solid var(--border-subtle);clip-path:polygon(0 0,30% 0,30% 2px,2px 2px,2px 30%,0 30%,0 0,100% 100%,100% 70%,98% 70%,98% 98%,70% 98%,70% 100%,100% 100%)}
-.quote__who{display:flex;flex-direction:column}
-.quote__name{font-size:0.9rem}
-.quote__role{font-size:0.72rem;letter-spacing:0.1em;color:var(--text-secondary)}
-.quote__rating{display:flex;gap:4px}
-.quote__rating i{width:10px;height:4px;background:var(--primary);box-shadow:var(--glow-cyan)}
-/* ============ PRICING ============ */
-.pricing__row{display:flex;flex-wrap:wrap;gap:var(--spacing-gap);align-items:stretch}
-.tier{flex:1 1 280px}
-.tier__name{font-size:0.8rem;letter-spacing:0.15em;color:var(--text-secondary)}
-.tier__price{font-family:var(--font-display);font-size:2.5rem;color:var(--primary);text-shadow:var(--glow-cyan);display:flex;align-items:baseline;gap:0.5rem}
-.tier__per{font-family:var(--font-base);font-size:0.8rem;color:var(--text-secondary);text-shadow:none}
-.tier__list{list-style:none;display:flex;flex-direction:column;gap:0.6rem;font-size:0.88rem}
-.tier__list li{display:flex;align-items:center;gap:0.6rem}
-.tier__list .yes{color:var(--text-success)}
-.tier__list .no{color:var(--text-error)}
-.tier__list li.off{color:var(--text-secondary);opacity:0.7}
-.tier .btn{margin-top:auto;width:100%}
-:root .hud-panel--featured,:root[data-theme="dark"] .hud-panel--featured{border-color:var(--border-default);box-shadow:var(--shadow-md)}
-:root[data-theme="light"] .hud-panel--featured{border-color:var(--border-default);box-shadow:var(--shadow-md)}
-.tier__tag{position:absolute;top:-1px;right:1.25rem;display:flex;align-items:center;gap:0.45rem;background:var(--primary);color:var(--on-primary);font-size:0.68rem;letter-spacing:0.12em;padding:0.3rem 0.7rem;font-weight:700}
-.tier__tag .marker{background:var(--on-primary);box-shadow:none;width:6px;height:6px}
-/* ============ FAQ ============ */
-.faq{display:flex;flex-direction:column;gap:0.75rem;max-width:800px}
-.faq-item{border:1px solid var(--border-subtle);background:var(--panel-bg);border-radius:var(--radius-md);transition:border-color var(--transition-normal)}
-.faq-item:focus-within,.faq-item.is-open{border-color:var(--border-default)}
-.faq-item__q{width:100%;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.25rem;min-height:44px;text-align:left;font-size:0.95rem;letter-spacing:0.04em}
-.faq-item__q .material-symbols-outlined{color:var(--primary);transition:transform var(--transition-normal) var(--ease-standard);flex:none}
-.faq-item.is-open .faq-item__q .material-symbols-outlined{transform:rotate(180deg)}
-.faq-item__a{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--transition-normal) var(--ease-standard)}
-.faq-item.is-open .faq-item__a{grid-template-rows:1fr}
-.faq-item__a-inner{overflow:hidden}
-.faq-item__a p{padding:0 1.25rem 1.1rem;color:var(--text-secondary);font-size:0.9rem;max-width:65ch}
-/* ============ FINAL CTA ============ */
-.cta-panel{align-items:center;text-align:center;padding:clamp(2rem,6vw,4rem);box-shadow:var(--shadow-md);border-color:var(--border-default)}
-.cta-panel h2{text-shadow:var(--glow-cyan)}
-.cta-panel>p{color:var(--text-secondary);max-width:52ch}
-.cta-form{display:flex;flex-direction:column;gap:1rem;width:100%;max-width:460px;margin-top:0.5rem}
-.input-group{display:flex;flex-direction:column;gap:0.4rem;align-items:stretch;text-align:left}/* exception: form column stretch */
-.input-group label{font-size:0.75rem;letter-spacing:0.12em;color:var(--text-secondary);text-transform:uppercase}
-.input-group__wrap{position:relative;display:flex;align-items:center}
-.input-group input{
-width:100%;min-height:48px;padding:0.75rem 2.75rem 0.75rem 1rem;
-background:var(--bg-primary);border:1px solid var(--border-subtle);color:var(--text-primary);
-font-family:var(--font-base);font-size:0.95rem;border-radius:var(--radius-sm);
-transition:border-color var(--transition-fast),box-shadow var(--transition-fast);
-}
-.input-group input::placeholder{color:var(--text-secondary);opacity:0.7}
-.input-group input:focus{outline:none;border-color:var(--primary);box-shadow:var(--shadow-sm)}
-.input-group__icon{position:absolute;right:0.85rem;display:none;pointer-events:none}
-.input-group.is-valid input{border-color:var(--border-success)}
-.input-group.is-valid .input-group__icon--ok{display:block;color:var(--text-success)}
-.input-group.is-error input{border-color:var(--border-error)}
-.input-group.is-error .input-group__icon--err{display:block;color:var(--text-error)}
-.input-group__msg{font-size:0.78rem;min-height:1.1em;color:var(--text-secondary)}
-.input-group.is-error .input-group__msg{color:var(--text-error)}
-.cta-status{font-size:0.85rem;letter-spacing:0.1em;color:var(--text-success);display:flex;align-items:center;gap:0.5rem;min-height:1.4em}
-/* ============ FOOTER ============ */
-.footer{border-top:1px solid var(--border-subtle);background:var(--bg-secondary);position:relative;z-index:1;padding-top:3rem}
-.footer__cols{display:flex;flex-wrap:wrap;gap:2.5rem;padding-bottom:2.5rem}
-.footer__col{display:flex;flex-direction:column;gap:0.6rem;flex:1 1 140px;align-items:flex-start}
-.footer__col h4{font-size:0.75rem;letter-spacing:0.15em;color:var(--primary);text-transform:uppercase;font-weight:400;margin-bottom:0.25rem}
-.footer__link{position:relative;font-size:0.85rem;color:var(--text-secondary);padding:0.15rem 0;transition:color var(--transition-fast)}
-.footer__link::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:1px;background:var(--primary);transform:scaleX(0);transform-origin:left;transition:transform var(--transition-normal) var(--ease-standard)}
-@media(hover:hover) and (pointer:fine){.footer__link:hover{color:var(--primary)}.footer__link:hover::after{transform:scaleX(1)}}
-.footer__social{display:flex;gap:0.6rem}
-.footer__social a{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--border-subtle);color:var(--text-secondary);transition:color var(--transition-fast),border-color var(--transition-fast)}
-@media(hover:hover) and (pointer:fine){.footer__social a:hover{color:var(--primary);border-color:var(--primary)}}
-.footer__status{display:flex;align-items:center;gap:0.5rem;font-size:0.75rem;letter-spacing:0.12em;color:var(--text-secondary);padding-bottom:1.5rem}
-.footer__bar{border-top:1px solid var(--border-subtle);padding-block:1.25rem;display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;font-size:0.78rem;color:var(--text-secondary)}
-.footer__bar nav{display:flex;gap:1.25rem;align-items:center}
-/* ============ REVEAL ============ */
-.reveal{opacity:0;transform:translateY(16px);transition:opacity 500ms var(--ease-standard),transform 500ms var(--ease-standard)}
-.reveal.is-visible{opacity:1;transform:none}
-/* ============ REDUCED MOTION ============ */
-@media(prefers-reduced-motion:reduce){
-html{scroll-behavior:auto}
-*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important}
-.ticker__track{animation:none;transform:none}
-.telemetry__scan,.telemetry__wave::before{animation:none}
-.marker{animation:none}
-.reveal{opacity:1;transform:none}
-.steps__line{transform:none!important}
-}
-@media(prefers-reduced-transparency:reduce){
-.hud-panel{background:var(--bg-secondary)}
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KESTREL // Orbital Telemetry and Mission Control</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("theme");
+        if (stored !== "dark" && stored !== "light") {
+          stored = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = stored;
+      } catch (err) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    })();
+  </script>
+  <style>
+    @layer tokens, base, layout, components, sections, utilities;
+
+    @layer tokens {
+      :root {
+        color-scheme: light;
+        --primary: #005BB5;
+        --on-primary: #F4F9FC;
+        --secondary: #004385;
+        --alert: #C40000;
+        --bg-primary: #EEF3F6;
+        --bg-secondary: #E3EBF0;
+        --panel-bg: rgba(227, 235, 240, 0.92);
+        --panel-muted: rgba(210, 223, 232, 0.72);
+        --header-bg: rgba(238, 243, 246, 0.92);
+        --text-primary: #0A141B;
+        --text-secondary: #324C5A;
+        --text-tertiary: #476575;
+        --text-success: #006640;
+        --text-error: #B80000;
+        --danger-bg: #B80000;
+        --on-danger: #F4F9FC;
+        --border-default: rgba(0, 91, 181, 0.55);
+        --border-subtle: rgba(0, 91, 181, 0.25);
+        --border-success: rgba(0, 102, 64, 0.55);
+        --border-error: rgba(184, 0, 0, 0.65);
+        --grid-line: rgba(168, 186, 198, 0.55);
+        --scanline-tint: rgba(10, 20, 27, 0.035);
+        --vignette-edge: rgba(186, 202, 214, 0.45);
+        --badge-bg: rgba(0, 91, 181, 0.12);
+        --badge-success-bg: rgba(0, 102, 64, 0.12);
+        --glow-cyan: none;
+        --glow-blue: none;
+        --shadow-sm: 0 2px 10px rgba(10, 30, 50, 0.10);
+        --shadow-md: 0 8px 24px rgba(10, 30, 50, 0.15);
+        --radius-sm: 2px;
+        --radius-md: 2px;
+        --radius-lg: 4px;
+        --spacing-gap: 1.5rem;
+        --transition-fast: 120ms;
+        --transition-normal: 250ms;
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+        --z-header: 900;
+        --z-dropdown: 1000;
+        --z-modal: 2000;
+        --font-display: 'Orbitron', 'Share Tech Mono', monospace;
+        --font-base: 'Share Tech Mono', 'Courier New', monospace;
+      }
+
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --primary: #00FFFF;
+        --on-primary: #030608;
+        --secondary: #0080FF;
+        --alert: #FF2E2E;
+        --bg-primary: #030608;
+        --bg-secondary: #0A1118;
+        --panel-bg: rgba(6, 12, 18, 0.84);
+        --panel-muted: rgba(12, 24, 34, 0.72);
+        --header-bg: rgba(3, 6, 8, 0.86);
+        --text-primary: #DFF7FF;
+        --text-secondary: #8FB8C6;
+        --text-tertiary: #6C97A8;
+        --text-success: #00FF9C;
+        --text-error: #FF6B6B;
+        --danger-bg: #B81D33;
+        --on-danger: #F4F9FC;
+        --border-default: rgba(0, 255, 255, 0.55);
+        --border-subtle: rgba(0, 255, 255, 0.25);
+        --border-success: rgba(0, 255, 156, 0.6);
+        --border-error: rgba(255, 107, 107, 0.75);
+        --grid-line: rgba(51, 51, 51, 0.7);
+        --scanline-tint: rgba(0, 255, 255, 0.03);
+        --vignette-edge: rgba(0, 0, 0, 0.65);
+        --badge-bg: rgba(0, 255, 255, 0.12);
+        --badge-success-bg: rgba(0, 255, 156, 0.12);
+        --glow-cyan: 0 0 8px rgba(0, 255, 255, 0.55);
+        --glow-blue: 0 0 10px rgba(0, 128, 255, 0.55);
+        --shadow-sm: 0 0 8px rgba(0, 255, 255, 0.15);
+        --shadow-md: 0 0 20px rgba(0, 255, 255, 0.28);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          color-scheme: dark;
+          --primary: #00FFFF;
+          --on-primary: #030608;
+          --secondary: #0080FF;
+          --alert: #FF2E2E;
+          --bg-primary: #030608;
+          --bg-secondary: #0A1118;
+          --panel-bg: rgba(6, 12, 18, 0.84);
+          --panel-muted: rgba(12, 24, 34, 0.72);
+          --header-bg: rgba(3, 6, 8, 0.86);
+          --text-primary: #DFF7FF;
+          --text-secondary: #8FB8C6;
+          --text-tertiary: #6C97A8;
+          --text-success: #00FF9C;
+          --text-error: #FF6B6B;
+          --danger-bg: #B81D33;
+          --on-danger: #F4F9FC;
+          --border-default: rgba(0, 255, 255, 0.55);
+          --border-subtle: rgba(0, 255, 255, 0.25);
+          --border-success: rgba(0, 255, 156, 0.6);
+          --border-error: rgba(255, 107, 107, 0.75);
+          --grid-line: rgba(51, 51, 51, 0.7);
+          --scanline-tint: rgba(0, 255, 255, 0.03);
+          --vignette-edge: rgba(0, 0, 0, 0.65);
+          --badge-bg: rgba(0, 255, 255, 0.12);
+          --badge-success-bg: rgba(0, 255, 156, 0.12);
+          --glow-cyan: 0 0 8px rgba(0, 255, 255, 0.55);
+          --glow-blue: 0 0 10px rgba(0, 128, 255, 0.55);
+          --shadow-sm: 0 0 8px rgba(0, 255, 255, 0.15);
+          --shadow-md: 0 0 20px rgba(0, 255, 255, 0.28);
+        }
+      }
+    }
+
+    @layer base {
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        overflow-x: hidden;
+        max-width: 100%;
+        font-size: 16px;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        overflow-x: hidden;
+        max-width: 100%;
+        font-family: var(--font-base);
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.55;
+        color: var(--text-primary);
+        background-color: var(--bg-primary);
+        background-image:
+          radial-gradient(circle at 50% 35%, transparent 45%, var(--vignette-edge) 100%),
+          linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+          linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+        background-size: 100% 100%, 48px 48px, 48px 48px;
+        background-attachment: fixed;
+      }
+
+      body.nav-locked {
+        overflow: hidden;
+      }
+
+      h1, h2, h3, h4 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-weight: 700;
+        line-height: 1.12;
+        letter-spacing: -0.02rem;
+        color: var(--text-primary);
+        text-wrap: balance;
+      }
+
+      p {
+        margin: 0;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      ul, ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      button, input {
+        font-family: inherit;
+      }
+
+      img, svg, pre, code {
+        max-width: 100%;
+      }
+
+      [id] {
+        scroll-margin-top: 84px;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+        box-shadow: var(--glow-cyan);
+      }
+
+      .material-symbols-outlined {
+        font-size: 1.25rem;
+        line-height: 1;
+        vertical-align: middle;
+        user-select: none;
+      }
+    }
+
+    @layer layout {
+      .container {
+        width: 100%;
+        max-width: 1200px;
+        margin-inline: auto;
+        padding-inline: 1.25rem;
+      }
+
+      @media (min-width: 768px) {
+        .container {
+          padding-inline: 2rem;
+        }
+      }
+
+      .section {
+        padding-block: clamp(3.5rem, 6.5vw, 5.5rem);
+        position: relative;
+      }
+
+      .section__header {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+        margin-bottom: clamp(2rem, 4vw, 3rem);
+        max-width: 42rem;
+      }
+
+      .section__kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.75rem;
+        letter-spacing: 0.1rem;
+        text-transform: uppercase;
+        color: var(--primary);
+        text-shadow: var(--glow-cyan);
+      }
+
+      .section__title {
+        font-size: clamp(1.625rem, 3.2vw, 2.5rem);
+      }
+
+      .section__lead {
+        font-size: 1rem;
+        color: var(--text-secondary);
+        max-width: 60ch;
+      }
+    }
+
+    @layer components {
+      .skip-link {
+        position: fixed;
+        top: -100px;
+        left: 1rem;
+        z-index: var(--z-modal);
+        padding: 0.75rem 1rem;
+        background: var(--primary);
+        color: var(--on-primary);
+        border-radius: var(--radius-sm);
+        font-weight: 700;
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .skip-link:focus {
+        top: 1rem;
+      }
+
+      .hud-scanline-bg {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 1;
+        background-image: repeating-linear-gradient(
+          to bottom,
+          transparent 0 3px,
+          var(--scanline-tint) 3px 4px
+        );
+      }
+
+      .hud-frame {
+        position: fixed;
+        inset: 12px;
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      .hud-frame__corner {
+        position: absolute;
+        width: 18px;
+        height: 18px;
+      }
+
+      .hud-frame__corner--tl {
+        top: 0;
+        left: 0;
+        border-top: 1px solid var(--border-default);
+        border-left: 1px solid var(--border-default);
+      }
+
+      .hud-frame__corner--tr {
+        top: 0;
+        right: 0;
+        border-top: 1px solid var(--border-default);
+        border-right: 1px solid var(--border-default);
+      }
+
+      .hud-frame__corner--bl {
+        bottom: 0;
+        left: 0;
+        border-bottom: 1px solid var(--border-default);
+        border-left: 1px solid var(--border-default);
+      }
+
+      .hud-frame__corner--br {
+        bottom: 0;
+        right: 0;
+        border-bottom: 1px solid var(--border-default);
+        border-right: 1px solid var(--border-default);
+      }
+
+      @media (max-width: 767px) {
+        .hud-frame {
+          display: none;
+        }
+      }
+
+      .blink-marker {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        background: var(--primary);
+        box-shadow: var(--glow-cyan);
+        flex-shrink: 0;
+        animation: hud-blink 1.4s steps(2, start) infinite;
+      }
+
+      .blink-marker--success {
+        background: var(--text-success);
+        box-shadow: none;
+      }
+
+      .blink-marker--alert {
+        background: var(--alert);
+        box-shadow: none;
+      }
+
+      @keyframes hud-blink {
+        0%, 49% { opacity: 1; }
+        50%, 100% { opacity: 0.25; }
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0.625rem 1.25rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid transparent;
+        font-family: var(--font-base);
+        font-size: 0.875rem;
+        letter-spacing: 0.05rem;
+        text-transform: uppercase;
+        white-space: nowrap;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+      }
+
+      .btn::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, transparent 0%, var(--badge-bg) 50%, transparent 100%);
+        transform: translateX(-100%);
+        pointer-events: none;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .btn:hover::after {
+          transform: translateX(100%);
+          transition: transform 280ms var(--ease-out);
+        }
+      }
+
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn[disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .btn--primary {
+        background: var(--primary);
+        color: var(--on-primary);
+        border-color: var(--primary);
+        font-weight: 700;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .btn--ghost {
+        background: transparent;
+        color: var(--primary);
+        border-color: var(--border-default);
+      }
+
+      .btn--danger {
+        background: var(--danger-bg);
+        color: var(--on-danger);
+        border-color: var(--danger-bg);
+      }
+
+      .btn.is-loading {
+        pointer-events: none;
+        opacity: 0.85;
+      }
+
+      .btn__spinner {
+        display: none;
+        animation: spin-icon 850ms linear infinite;
+      }
+
+      .btn.is-loading .btn__spinner {
+        display: inline-block;
+      }
+
+      @keyframes spin-icon {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+
+      .hud-panel {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        padding: 1.5rem;
+        background: var(--panel-bg);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        transition: transform var(--transition-normal) var(--ease-out), opacity var(--transition-normal) var(--ease-out);
+      }
+
+      @supports (backdrop-filter: blur(8px)) {
+        .hud-panel {
+          backdrop-filter: blur(8px);
+        }
+      }
+
+      .hud-panel::before,
+      .hud-panel::after {
+        content: "";
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        pointer-events: none;
+      }
+
+      .hud-panel::before {
+        top: -1px;
+        left: -1px;
+        border-top: 1px solid var(--primary);
+        border-left: 1px solid var(--primary);
+      }
+
+      .hud-panel::after {
+        bottom: -1px;
+        right: -1px;
+        border-bottom: 1px solid var(--primary);
+        border-right: 1px solid var(--primary);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .hud-panel--interactive:hover {
+          transform: translateY(-2px);
+          border-color: var(--border-default);
+          box-shadow: var(--shadow-md);
+        }
+      }
+
+      .hud-panel:focus-within {
+        border-color: var(--border-default);
+      }
+
+      .hud-panel--featured {
+        border-color: var(--border-default);
+        box-shadow: var(--shadow-md);
+        background: var(--bg-secondary);
+      }
+
+      :root[data-theme="dark"] .hud-panel--featured {
+        border-color: var(--border-default);
+        box-shadow: var(--shadow-md);
+        background: var(--panel-bg);
+      }
+
+      .hud-panel__meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding-bottom: 0.75rem;
+        margin-bottom: 1rem;
+        border-bottom: 1px solid var(--border-subtle);
+        font-size: 0.75rem;
+        letter-spacing: 0.08rem;
+        color: var(--text-tertiary);
+        text-transform: uppercase;
+      }
+
+      .hud-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.25rem 0.625rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-default);
+        background: var(--badge-bg);
+        color: var(--primary);
+        font-size: 0.75rem;
+        letter-spacing: 0.06rem;
+        text-transform: uppercase;
+      }
+
+      .hud-badge--success {
+        border-color: var(--border-success);
+        background: var(--badge-success-bg);
+        color: var(--text-success);
+      }
+
+      .input-group {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch; /* Full-width form field stack */
+        gap: 0.375rem;
+        min-width: 0;
+        flex: 1 1 auto;
+      }
+
+      .input-group__label {
+        font-size: 0.75rem;
+        letter-spacing: 0.08rem;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+      }
+
+      .input-group__field {
+        width: 100%;
+        min-height: 44px;
+        padding: 0.625rem 0.875rem;
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-sm);
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        font-size: 1rem;
+      }
+
+      .input-group__field::placeholder {
+        color: var(--text-tertiary);
+      }
+
+      .input-group.is-valid .input-group__field {
+        border-color: var(--border-success);
+      }
+
+      .input-group.is-invalid .input-group__field {
+        border-color: var(--border-error);
+      }
+
+      .input-group__feedback {
+        min-height: 1.25rem;
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+      }
+
+      .input-group.is-invalid .input-group__feedback {
+        color: var(--text-error);
+      }
+
+      .input-group.is-valid .input-group__feedback {
+        color: var(--text-success);
+      }
+    }
+
+    @layer sections {
+      /* HEADER */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: var(--z-header);
+        width: 100%;
+        border-radius: 0;
+        background: var(--header-bg);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      @supports (backdrop-filter: blur(10px)) {
+        .site-header {
+          backdrop-filter: blur(10px);
+        }
+      }
+
+      .site-header__bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        height: 68px;
+      }
+
+      .brand-mark {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.625rem;
+        font-family: var(--font-display);
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: 0.1rem;
+        color: var(--text-primary);
+        white-space: nowrap;
+      }
+
+      .brand-mark__brackets {
+        color: var(--primary);
+        text-shadow: var(--glow-cyan);
+      }
+
+      .nav-desktop {
+        display: none;
+        align-items: center;
+        gap: 1.5rem;
+      }
+
+      .nav-list {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+      }
+
+      .nav-link {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding-inline: 0.25rem;
+        font-size: 0.875rem;
+        letter-spacing: 0.06rem;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+        white-space: nowrap;
+      }
+
+      .nav-link::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 8px;
+        height: 1px;
+        background: var(--primary);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .nav-link:hover {
+          color: var(--primary);
+        }
+        .nav-link:hover::after {
+          transform: scaleX(1);
+        }
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .header-cta {
+        display: none;
+      }
+
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0.5rem;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-sm);
+        background: var(--panel-bg);
+        color: var(--primary);
+        cursor: pointer;
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .icon-btn:active {
+        transform: scale(0.96);
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      @media (min-width: 768px) {
+        .nav-desktop {
+          display: flex;
+        }
+        .header-cta {
+          display: inline-flex;
+        }
+        .menu-toggle {
+          display: none;
+        }
+      }
+
+      .mobile-panel {
+        border-top: 1px solid var(--border-subtle);
+        background: var(--bg-secondary);
+        padding: 1rem 1.25rem 1.5rem;
+      }
+
+      .mobile-panel__list {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch; /* Full-width tap targets */
+        gap: 0.25rem;
+        margin-bottom: 1rem;
+      }
+
+      .mobile-panel__link {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding-inline: 0.5rem;
+        border-bottom: 1px solid var(--border-subtle);
+        font-size: 0.9375rem;
+        letter-spacing: 0.06rem;
+        text-transform: uppercase;
+        color: var(--text-primary);
+      }
+
+      /* HERO */
+      .hero {
+        padding-top: clamp(2rem, 4vw, 3.25rem);
+        padding-bottom: 1.5rem;
+        min-height: calc(100svh - 68px);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 2rem;
+      }
+
+      .hero__grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2rem;
+        align-items: center;
+      }
+
+      @media (min-width: 1024px) {
+        .hero__grid {
+          grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+          gap: 2.5rem;
+        }
+      }
+
+      .hero__content {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.25rem;
+        min-width: 0;
+      }
+
+      .hero__title {
+        font-size: clamp(2rem, 4.2vw, 3.25rem);
+        line-height: 1.08;
+        letter-spacing: -0.025rem;
+      }
+
+      .hero__title-accent {
+        color: var(--primary);
+        text-shadow: var(--glow-cyan);
+      }
+
+      .hero__sub {
+        font-size: 1.0625rem;
+        color: var(--text-secondary);
+        max-width: 52ch;
+      }
+
+      .hero__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.875rem;
+      }
+
+      /* HERO TELEMETRY MODULE */
+      .telemetry-console {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .telemetry-console__scan {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 2px;
+        background: var(--primary);
+        box-shadow: var(--glow-cyan);
+        opacity: 0.55;
+        pointer-events: none;
+        animation: scan-sweep 4.8s linear infinite;
+      }
+
+      @keyframes scan-sweep {
+        0% { transform: translateY(0); }
+        100% { transform: translateY(340px); }
+      }
+
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.75rem;
+        margin-bottom: 1.25rem;
+      }
+
+      @media (max-width: 520px) {
+        .kpi-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .kpi-cell {
+        padding: 0.75rem;
+        background: var(--panel-muted);
+        border-radius: var(--radius-sm);
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        min-width: 0;
+      }
+
+      .kpi-cell__val {
+        font-family: var(--font-display);
+        font-size: 1.375rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--primary);
+        text-shadow: var(--glow-cyan);
+        line-height: 1.1;
+      }
+
+      .kpi-cell__unit {
+        font-size: 0.75rem;
+        color: var(--text-tertiary);
+        margin-left: 0.2rem;
+      }
+
+      .kpi-cell__scope {
+        font-size: 0.75rem;
+        color: var(--text-primary);
+      }
+
+      .kpi-cell__base {
+        font-size: 0.6875rem;
+        color: var(--text-success);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .waveform {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        align-items: end;
+        gap: 0.375rem;
+        height: 84px;
+        padding: 0.75rem;
+        background: var(--panel-muted);
+        border-radius: var(--radius-sm);
+      }
+
+      .waveform__bar {
+        height: 100%;
+        background: linear-gradient(to top, var(--secondary), var(--primary));
+        border-radius: var(--radius-sm);
+        transform-origin: bottom;
+        animation: wave-pulse 2.4s var(--ease-out) infinite alternate;
+      }
+
+      .waveform__bar:nth-child(odd) {
+        animation-duration: 1.9s;
+      }
+
+      .waveform__bar:nth-child(3n) {
+        animation-delay: 240ms;
+      }
+
+      .waveform__bar:nth-child(4n) {
+        animation-delay: 480ms;
+      }
+
+      @keyframes wave-pulse {
+        0% { transform: scaleY(0.28); opacity: 0.65; }
+        100% { transform: scaleY(0.95); opacity: 1; }
+      }
+
+      .console-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-top: 1rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--border-subtle);
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* TICKER */
+      .ticker {
+        width: 100%;
+        overflow: hidden;
+        border-top: 1px solid var(--border-subtle);
+        border-bottom: 1px solid var(--border-subtle);
+        background: var(--panel-bg);
+        padding-block: 0.625rem;
+      }
+
+      .ticker__track {
+        display: flex;
+        width: max-content;
+        animation: ticker-scroll 28s linear infinite;
+      }
+
+      .ticker:hover .ticker__track,
+      .ticker:focus-within .ticker__track {
+        animation-play-state: paused;
+      }
+
+      .ticker__item {
+        padding-right: 2.5rem;
+        font-size: 0.75rem;
+        letter-spacing: 0.08rem;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+
+      @keyframes ticker-scroll {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
+      }
+
+      /* FEATURES (3-CARD GRID) */
+      .features-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--spacing-gap);
+      }
+
+      @media (min-width: 768px) {
+        .features-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      .feature-card__icon-box {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-sm);
+        color: var(--primary);
+        background: var(--badge-bg);
+        margin-bottom: 1rem;
+      }
+
+      .feature-card__title {
+        font-size: 1.125rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .feature-card__copy {
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+        margin-bottom: 1.25rem;
+      }
+
+      .data-bar {
+        margin-top: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+      }
+
+      .data-bar__label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.75rem;
+        color: var(--text-tertiary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .data-bar__track {
+        height: 6px;
+        background: var(--panel-muted);
+        border-radius: var(--radius-sm);
+        overflow: hidden;
+      }
+
+      .data-bar__fill {
+        height: 100%;
+        background: var(--primary);
+        box-shadow: var(--glow-cyan);
+      }
+
+      .data-bar__fill--94 { width: 94%; }
+      .data-bar__fill--88 { width: 88%; }
+      .data-bar__fill--99 { width: 99%; }
+
+      /* PROTOCOL (3-STEP CONNECTED TIMELINE) */
+      .protocol-steps {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+      }
+
+      .protocol-steps__line {
+        position: absolute;
+        left: 22px;
+        top: 22px;
+        bottom: 22px;
+        width: 1px;
+        background: var(--border-default);
+        transform-origin: top;
+      }
+
+      @media (min-width: 768px) {
+        .protocol-steps {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 2rem;
+        }
+        .protocol-steps__line {
+          left: 22px;
+          right: 22px;
+          top: 22px;
+          bottom: auto;
+          width: auto;
+          height: 1px;
+          transform-origin: left;
+        }
+      }
+
+      .protocol-step {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding-left: 3.5rem;
+      }
+
+      @media (min-width: 768px) {
+        .protocol-step {
+          padding-left: 0;
+          padding-top: 3.5rem;
+        }
+      }
+
+      .protocol-step__num {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 44px;
+        height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-sm);
+        background: var(--bg-secondary);
+        font-family: var(--font-display);
+        font-size: 0.875rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--primary);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .protocol-step__title {
+        font-size: 1.125rem;
+      }
+
+      .protocol-step__desc {
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+      }
+
+      /* TESTIMONIALS (ASYMMETRIC 1+2 SPLIT) */
+      .transmissions-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--spacing-gap);
+      }
+
+      @media (min-width: 900px) {
+        .transmissions-layout {
+          grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        }
+      }
+
+      .transmissions-stack {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-gap);
+        min-width: 0;
+      }
+
+      .quote-panel__text {
+        font-size: 1rem;
+        color: var(--text-primary);
+        line-height: 1.6;
+        margin-bottom: 1.25rem;
+      }
+
+      .quote-panel__author {
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      .author-id {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-width: 0;
+      }
+
+      .avatar-bracket {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        flex-shrink: 0;
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-sm);
+        background: var(--badge-bg);
+        font-family: var(--font-display);
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--primary);
+      }
+
+      .author-name {
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .author-role {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+      }
+
+      .signal-ticks {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        flex-shrink: 0;
+      }
+
+      .signal-ticks__bar {
+        width: 4px;
+        height: 12px;
+        background: var(--primary);
+        box-shadow: var(--glow-cyan);
+      }
+
+      /* PRICING */
+      .pricing-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1.25rem;
+        margin-bottom: clamp(2rem, 4vw, 3rem);
+      }
+
+      .pricing-head .section__header {
+        margin-bottom: 0;
+      }
+
+      .billing-toggle {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px;
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-lg);
+        background: var(--bg-secondary);
+        gap: 4px;
+      }
+
+      .billing-toggle__btn {
+        min-height: 40px;
+        padding: 0.375rem 0.875rem;
+        border: 0;
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--text-secondary);
+        font-size: 0.8125rem;
+        letter-spacing: 0.05rem;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .billing-toggle__btn[aria-pressed="true"] {
+        background: var(--primary);
+        color: var(--on-primary);
+        font-weight: 700;
+      }
+
+      .pricing-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--spacing-gap);
+        align-items: stretch;
+      }
+
+      @media (min-width: 900px) {
+        .pricing-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      .tier-name {
+        font-size: 1.125rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .tier-price {
+        display: flex;
+        align-items: baseline;
+        gap: 0.375rem;
+        margin-bottom: 1rem;
+      }
+
+      .tier-price__amount {
+        font-family: var(--font-display);
+        font-size: 2.25rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--primary);
+        text-shadow: var(--glow-cyan);
+      }
+
+      .tier-price__period {
+        font-size: 0.8125rem;
+        color: var(--text-tertiary);
+      }
+
+      .tier-features {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .tier-feature {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      .tier-feature--included .material-symbols-outlined {
+        color: var(--text-success);
+      }
+
+      .tier-feature--excluded {
+        color: var(--text-tertiary);
+      }
+
+      .tier-feature--excluded .material-symbols-outlined {
+        color: var(--text-error);
+      }
+
+      .tier-cta {
+        margin-top: auto;
+        width: 100%;
+      }
+
+      /* FAQ ACCORDION */
+      .faq-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        max-width: 50rem;
+      }
+
+      .faq-item {
+        background: var(--panel-bg);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+      }
+
+      .faq-item__summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 52px;
+        padding: 0.875rem 1.25rem;
+        cursor: pointer;
+        list-style: none;
+        font-family: var(--font-display);
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: var(--text-primary);
+      }
+
+      .faq-item__summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .faq-item__chevron {
+        color: var(--primary);
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .faq-item[open] .faq-item__chevron {
+        transform: rotate(180deg);
+      }
+
+      .faq-item__answer {
+        padding: 0 1.25rem 1.125rem;
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+        line-height: 1.6;
+      }
+
+      /* FINAL CTA */
+      .cta-panel {
+        border-color: var(--border-default);
+        box-shadow: var(--shadow-md);
+        padding: clamp(1.5rem, 4vw, 2.75rem);
+      }
+
+      .cta-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+        align-items: center;
+      }
+
+      @media (min-width: 900px) {
+        .cta-layout {
+          grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+          gap: 2.5rem;
+        }
+      }
+
+      .cta-form {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      @media (min-width: 560px) {
+        .cta-form__row {
+          display: flex;
+          align-items: flex-start; /* Top-align inline input + button */
+          gap: 0.75rem;
+        }
+        .cta-form__submit {
+          margin-top: 1.375rem;
+        }
+      }
+
+      @media (max-width: 559px) {
+        .cta-form__row {
+          display: flex;
+          flex-direction: column;
+          gap: 0.75rem;
+        }
+        .cta-form__submit {
+          width: 100%;
+        }
+      }
+
+      /* FOOTER */
+      .site-footer {
+        border-top: 1px solid var(--border-subtle);
+        background: var(--bg-secondary);
+        padding-block: 3rem 2rem;
+      }
+
+      .footer-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2rem;
+        margin-bottom: 2.5rem;
+      }
+
+      @media (min-width: 768px) {
+        .footer-grid {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+      }
+
+      .footer-col__title {
+        font-family: var(--font-display);
+        font-size: 0.8125rem;
+        letter-spacing: 0.08rem;
+        text-transform: uppercase;
+        color: var(--primary);
+        margin-bottom: 0.875rem;
+      }
+
+      .footer-col__list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .footer-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 28px;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .footer-link:hover {
+          color: var(--primary);
+        }
+      }
+
+      .footer-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border-subtle);
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+      }
+
+      .footer-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-success);
+        font-size: 0.75rem;
+        letter-spacing: 0.08rem;
+      }
+
+      .footer-social {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+    }
+
+    @layer utilities {
+      [hidden] {
+        display: none !important;
+      }
+
+      .js-reveal [data-reveal] {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      .js-reveal [data-reveal].is-visible {
+        opacity: 1;
+        transform: translateY(0);
+        transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .blink-marker,
+        .telemetry-console__scan,
+        .waveform__bar,
+        .ticker__track,
+        .btn__spinner {
+          animation: none !important;
+        }
+        .js-reveal [data-reveal] {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      @media (prefers-reduced-transparency: reduce) {
+        .hud-panel,
+        .site-header {
+          backdrop-filter: none;
+          background: var(--bg-secondary);
+        }
+      }
+    }
+  </style>
+<style id="pd-icon-fix">.material-symbols-outlined{font-family:'Material Symbols Outlined'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to content</a>
-<div class="hud-frame" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-
-<header class="nav">
-  <a class="nav__brand" href="#top">VANTA-9</a>
-  <nav class="nav__links" id="nav-links" aria-label="Primary">
-    <a class="nav__link" href="#features">Features</a>
-    <a class="nav__link" href="#protocol">How It Works</a>
-    <a class="nav__link" href="#pricing">Pricing</a>
-    <a class="nav__link" href="#faq">FAQ</a>
-  </nav>
-  <div class="nav__actions">
-    <button class="nav__toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to light mode">
-      <span class="material-symbols-outlined icon-moon" aria-hidden="true">dark_mode</span>
-      <span class="material-symbols-outlined icon-sun" aria-hidden="true">light_mode</span>
-    </button>
-    <button class="nav__menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
-      <span class="material-symbols-outlined" aria-hidden="true">menu</span>
-    </button>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div class="hud-scanline-bg" aria-hidden="true"></div>
+  <div class="hud-frame" aria-hidden="true">
+    <span class="hud-frame__corner hud-frame__corner--tl"></span>
+    <span class="hud-frame__corner hud-frame__corner--tr"></span>
+    <span class="hud-frame__corner hud-frame__corner--bl"></span>
+    <span class="hud-frame__corner hud-frame__corner--br"></span>
   </div>
-</header>
 
-<main id="main">
-<!-- HERO -->
-<section class="hero" id="top" aria-labelledby="hero-title">
-  <div class="container hero__inner">
-    <div class="hero__copy">
-      <p class="eyebrow"><span class="marker" aria-hidden="true"></span>SYSTEM v4.2 // ONLINE</p>
-      <h1 class="hero__title" id="hero-title">Total telemetry. <span class="glow">Zero blind spots.</span></h1>
-      <p class="hero__sub">VANTA-9 streams live diagnostics from every node in your fleet into one mission control interface.</p>
-      <div class="hero__ctas">
-        <a class="btn btn--primary" href="#initialize"><span class="btn__label">Initialize System</span></a>
-        <a class="btn btn--ghost" href="#features"><span class="btn__label">View Specifications</span></a>
-      </div>
-    </div>
-    <div class="hero__visual">
-      <div class="hud-panel telemetry" aria-label="Live telemetry preview">
-        <span class="telemetry__scan" aria-hidden="true"></span>
-        <p class="hud-panel__index"><span class="marker" aria-hidden="true"></span>MODULE // TELEMETRY-01</p>
-        <div class="telemetry__grid">
-          <div class="telemetry__stat"><span class="telemetry__label">NODES</span><span class="telemetry__value" id="stat-nodes">12,804</span></div>
-          <div class="telemetry__stat"><span class="telemetry__label">UPTIME</span><span class="telemetry__value" id="stat-uptime">99.98%</span></div>
-          <div class="telemetry__stat"><span class="telemetry__label">LATENCY</span><span class="telemetry__value" id="stat-latency">14ms</span></div>
-        </div>
-        <div class="telemetry__wave" aria-hidden="true"></div>
-        <p class="telemetry__foot"><span class="marker marker--success" aria-hidden="true"></span>UPLINK STABLE // CHANNEL 7</p>
-      </div>
-    </div>
-  </div>
-</section>
+  <header class="site-header">
+    <div class="container site-header__bar">
+      <a class="brand-mark" href="#top">
+        <span class="brand-mark__brackets">[</span>KESTREL<span class="brand-mark__brackets">]</span>
+      </a>
 
-<!-- TICKER -->
-<div class="ticker" aria-label="System status ticker">
-  <div class="ticker__track">
-    <div class="ticker__seg"><span>ALL SYSTEMS <b>NOMINAL</b></span><span>12,804 NODES <b>ACTIVE</b></span><span>UPLINK <b>STABLE</b></span><span>THREAT LEVEL <b>LOW</b></span><span>GRID SYNC <b>100%</b></span><span>NEXT DIAGNOSTIC <b>T-04:00</b></span></div>
-    <div class="ticker__seg" aria-hidden="true"><span>ALL SYSTEMS <b>NOMINAL</b></span><span>12,804 NODES <b>ACTIVE</b></span><span>UPLINK <b>STABLE</b></span><span>THREAT LEVEL <b>LOW</b></span><span>GRID SYNC <b>100%</b></span><span>NEXT DIAGNOSTIC <b>T-04:00</b></span></div>
-  </div>
-</div>
-
-<!-- FEATURES -->
-<section id="features" aria-labelledby="features-title">
-  <div class="container">
-    <div class="section-head reveal">
-      <p class="eyebrow">SEC.01 // CAPABILITIES</p>
-      <h2 id="features-title">Built for the control room</h2>
-      <p>Three core systems keep your fleet visible, responsive, and hardened around the clock.</p>
-    </div>
-    <div class="features__row">
-      <article class="hud-panel hud-panel--interactive feature-card reveal">
-        <span class="hud-panel__scan" aria-hidden="true"></span>
-        <p class="hud-panel__index">FEAT_01</p>
-        <span class="feature-card__icon" aria-hidden="true"><span class="material-symbols-outlined">radar</span></span>
-        <h3>Deep Sweep Monitoring</h3>
-        <p>Continuous sensor sweeps across every node surface anomalies in under 200 milliseconds, before they cascade.</p>
-        <div class="databar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      </article>
-      <article class="hud-panel hud-panel--interactive feature-card reveal">
-        <span class="hud-panel__scan" aria-hidden="true"></span>
-        <p class="hud-panel__index">FEAT_02</p>
-        <span class="feature-card__icon" aria-hidden="true"><span class="material-symbols-outlined">crisis_alert</span></span>
-        <h3>Threat Triage Engine</h3>
-        <p>Incoming alerts are ranked by blast radius and routed to the right operator with full context attached.</p>
-        <div class="databar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      </article>
-      <article class="hud-panel hud-panel--interactive feature-card reveal">
-        <span class="hud-panel__scan" aria-hidden="true"></span>
-        <p class="hud-panel__index">FEAT_03</p>
-        <span class="feature-card__icon" aria-hidden="true"><span class="material-symbols-outlined">satellite_alt</span></span>
-        <h3>Uplink Orchestration</h3>
-        <p>Batch commands, firmware pushes, and rollbacks ship to thousands of endpoints through one verified channel.</p>
-        <div class="databar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- HOW IT WORKS -->
-<section id="protocol" aria-labelledby="protocol-title">
-  <div class="container">
-    <div class="section-head reveal">
-      <p class="eyebrow">SEC.02 // PROTOCOL</p>
-      <h2 id="protocol-title">Online in three moves</h2>
-      <p>From first handshake to full coverage in under an hour.</p>
-    </div>
-    <div class="steps reveal" id="steps">
-      <span class="steps__line" aria-hidden="true"></span>
-      <div class="step">
-        <span class="step__num" aria-hidden="true">01</span>
-        <div class="step__body">
-          <span class="step__label">PHASE // LINK</span>
-          <h3>Register your fleet</h3>
-          <p>Point your nodes at the VANTA-9 relay with a single config line. Handshake and key exchange complete automatically.</p>
-        </div>
-      </div>
-      <div class="step">
-        <span class="step__num" aria-hidden="true">02</span>
-        <div class="step__body">
-          <span class="step__label">PHASE // MAP</span>
-          <h3>Chart the grid</h3>
-          <p>The mapper builds a live topology of your infrastructure and flags coverage gaps within the first sweep.</p>
-        </div>
-      </div>
-      <div class="step">
-        <span class="step__num" aria-hidden="true">03</span>
-        <div class="step__body">
-          <span class="step__label">PHASE // COMMAND</span>
-          <h3>Take the console</h3>
-          <p>Set alert thresholds, assign operator roles, and run your first orchestrated command from the dashboard.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- TESTIMONIALS -->
-<section id="transmissions" aria-labelledby="transmissions-title">
-  <div class="container">
-    <div class="section-head reveal">
-      <p class="eyebrow">SEC.03 // TRANSMISSIONS</p>
-      <h2 id="transmissions-title">Signals from the field</h2>
-      <p>Operators running VANTA-9 in production, unedited.</p>
-    </div>
-    <div class="quotes">
-      <article class="hud-panel hud-panel--interactive quote reveal">
-        <span class="hud-panel__scan" aria-hidden="true"></span>
-        <p class="quote__text">We caught a failing relay cluster eleven minutes before it would have taken down regional coverage. That paid for the year.</p>
-        <div class="quote__meta">
-          <span class="quote__avatar" aria-hidden="true">MK</span>
-          <span class="quote__who"><span class="quote__name">Mara Kessler</span><span class="quote__role">OPS LEAD // HELIOTROPE GRID</span></span>
-        </div>
-        <div class="quote__rating" role="img" aria-label="Rated 5 out of 5"><i></i><i></i><i></i><i></i><i></i></div>
-      </article>
-      <article class="hud-panel hud-panel--interactive quote reveal">
-        <span class="hud-panel__scan" aria-hidden="true"></span>
-        <p class="quote__text">The triage engine cut our alert noise by two thirds. My team finally reads every alarm that lands on the board.</p>
-        <div class="quote__meta">
-          <span class="quote__avatar" aria-hidden="true">DO</span>
-          <span class="quote__who"><span class="quote__name">Dario Okafor</span><span class="quote__role">SRE DIRECTOR // CALDERA SYSTEMS</span></span>
-        </div>
-        <div class="quote__rating" role="img" aria-label="Rated 5 out of 5"><i></i><i></i><i></i><i></i><i></i></div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- PRICING -->
-<section id="pricing" aria-labelledby="pricing-title">
-  <div class="container">
-    <div class="section-head reveal">
-      <p class="eyebrow">SEC.04 // ACCESS LEVELS</p>
-      <h2 id="pricing-title">Choose your clearance</h2>
-      <p>Every tier includes unlimited operators and the full telemetry console.</p>
-    </div>
-    <div class="pricing__row">
-      <article class="hud-panel tier reveal">
-        <p class="tier__name">RECON</p>
-        <p class="tier__price">$49<span class="tier__per">/mo</span></p>
-        <ul class="tier__list">
-          <li><span class="material-symbols-outlined yes" aria-hidden="true">check_circle</span>Up to 250 nodes</li>
-          <li><span class="material-symbols-outlined yes" aria-hidden="true">check_circle</span>Deep Sweep monitoring</li>
-          <li><span class="material-symbols-outlined yes" aria-hidden="true">check_circle</span>7-day signal history</li>
-          <li class="off"><span class="material-symbols-outlined no" aria-hidden="true">close</span>Threat Triage Engine</li>
-          <li class="off"><span class="material-symbols-outlined no" aria-hidden="true">close</span>Uplink Orchestration</li>
+      <nav class="nav-desktop" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#features">Features</a></li>
+          <li><a class="nav-link" href="#protocol">Protocol</a></li>
+          <li><a class="nav-link" href="#pricing">Pricing</a></li>
+          <li><a class="nav-link" href="#faq">FAQ</a></li>
         </ul>
-        <a class="btn btn--ghost" href="#initialize"><span class="btn__label">Request Access</span></a>
-      </article>
-      <article class="hud-panel hud-panel--featured tier reveal">
-        <span class="tier__tag"><span class="marker" aria-hidden="true"></span>RECOMMENDED</span>
-        <p class="tier__name">VANGUARD</p>
-        <p class="tier__price">$189<span class="tier__per">/mo</span></p>
-        <ul class="tier__list">
-          <li><span class="material-symbols-outlined yes" aria-hidden="true">check_circle</span>Up to 5,000 nodes</li>
-          <li><span class="material-symbols-outlined yes" aria-hidden="true">check_circle</span>Threat Triage Engine</li>
-          <li><span class="material-symbols-outlined yes" aria-hidden="true">check_circle</span>Uplink Orchestration</li>
-          <li><span class="material-symbols-outlined yes" aria-hidden="true">check_circle</span>90-day signal history</li>
-          <li class="off"><span class="material-symbols-outlined no" aria-hidden="true">close</span>Dedicated relay cluster</li>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn btn--primary header-cta" href="#initialize">Initialize</a>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+          <span class="material-symbols-outlined" id="theme-icon" aria-hidden="true">dark_mode</span>
+        </button>
+        <button id="menu-toggle" class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open navigation menu">
+          <span class="material-symbols-outlined" id="menu-icon" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-nav" class="mobile-panel" hidden>
+      <nav aria-label="Mobile navigation">
+        <ul class="mobile-panel__list">
+          <li><a class="mobile-panel__link" href="#features">Features</a></li>
+          <li><a class="mobile-panel__link" href="#protocol">Protocol</a></li>
+          <li><a class="mobile-panel__link" href="#pricing">Pricing</a></li>
+          <li><a class="mobile-panel__link" href="#faq">FAQ</a></li>
         </ul>
-        <a class="btn btn--primary" href="#initialize"><span class="btn__label">Request Access</span></a>
-      </article>
-      <article class="hud-panel tier reveal">
-        <p class="tier__name">OVERWATCH</p>
-        <p class="tier__price">$720<span class="tier__per">/mo</span></p>
-        <ul class="tier__list">
-          <li><span class="material-symbols-outlined yes" aria-hidden="true">check_circle</span>Unlimited nodes</li>
-          <li><span class="material-symbols-outlined yes" aria-hidden="true">check_circle</span>Everything in Vanguard</li>
-          <li><span class="material-symbols-outlined yes" aria-hidden="true">check_circle</span>Dedicated relay cluster</li>
-          <li><span class="material-symbols-outlined yes" aria-hidden="true">check_circle</span>Unlimited signal history</li>
-          <li><span class="material-symbols-outlined yes" aria-hidden="true">check_circle</span>24/7 response desk</li>
-        </ul>
-        <a class="btn btn--ghost" href="#initialize"><span class="btn__label">Request Access</span></a>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- FAQ -->
-<section id="faq" aria-labelledby="faq-title">
-  <div class="container">
-    <div class="section-head reveal">
-      <p class="eyebrow">SEC.05 // QUERIES</p>
-      <h2 id="faq-title">Frequently intercepted questions</h2>
-    </div>
-    <div class="faq reveal">
-      <div class="faq-item">
-        <button class="faq-item__q" type="button" aria-expanded="false" aria-controls="faq-a1" id="faq-q1">How long does deployment take?<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></button>
-        <div class="faq-item__a" id="faq-a1" role="region" aria-labelledby="faq-q1"><div class="faq-item__a-inner"><p>Most fleets complete the LINK phase in under an hour. The mapper finishes its first full topology sweep within 24 hours, and no downtime is required at any point.</p></div></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-item__q" type="button" aria-expanded="false" aria-controls="faq-a2" id="faq-q2">Does VANTA-9 work with air-gapped networks?<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></button>
-        <div class="faq-item__a" id="faq-a2" role="region" aria-labelledby="faq-q2"><div class="faq-item__a-inner"><p>Yes. The Overwatch tier supports a fully on-premises relay cluster with signed offline update packages, so no traffic ever leaves your perimeter.</p></div></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-item__q" type="button" aria-expanded="false" aria-controls="faq-a3" id="faq-q3">What happens when a node goes dark?<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></button>
-        <div class="faq-item__a" id="faq-a3" role="region" aria-labelledby="faq-q3"><div class="faq-item__a-inner"><p>The grid marks it within one sweep cycle, the triage engine scores the likely cause from its last telemetry burst, and the assigned operator gets a ranked alert with recovery steps.</p></div></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-item__q" type="button" aria-expanded="false" aria-controls="faq-a4" id="faq-q4">Can I change tiers later?<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></button>
-        <div class="faq-item__a" id="faq-a4" role="region" aria-labelledby="faq-q4"><div class="faq-item__a-inner"><p>Upgrades apply instantly and downgrades take effect at the next billing cycle. Signal history and configurations carry over in both directions.</p></div></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-item__q" type="button" aria-expanded="false" aria-controls="faq-a5" id="faq-q5">Is there a trial period?<span class="material-symbols-outlined" aria-hidden="true">expand_more</span></button>
-        <div class="faq-item__a" id="faq-a5" role="region" aria-labelledby="faq-q5"><div class="faq-item__a-inner"><p>Every new account runs a 14-day Recon evaluation with full monitoring enabled. No payment credentials are required to start.</p></div></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- FINAL CTA -->
-<section id="initialize" aria-labelledby="cta-title">
-  <div class="container">
-    <div class="hud-panel cta-panel crosshair reveal">
-      <p class="eyebrow"><span class="marker" aria-hidden="true"></span>SEC.06 // INITIALIZE</p>
-      <h2 id="cta-title">Bring your fleet online</h2>
-      <p>Request an access key and the relay will provision your console within one business day.</p>
-      <form class="cta-form" id="cta-form" novalidate>
-        <div class="input-group" id="email-group">
-          <label for="cta-email">Operator email</label>
-          <div class="input-group__wrap">
-            <input type="email" id="cta-email" name="email" placeholder="operator@yourgrid.io" autocomplete="email" aria-describedby="email-msg">
-            <span class="material-symbols-outlined input-group__icon input-group__icon--ok" aria-hidden="true">check_circle</span>
-            <span class="material-symbols-outlined input-group__icon input-group__icon--err" aria-hidden="true">error</span>
-          </div>
-          <p class="input-group__msg" id="email-msg" aria-live="polite">Used only for your access key transmission.</p>
-        </div>
-        <button class="btn btn--primary" id="cta-submit" type="submit"><span class="btn__label">Request Access</span></button>
-        <p class="cta-status" id="cta-status" aria-live="polite"></p>
-      </form>
-    </div>
-  </div>
-</section>
-</main>
-
-<!-- FOOTER -->
-<footer class="footer">
-  <div class="container">
-    <div class="footer__cols">
-      <div class="footer__col">
-        <h4>Product</h4>
-        <a class="footer__link" href="#features">Capabilities</a>
-        <a class="footer__link" href="#protocol">Protocol</a>
-        <a class="footer__link" href="#pricing">Access Levels</a>
-      </div>
-      <div class="footer__col">
-        <h4>Company</h4>
-        <a class="footer__link" href="#transmissions">Field Reports</a>
-        <a class="footer__link" href="#top">About VANTA</a>
-        <a class="footer__link" href="#initialize">Careers</a>
-      </div>
-      <div class="footer__col">
-        <h4>Resources</h4>
-        <a class="footer__link" href="#faq">Knowledge Base</a>
-        <a class="footer__link" href="#protocol">Integration Guide</a>
-        <a class="footer__link" href="#faq">Support Channel</a>
-      </div>
-      <div class="footer__col">
-        <h4>Legal</h4>
-        <a class="footer__link" href="#top">Privacy Charter</a>
-        <a class="footer__link" href="#top">Terms of Service</a>
-        <div class="footer__social">
-          <a href="#top" aria-label="VANTA-9 on X"><span class="material-symbols-outlined" aria-hidden="true">alternate_email</span></a>
-          <a href="#top" aria-label="VANTA-9 code repository"><span class="material-symbols-outlined" aria-hidden="true">code</span></a>
-          <a href="#top" aria-label="VANTA-9 broadcast feed"><span class="material-symbols-outlined" aria-hidden="true">rss_feed</span></a>
-        </div>
-      </div>
-    </div>
-    <p class="footer__status"><span class="marker marker--success" aria-hidden="true"></span>SYS.STATUS: ONLINE</p>
-    <div class="footer__bar">
-      <span>&copy; 2026 VANTA Dynamics. All rights reserved.</span>
-      <nav aria-label="Legal">
-        <a class="footer__link" href="#top">Privacy</a>
-        <a class="footer__link" href="#top">Terms</a>
-        <a class="footer__link" href="#top">Back to top</a>
+        <a class="btn btn--primary" href="#initialize">Initialize System</a>
       </nav>
     </div>
-  </div>
-</footer>
+  </header>
 
-<script>
-(function(){
-"use strict";
-var root=document.documentElement;
+  <main id="main-content">
+    <section class="hero container" id="top" aria-labelledby="hero-title">
+      <div class="hero__grid">
+        <div class="hero__content">
+          <span class="hud-badge">
+            <span class="blink-marker" aria-hidden="true"></span>
+            TELEMETRY OPS // ONLINE
+          </span>
+          <h1 id="hero-title" class="hero__title">
+            Orbital telemetry with <span class="hero__title-accent">subsecond precision</span>
+          </h1>
+          <p class="hero__sub">
+            Monitor distributed ground stations, uplink latency, and orbital drift from one unified command surface.
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#initialize">Initialize System</a>
+            <a class="btn btn--ghost" href="#features">View Specs</a>
+          </div>
+        </div>
 
-/* ---- Theme toggle ---- */
-var toggle=document.getElementById("theme-toggle");
-function syncToggle(){
-  var light=root.dataset.theme==="light";
-  toggle.setAttribute("aria-pressed",String(light));
-  toggle.setAttribute("aria-label",light?"Switch to dark mode":"Switch to light mode");
-}
-syncToggle();
-toggle.addEventListener("click",function(){
-  root.dataset.theme=root.dataset.theme==="light"?"dark":"light";
-  localStorage.setItem("hud-theme",root.dataset.theme);
-  syncToggle();
-});
+        <aside class="hud-panel telemetry-console" aria-label="Live telemetry console">
+          <div class="telemetry-console__scan" aria-hidden="true"></div>
+          <div class="hud-panel__meta">
+            <span>ARRAY_04 // LIVE FEED</span>
+            <span class="hud-badge hud-badge--success">
+              <span class="blink-marker blink-marker--success" aria-hidden="true"></span>
+              UPLINK LOCKED
+            </span>
+          </div>
 
-/* ---- Mobile menu ---- */
-var menuBtn=document.getElementById("menu-btn");
-var navLinks=document.getElementById("nav-links");
-function closeMenu(){
-  navLinks.classList.remove("is-open");
-  menuBtn.setAttribute("aria-expanded","false");
-  menuBtn.setAttribute("aria-label","Open menu");
-  document.body.style.overflow="";
-}
-menuBtn.addEventListener("click",function(){
-  var open=navLinks.classList.toggle("is-open");
-  menuBtn.setAttribute("aria-expanded",String(open));
-  menuBtn.setAttribute("aria-label",open?"Close menu":"Open menu");
-  document.body.style.overflow=open?"hidden":"";
-});
-navLinks.addEventListener("click",function(e){if(e.target.closest(".nav__link"))closeMenu();});
-document.addEventListener("keydown",function(e){if(e.key==="Escape")closeMenu();});
+          <div class="kpi-grid">
+            <div class="kpi-cell">
+              <div class="kpi-cell__val"><span id="kpi-nodes">12,804</span><span class="kpi-cell__unit">nodes</span></div>
+              <div class="kpi-cell__scope">Active Ground Mesh</div>
+              <div class="kpi-cell__base">+1.4% vs 24h baseline</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-cell__val"><span id="kpi-uptime">99.98</span><span class="kpi-cell__unit">%</span></div>
+              <div class="kpi-cell__scope">Uplink Availability</div>
+              <div class="kpi-cell__base">+0.02% vs SLA target</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-cell__val"><span id="kpi-latency">14</span><span class="kpi-cell__unit">ms</span></div>
+              <div class="kpi-cell__scope">Median Relay Ping</div>
+              <div class="kpi-cell__base">2 ms faster than baseline</div>
+            </div>
+          </div>
 
-/* ---- FAQ accordion ---- */
-var faqItems=document.querySelectorAll(".faq-item");
-faqItems.forEach(function(item){
-  var btn=item.querySelector(".faq-item__q");
-  btn.addEventListener("click",function(){
-    var open=item.classList.toggle("is-open");
-    btn.setAttribute("aria-expanded",String(open));
-  });
-});
+          <div class="waveform" aria-hidden="true">
+            <span class="waveform__bar"></span>
+            <span class="waveform__bar"></span>
+            <span class="waveform__bar"></span>
+            <span class="waveform__bar"></span>
+            <span class="waveform__bar"></span>
+            <span class="waveform__bar"></span>
+            <span class="waveform__bar"></span>
+            <span class="waveform__bar"></span>
+            <span class="waveform__bar"></span>
+            <span class="waveform__bar"></span>
+            <span class="waveform__bar"></span>
+            <span class="waveform__bar"></span>
+          </div>
 
-/* ---- Scroll reveals (content visible without JS) ---- */
-var revealEls=document.querySelectorAll(".reveal");
-if("IntersectionObserver" in window){
-  var io=new IntersectionObserver(function(entries){
-    entries.forEach(function(en){
-      if(en.isIntersecting){
-        var el=en.target;
-        setTimeout(function(){el.classList.add("is-visible");},(Array.prototype.indexOf.call(revealEls,el)%3)*80);
-        io.unobserve(el);
+          <div class="console-foot">
+            <span>FRAME SYNC: 1000 MS</span>
+            <span>SECTOR: POLAR_7G</span>
+          </div>
+        </aside>
+      </div>
+
+      <div class="ticker" role="region" aria-label="System telemetry ticker">
+        <div class="ticker__track">
+          <span class="ticker__item">ALL SYSTEMS NOMINAL // 12,804 NODES ACTIVE // UPLINK STABLE // 14 MS RELAY LATENCY // STREAMING PACKETS //</span>
+          <span class="ticker__item" aria-hidden="true">ALL SYSTEMS NOMINAL // 12,804 NODES ACTIVE // UPLINK STABLE // 14 MS RELAY LATENCY // STREAMING PACKETS //</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="features" aria-labelledby="features-title">
+      <div class="section__header">
+        <span class="section__kicker">SEC.01 // CAPABILITIES</span>
+        <h2 id="features-title" class="section__title">Deterministic visibility across every relay</h2>
+        <p class="section__lead">
+          Ingest raw packet frames, isolate signal anomalies, and dispatch automated orbital corrections before packets drop.
+        </p>
+      </div>
+
+      <div class="features-grid">
+        <article class="hud-panel hud-panel--interactive" data-reveal>
+          <div class="hud-panel__meta">
+            <span>FEAT_01</span>
+            <span class="blink-marker" aria-hidden="true"></span>
+          </div>
+          <div class="feature-card__icon-box">
+            <span class="material-symbols-outlined" aria-hidden="true">radar</span>
+          </div>
+          <h3 class="feature-card__title">Sweep Anomaly Radar</h3>
+          <p class="feature-card__copy">
+            Correlates carrier noise and phase jitter across ground dishes in real time to flag link degradation early.
+          </p>
+          <div class="data-bar">
+            <div class="data-bar__label"><span>SIGNAL INTEGRITY</span><span>94%</span></div>
+            <div class="data-bar__track"><div class="data-bar__fill data-bar__fill--94"></div></div>
+          </div>
+        </article>
+
+        <article class="hud-panel hud-panel--interactive" data-reveal>
+          <div class="hud-panel__meta">
+            <span>FEAT_02</span>
+            <span class="blink-marker" aria-hidden="true"></span>
+          </div>
+          <div class="feature-card__icon-box">
+            <span class="material-symbols-outlined" aria-hidden="true">satellite_alt</span>
+          </div>
+          <h3 class="feature-card__title">Pass Window Routing</h3>
+          <p class="feature-card__copy">
+            Shifts downlink payloads across available polar and equatorial receivers without manual schedule edits.
+          </p>
+          <div class="data-bar">
+            <div class="data-bar__label"><span>HANDOFF EFFICIENCY</span><span>88%</span></div>
+            <div class="data-bar__track"><div class="data-bar__fill data-bar__fill--88"></div></div>
+          </div>
+        </article>
+
+        <article class="hud-panel hud-panel--interactive" data-reveal>
+          <div class="hud-panel__meta">
+            <span>FEAT_03</span>
+            <span class="blink-marker" aria-hidden="true"></span>
+          </div>
+          <div class="feature-card__icon-box">
+            <span class="material-symbols-outlined" aria-hidden="true">terminal</span>
+          </div>
+          <h3 class="feature-card__title">Signed Command Ledger</h3>
+          <p class="feature-card__copy">
+            Every thruster burn, firmware patch, and antenna slew writes an immutable cryptographic audit entry.
+          </p>
+          <div class="data-bar">
+            <div class="data-bar__label"><span>TRACE COMPLETENESS</span><span>99%</span></div>
+            <div class="data-bar__track"><div class="data-bar__fill data-bar__fill--99"></div></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section container" id="protocol" aria-labelledby="protocol-title">
+      <div class="section__header">
+        <span class="section__kicker">SEC.02 // PROTOCOL</span>
+        <h2 id="protocol-title" class="section__title">Three steps from antenna link to live telemetry</h2>
+        <p class="section__lead">
+          Deploy lightweight collectors at edge ground stations and stream structured frames in minutes.
+        </p>
+      </div>
+
+      <ol class="protocol-steps">
+        <li class="protocol-steps__line" aria-hidden="true"></li>
+        <li class="protocol-step" data-reveal>
+          <span class="protocol-step__num">01</span>
+          <h3 class="protocol-step__title">Bind Ground Collector</h3>
+          <p class="protocol-step__desc">
+            Install the zero-dependency relay daemon on your dish controller and register station ephemeris keys.
+          </p>
+        </li>
+        <li class="protocol-step" data-reveal>
+          <span class="protocol-step__num">02</span>
+          <h3 class="protocol-step__title">Calibrate Thresholds</h3>
+          <p class="protocol-step__desc">
+            Define signal-to-noise floors, thermal drift limits, and fallback station pairs for automated failover.
+          </p>
+        </li>
+        <li class="protocol-step" data-reveal>
+          <span class="protocol-step__num">03</span>
+          <h3 class="protocol-step__title">Dispatch Live Commands</h3>
+          <p class="protocol-step__desc">
+            Monitor pass schedules, inspect packet hex frames, and issue verified uplinks from one command console.
+          </p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="section container" id="transmissions" aria-labelledby="transmissions-title">
+      <div class="section__header">
+        <span class="section__kicker">SEC.03 // TRANSMISSIONS</span>
+        <h2 id="transmissions-title" class="section__title">Field logs from flight directors</h2>
+      </div>
+
+      <div class="transmissions-layout">
+        <article class="hud-panel hud-panel--interactive" data-reveal>
+          <div class="hud-panel__meta">
+            <span>LOG_01 // VERIFIED</span>
+            <span class="blink-marker blink-marker--success" aria-hidden="true"></span>
+          </div>
+          <p class="quote-panel__text">
+            &ldquo;Kestrel cut our pass handoff recovery window from eleven seconds to under four hundred milliseconds across twelve Arctic dishes.&rdquo;
+          </p>
+          <div class="quote-panel__author">
+            <div class="author-id">
+              <span class="avatar-bracket" aria-hidden="true">MK</span>
+              <div>
+                <div class="author-name">Mira Krishnan</div>
+                <div class="author-role">Flight Operations Lead, Northstar Orbitals</div>
+              </div>
+            </div>
+            <div class="signal-ticks" aria-label="Five out of five signal rating">
+              <span class="signal-ticks__bar" aria-hidden="true"></span>
+              <span class="signal-ticks__bar" aria-hidden="true"></span>
+              <span class="signal-ticks__bar" aria-hidden="true"></span>
+              <span class="signal-ticks__bar" aria-hidden="true"></span>
+              <span class="signal-ticks__bar" aria-hidden="true"></span>
+            </div>
+          </div>
+        </article>
+
+        <div class="transmissions-stack">
+          <article class="hud-panel hud-panel--interactive" data-reveal>
+            <div class="hud-panel__meta">
+              <span>LOG_02 // VERIFIED</span>
+              <span class="blink-marker blink-marker--success" aria-hidden="true"></span>
+            </div>
+            <p class="quote-panel__text">
+              &ldquo;Our RF engineers finally share one timeline for weather fade, transponder heat, and packet loss.&rdquo;
+            </p>
+            <div class="quote-panel__author">
+              <div class="author-id">
+                <span class="avatar-bracket" aria-hidden="true">DR</span>
+                <div>
+                  <div class="author-name">David Ross</div>
+                  <div class="author-role">Principal RF Architect, Helios Relay</div>
+                </div>
+              </div>
+              <div class="signal-ticks" aria-label="Five out of five signal rating">
+                <span class="signal-ticks__bar" aria-hidden="true"></span>
+                <span class="signal-ticks__bar" aria-hidden="true"></span>
+                <span class="signal-ticks__bar" aria-hidden="true"></span>
+                <span class="signal-ticks__bar" aria-hidden="true"></span>
+                <span class="signal-ticks__bar" aria-hidden="true"></span>
+              </div>
+            </div>
+          </article>
+
+          <article class="hud-panel hud-panel--interactive" data-reveal>
+            <div class="hud-panel__meta">
+              <span>LOG_03 // VERIFIED</span>
+              <span class="blink-marker blink-marker--success" aria-hidden="true"></span>
+            </div>
+            <p class="quote-panel__text">
+              &ldquo;Daylight Ops mode keeps console numbers legible on bright deck monitors during afternoon launch windows.&rdquo;
+            </p>
+            <div class="quote-panel__author">
+              <div class="author-id">
+                <span class="avatar-bracket" aria-hidden="true">SN</span>
+                <div>
+                  <div class="author-name">Sora Nakamura</div>
+                  <div class="author-role">Systems Director, Pacific Launch Group</div>
+                </div>
+              </div>
+              <div class="signal-ticks" aria-label="Five out of five signal rating">
+                <span class="signal-ticks__bar" aria-hidden="true"></span>
+                <span class="signal-ticks__bar" aria-hidden="true"></span>
+                <span class="signal-ticks__bar" aria-hidden="true"></span>
+                <span class="signal-ticks__bar" aria-hidden="true"></span>
+                <span class="signal-ticks__bar" aria-hidden="true"></span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="pricing" aria-labelledby="pricing-title">
+      <div class="pricing-head">
+        <div class="section__header">
+          <span class="section__kicker">SEC.04 // ACCESS LEVELS</span>
+          <h2 id="pricing-title" class="section__title">Allocation tiers for every constellation</h2>
+          <p class="section__lead">
+            Predictable per-station licensing with full cryptographic ledger retention.
+          </p>
+        </div>
+
+        <div class="billing-toggle" role="group" aria-label="Billing interval">
+          <button class="billing-toggle__btn" type="button" data-billing="monthly" aria-pressed="true">Monthly</button>
+          <button class="billing-toggle__btn" type="button" data-billing="annual" aria-pressed="false">Annual (-20%)</button>
+        </div>
+      </div>
+
+      <div class="pricing-grid">
+        <article class="hud-panel hud-panel--interactive" data-reveal>
+          <div class="hud-panel__meta">
+            <span>TIER_01</span>
+            <span>SINGLE SITE</span>
+          </div>
+          <h3 class="tier-name">Orbital Node</h3>
+          <div class="tier-price">
+            <span class="tier-price__amount" data-monthly="$49" data-annual="$39">$49</span>
+            <span class="tier-price__period">/ month</span>
+          </div>
+          <ul class="tier-features">
+            <li class="tier-feature tier-feature--included">
+              <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+              <span>Up to 4 ground stations</span>
+            </li>
+            <li class="tier-feature tier-feature--included">
+              <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+              <span>30-day packet archive</span>
+            </li>
+            <li class="tier-feature tier-feature--excluded">
+              <span class="material-symbols-outlined" aria-hidden="true">close</span>
+              <span>Automated failover routing</span>
+            </li>
+          </ul>
+          <a class="btn btn--ghost tier-cta" href="#initialize">Deploy Node</a>
+        </article>
+
+        <article class="hud-panel hud-panel--featured hud-panel--interactive" data-reveal>
+          <div class="hud-panel__meta">
+            <span>TIER_02</span>
+            <span class="hud-badge">
+              <span class="blink-marker" aria-hidden="true"></span>
+              RECOMMENDED
+            </span>
+          </div>
+          <h3 class="tier-name">Command Array</h3>
+          <div class="tier-price">
+            <span class="tier-price__amount" data-monthly="$149" data-annual="$119">$149</span>
+            <span class="tier-price__period">/ month</span>
+          </div>
+          <ul class="tier-features">
+            <li class="tier-feature tier-feature--included">
+              <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+              <span>Up to 25 ground stations</span>
+            </li>
+            <li class="tier-feature tier-feature--included">
+              <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+              <span>1-year signed command ledger</span>
+            </li>
+            <li class="tier-feature tier-feature--included">
+              <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+              <span>Automated polar pass failover</span>
+            </li>
+          </ul>
+          <a class="btn btn--primary tier-cta" href="#initialize">Initialize Array</a>
+        </article>
+
+        <article class="hud-panel hud-panel--interactive" data-reveal>
+          <div class="hud-panel__meta">
+            <span>TIER_03</span>
+            <span>DEDICATED</span>
+          </div>
+          <h3 class="tier-name">Fleet Sovereign</h3>
+          <div class="tier-price">
+            <span class="tier-price__amount" data-monthly="$420" data-annual="$336">$420</span>
+            <span class="tier-price__period">/ month</span>
+          </div>
+          <ul class="tier-features">
+            <li class="tier-feature tier-feature--included">
+              <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+              <span>Unlimited ground stations</span>
+            </li>
+            <li class="tier-feature tier-feature--included">
+              <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+              <span>Air-gapped on-premise relay</span>
+            </li>
+            <li class="tier-feature tier-feature--included">
+              <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+              <span>24/7 flight engineer escalation</span>
+            </li>
+          </ul>
+          <a class="btn btn--ghost tier-cta" href="#initialize">Request Briefing</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="section container" id="faq" aria-labelledby="faq-title">
+      <div class="section__header">
+        <span class="section__kicker">SEC.05 // QUERIES</span>
+        <h2 id="faq-title" class="section__title">Operational specifications and deployment</h2>
+      </div>
+
+      <div class="faq-stack">
+        <details class="faq-item">
+          <summary class="faq-item__summary">
+            <span>Which telemetry packet formats are supported natively?</span>
+            <span class="material-symbols-outlined faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-item__answer">
+            Kestrel ingests CCSDS space packets, raw UDP binary streams, and custom protobuf frames with zero schema compilation downtime.
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-item__summary">
+            <span>Does Kestrel run inside air-gapped mission networks?</span>
+            <span class="material-symbols-outlined faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-item__answer">
+            Yes. The Fleet Sovereign deployment packages as a single signed container image with zero outbound internet dependencies.
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-item__summary">
+            <span>How fast does Daylight Ops switch contrast for bright rooms?</span>
+            <span class="material-symbols-outlined faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-item__answer">
+            Operators can toggle between HUD Dark and Daylight Ops in one click or match local system lighting preferences automatically.
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-item__summary">
+            <span>What happens if a primary dish loses carrier lock mid-pass?</span>
+            <span class="material-symbols-outlined faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-item__answer">
+            Command Array monitors SNR thresholds every second and routes downlink streams to the nearest secondary receiver within 400 ms.
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-item__summary">
+            <span>Can we export command logs for external compliance audits?</span>
+            <span class="material-symbols-outlined faq-item__chevron" aria-hidden="true">expand_more</span>
+          </summary>
+          <p class="faq-item__answer">
+            Every uplink directive is signed with operator identity and timestamped to UTC, exportable as verifiable JSON or CSV bundles.
+          </p>
+        </details>
+      </div>
+    </section>
+
+    <section class="section container" id="initialize" aria-labelledby="cta-title">
+      <div class="hud-panel cta-panel">
+        <div class="hud-panel__meta">
+          <span>SEC.06 // INITIALIZE</span>
+          <span class="hud-badge">ENCRYPTION: AES-256-GCM</span>
+        </div>
+
+        <div class="cta-layout">
+          <div>
+            <h2 id="cta-title" class="section__title">Provision your command console</h2>
+            <p class="section__lead">
+              Enter your operations email to receive collector credentials and sandbox orbital telemetry feeds.
+            </p>
+          </div>
+
+          <form id="access-form" class="cta-form" novalidate>
+            <div class="cta-form__row">
+              <div class="input-group" id="email-group">
+                <label class="input-group__label" for="ops-email">Operations Email</label>
+                <input
+                  id="ops-email"
+                  class="input-group__field"
+                  type="email"
+                  name="email"
+                  autocomplete="email"
+                  placeholder="director@station.org"
+                  required
+                  aria-describedby="email-feedback"
+                >
+                <div id="email-feedback" class="input-group__feedback" aria-live="polite"></div>
+              </div>
+              <button id="access-submit" class="btn btn--primary cta-form__submit" type="submit">
+                <span class="material-symbols-outlined btn__spinner" aria-hidden="true">progress_activity</span>
+                <span id="access-submit-text">Request Access</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3 class="footer-col__title">Platform</h3>
+          <ul class="footer-col__list">
+            <li><a class="footer-link" href="#features">Telemetry Sweep</a></li>
+            <li><a class="footer-link" href="#protocol">Relay Protocol</a></li>
+            <li><a class="footer-link" href="#pricing">Allocation Tiers</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="footer-col__title">Operations</h3>
+          <ul class="footer-col__list">
+            <li><a class="footer-link" href="#transmissions">Field Reports</a></li>
+            <li><a class="footer-link" href="#initialize">Sandbox Access</a></li>
+            <li><a class="footer-link" href="#top">Live Array</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="footer-col__title">Resources</h3>
+          <ul class="footer-col__list">
+            <li><a class="footer-link" href="#faq">Packet Specs</a></li>
+            <li><a class="footer-link" href="#faq">Air-Gap Guide</a></li>
+            <li><a class="footer-link" href="#faq">Audit Exports</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="footer-col__title">Governance</h3>
+          <ul class="footer-col__list">
+            <li><a class="footer-link" href="#faq">Security Policy</a></li>
+            <li><a class="footer-link" href="#faq">SLA Commitments</a></li>
+            <li><a class="footer-link" href="#initialize">Contact Ops</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bar">
+        <span>&copy; 2026 Kestrel Telemetry Systems. All signals logged.</span>
+
+        <span class="footer-status">
+          <span class="blink-marker blink-marker--success" aria-hidden="true"></span>
+          SYS.STATUS: ONLINE
+        </span>
+
+        <div class="footer-social">
+          <a class="icon-btn" href="#initialize" aria-label="Network hub">
+            <span class="material-symbols-outlined" aria-hidden="true">hub</span>
+          </a>
+          <a class="icon-btn" href="#features" aria-label="Telemetry source">
+            <span class="material-symbols-outlined" aria-hidden="true">code</span>
+          </a>
+          <a class="icon-btn" href="#protocol" aria-label="Global stations">
+            <span class="material-symbols-outlined" aria-hidden="true">public</span>
+          </a>
+          <a class="icon-btn" href="#top" aria-label="Back to top">
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var themeBtn = document.getElementById("theme-toggle");
+      var themeIcon = document.getElementById("theme-icon");
+
+      function syncThemeUI(theme) {
+        var isDark = theme === "dark";
+        themeBtn.setAttribute("aria-pressed", String(isDark));
+        themeBtn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+        themeIcon.textContent = isDark ? "light_mode" : "dark_mode";
       }
-    });
-  },{threshold:0.15});
-  revealEls.forEach(function(el){io.observe(el);});
-}else{
-  revealEls.forEach(function(el){el.classList.add("is-visible");});
-}
-var steps=document.getElementById("steps");
-if(steps&&"IntersectionObserver" in window){
-  var io2=new IntersectionObserver(function(entries){
-    entries.forEach(function(en){if(en.isIntersecting){steps.classList.add("is-visible");io2.disconnect();}});
-  },{threshold:0.3});
-  io2.observe(steps);
-}else if(steps){steps.classList.add("is-visible");}
 
-/* ---- Telemetry counters (throttled ~1s) ---- */
-var nodesEl=document.getElementById("stat-nodes");
-var upEl=document.getElementById("stat-uptime");
-var latEl=document.getElementById("stat-latency");
-var nodes=12804;
-var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-if(!reduced){
-  setInterval(function(){
-    nodes+=Math.floor(Math.random()*7)-2;
-    nodesEl.textContent=nodes.toLocaleString("en-US");
-    upEl.textContent=(99.95+Math.random()*0.04).toFixed(2)+"%";
-    latEl.textContent=(11+Math.floor(Math.random()*8))+"ms";
-  },1000);
-}
+      syncThemeUI(root.dataset.theme || "dark");
 
-/* ---- Email capture form ---- */
-var form=document.getElementById("cta-form");
-var group=document.getElementById("email-group");
-var input=document.getElementById("cta-email");
-var msg=document.getElementById("email-msg");
-var submitBtn=document.getElementById("cta-submit");
-var status=document.getElementById("cta-status");
-var emailRe=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-input.addEventListener("input",function(){
-  group.classList.remove("is-error");
-  if(emailRe.test(input.value.trim())){group.classList.add("is-valid");}
-  else{group.classList.remove("is-valid");}
-});
-form.addEventListener("submit",function(e){
-  e.preventDefault();
-  status.textContent="";
-  if(!emailRe.test(input.value.trim())){
-    group.classList.remove("is-valid");
-    group.classList.add("is-error");
-    msg.textContent="Invalid address. Enter a reachable operator email.";
-    input.focus();
-    return;
-  }
-  group.classList.remove("is-error");
-  group.classList.add("is-valid");
-  msg.textContent="Address verified.";
-  submitBtn.classList.add("is-loading");
-  submitBtn.setAttribute("aria-busy","true");
-  submitBtn.disabled=true;
-  setTimeout(function(){
-    submitBtn.classList.remove("is-loading");
-    submitBtn.removeAttribute("aria-busy");
-    submitBtn.classList.add("is-success");
-    submitBtn.querySelector(".btn__label").textContent="Transmitted";
-    var m=document.createElement("span");
-    m.className="marker marker--success";
-    m.setAttribute("aria-hidden","true");
-    status.textContent="ACCESS REQUEST TRANSMITTED";
-    status.prepend(m);
-    submitBtn.disabled=false;
-  },1400);
-});
-})();
-</script>
+      themeBtn.addEventListener("click", function () {
+        var next = root.dataset.theme === "dark" ? "light" : "dark";
+        root.dataset.theme = next;
+        try {
+          localStorage.setItem("theme", next);
+        } catch (err) {
+          /* Ignore storage quota errors */
+        }
+        syncThemeUI(next);
+      });
+
+      var menuBtn = document.getElementById("menu-toggle");
+      var menuIcon = document.getElementById("menu-icon");
+      var mobileNav = document.getElementById("mobile-nav");
+      var mobileLinks = mobileNav.querySelectorAll("a");
+
+      function setMenuOpen(open) {
+        mobileNav.hidden = !open;
+        menuBtn.setAttribute("aria-expanded", String(open));
+        menuBtn.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+        menuIcon.textContent = open ? "close" : "menu";
+        document.body.classList.toggle("nav-locked", open);
+      }
+
+      menuBtn.addEventListener("click", function () {
+        var isOpen = menuBtn.getAttribute("aria-expanded") === "true";
+        setMenuOpen(!isOpen);
+      });
+
+      mobileLinks.forEach(function (link) {
+        link.addEventListener("click", function () {
+          setMenuOpen(false);
+        });
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && menuBtn.getAttribute("aria-expanded") === "true") {
+          setMenuOpen(false);
+          menuBtn.focus();
+        }
+      });
+
+      document.addEventListener("click", function (event) {
+        if (menuBtn.getAttribute("aria-expanded") === "true") {
+          if (!mobileNav.contains(event.target) && !menuBtn.contains(event.target)) {
+            setMenuOpen(false);
+          }
+        }
+      });
+
+      /* Throttled 1s telemetry counters */
+      var kpiNodes = document.getElementById("kpi-nodes");
+      var kpiUptime = document.getElementById("kpi-uptime");
+      var kpiLatency = document.getElementById("kpi-latency");
+      var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (!reducedMotion && kpiNodes && kpiUptime && kpiLatency) {
+        var tick = 0;
+        window.setInterval(function () {
+          tick = (tick + 1) % 4;
+          var nodes = 12804 + (tick % 2 === 0 ? 3 : -2);
+          var uptime = tick === 2 ? "99.99" : "99.98";
+          var latency = 13 + (tick % 3);
+          kpiNodes.textContent = nodes.toLocaleString("en-US");
+          kpiUptime.textContent = uptime;
+          kpiLatency.textContent = String(latency);
+        }, 1000);
+      }
+
+      /* Billing toggle */
+      var billingBtns = document.querySelectorAll(".billing-toggle__btn");
+      var priceEls = document.querySelectorAll(".tier-price__amount");
+
+      billingBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var mode = btn.dataset.billing;
+          billingBtns.forEach(function (other) {
+            other.setAttribute("aria-pressed", String(other === btn));
+          });
+          priceEls.forEach(function (el) {
+            el.textContent = mode === "annual" ? el.dataset.annual : el.dataset.monthly;
+          });
+        });
+      });
+
+      /* Scroll reveal with IntersectionObserver */
+      var revealTargets = document.querySelectorAll("[data-reveal]");
+      if ("IntersectionObserver" in window && !reducedMotion) {
+        document.documentElement.classList.add("js-reveal");
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.15 });
+        revealTargets.forEach(function (el) {
+          observer.observe(el);
+        });
+      } else {
+        revealTargets.forEach(function (el) {
+          el.classList.add("is-visible");
+        });
+      }
+
+      /* Access request form validation */
+      var form = document.getElementById("access-form");
+      var emailGroup = document.getElementById("email-group");
+      var emailInput = document.getElementById("ops-email");
+      var emailFeedback = document.getElementById("email-feedback");
+      var submitBtn = document.getElementById("access-submit");
+      var submitText = document.getElementById("access-submit-text");
+
+      function isValidEmail(val) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
+      }
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        emailGroup.classList.remove("is-valid", "is-invalid");
+        if (!isValidEmail(emailInput.value)) {
+          emailGroup.classList.add("is-invalid");
+          emailFeedback.textContent = "ERR_ADDR: Enter a valid operations email.";
+          emailInput.focus();
+          return;
+        }
+        submitBtn.classList.add("is-loading");
+        submitBtn.setAttribute("disabled", "true");
+        submitText.textContent = "Transmitting";
+        emailFeedback.textContent = "Encrypting station request...";
+
+        window.setTimeout(function () {
+          submitBtn.classList.remove("is-loading");
+          submitBtn.removeAttribute("disabled");
+          submitText.textContent = "Request Access";
+          emailGroup.classList.add("is-valid");
+          emailFeedback.textContent = "ACCESS REQUEST TRANSMITTED";
+          form.reset();
+        }, 700);
+      });
+    })();
+  </script>
 </body>
 </html>

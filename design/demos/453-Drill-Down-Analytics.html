@@ -1,789 +1,2106 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Stratum - Drill-Down Analytics for Teams That Ask Why</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caliber: Hierarchical Drill-Down Analytics</title>
+<script>
+(function(){
+  var saved = null;
+  try { saved = localStorage.getItem("theme"); } catch (e) {}
+  var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  var theme = (saved === "dark" || saved === "light") ? saved : (prefersDark ? "dark" : "light");
+  document.documentElement.dataset.theme = theme;
+  if (theme === "dark") { document.documentElement.classList.add("dark"); }
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=block" rel="stylesheet">
-<script>
-(function(){var t=localStorage.getItem("theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;})();
-</script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&display=swap" rel="stylesheet">
 <style>
-:root{
---primary:#1f5eff;--secondary:#eef2fb;
---bg-primary:#f4f6fa;--bg-secondary:#fefefe;--bg-tertiary:#e9edf5;
---text-primary:#1a2233;--text-secondary:#4a5568;--text-on-accent:#ffffff;
---text-success:#0d7a4f;--text-error:#b42318;
---border-default:#d7dde8;--border-error:#e5a49d;--border-success:#8fd4b6;
---drill-level-1:#7fa8ff;--drill-level-2:#3d74f5;--drill-level-3:#173a9e;
---breadcrumb-active:#173a9e;--path-indicator:#3d74f5;--level-highlight:#1f5eff;
---accent-soft:#e3ebff;
---radius-sm:8px;--radius-md:12px;--radius-lg:18px;
---shadow-sm:0 1px 2px rgba(26,34,51,.06),0 2px 8px rgba(26,34,51,.05);
---shadow-md:0 6px 20px rgba(23,58,158,.12),0 2px 6px rgba(26,34,51,.07);
---spacing-gap:1.5rem;
---transition-fast:140ms;--transition-normal:260ms;--ease-standard:cubic-bezier(.22,.8,.3,1);
---z-dropdown:100;--z-modal:200;--z-toast:300;
---font-base:"Inter",system-ui,sans-serif;--font-mono:"IBM Plex Mono",monospace;
---bar-h:64px;
-}
-:root[data-theme="dark"]{
---primary:#6f9bff;--secondary:#1a2130;
---bg-primary:#0e1420;--bg-secondary:#161e2d;--bg-tertiary:#1e2839;
---text-primary:#e8edf6;--text-secondary:#9aa8bf;--text-on-accent:#0b1220;
---text-success:#4ade9c;--text-error:#ff8a7a;
---border-default:#2a3648;--border-error:#7a3a32;--border-success:#2c6b4e;
---drill-level-1:#5b7fd6;--drill-level-2:#3d74f5;--drill-level-3:#9db9ff;
---breadcrumb-active:#9db9ff;--path-indicator:#6f9bff;--level-highlight:#6f9bff;
---accent-soft:#1c2a4a;
---shadow-sm:0 1px 2px rgba(0,0,0,.4),0 2px 8px rgba(0,0,0,.3);
---shadow-md:0 6px 24px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.4);
-}
-*{box-sizing:border-box;margin:0;padding:0}
-[hidden]{display:none!important}
-html{scroll-behavior:smooth;scroll-padding-top:calc(var(--bar-h) + 12px)}
-body{font-family:var(--font-base);background:var(--bg-primary);color:var(--text-primary);line-height:1.6;font-size:1rem;overflow-x:hidden;transition:background var(--transition-normal) var(--ease-standard),color var(--transition-normal) var(--ease-standard)}
-h1,h2,h3{line-height:1.12;letter-spacing:-0.025em;font-weight:800}
-h1{font-size:clamp(2.1rem,4.6vw,3.4rem)}
-h2{font-size:clamp(1.6rem,3.2vw,2.4rem)}
-p{max-width:65ch}
-a{color:var(--primary);text-decoration:none}
-section{padding:clamp(4rem,8vw,6.5rem) 0;scroll-margin-top:calc(var(--bar-h) + 12px)}
-.container{max-width:1180px;margin:0 auto;padding:0 1.25rem}
-@media(min-width:768px){.container{padding:0 2rem}}
-.material-symbols-rounded{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;font-size:1.25rem;line-height:1;user-select:none}
-/* ---------- Buttons ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.65rem 1.35rem;border-radius:var(--radius-sm);border:1px solid transparent;font:600 .95rem var(--font-base);cursor:pointer;transition:transform var(--transition-fast) var(--ease-standard),box-shadow var(--transition-fast),background var(--transition-fast),filter var(--transition-fast);white-space:nowrap}
-.btn:active{transform:scale(.97)}
-.btn:focus-visible{outline:3px solid var(--level-highlight);outline-offset:2px}
-.btn--primary{background:var(--primary);color:var(--text-on-accent);box-shadow:var(--shadow-sm)}
-.btn--secondary{background:var(--bg-secondary);color:var(--text-primary);border-color:var(--border-default)}
-.btn--ghost{background:transparent;color:var(--primary)}
-.btn--danger{background:var(--text-error);color:#fff}
-.btn:disabled,.btn.is-loading{opacity:.55;cursor:not-allowed;filter:grayscale(.4)}
-@media(hover:hover) and (pointer:fine){
-.btn--primary:hover{filter:brightness(1.08);box-shadow:var(--shadow-md)}
-.btn--secondary:hover{border-color:var(--primary)}
-.btn--ghost:hover{background:var(--accent-soft)}
-}
-.btn.is-loading .btn__icon{animation:spin 1s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-/* ---------- Sticky breadcrumb bar ---------- */
-.bar{position:sticky;top:0;z-index:var(--z-dropdown);background:var(--bg-primary);border-bottom:1px solid var(--border-default)}
-.bar__inner{display:flex;align-items:center;gap:.9rem;height:var(--bar-h);max-width:1180px;margin:0 auto;padding:0 1.25rem}
-@media(min-width:768px){.bar__inner{padding:0 2rem}}
-.bar__logo{display:flex;align-items:center;gap:.5rem;font-weight:800;font-size:1.05rem;color:var(--text-primary);letter-spacing:-0.02em;flex-shrink:0}
-.bar__logo .material-symbols-rounded{color:var(--primary);font-size:1.5rem}
-.crumbs{display:none;align-items:center;gap:.15rem;list-style:none;overflow:hidden}
-@media(min-width:768px){.crumbs{display:flex}}
-.crumbs__item{display:flex;align-items:center}
-.crumbs__link{display:flex;align-items:center;min-height:44px;padding:.25rem .5rem;border-radius:var(--radius-sm);color:var(--text-secondary);font-size:.85rem;font-weight:500;transition:color var(--transition-fast),background var(--transition-fast)}
-.crumbs__link:active{transform:scale(.96)}
-@media(hover:hover) and (pointer:fine){.crumbs__link:hover{color:var(--primary);background:var(--accent-soft)}}
-.crumbs__link[aria-current="page"]{color:var(--breadcrumb-active);font-weight:700}
-.crumbs__sep{color:var(--text-secondary);font-size:1rem;opacity:.6}
-.bar__mobile-crumb{display:flex;align-items:center;font-size:.85rem;font-weight:600;color:var(--breadcrumb-active);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(min-width:768px){.bar__mobile-crumb{display:none}}
-.bar__spacer{flex:1}
-.btn--back{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:.4rem .9rem;border-radius:var(--radius-sm);border:1px solid var(--border-default);background:var(--bg-secondary);color:var(--text-primary);font:600 .85rem var(--font-base);cursor:pointer;transition:transform var(--transition-fast),border-color var(--transition-fast)}
-.btn--back:active{transform:scale(.97)}
-@media(hover:hover) and (pointer:fine){.btn--back:hover{border-color:var(--primary);color:var(--primary)}}
-.btn--back .btn__label{display:none}
-@media(min-width:560px){.btn--back .btn__label{display:inline}}
-.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:var(--radius-sm);border:1px solid var(--border-default);background:var(--bg-secondary);color:var(--text-primary);cursor:pointer;transition:transform var(--transition-fast),color var(--transition-fast),border-color var(--transition-fast)}
-.icon-btn:active{transform:scale(.94)}
-@media(hover:hover) and (pointer:fine){.icon-btn:hover{color:var(--primary);border-color:var(--primary)}}
-#theme-toggle .icon-sun{display:none}
-:root[data-theme="dark"] #theme-toggle .icon-sun{display:block}
-:root[data-theme="dark"] #theme-toggle .icon-moon{display:none}
-.menu-btn{display:inline-flex}
-@media(min-width:768px){.menu-btn{display:none}}
-.mobile-nav{border-top:1px solid var(--border-default);background:var(--bg-primary);padding:.5rem 1.25rem 1rem}
-.mobile-nav ul{list-style:none;display:flex;flex-direction:column}
-.mobile-nav a{display:flex;align-items:center;min-height:48px;padding:.5rem .75rem;border-radius:var(--radius-sm);color:var(--text-primary);font-weight:600}
-.mobile-nav a[aria-current="page"]{color:var(--breadcrumb-active);background:var(--accent-soft)}
-/* ---------- Hero ---------- */
-.hero{padding-top:clamp(2.5rem,5vw,4.5rem)}
-.hero__grid{display:flex;flex-direction:column;gap:2.5rem;align-items:center}
-@media(min-width:960px){.hero__grid{flex-direction:row;gap:3rem}.hero__copy{flex:1 1 46%}.hero__demo{flex:1 1 54%}}
-.hero__copy{display:flex;flex-direction:column;align-items:flex-start;gap:1.1rem}
-.hero__eyebrow{display:inline-flex;align-items:center;gap:.45rem;font:600 .75rem var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--breadcrumb-active);background:var(--accent-soft);padding:.35rem .7rem;border-radius:999px}
-.hero__sub{color:var(--text-secondary);font-size:1.08rem}
-.hero__ctas{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
-/* dashboard mock */
-.dash{width:100%;background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);padding:1.1rem;display:flex;flex-direction:column;gap:1rem}
-.dash__crumbs{display:flex;align-items:center;gap:.2rem;font:500 .78rem var(--font-mono);color:var(--text-secondary);flex-wrap:wrap}
-.dash__crumbs b{color:var(--breadcrumb-active);font-weight:600}
-.dash__crumbs .material-symbols-rounded{font-size:.95rem;opacity:.55}
-.dash__kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}
-.kpi{background:var(--bg-primary);border:1px solid var(--border-default);border-radius:var(--radius-md);padding:.7rem .75rem;display:flex;flex-direction:column;gap:.15rem;cursor:pointer;text-align:left;font-family:inherit;color:inherit;transition:transform var(--transition-fast),border-color var(--transition-fast)}
-.kpi:active{transform:scale(.97)}
-@media(hover:hover) and (pointer:fine){.kpi:hover{border-color:var(--primary);transform:translateY(-2px)}}
-.kpi:focus-visible{outline:3px solid var(--level-highlight);outline-offset:2px}
-.kpi__label{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-secondary)}
-.kpi__value{font:600 1.15rem var(--font-mono);color:var(--text-primary)}
-.kpi__delta{font-size:.7rem;font-weight:600;color:var(--text-success)}
-.chart{display:grid;grid-template-columns:repeat(7,1fr);gap:.5rem;align-items:end;height:120px;padding:.4rem .2rem 0;border-bottom:2px solid var(--border-default)}
-.chart__bar{border-radius:5px 5px 0 0;background:linear-gradient(180deg,var(--drill-level-1),var(--drill-level-2));transition:height var(--transition-normal) var(--ease-standard);min-height:6px}
-.chart__bar--deep{background:linear-gradient(180deg,var(--drill-level-2),var(--drill-level-3))}
-.levels{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
-.chip{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;padding:.45rem .85rem;border-radius:999px;border:1px solid var(--border-default);background:var(--bg-primary);color:var(--text-secondary);font:600 .78rem var(--font-base);cursor:pointer;transition:all var(--transition-fast)}
-.chip__dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
-.chip--1 .chip__dot{background:var(--drill-level-1)}
-.chip--2 .chip__dot{background:var(--drill-level-2)}
-.chip--3 .chip__dot{background:var(--drill-level-3)}
-.chip[aria-pressed="true"]{border-color:var(--level-highlight);color:var(--breadcrumb-active);background:var(--accent-soft);box-shadow:0 0 0 2px var(--accent-soft)}
-.chip:active{transform:scale(.96)}
-.dash.is-reloading .kpi__value,.dash.is-reloading .chart__bar{animation:pulse .55s var(--ease-standard)}
-@keyframes pulse{0%{opacity:.25}100%{opacity:1}}
-/* detail panel */
-.detail-panel{background:var(--bg-secondary);border:1px solid var(--border-default);border-left:4px solid var(--drill-level-3);border-radius:var(--radius-md);padding:1.4rem;display:flex;flex-direction:column;gap:.7rem;animation:reveal var(--transition-normal) var(--ease-standard)}
-@keyframes reveal{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
-.detail-panel h3{font-size:1.05rem;display:flex;align-items:center;gap:.5rem}
-.detail-panel table{width:100%;border-collapse:collapse;font-size:.88rem}
-.detail-panel th{text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-secondary);padding:.45rem .5rem;border-bottom:1px solid var(--border-default)}
-.detail-panel td{padding:.5rem;font-family:var(--font-mono);font-size:.85rem;border-bottom:1px solid var(--border-default)}
-.detail-panel td:first-child{font-family:var(--font-base)}
-/* ---------- Sections shared ---------- */
-.section-head{display:flex;flex-direction:column;gap:.7rem;margin-bottom:2.6rem;max-width:640px}
-.section-head p{color:var(--text-secondary)}
-/* ---------- Features ---------- */
-.cards3{display:grid;grid-template-columns:1fr;gap:var(--spacing-gap)}
-@media(min-width:820px){.cards3{grid-template-columns:repeat(3,1fr)}}
-.card{background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-lg);padding:1.6rem;display:flex;flex-direction:column;align-items:flex-start;gap:.9rem;box-shadow:var(--shadow-sm);transition:transform var(--transition-normal) var(--ease-standard),box-shadow var(--transition-normal),border-color var(--transition-normal)}
-@media(hover:hover) and (pointer:fine){.card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}}
-.card:focus-within{border-color:var(--primary)}
-.card__icon{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:var(--radius-md);background:var(--accent-soft);color:var(--breadcrumb-active)}
-.card__icon .material-symbols-rounded{font-size:1.5rem}
-.card h3{font-size:1.15rem}
-.card p{color:var(--text-secondary);font-size:.94rem}
-.drill{width:100%;border-top:1px solid var(--border-default);padding-top:.4rem}
-.drill summary{display:flex;align-items:center;gap:.4rem;min-height:44px;cursor:pointer;font-weight:600;font-size:.88rem;color:var(--primary);list-style:none;border-radius:var(--radius-sm)}
-.drill summary::-webkit-details-marker{display:none}
-.drill summary:focus-visible{outline:3px solid var(--level-highlight);outline-offset:2px}
-.drill summary .material-symbols-rounded{transition:transform var(--transition-normal) var(--ease-standard)}
-.drill[open] summary .material-symbols-rounded{transform:rotate(180deg)}
-.drill__body{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--transition-normal) var(--ease-standard)}
-.drill[open] .drill__body{grid-template-rows:1fr}
-.drill__inner{overflow:hidden}
-.drill__list{list-style:none;display:flex;flex-direction:column;gap:.55rem;padding:.6rem 0 .3rem}
-.drill__list li{display:flex;align-items:flex-start;gap:.6rem;font-size:.86rem;color:var(--text-secondary)}
-.lvl{flex-shrink:0;width:10px;height:10px;border-radius:3px;margin-top:.4rem}
-.lvl--1{background:var(--drill-level-1)}.lvl--2{background:var(--drill-level-2)}.lvl--3{background:var(--drill-level-3)}
-/* ---------- How it works ---------- */
-.how{background:var(--bg-secondary);border-top:1px solid var(--border-default);border-bottom:1px solid var(--border-default)}
-.steps{display:grid;grid-template-columns:1fr;gap:2rem;position:relative}
-@media(min-width:820px){.steps{grid-template-columns:repeat(3,1fr);gap:1.5rem}
-.steps::before{content:"";position:absolute;top:26px;left:12%;right:12%;height:3px;background:linear-gradient(90deg,var(--drill-level-1),var(--drill-level-2),var(--drill-level-3));border-radius:2px}}
-.step{display:flex;flex-direction:column;align-items:flex-start;gap:.8rem;position:relative}
-.step__num{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;font:600 1.05rem var(--font-mono);color:#fff;background:var(--drill-level-1);box-shadow:var(--shadow-sm);z-index:1}
-.step--2 .step__num{background:var(--drill-level-2)}
-.step--3 .step__num{background:var(--drill-level-3)}
-:root[data-theme="dark"] .step--3 .step__num{color:var(--text-on-accent)}
-.step h3{font-size:1.1rem}
-.step p{color:var(--text-secondary);font-size:.92rem}
-.step__cue{display:inline-flex;align-items:center;gap:.4rem;font:500 .78rem var(--font-mono);color:var(--text-secondary);background:var(--bg-primary);border:1px solid var(--border-default);border-radius:999px;padding:.3rem .7rem}
-/* ---------- Testimonials ---------- */
-.quote-card blockquote{font-size:.98rem;color:var(--text-primary)}
-.quote-card blockquote::before{content:"\201C";color:var(--primary);font-weight:800}
-.quote-card blockquote::after{content:"\201D";color:var(--primary);font-weight:800}
-.quote-card__who{display:flex;align-items:center;gap:.8rem;margin-top:auto}
-.avatar{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--drill-level-2);color:#fff;font:600 .85rem var(--font-base);flex-shrink:0}
-.avatar--b{background:var(--drill-level-3)}
-:root[data-theme="dark"] .avatar--b{color:var(--text-on-accent)}
-.avatar--c{background:var(--drill-level-1)}
-:root[data-theme="dark"] .avatar--c{color:var(--text-on-accent)}
-.quote-card__name{font-weight:700;font-size:.9rem}
-.quote-card__role{font-size:.8rem;color:var(--text-secondary)}
-/* ---------- Pricing ---------- */
-.pricing-grid{display:grid;grid-template-columns:1fr;gap:var(--spacing-gap);align-items:stretch}
-@media(min-width:880px){.pricing-grid{grid-template-columns:repeat(3,1fr)}}
-.tier{display:flex;flex-direction:column;align-items:stretch;gap:1rem;position:relative}
-.tier--featured{border:2px solid var(--level-highlight);box-shadow:var(--shadow-md)}
-.tier__badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--level-highlight);color:var(--text-on-accent);font:700 .72rem var(--font-base);letter-spacing:.04em;text-transform:uppercase;padding:.3rem .8rem;border-radius:999px;white-space:nowrap}
-.tier__price{font:600 2rem var(--font-mono);letter-spacing:-0.02em}
-.tier__price span{font-size:.85rem;color:var(--text-secondary);font-family:var(--font-base);font-weight:500}
-.tier__list{list-style:none;display:flex;flex-direction:column;gap:.55rem;flex:1}
-.tier__list li{display:flex;align-items:center;gap:.55rem;font-size:.9rem;color:var(--text-secondary)}
-.tier__list .material-symbols-rounded{color:var(--text-success);font-size:1.1rem}
-/* ---------- FAQ ---------- */
-.faq-list{display:flex;flex-direction:column;gap:.8rem;max-width:760px}
-.faq{background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-md)}
-.faq summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:44px;padding:1rem 1.2rem;cursor:pointer;font-weight:600;font-size:.98rem;list-style:none;border-radius:var(--radius-md)}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary:focus-visible{outline:3px solid var(--level-highlight);outline-offset:2px}
-.faq summary .material-symbols-rounded{color:var(--primary);transition:transform var(--transition-normal) var(--ease-standard);flex-shrink:0}
-.faq[open] summary .material-symbols-rounded{transform:rotate(180deg)}
-.faq__body{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--transition-normal) var(--ease-standard)}
-.faq[open] .faq__body{grid-template-rows:1fr}
-.faq__inner{overflow:hidden}
-.faq__inner p{padding:0 1.2rem 1.1rem;color:var(--text-secondary);font-size:.92rem}
-/* ---------- CTA ---------- */
-.cta-panel{background:linear-gradient(135deg,var(--drill-level-2),var(--drill-level-3));border-radius:var(--radius-lg);padding:clamp(2.5rem,6vw,4rem) 1.5rem;display:flex;flex-direction:column;align-items:center;text-align:center;gap:1.1rem;color:#fff}
-:root[data-theme="dark"] .cta-panel{color:var(--text-primary)}
-.cta-panel p{opacity:.9;max-width:46ch}
-.cta-panel h2{color:inherit}
-.input-group{display:flex;flex-direction:column;gap:.4rem;width:100%;max-width:460px;text-align:left}
-.input-group label{font-weight:600;font-size:.85rem}
-.input-group__row{display:flex;align-items:stretch;gap:.6rem;flex-wrap:wrap}
-.input-group__row input{flex:1;min-width:200px;min-height:48px;padding:.7rem 1rem;border-radius:var(--radius-sm);border:1px solid var(--border-default);background:var(--bg-secondary);color:var(--text-primary);font:400 .95rem var(--font-base)}
-.input-group__row input:focus{outline:3px solid var(--level-highlight);outline-offset:1px}
-.input-group__row input.is-invalid{border-color:var(--border-error)}
-.input-group__row input.is-valid{border-color:var(--border-success)}
-.input-group__helper{font-size:.78rem;opacity:.85}
-.input-group__status{display:flex;align-items:center;gap:.4rem;font-size:.85rem;font-weight:600;min-height:1.4rem}
-.input-group__status--ok{color:#c8f7dd}
-:root[data-theme="dark"] .input-group__status--ok{color:var(--text-success)}
-.input-group__status--err{color:#ffd9d2}
-:root[data-theme="dark"] .input-group__status--err{color:var(--text-error)}
-/* ---------- Footer ---------- */
-footer{background:var(--bg-secondary);border-top:1px solid var(--border-default);padding:3.5rem 0 2rem}
-.footer-grid{display:flex;flex-direction:column;gap:2.5rem}
-@media(min-width:820px){.footer-grid{flex-direction:row;justify-content:space-between;align-items:flex-start}}
-.footer-brand{display:flex;flex-direction:column;align-items:flex-start;gap:.8rem;max-width:280px}
-.footer-brand p{font-size:.85rem;color:var(--text-secondary)}
-.footer-cols{display:flex;gap:3rem;flex-wrap:wrap}
-.footer-col{display:flex;flex-direction:column;align-items:flex-start;gap:.55rem}
-.footer-col h4{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text-secondary);margin-bottom:.3rem}
-.footer-col a{font-size:.88rem;color:var(--text-secondary);min-height:32px;display:flex;align-items:center}
-@media(hover:hover) and (pointer:fine){.footer-col a:hover{color:var(--primary)}}
-.footer-bottom{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--border-default);font-size:.82rem;color:var(--text-secondary)}
-.socials{display:flex;gap:.5rem}
-.here-crumb{display:flex;align-items:center;gap:.25rem;font-family:var(--font-mono);font-size:.78rem}
-.here-crumb b{color:var(--breadcrumb-active)}
-/* reveal on scroll */
-.reveal{opacity:0;transform:translateY(14px)}
-.reveal.is-in{opacity:1;transform:none;transition:opacity .5s var(--ease-standard),transform .5s var(--ease-standard)}
-@media (prefers-reduced-motion: reduce){
-html{scroll-behavior:auto}
-*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
-.reveal{opacity:1;transform:none}
-.dash.is-reloading .kpi__value,.dash.is-reloading .chart__bar{animation:none}
-}
-@media (prefers-reduced-transparency: reduce){.bar{background:var(--bg-primary)}}
-</style>
-</head>
-<body>
+@layer tokens, base, layout, components, utilities;
 
-<header class="bar">
-  <div class="bar__inner">
-    <a class="bar__logo" href="#top" aria-label="Stratum home">
-      <span class="material-symbols-rounded" aria-hidden="true">layers</span>Stratum
-    </a>
-    <nav aria-label="Breadcrumb">
-      <ol class="crumbs">
-        <li class="crumbs__item"><a class="crumbs__link" href="#top" data-crumb="top" aria-current="page">Overview</a><span class="material-symbols-rounded crumbs__sep" aria-hidden="true">chevron_right</span></li>
-        <li class="crumbs__item"><a class="crumbs__link" href="#features" data-crumb="features">Features</a><span class="material-symbols-rounded crumbs__sep" aria-hidden="true">chevron_right</span></li>
-        <li class="crumbs__item"><a class="crumbs__link" href="#how" data-crumb="how">How it works</a><span class="material-symbols-rounded crumbs__sep" aria-hidden="true">chevron_right</span></li>
-        <li class="crumbs__item"><a class="crumbs__link" href="#pricing" data-crumb="pricing">Pricing</a></li>
-      </ol>
-    </nav>
-    <span class="bar__mobile-crumb" id="mobile-crumb">Overview</span>
-    <span class="bar__spacer"></span>
-    <button class="btn--back" id="back-btn" type="button" aria-label="Back to previous section">
-      <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span><span class="btn__label">Back</span>
-    </button>
-    <button class="icon-btn" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
-      <span class="material-symbols-rounded icon-moon" aria-hidden="true">dark_mode</span>
-      <span class="material-symbols-rounded icon-sun" aria-hidden="true">light_mode</span>
-    </button>
-    <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open navigation menu">
-      <span class="material-symbols-rounded" aria-hidden="true">menu</span>
-    </button>
+@layer tokens {
+  :root {
+    color-scheme: light;
+    --primary: #1d4ed8;
+    --primary-hover: #1e40af;
+    --on-primary: #f8fafc;
+    --secondary: #334155;
+    --bg-primary: #f4f6fa;
+    --bg-secondary: #fcfdfe;
+    --bg-muted: #eaeff7;
+    --text-primary: #111827;
+    --text-secondary: #475569;
+    --text-success: #047857;
+    --text-error: #b91c1c;
+    --border-default: #d4dce8;
+    --border-strong: #94a3b8;
+    --border-success: #059669;
+    --border-error: #dc2626;
+    --drill-level-1: #0284c7;
+    --drill-level-1-text: #0369a1;
+    --drill-level-2: #1d4ed8;
+    --drill-level-2-text: #1d4ed8;
+    --drill-level-3: #1e293b;
+    --drill-level-3-text: #1e293b;
+    --breadcrumb-active: #111827;
+    --path-indicator: #94a3b8;
+    --level-highlight: #1d4ed8;
+    --focus-ring: #1d4ed8;
+    --danger: #b91c1c;
+    --on-danger: #fef2f2;
+    --scrim: oklch(0.97 0.008 255 / 0.88);
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --shadow-sm: 0 1px 2px oklch(0.25 0.03 255 / 0.06);
+    --shadow-md: 0 12px 28px -6px oklch(0.25 0.04 255 / 0.12);
+    --spacing-gap: 1.5rem;
+    --transition-fast: 140ms;
+    --transition-normal: 220ms;
+    --ease-standard: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --z-header: 40;
+    --z-dropdown: 50;
+    --z-modal: 60;
+    --z-toast: 70;
+    --font-base: "Inter", system-ui, -apple-system, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+
+  :root[data-theme="dark"],
+  :root.dark {
+    color-scheme: dark;
+    --primary: #60a5fa;
+    --primary-hover: #93c5fd;
+    --on-primary: #081326;
+    --secondary: #cbd5e1;
+    --bg-primary: #0b111b;
+    --bg-secondary: #121b29;
+    --bg-muted: #1a2538;
+    --text-primary: #eef2f7;
+    --text-secondary: #9fb0c7;
+    --text-success: #34d399;
+    --text-error: #f87171;
+    --border-default: #243247;
+    --border-strong: #475569;
+    --border-success: #34d399;
+    --border-error: #f87171;
+    --drill-level-1: #7dd3fc;
+    --drill-level-1-text: #7dd3fc;
+    --drill-level-2: #60a5fa;
+    --drill-level-2-text: #60a5fa;
+    --drill-level-3: #3b82f6;
+    --drill-level-3-text: #93c5fd;
+    --breadcrumb-active: #eef2f7;
+    --path-indicator: #3b4f6e;
+    --level-highlight: #60a5fa;
+    --focus-ring: #93c5fd;
+    --danger: #f87171;
+    --on-danger: #1f0909;
+    --scrim: oklch(0.14 0.02 255 / 0.88);
+    --shadow-sm: 0 1px 2px oklch(0.05 0.02 255 / 0.45);
+    --shadow-md: 0 14px 32px -6px oklch(0.05 0.03 255 / 0.6);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]):not(.light) {
+      color-scheme: dark;
+      --primary: #60a5fa;
+      --primary-hover: #93c5fd;
+      --on-primary: #081326;
+      --secondary: #cbd5e1;
+      --bg-primary: #0b111b;
+      --bg-secondary: #121b29;
+      --bg-muted: #1a2538;
+      --text-primary: #eef2f7;
+      --text-secondary: #9fb0c7;
+      --text-success: #34d399;
+      --text-error: #f87171;
+      --border-default: #243247;
+      --border-strong: #475569;
+      --border-success: #34d399;
+      --border-error: #f87171;
+      --drill-level-1: #7dd3fc;
+      --drill-level-1-text: #7dd3fc;
+      --drill-level-2: #60a5fa;
+      --drill-level-2-text: #60a5fa;
+      --drill-level-3: #3b82f6;
+      --drill-level-3-text: #93c5fd;
+      --breadcrumb-active: #eef2f7;
+      --path-indicator: #3b4f6e;
+      --level-highlight: #60a5fa;
+      --focus-ring: #93c5fd;
+      --danger: #f87171;
+      --on-danger: #1f0909;
+      --scrim: oklch(0.14 0.02 255 / 0.88);
+      --shadow-sm: 0 1px 2px oklch(0.05 0.02 255 / 0.45);
+      --shadow-md: 0 14px 32px -6px oklch(0.05 0.03 255 / 0.6);
+    }
+  }
+}
+
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-base);
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--text-primary);
+    background-color: var(--bg-primary);
+    overflow-x: hidden;
+    max-width: 100%;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4, p, ul, ol { margin: 0; }
+  ul, ol { padding: 0; list-style: none; }
+  a { color: inherit; text-decoration: none; }
+  button, input { font: inherit; color: inherit; }
+  svg, img, pre, code { max-width: 100%; }
+  section[id] { scroll-margin-top: 4.5rem; }
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  .material-symbols-outlined {
+    font-family: "Material Symbols Outlined";
+    font-weight: 400;
+    font-style: normal;
+    font-size: 20px;
+    line-height: 1;
+    display: inline-block;
+    white-space: nowrap;
+    direction: ltr;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+}
+
+@layer layout {
+  .container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  .section {
+    padding-block: clamp(3.5rem, 6.5vw, 5.5rem);
+  }
+  .section--tinted {
+    background-color: var(--bg-muted);
+    border-top: 1px solid var(--border-default);
+    border-bottom: 1px solid var(--border-default);
+  }
+  .section__head {
+    max-width: 40rem;
+    margin-bottom: 2.5rem;
+  }
+  .section__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--drill-level-2-text);
+    margin-bottom: 0.625rem;
+  }
+  .section__title {
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    margin-bottom: 0.75rem;
+  }
+  .section__sub {
+    font-size: 1.0625rem;
+    color: var(--text-secondary);
+    max-width: 58ch;
+  }
+  @media (min-width: 768px) {
+    .container { padding-inline: 2rem; }
+  }
+}
+
+@layer components {
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -100px;
+    z-index: var(--z-toast);
+    background-color: var(--primary);
+    color: var(--on-primary);
+    padding: 0.625rem 1rem;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+  }
+  .skip-link:focus { top: 0.75rem; }
+
+  /* Sticky Breadcrumb Header */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-dropdown);
+    width: 100%;
+    border-radius: 0;
+    background-color: var(--scrim);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-default);
+  }
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 64px;
+  }
+  .site-header__left {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+  .site-header__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    font-size: 1.0625rem;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .site-header__brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    background-color: var(--primary);
+    color: var(--on-primary);
+  }
+  .site-header__nav {
+    display: none;
+    min-width: 0;
+  }
+  .breadcrumb-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .breadcrumb-nav__item {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+  .breadcrumb-nav__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0.375rem 0.625rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    transition: opacity var(--transition-fast) var(--ease-out), transform var(--transition-fast) var(--ease-out);
+  }
+  .breadcrumb-nav__link[aria-current="page"] {
+    color: var(--breadcrumb-active);
+    background-color: var(--bg-muted);
+    font-weight: 600;
+  }
+  .breadcrumb-nav__sep {
+    font-size: 16px;
+    color: var(--path-indicator);
+  }
+  .site-header__crumb-mobile {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+  .site-header__cta {
+    display: none;
+  }
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+  .icon-btn:active { transform: scale(0.97); }
+  #mobile-menu-toggle { display: inline-flex; }
+
+  .mobile-panel {
+    border-top: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+    padding: 1rem 1.25rem 1.25rem;
+  }
+  .mobile-panel__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-bottom: 1rem;
+  }
+  .mobile-panel__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-md);
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+  .mobile-panel__link[aria-current="page"] {
+    background-color: var(--bg-muted);
+    font-weight: 600;
+  }
+  .mobile-panel__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 768px) {
+    .site-header__nav { display: flex; align-items: center; }
+    .site-header__crumb-mobile { display: none; }
+    .site-header__cta { display: inline-flex; }
+    #mobile-menu-toggle { display: none; }
+    .mobile-panel { display: none !important; }
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.625rem 1.125rem;
+    border-radius: var(--radius-md);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn[disabled],
+  .btn[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn--primary {
+    background-color: var(--primary);
+    color: var(--on-primary);
+  }
+  .btn--secondary {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    border-color: var(--border-default);
+  }
+  .btn--ghost {
+    background-color: transparent;
+    color: var(--text-primary);
+    border-color: transparent;
+  }
+  .btn--danger {
+    background-color: var(--danger);
+    color: var(--on-danger);
+  }
+  .btn--back {
+    background-color: var(--bg-muted);
+    color: var(--text-primary);
+    border-color: var(--border-default);
+    min-height: 36px;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.8125rem;
+    border-radius: var(--radius-sm);
+  }
+  .btn--loading {
+    opacity: 0.75;
+    pointer-events: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn--primary:hover:not([disabled]) { opacity: 0.92; transform: translateY(-1px); }
+    .btn--secondary:hover:not([disabled]),
+    .btn--back:hover:not([disabled]),
+    .icon-btn:hover { transform: translateY(-1px); opacity: 0.9; }
+    .breadcrumb-nav__link:hover { color: var(--text-primary); }
+  }
+
+  /* Hero */
+  .hero {
+    padding-block: clamp(2rem, 4.5vw, 3.5rem);
+  }
+  .hero__layout {
+    display: flex;
+    flex-direction: column;
+    gap: 2.25rem;
+    align-items: stretch;
+  }
+  .hero__copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.125rem;
+    min-width: 0;
+  }
+  .hero__title {
+    font-size: clamp(2.125rem, 4.2vw, 3.375rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+    max-width: 15ch;
+  }
+  .hero__sub {
+    font-size: 1.0625rem;
+    color: var(--text-secondary);
+    max-width: 44ch;
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.25rem;
+  }
+  .hero__visual {
+    min-width: 0;
+    flex: 1 1 0%;
+  }
+
+  @media (min-width: 960px) {
+    .hero__layout {
+      flex-direction: row;
+      align-items: center;
+      gap: 2.75rem;
+    }
+    .hero__copy { flex: 0 1 44%; }
+    .hero__visual { flex: 1 1 56%; }
+  }
+
+  /* Interactive Drill-Down Explorer */
+  .explorer {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
+  .explorer__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 0.875rem;
+    border-bottom: 1px solid var(--border-default);
+    min-width: 0;
+  }
+  .explorer__crumbs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    min-width: 0;
+  }
+  .explorer__crumb--active {
+    color: var(--breadcrumb-active);
+    font-weight: 600;
+  }
+  .explorer__levels {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem;
+    background-color: var(--bg-muted);
+    border-radius: var(--radius-md);
+  }
+  .level-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 34px;
+    padding: 0.375rem 0.625rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+  .level-chip[aria-pressed="true"] {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    border-color: var(--border-default);
+    box-shadow: var(--shadow-sm);
+  }
+  .level-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+  .level-dot--1 { background-color: var(--drill-level-1); }
+  .level-dot--2 { background-color: var(--drill-level-2); }
+  .level-dot--3 { background-color: var(--drill-level-3); }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  @media (min-width: 540px) {
+    .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .kpi-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    padding: 0.875rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-primary);
+    text-align: left;
+    cursor: pointer;
+    min-width: 0;
+    transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+  .kpi-tile[aria-pressed="true"] {
+    border-color: var(--level-highlight);
+    background-color: var(--bg-secondary);
+    box-shadow: var(--shadow-sm);
+  }
+  .kpi-tile__scope {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+  .kpi-tile__val {
+    font-family: var(--font-mono);
+    font-size: 1.375rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+  }
+  .kpi-tile__meta {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-success);
+  }
+  .kpi-tile__fresh {
+    font-size: 0.6875rem;
+    color: var(--text-secondary);
+  }
+
+  .chart-panel {
+    padding: 1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-primary);
+    min-width: 0;
+  }
+  .chart-panel__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.875rem;
+  }
+  .chart-panel__title {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .chart-panel__unit {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+  }
+  .bar-chart {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.625rem;
+    align-items: end;
+    height: 132px;
+  }
+  .bar-col {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    align-items: end;
+    justify-items: center;
+    gap: 0.375rem;
+    height: 100%;
+    min-width: 0;
+  }
+  .bar-col__val {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+  .bar-col__track {
+    width: 100%;
+    max-width: 40px;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    background-color: var(--bg-muted);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .bar-col__fill {
+    width: 100%;
+    border-radius: var(--radius-sm);
+    background-color: var(--drill-level-1);
+    transform-origin: bottom;
+    transition: transform var(--transition-normal) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+  }
+  .bar-col__fill--l2 { background-color: var(--drill-level-2); }
+  .bar-col__fill--l3 { background-color: var(--drill-level-3); }
+  .bar-col__lbl {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .is-reloading .kpi-tile__val,
+  .is-reloading .bar-col__fill,
+  .is-reloading .bar-col__val {
+    opacity: 0.45;
+    transform: scaleY(0.88);
+  }
+
+  /* Features (3-col cards with drill deeper details) */
+  .features-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-gap);
+  }
+  @media (min-width: 768px) {
+    .features-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    box-shadow: var(--shadow-sm);
+    min-width: 0;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+  .card__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-muted);
+    color: var(--primary);
+  }
+  .card__title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  .card__body {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+  }
+  .drill-details {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-default);
+  }
+  .drill-details__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--primary);
+    list-style: none;
+  }
+  .drill-details__summary::-webkit-details-marker { display: none; }
+  .drill-details__chevron {
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+  .drill-details[open] .drill-details__chevron {
+    transform: rotate(180deg);
+  }
+  .drill-details__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: opacity var(--transition-normal) var(--ease-out);
+    opacity: 0;
+  }
+  .drill-details[open] .drill-details__panel {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .drill-details__inner {
+    overflow: hidden;
+    padding-top: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .drill-list__row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+  }
+
+  /* How It Works: Stepped Horizontal Path */
+  .path-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    position: relative;
+  }
+  @media (min-width: 768px) {
+    .path-steps {
+      flex-direction: row;
+      align-items: stretch;
+      gap: 2rem;
+    }
+  }
+  .path-step {
+    flex: 1 1 0%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.5rem;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    position: relative;
+  }
+  .path-step__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .path-step__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .path-step__badge--1 { color: var(--drill-level-1-text); }
+  .path-step__badge--2 { color: var(--drill-level-2-text); }
+  .path-step__badge--3 { color: var(--drill-level-3-text); }
+  .path-step__bar {
+    height: 4px;
+    width: 100%;
+    border-radius: 999px;
+    background-color: var(--drill-level-1);
+  }
+  .path-step__bar--2 { background-color: var(--drill-level-2); }
+  .path-step__bar--3 { background-color: var(--drill-level-3); }
+  .path-step__title {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  .path-step__desc {
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+  }
+  .workflow-footer {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .workflow-footer__note {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  /* Testimonials Bento (1 wide + 2 stacked) */
+  .bento-quotes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-gap);
+  }
+  @media (min-width: 768px) {
+    .bento-quotes {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      grid-template-rows: auto auto;
+    }
+    .quote-card--featured {
+      grid-row: 1 / span 2;
+      justify-content: space-between;
+      background-color: var(--bg-muted);
+    }
+  }
+  .quote-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    min-width: 0;
+  }
+  .quote-card__text {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text-primary);
+  }
+  .quote-card--featured .quote-card__text {
+    font-size: 1.25rem;
+    line-height: 1.45;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+  .quote-card__author {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .avatar-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    background-color: var(--primary);
+    color: var(--on-primary);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .quote-card__name {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .quote-card__role {
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+  }
+
+  /* Pricing (3 tiers, middle featured) */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-gap);
+    align-items: stretch;
+  }
+  @media (min-width: 768px) {
+    .pricing-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .pricing-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    box-shadow: var(--shadow-sm);
+    min-width: 0;
+  }
+  .pricing-card--featured {
+    border: 2px solid var(--level-highlight);
+    box-shadow: var(--shadow-md);
+  }
+  .pricing-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .pricing-card__tier {
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+  .pricing-card__badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--primary);
+    color: var(--on-primary);
+  }
+  .pricing-card__price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.25rem;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .pricing-card__amount {
+    font-size: 2.25rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  .pricing-card__period {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+  .pricing-card__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    margin-bottom: auto;
+  }
+  .pricing-card__item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+  }
+  .pricing-card__check {
+    color: var(--text-success);
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  /* FAQ Accordion */
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--border-default);
+    max-width: 48rem;
+  }
+  .faq-item {
+    border-bottom: 1px solid var(--border-default);
+  }
+  .faq-item__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 52px;
+    padding-block: 0.875rem;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    list-style: none;
+  }
+  .faq-item__summary::-webkit-details-marker { display: none; }
+  .faq-item__icon {
+    color: var(--text-secondary);
+    flex-shrink: 0;
+    transition: transform var(--transition-fast) var(--ease-out);
+  }
+  .faq-item[open] .faq-item__icon { transform: rotate(180deg); }
+  .faq-item__body {
+    padding-bottom: 1rem;
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+    max-width: 62ch;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+  }
+  .faq-item[open] .faq-item__body {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* CTA Form Band */
+  .cta-panel {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.75rem, 4vw, 3rem);
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 1.25rem;
+  }
+  .cta-panel__title {
+    font-size: clamp(1.625rem, 3vw, 2.25rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    max-width: 24ch;
+  }
+  .cta-panel__sub {
+    color: var(--text-secondary);
+    max-width: 48ch;
+  }
+  .cta-form {
+    width: 100%;
+    max-width: 30rem;
+    text-align: left;
+  }
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+  .input-group__label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .input-group__row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  @media (min-width: 540px) {
+    .input-group__row {
+      flex-direction: row;
+      align-items: stretch;
+    }
+  }
+  .input-group__control {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.625rem 0.875rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-size: 1rem;
+  }
+  .input-group__control[aria-invalid="true"] {
+    border-color: var(--border-error);
+  }
+  .input-group__control[data-valid="true"] {
+    border-color: var(--border-success);
+  }
+  .input-group__feedback {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 1.5rem;
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+  }
+  .input-group__feedback--error { color: var(--text-error); }
+  .input-group__feedback--success { color: var(--text-success); }
+
+  /* Footer */
+  .site-footer {
+    border-top: 1px solid var(--border-default);
+    background-color: var(--bg-secondary);
+    padding-block: 3rem 2rem;
+  }
+  .site-footer__top {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border-default);
+  }
+  @media (min-width: 768px) {
+    .site-footer__top {
+      flex-direction: row;
+      justify-content: space-between;
+    }
+  }
+  .site-footer__brand-col {
+    max-width: 18rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .site-footer__cols {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2.5rem 3.5rem;
+  }
+  .site-footer__col-title {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-primary);
+    margin-bottom: 0.75rem;
+  }
+  .site-footer__links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .site-footer__link {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+  .site-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.5rem;
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+  }
+  .site-footer__social {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .social-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-default);
+    color: var(--text-secondary);
+  }
+  .reveal-ready {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+  }
+  .reveal-ready.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .btn, .icon-btn, .card, .level-chip, .kpi-tile, .bar-col__fill,
+    .drill-details__chevron, .faq-item__icon, .faq-item__body, .reveal-ready {
+      transition: opacity 200ms ease-out;
+      transform: none !important;
+    }
+    .is-reloading .kpi-tile__val,
+    .is-reloading .bar-col__fill,
+    .is-reloading .bar-col__val {
+      transform: none;
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .site-header {
+      backdrop-filter: none;
+      background-color: var(--bg-primary);
+    }
+  }
+}
+
+@layer utilities {
+  [hidden] { display: none !important; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}
+</style>
+<style id="pd-icon-fix">.material-symbols-outlined{font-family:'Material Symbols Outlined'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
+</head>
+<body id="top">
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <div class="site-header__left">
+      <a href="#top" class="site-header__brand">
+        <span class="site-header__brand-mark" aria-hidden="true">
+          <span class="material-symbols-outlined">insights</span>
+        </span>
+        <span>Caliber</span>
+      </a>
+
+      <nav class="site-header__nav" aria-label="Breadcrumb">
+        <ol class="breadcrumb-nav">
+          <li class="breadcrumb-nav__item">
+            <a href="#features" class="breadcrumb-nav__link" data-section="features">Features</a>
+            <span class="material-symbols-outlined breadcrumb-nav__sep" aria-hidden="true">chevron_right</span>
+          </li>
+          <li class="breadcrumb-nav__item">
+            <a href="#workflow" class="breadcrumb-nav__link" data-section="workflow">Workflow</a>
+            <span class="material-symbols-outlined breadcrumb-nav__sep" aria-hidden="true">chevron_right</span>
+          </li>
+          <li class="breadcrumb-nav__item">
+            <a href="#pricing" class="breadcrumb-nav__link" data-section="pricing">Pricing</a>
+            <span class="material-symbols-outlined breadcrumb-nav__sep" aria-hidden="true">chevron_right</span>
+          </li>
+          <li class="breadcrumb-nav__item">
+            <a href="#faq" class="breadcrumb-nav__link" data-section="faq">FAQ</a>
+          </li>
+        </ol>
+      </nav>
+
+      <span class="site-header__crumb-mobile" id="mobile-crumb" aria-live="polite">Overview</span>
+    </div>
+
+    <div class="site-header__actions">
+      <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+        <span class="material-symbols-outlined" id="theme-icon" aria-hidden="true">dark_mode</span>
+      </button>
+      <a href="#cta" class="btn btn--primary site-header__cta">Start free</a>
+      <button id="mobile-menu-toggle" class="icon-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open navigation menu">
+        <span class="material-symbols-outlined" id="menu-icon" aria-hidden="true">menu</span>
+      </button>
+    </div>
   </div>
-  <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" hidden>
-    <ul>
-      <li><a href="#top" data-crumb="top">Overview</a></li>
-      <li><a href="#features" data-crumb="features">Features</a></li>
-      <li><a href="#how" data-crumb="how">How it works</a></li>
-      <li><a href="#pricing" data-crumb="pricing">Pricing</a></li>
-      <li><a href="#faq" data-crumb="faq">FAQ</a></li>
-    </ul>
-  </nav>
+
+  <div id="mobile-menu" class="mobile-panel" hidden>
+    <nav aria-label="Mobile navigation">
+      <ul class="mobile-panel__list">
+        <li><a href="#features" class="mobile-panel__link" data-section="features">Features <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a></li>
+        <li><a href="#workflow" class="mobile-panel__link" data-section="workflow">Workflow <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a></li>
+        <li><a href="#pricing" class="mobile-panel__link" data-section="pricing">Pricing <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a></li>
+        <li><a href="#faq" class="mobile-panel__link" data-section="faq">FAQ <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a></li>
+      </ul>
+    </nav>
+    <div class="mobile-panel__actions">
+      <a href="#top" class="btn btn--back" id="mobile-back-btn">
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+        <span>Back</span>
+      </a>
+      <a href="#cta" class="btn btn--primary">Start free</a>
+    </div>
+  </div>
 </header>
 
-<main id="top">
-
-<!-- HERO -->
-<section class="hero" aria-labelledby="hero-title">
-  <div class="container hero__grid">
-    <div class="hero__copy">
-      <span class="hero__eyebrow"><span class="material-symbols-rounded" aria-hidden="true">insights</span>Drill-down analytics</span>
-      <h1 id="hero-title">Every number answers its own why.</h1>
-      <p class="hero__sub">Stratum turns flat dashboards into explorable hierarchies, so your team moves from summary to root cause in three clicks.</p>
-      <div class="hero__ctas">
-        <a class="btn btn--primary" href="#cta">Start free<span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
-        <a class="btn btn--secondary" href="#how">See how it works</a>
-      </div>
-    </div>
-    <div class="hero__demo">
-      <div class="dash" id="dash" aria-label="Interactive drill-down demo">
-        <div class="dash__crumbs" aria-hidden="true">
-          <span id="dc-1">Overview</span><span class="material-symbols-rounded">chevron_right</span>
-          <span id="dc-2">Revenue</span><span class="material-symbols-rounded">chevron_right</span>
-          <b id="dc-3">Q4</b>
-        </div>
-        <div class="dash__kpis">
-          <button class="kpi" type="button" data-scroll="#revenue-detail">
-            <span class="kpi__label">Revenue</span>
-            <span class="kpi__value" data-kpi="rev">$1.24M</span>
-            <span class="kpi__delta">+12.4% QoQ</span>
-          </button>
-          <button class="kpi" type="button" data-scroll="#revenue-detail">
-            <span class="kpi__label">Active accounts</span>
-            <span class="kpi__value" data-kpi="acct">8,412</span>
-            <span class="kpi__delta">+6.1% QoQ</span>
-          </button>
-          <button class="kpi" type="button" data-scroll="#revenue-detail">
-            <span class="kpi__label">Churn</span>
-            <span class="kpi__value" data-kpi="churn">1.8%</span>
-            <span class="kpi__delta">-0.3 pts</span>
-          </button>
-        </div>
-        <div class="chart" id="chart" aria-hidden="true">
-          <div class="chart__bar"></div><div class="chart__bar"></div><div class="chart__bar"></div><div class="chart__bar"></div><div class="chart__bar"></div><div class="chart__bar"></div><div class="chart__bar"></div>
-        </div>
-        <div class="levels" role="group" aria-label="Drill level">
-          <button class="chip chip--1" type="button" data-level="1" aria-pressed="true"><span class="chip__dot" aria-hidden="true"></span>Level 1 · Summary</button>
-          <button class="chip chip--2" type="button" data-level="2" aria-pressed="false"><span class="chip__dot" aria-hidden="true"></span>Level 2 · Category</button>
-          <button class="chip chip--3" type="button" data-level="3" aria-pressed="false"><span class="chip__dot" aria-hidden="true"></span>Level 3 · Detail</button>
+<main id="main-content">
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="container hero__layout">
+      <div class="hero__copy">
+        <h1 id="hero-heading" class="hero__title">Trace every metric to its root row</h1>
+        <p class="hero__sub">Explore revenue, retention, and unit margins across summary, category, and line-item views without losing your breadcrumb trail.</p>
+        <div class="hero__actions">
+          <a href="#cta" class="btn btn--primary">Start free</a>
+          <a href="#workflow" class="btn btn--secondary">See drill path</a>
         </div>
       </div>
-      <p class="sr-only" role="status" aria-live="polite" id="level-status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></p>
-    </div>
-  </div>
-</section>
 
-<!-- DETAIL PANEL (summary-to-detail target) -->
-<section id="revenue-detail" aria-labelledby="rd-title" style="padding-top:0">
-  <div class="container">
-    <div class="detail-panel">
-      <h3><span class="material-symbols-rounded" aria-hidden="true">table_view</span><span id="rd-title">Revenue detail: Q4 by region</span></h3>
-      <table>
-        <thead><tr><th scope="col">Region</th><th scope="col">Revenue</th><th scope="col">Accounts</th><th scope="col">Growth</th></tr></thead>
-        <tbody>
-          <tr><td>North America</td><td>$512K</td><td>3,204</td><td>+14.2%</td></tr>
-          <tr><td>Europe</td><td>$388K</td><td>2,611</td><td>+11.8%</td></tr>
-          <tr><td>Asia Pacific</td><td>$246K</td><td>1,842</td><td>+9.6%</td></tr>
-          <tr><td>Latin America</td><td>$94K</td><td>755</td><td>+16.1%</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
+      <div class="hero__visual">
+        <div class="explorer" id="explorer-widget">
+          <div class="explorer__bar">
+            <div class="explorer__crumbs" id="explorer-crumbs" aria-label="Dashboard drill path">
+              <span>Overview</span>
+              <span class="material-symbols-outlined breadcrumb-nav__sep" aria-hidden="true">chevron_right</span>
+              <span class="explorer__crumb--active">Revenue</span>
+            </div>
+            <button type="button" class="btn btn--back" id="explorer-back" disabled>
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+              <span>Back</span>
+            </button>
+          </div>
 
-<!-- FEATURES -->
-<section id="features" aria-labelledby="feat-title">
-  <div class="container">
-    <div class="section-head reveal">
-      <h2 id="feat-title">Built for hierarchical questions</h2>
-      <p>Each feature keeps your place in the data, so drilling down never means losing the plot.</p>
+          <div class="explorer__levels" role="group" aria-label="Drill depth selector">
+            <button type="button" class="level-chip" data-level="1" aria-pressed="true">
+              <span class="level-dot level-dot--1" aria-hidden="true"></span>
+              <span>Level 1 · Summary</span>
+            </button>
+            <button type="button" class="level-chip" data-level="2" aria-pressed="false">
+              <span class="level-dot level-dot--2" aria-hidden="true"></span>
+              <span>Level 2 · Category</span>
+            </button>
+            <button type="button" class="level-chip" data-level="3" aria-pressed="false">
+              <span class="level-dot level-dot--3" aria-hidden="true"></span>
+              <span>Level 3 · Detail</span>
+            </button>
+          </div>
+
+          <div class="kpi-grid">
+            <button type="button" class="kpi-tile" data-kpi="arr" aria-pressed="true">
+              <span class="kpi-tile__scope">ARR · Q4 All</span>
+              <span class="kpi-tile__val" id="kpi-val-1">$4.82M</span>
+              <span class="kpi-tile__meta">+14.2% vs Q3</span>
+              <span class="kpi-tile__fresh">Synced 2m ago</span>
+            </button>
+            <button type="button" class="kpi-tile" data-kpi="nrr" aria-pressed="false">
+              <span class="kpi-tile__scope">Net Retention</span>
+              <span class="kpi-tile__val" id="kpi-val-2">118.4%</span>
+              <span class="kpi-tile__meta">+3.1% vs Q3</span>
+              <span class="kpi-tile__fresh">Synced 2m ago</span>
+            </button>
+            <button type="button" class="kpi-tile" data-kpi="margin" aria-pressed="false">
+              <span class="kpi-tile__scope">Gross Margin</span>
+              <span class="kpi-tile__val" id="kpi-val-3">79.6%</span>
+              <span class="kpi-tile__meta">+1.8% vs Q3</span>
+              <span class="kpi-tile__fresh">Synced 2m ago</span>
+            </button>
+          </div>
+
+          <div class="chart-panel">
+            <div class="chart-panel__head">
+              <span class="chart-panel__title" id="chart-title">Quarterly Revenue Breakdown</span>
+              <span class="chart-panel__unit" id="chart-unit">USD ($M)</span>
+            </div>
+            <div class="bar-chart" id="bar-chart" role="img" aria-label="Interactive drill-down bar chart">
+              <div class="bar-col">
+                <span class="bar-col__val">$1.1M</span>
+                <div class="bar-col__track"><div class="bar-col__fill" style="height: 46%"></div></div>
+                <span class="bar-col__lbl">North</span>
+              </div>
+              <div class="bar-col">
+                <span class="bar-col__val">$1.6M</span>
+                <div class="bar-col__track"><div class="bar-col__fill" style="height: 68%"></div></div>
+                <span class="bar-col__lbl">EMEA</span>
+              </div>
+              <div class="bar-col">
+                <span class="bar-col__val">$2.1M</span>
+                <div class="bar-col__track"><div class="bar-col__fill" style="height: 88%"></div></div>
+                <span class="bar-col__lbl">West</span>
+              </div>
+              <div class="bar-col">
+                <span class="bar-col__val">$0.9M</span>
+                <div class="bar-col__track"><div class="bar-col__fill" style="height: 38%"></div></div>
+                <span class="bar-col__lbl">APAC</span>
+              </div>
+              <div class="bar-col">
+                <span class="bar-col__val">$1.4M</span>
+                <div class="bar-col__track"><div class="bar-col__fill" style="height: 58%"></div></div>
+                <span class="bar-col__lbl">LATAM</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sr-only" id="explorer-live" aria-live="polite">Now viewing: Summary level</div>
+        </div>
+      </div>
     </div>
-    <div class="cards3">
-      <article class="card reveal">
-        <span class="card__icon"><span class="material-symbols-rounded" aria-hidden="true">account_tree</span></span>
-        <h3>Live drill paths</h3>
-        <p>Click any metric to open the level beneath it. The path you took stays visible the whole way down.</p>
-        <details class="drill">
-          <summary>Drill deeper<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-          <div class="drill__body"><div class="drill__inner">
-            <ul class="drill__list">
-              <li><span class="lvl lvl--1" aria-hidden="true"></span>Summary: company-wide KPIs refresh in real time.</li>
-              <li><span class="lvl lvl--2" aria-hidden="true"></span>Category: segment by region, plan, or channel.</li>
-              <li><span class="lvl lvl--3" aria-hidden="true"></span>Detail: row-level records with full lineage.</li>
-            </ul>
-          </div></div>
+  </section>
+
+  <section id="features" class="section" aria-labelledby="features-heading">
+    <div class="container">
+      <div class="section__head">
+        <span class="section__eyebrow">Capabilities</span>
+        <h2 id="features-heading" class="section__title">Structured depth inside every chart</h2>
+        <p class="section__sub">Open any summary figure to inspect underlying segments, cohorts, and raw ledger rows in place.</p>
+      </div>
+
+      <div class="features-grid">
+        <article class="card reveal-ready">
+          <span class="card__icon" aria-hidden="true">
+            <span class="material-symbols-outlined">layers</span>
+          </span>
+          <h3 class="card__title">Context-preserving breadcrumbs</h3>
+          <p class="card__body">Every click appends your active filter path so analysts step up or down without losing date windows or cohort rules.</p>
+          <details class="drill-details">
+            <summary class="drill-details__summary">
+              <span>Drill deeper</span>
+              <span class="material-symbols-outlined drill-details__chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="drill-details__panel">
+              <ul class="drill-details__inner">
+                <li class="drill-list__row"><span class="level-dot level-dot--1" aria-hidden="true"></span><span>Level 1 · Executive summary rollups</span></li>
+                <li class="drill-list__row"><span class="level-dot level-dot--2" aria-hidden="true"></span><span>Level 2 · Segment and channel splits</span></li>
+                <li class="drill-list__row"><span class="level-dot level-dot--3" aria-hidden="true"></span><span>Level 3 · Account-level event logs</span></li>
+              </ul>
+            </div>
+          </details>
+        </article>
+
+        <article class="card reveal-ready">
+          <span class="card__icon" aria-hidden="true">
+            <span class="material-symbols-outlined">insights</span>
+          </span>
+          <h3 class="card__title">Sub-second SQL path caching</h3>
+          <p class="card__body">Pre-aggregated hierarchy trees return Level 2 categories and Level 3 records from your warehouse in under 80ms.</p>
+          <details class="drill-details">
+            <summary class="drill-details__summary">
+              <span>Drill deeper</span>
+              <span class="material-symbols-outlined drill-details__chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="drill-details__panel">
+              <ul class="drill-details__inner">
+                <li class="drill-list__row"><span class="level-dot level-dot--1" aria-hidden="true"></span><span>Level 1 · Materialized daily snapshots</span></li>
+                <li class="drill-list__row"><span class="level-dot level-dot--2" aria-hidden="true"></span><span>Level 2 · Partition-pruned slice queries</span></li>
+                <li class="drill-list__row"><span class="level-dot level-dot--3" aria-hidden="true"></span><span>Level 3 · Direct primary-key lookups</span></li>
+              </ul>
+            </div>
+          </details>
+        </article>
+
+        <article class="card reveal-ready">
+          <span class="card__icon" aria-hidden="true">
+            <span class="material-symbols-outlined">account_tree</span>
+          </span>
+          <h3 class="card__title">URL-synced shareable states</h3>
+          <p class="card__body">Send a link to a third-level anomaly and teammates land on the exact branch, timeframe, and comparison baseline.</p>
+          <details class="drill-details">
+            <summary class="drill-details__summary">
+              <span>Drill deeper</span>
+              <span class="material-symbols-outlined drill-details__chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="drill-details__panel">
+              <ul class="drill-details__inner">
+                <li class="drill-list__row"><span class="level-dot level-dot--1" aria-hidden="true"></span><span>Level 1 · Pinned board permalinks</span></li>
+                <li class="drill-list__row"><span class="level-dot level-dot--2" aria-hidden="true"></span><span>Level 2 · Encoded filter predicates</span></li>
+                <li class="drill-list__row"><span class="level-dot level-dot--3" aria-hidden="true"></span><span>Level 3 · Audit trail timestamps</span></li>
+              </ul>
+            </div>
+          </details>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="workflow" class="section section--tinted" aria-labelledby="workflow-heading">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="workflow-heading" class="section__title">Summary to root cause in three steps</h2>
+        <p class="section__sub">Follow one coherent path from executive totals down to individual transactions, with one-click back navigation.</p>
+      </div>
+
+      <div class="path-steps">
+        <div class="path-step reveal-ready">
+          <div class="path-step__header">
+            <span class="path-step__badge path-step__badge--1">01 · Level 1 · Summary</span>
+          </div>
+          <div class="path-step__bar" aria-hidden="true"></div>
+          <h3 class="path-step__title">Spot variance at the top</h3>
+          <p class="path-step__desc">Monitor headline KPIs with explicit period baselines and freshness stamps before opening any filter drawer.</p>
+        </div>
+
+        <div class="path-step reveal-ready">
+          <div class="path-step__header">
+            <span class="path-step__badge path-step__badge--2">02 · Level 2 · Category</span>
+          </div>
+          <div class="path-step__bar path-step__bar--2" aria-hidden="true"></div>
+          <h3 class="path-step__title">Isolate the driving branch</h3>
+          <p class="path-step__desc">Click any bar or metric tile to split totals by region, plan tier, or sales motion while the breadcrumb bar locks context.</p>
+        </div>
+
+        <div class="path-step reveal-ready">
+          <div class="path-step__header">
+            <span class="path-step__badge path-step__badge--3">03 · Level 3 · Detail</span>
+          </div>
+          <div class="path-step__bar path-step__bar--3" aria-hidden="true"></div>
+          <h3 class="path-step__title">Verify the underlying rows</h3>
+          <p class="path-step__desc">Inspect account invoices and event timestamps directly, then hit Back to return cleanly to the parent view.</p>
+        </div>
+      </div>
+
+      <div class="workflow-footer">
+        <p class="workflow-footer__note">Need to retrace your path? Use the Back control to step up one level or return to the dashboard top.</p>
+        <a href="#explorer-widget" class="btn btn--back">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+          <span>Back to explorer</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="testimonials" class="section" aria-labelledby="testimonials-heading">
+    <div class="container">
+      <div class="section__head">
+        <span class="section__eyebrow">Customer teams</span>
+        <h2 id="testimonials-heading" class="section__title">Built for analysts who answer follow-up questions live</h2>
+      </div>
+
+      <div class="bento-quotes">
+        <blockquote class="quote-card quote-card--featured reveal-ready">
+          <p class="quote-card__text">"During board reviews, someone always asks which region moved gross margin. With Caliber, we click the KPI, open Level 2, and pull the exact invoice cohort in four seconds without switching tabs."</p>
+          <footer class="quote-card__author">
+            <span class="avatar-circle" aria-hidden="true">NR</span>
+            <div>
+              <div class="quote-card__name">Nadia Rahman</div>
+              <div class="quote-card__role">VP of Finance, Northstar Logistics</div>
+            </div>
+          </footer>
+        </blockquote>
+
+        <blockquote class="quote-card reveal-ready">
+          <p class="quote-card__text">"Our product managers stopped requesting one-off CSV exports once every chart carried its own three-level breadcrumb path."</p>
+          <footer class="quote-card__author">
+            <span class="avatar-circle" aria-hidden="true">DK</span>
+            <div>
+              <div class="quote-card__name">David Kowalski</div>
+              <div class="quote-card__role">Head of Data, HarborPay</div>
+            </div>
+          </footer>
+        </blockquote>
+
+        <blockquote class="quote-card reveal-ready">
+          <p class="quote-card__text">"The Back button remembers every prior slice. Finance and RevOps finally read from the same hierarchy."</p>
+          <footer class="quote-card__author">
+            <span class="avatar-circle" aria-hidden="true">SL</span>
+            <div>
+              <div class="quote-card__name">Sora Takahashi</div>
+              <div class="quote-card__role">Director of RevOps, Meridian Cloud</div>
+            </div>
+          </footer>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" class="section section--tinted" aria-labelledby="pricing-heading">
+    <div class="container">
+      <div class="section__head">
+        <h2 id="pricing-heading" class="section__title">Predictable pricing at every depth</h2>
+        <p class="section__sub">Start with three-level hierarchies on your core warehouse, then expand workspaces as teams grow.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <article class="pricing-card reveal-ready">
+          <div class="pricing-card__head">
+            <h3 class="pricing-card__tier">Starter</h3>
+          </div>
+          <div class="pricing-card__price">
+            <span class="pricing-card__amount">$49</span>
+            <span class="pricing-card__period">/ month</span>
+          </div>
+          <ul class="pricing-card__list">
+            <li class="pricing-card__item"><span class="material-symbols-outlined pricing-card__check" aria-hidden="true">check</span><span>Up to 5 team analysts</span></li>
+            <li class="pricing-card__item"><span class="material-symbols-outlined pricing-card__check" aria-hidden="true">check</span><span>3-level drill hierarchies</span></li>
+            <li class="pricing-card__item"><span class="material-symbols-outlined pricing-card__check" aria-hidden="true">check</span><span>Postgres and DuckDB sync</span></li>
+          </ul>
+          <a href="#cta" class="btn btn--secondary">Choose Starter</a>
+        </article>
+
+        <article class="pricing-card pricing-card--featured reveal-ready">
+          <div class="pricing-card__head">
+            <h3 class="pricing-card__tier">Growth</h3>
+            <span class="pricing-card__badge">Most popular</span>
+          </div>
+          <div class="pricing-card__price">
+            <span class="pricing-card__amount">$149</span>
+            <span class="pricing-card__period">/ month</span>
+          </div>
+          <ul class="pricing-card__list">
+            <li class="pricing-card__item"><span class="material-symbols-outlined pricing-card__check" aria-hidden="true">check</span><span>Unlimited viewer seats</span></li>
+            <li class="pricing-card__item"><span class="material-symbols-outlined pricing-card__check" aria-hidden="true">check</span><span>Snowflake and BigQuery cache</span></li>
+            <li class="pricing-card__item"><span class="material-symbols-outlined pricing-card__check" aria-hidden="true">check</span><span>URL-synced deep permalinks</span></li>
+            <li class="pricing-card__item"><span class="material-symbols-outlined pricing-card__check" aria-hidden="true">check</span><span>Role-based row permissions</span></li>
+          </ul>
+          <a href="#cta" class="btn btn--primary">Start Growth trial</a>
+        </article>
+
+        <article class="pricing-card reveal-ready">
+          <div class="pricing-card__head">
+            <h3 class="pricing-card__tier">Enterprise</h3>
+          </div>
+          <div class="pricing-card__price">
+            <span class="pricing-card__amount">$399</span>
+            <span class="pricing-card__period">/ month</span>
+          </div>
+          <ul class="pricing-card__list">
+            <li class="pricing-card__item"><span class="material-symbols-outlined pricing-card__check" aria-hidden="true">check</span><span>Custom hierarchy depth</span></li>
+            <li class="pricing-card__item"><span class="material-symbols-outlined pricing-card__check" aria-hidden="true">check</span><span>SAML SSO and audit logs</span></li>
+            <li class="pricing-card__item"><span class="material-symbols-outlined pricing-card__check" aria-hidden="true">check</span><span>Dedicated VPC deployment</span></li>
+          </ul>
+          <a href="#cta" class="btn btn--secondary">Contact sales</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="section" aria-labelledby="faq-heading">
+    <div class="container">
+      <div class="section__head">
+        <span class="section__eyebrow">FAQ</span>
+        <h2 id="faq-heading" class="section__title">Common questions</h2>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary class="faq-item__summary">
+            <span>How does Caliber preserve filters when drilling down?</span>
+            <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__body">Each click pushes a structured segment key onto the breadcrumb state and URL query string, keeping your date window and cohort boundaries intact across every level.</div>
         </details>
-      </article>
-      <article class="card reveal">
-        <span class="card__icon"><span class="material-symbols-rounded" aria-hidden="true">undo</span></span>
-        <h3>Context preservation</h3>
-        <p>Filters, date ranges, and comparisons follow you down every level and back up again.</p>
-        <details class="drill">
-          <summary>Drill deeper<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-          <div class="drill__body"><div class="drill__inner">
-            <ul class="drill__list">
-              <li><span class="lvl lvl--1" aria-hidden="true"></span>Breadcrumbs mirror your exact drill path.</li>
-              <li><span class="lvl lvl--2" aria-hidden="true"></span>One back step restores the previous view intact.</li>
-              <li><span class="lvl lvl--3" aria-hidden="true"></span>Shareable links encode the full context state.</li>
-            </ul>
-          </div></div>
+
+        <details class="faq-item">
+          <summary class="faq-item__summary">
+            <span>Which data warehouses are supported out of the box?</span>
+            <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__body">Caliber connects directly to PostgreSQL, DuckDB, Snowflake, BigQuery, and ClickHouse using read-only credentials.</div>
         </details>
-      </article>
-      <article class="card reveal">
-        <span class="card__icon"><span class="material-symbols-rounded" aria-hidden="true">bolt</span></span>
-        <h3>Query-free exploration</h3>
-        <p>Analysts define the hierarchy once. Everyone else explores it without writing a line of SQL.</p>
-        <details class="drill">
-          <summary>Drill deeper<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-          <div class="drill__body"><div class="drill__inner">
-            <ul class="drill__list">
-              <li><span class="lvl lvl--1" aria-hidden="true"></span>Governed metrics keep definitions consistent.</li>
-              <li><span class="lvl lvl--2" aria-hidden="true"></span>Pre-aggregated levels load in under a second.</li>
-              <li><span class="lvl lvl--3" aria-hidden="true"></span>Row-level security applies at every depth.</li>
-            </ul>
-          </div></div>
+
+        <details class="faq-item">
+          <summary class="faq-item__summary">
+            <span>Can viewers step back without resetting the whole dashboard?</span>
+            <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__body">Yes. Clicking any parent crumb or the Back button restores the exact previous level and highlighted bar state without reloading surrounding tiles.</div>
         </details>
-      </article>
-    </div>
-  </div>
-</section>
 
-<!-- HOW IT WORKS -->
-<section id="how" class="how" aria-labelledby="how-title">
-  <div class="container">
-    <div class="section-head reveal">
-      <h2 id="how-title">From summary to detail in three levels</h2>
-      <p>The drill path is the interface. Colors mark depth, and the breadcrumb always shows where you stand.</p>
-    </div>
-    <div class="steps">
-      <div class="step reveal">
-        <span class="step__num" aria-hidden="true">1</span>
-        <h3>Start at the summary</h3>
-        <p>Level 1 shows headline KPIs across the whole business. Spot the number that needs explaining.</p>
-        <span class="step__cue"><span class="material-symbols-rounded" aria-hidden="true">home</span>Overview crumb</span>
-      </div>
-      <div class="step step--2 reveal">
-        <span class="step__num" aria-hidden="true">2</span>
-        <h3>Drill into a category</h3>
-        <p>Level 2 breaks the metric into segments. The breadcrumb grows, and your filters come along.</p>
-        <span class="step__cue"><span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>Path extends</span>
-      </div>
-      <div class="step step--3 reveal">
-        <span class="step__num" aria-hidden="true">3</span>
-        <h3>Land on the detail</h3>
-        <p>Level 3 shows the underlying rows behind the anomaly. Step back any time with one click.</p>
-        <span class="step__cue"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>Back button</span>
+        <details class="faq-item">
+          <summary class="faq-item__summary">
+            <span>How do row-level permissions work at Level 3 detail?</span>
+            <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__body">Access policies evaluate against your identity provider groups before Level 3 ledger rows are queried or cached.</div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-item__summary">
+            <span>Can we embed drill-down charts inside our internal portal?</span>
+            <span class="material-symbols-outlined faq-item__icon" aria-hidden="true">expand_more</span>
+          </summary>
+          <div class="faq-item__body">Signed embed tokens let you mount any hierarchy board inside React or plain HTML pages with matching light and dark theme tokens.</div>
+        </details>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- TESTIMONIALS -->
-<section id="testimonials" aria-labelledby="test-title">
-  <div class="container">
-    <div class="section-head reveal">
-      <h2 id="test-title">Teams that stopped guessing</h2>
-      <p>What happens when anyone can chase a number down to its source.</p>
+  <section id="cta" class="section section--tinted" aria-labelledby="cta-heading">
+    <div class="container">
+      <div class="cta-panel">
+        <h2 id="cta-heading" class="cta-panel__title">Connect your first hierarchy in five minutes</h2>
+        <p class="cta-panel__sub">Enter your work email to receive a sandbox workspace loaded with three-level revenue and retention data.</p>
+        <form class="cta-form" id="trial-form" novalidate>
+          <div class="input-group">
+            <label class="input-group__label" for="work-email">Work email</label>
+            <div class="input-group__row">
+              <input class="input-group__control" id="work-email" name="email" type="email" autocomplete="email" placeholder="alex@company.com" aria-describedby="email-feedback" required>
+              <button type="submit" class="btn btn--primary" id="trial-submit">Start free</button>
+            </div>
+            <div class="input-group__feedback" id="email-feedback" aria-live="polite">
+              <span>No credit card required for the 14-day sandbox.</span>
+            </div>
+          </div>
+        </form>
+      </div>
     </div>
-    <div class="cards3">
-      <article class="card quote-card reveal">
-        <blockquote>Our weekly review went from forty slides to one screen. We just drill into whatever moved.</blockquote>
-        <div class="quote-card__who">
-          <span class="avatar" aria-hidden="true">MR</span>
-          <div><div class="quote-card__name">Marta Reyes</div><div class="quote-card__role">VP Operations, Fieldline Logistics</div></div>
-        </div>
-      </article>
-      <article class="card quote-card reveal">
-        <blockquote>The breadcrumb trail sounds small until a director asks where a figure came from and you answer in one click.</blockquote>
-        <div class="quote-card__who">
-          <span class="avatar avatar--b" aria-hidden="true">DK</span>
-          <div><div class="quote-card__name">Daniel Kwan</div><div class="quote-card__role">Head of Data, Northbeam Retail</div></div>
-        </div>
-      </article>
-      <article class="card quote-card reveal">
-        <blockquote>Support, finance, and product all read the same hierarchy now. Arguments about definitions simply ended.</blockquote>
-        <div class="quote-card__who">
-          <span class="avatar avatar--c" aria-hidden="true">AS</span>
-          <div><div class="quote-card__name">Amara Sy</div><div class="quote-card__role">Analytics Lead, Corvus Health</div></div>
-        </div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- PRICING -->
-<section id="pricing" class="how" aria-labelledby="price-title">
-  <div class="container">
-    <div class="section-head reveal">
-      <h2 id="price-title">Pick your depth</h2>
-      <p>Every plan includes unlimited viewers. You only pay for the people who build hierarchies.</p>
-    </div>
-    <div class="pricing-grid">
-      <article class="card tier reveal">
-        <h3>Scout</h3>
-        <div class="tier__price">$29<span>/editor per month</span></div>
-        <ul class="tier__list">
-          <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Two drill levels per metric</li>
-          <li><span class="material-symbols-rounded" aria-hidden="true">check</span>5 data sources</li>
-          <li><span class="material-symbols-rounded" aria-hidden="true">check</span>7-day context history</li>
-          <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Email support</li>
-        </ul>
-        <a class="btn btn--secondary" href="#cta">Start free</a>
-      </article>
-      <article class="card tier tier--featured reveal">
-        <span class="tier__badge">Most popular</span>
-        <h3>Analyst</h3>
-        <div class="tier__price">$79<span>/editor per month</span></div>
-        <ul class="tier__list">
-          <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Unlimited drill depth</li>
-          <li><span class="material-symbols-rounded" aria-hidden="true">check</span>25 data sources</li>
-          <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Full context preservation</li>
-          <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Shareable drill links</li>
-          <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Priority support</li>
-        </ul>
-        <a class="btn btn--primary" href="#cta">Start free</a>
-      </article>
-      <article class="card tier reveal">
-        <h3>Enterprise</h3>
-        <div class="tier__price">Custom<span>annual agreement</span></div>
-        <ul class="tier__list">
-          <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Row-level security at every level</li>
-          <li><span class="material-symbols-rounded" aria-hidden="true">check</span>SSO and audit logs</li>
-          <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Dedicated success engineer</li>
-          <li><span class="material-symbols-rounded" aria-hidden="true">check</span>99.9% uptime SLA</li>
-        </ul>
-        <a class="btn btn--secondary" href="#cta">Contact sales</a>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- FAQ -->
-<section id="faq" aria-labelledby="faq-title">
-  <div class="container">
-    <div class="section-head reveal">
-      <h2 id="faq-title">Common questions</h2>
-      <p>Everything teams usually ask before their first drill-down.</p>
-    </div>
-    <div class="faq-list">
-      <details class="faq reveal">
-        <summary>How is Stratum different from a regular dashboard tool?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-        <div class="faq__body"><div class="faq__inner"><p>Dashboards show fixed slices. Stratum models your metrics as a hierarchy, so every number is an entry point to the level beneath it, with filters and context carried along automatically.</p></div></div>
-      </details>
-      <details class="faq reveal">
-        <summary>Do viewers need any training?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-        <div class="faq__body"><div class="faq__inner"><p>No. If someone can follow a breadcrumb trail, they can use Stratum. Clicking a metric drills down, and the back button returns to the previous level exactly as it was left.</p></div></div>
-      </details>
-      <details class="faq reveal">
-        <summary>Which data sources do you support?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-        <div class="faq__body"><div class="faq__inner"><p>Postgres, Snowflake, BigQuery, Redshift, and any REST API on all plans. Higher tiers add dbt semantic layer sync and warehouse-native pushdown for large datasets.</p></div></div>
-      </details>
-      <details class="faq reveal">
-        <summary>How does context preservation actually work?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-        <div class="faq__body"><div class="faq__inner"><p>Every drill step is recorded as a state snapshot: filters, date range, comparison, and level. Moving up or sharing a link restores that exact snapshot, so two people always see the same thing.</p></div></div>
-      </details>
-      <details class="faq reveal">
-        <summary>Can I control who sees row-level detail?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
-        <div class="faq__body"><div class="faq__inner"><p>Yes. Permissions apply per level, so a regional manager can drill to detail within their region while seeing only summaries elsewhere. Row-level security rules are enforced at query time.</p></div></div>
-      </details>
-    </div>
-  </div>
-</section>
-
-<!-- FINAL CTA -->
-<section id="cta" aria-labelledby="cta-title">
-  <div class="container">
-    <div class="cta-panel reveal">
-      <h2 id="cta-title">Start drilling in minutes</h2>
-      <p>Connect a source, define one hierarchy, and share your first explorable metric today.</p>
-      <form class="input-group" id="cta-form" novalidate>
-        <label for="cta-email">Work email</label>
-        <div class="input-group__row">
-          <input id="cta-email" name="email" type="email" autocomplete="email" placeholder="you@company.com" aria-describedby="cta-helper cta-status" required>
-          <button class="btn btn--primary" id="cta-submit" type="submit">
-            <span class="material-symbols-rounded btn__icon" id="cta-icon" aria-hidden="true" hidden>progress_activity</span>
-            <span id="cta-btn-text">Get started</span>
-          </button>
-        </div>
-        <span class="input-group__helper" id="cta-helper">Free for 14 days. No credit card required.</span>
-        <span class="input-group__status" id="cta-status" role="status" aria-live="polite"></span>
-      </form>
-    </div>
-  </div>
-</section>
+  </section>
 </main>
 
-<footer>
+<footer class="site-footer">
   <div class="container">
-    <div class="footer-grid">
-      <div class="footer-brand">
-        <a class="bar__logo" href="#top"><span class="material-symbols-rounded" aria-hidden="true">layers</span>Stratum</a>
-        <p>Drill-down analytics for teams that ask why. Summary to detail, context intact.</p>
-        <div class="socials">
-          <a class="icon-btn" href="#top" aria-label="Stratum on the web"><span class="material-symbols-rounded" aria-hidden="true">public</span></a>
-          <a class="icon-btn" href="#top" aria-label="Stratum community"><span class="material-symbols-rounded" aria-hidden="true">forum</span></a>
-          <a class="icon-btn" href="#top" aria-label="Stratum updates"><span class="material-symbols-rounded" aria-hidden="true">rss_feed</span></a>
-        </div>
+    <div class="site-footer__top">
+      <div class="site-footer__brand-col">
+        <a href="#top" class="site-header__brand">
+          <span class="site-header__brand-mark" aria-hidden="true">
+            <span class="material-symbols-outlined">insights</span>
+          </span>
+          <span>Caliber</span>
+        </a>
+        <p class="site-footer__link">Hierarchical drill-down analytics for finance, product, and revenue teams.</p>
       </div>
-      <div class="footer-cols">
-        <div class="footer-col">
-          <h4>Product</h4>
-          <a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a>
+
+      <div class="site-footer__cols">
+        <div>
+          <h3 class="site-footer__col-title">Product</h3>
+          <ul class="site-footer__links">
+            <li><a href="#features" class="site-footer__link">Features</a></li>
+            <li><a href="#workflow" class="site-footer__link">Drill Workflow</a></li>
+            <li><a href="#pricing" class="site-footer__link">Pricing</a></li>
+          </ul>
         </div>
-        <div class="footer-col">
-          <h4>Resources</h4>
-          <a href="#faq">FAQ</a><a href="#testimonials">Customer stories</a><a href="#cta">Get started</a>
+        <div>
+          <h3 class="site-footer__col-title">Resources</h3>
+          <ul class="site-footer__links">
+            <li><a href="#faq" class="site-footer__link">Documentation</a></li>
+            <li><a href="#explorer-widget" class="site-footer__link">Live Sandbox</a></li>
+            <li><a href="#cta" class="site-footer__link">Warehouse Connectors</a></li>
+          </ul>
         </div>
-        <div class="footer-col">
-          <h4>Company</h4>
-          <a href="#top">About</a><a href="#top">Careers</a><a href="#top">Security</a>
+        <div>
+          <h3 class="site-footer__col-title">Company</h3>
+          <ul class="site-footer__links">
+            <li><a href="#testimonials" class="site-footer__link">Customers</a></li>
+            <li><a href="#cta" class="site-footer__link">Security</a></li>
+            <li><a href="#cta" class="site-footer__link">Contact</a></li>
+          </ul>
         </div>
       </div>
     </div>
-    <div class="footer-bottom">
-      <span>© 2026 Stratum Analytics, Inc. All rights reserved.</span>
-      <span class="here-crumb" aria-label="Current location">You are here:<span class="material-symbols-rounded" aria-hidden="true" style="font-size:.9rem">chevron_right</span><b>Home</b></span>
+
+    <div class="site-footer__bottom">
+      <span>You are here: Home</span>
+      <span>&copy; 2026 Caliber Analytics Inc.</span>
+      <div class="site-footer__social">
+        <a href="#top" class="social-link" aria-label="Caliber on GitHub">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
+        </a>
+        <a href="#top" class="social-link" aria-label="Caliber on LinkedIn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.94 5a2 2 0 1 1-4-.01 2 2 0 0 1 4 .01zM7 8.48H3V21h4V8.48zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-4 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.72-2.91l.04-1.68z"/></svg>
+        </a>
+      </div>
     </div>
   </div>
 </footer>
 
 <script>
-(function(){
-"use strict";
-var root=document.documentElement;
-var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+(function () {
+  var root = document.documentElement;
+  var themeToggle = document.getElementById("theme-toggle");
+  var themeIcon = document.getElementById("theme-icon");
+  var menuToggle = document.getElementById("mobile-menu-toggle");
+  var menuIcon = document.getElementById("menu-icon");
+  var mobilePanel = document.getElementById("mobile-menu");
+  var mobileCrumb = document.getElementById("mobile-crumb");
 
-/* Theme toggle */
-var toggle=document.getElementById("theme-toggle");
-function syncToggle(){
-  var dark=root.dataset.theme==="dark";
-  toggle.setAttribute("aria-pressed",String(dark));
-  toggle.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode");
-}
-toggle.addEventListener("click",function(){
-  root.dataset.theme=root.dataset.theme==="dark"?"light":"dark";
-  localStorage.setItem("theme",root.dataset.theme);
-  syncToggle();
-});
-syncToggle();
-
-/* Mobile menu */
-var menuBtn=document.getElementById("menu-btn");
-var mobileNav=document.getElementById("mobile-nav");
-function closeMenu(){mobileNav.hidden=true;menuBtn.setAttribute("aria-expanded","false");menuBtn.setAttribute("aria-label","Open navigation menu");}
-menuBtn.addEventListener("click",function(){
-  var open=mobileNav.hidden;
-  mobileNav.hidden=!open;
-  menuBtn.setAttribute("aria-expanded",String(open));
-  menuBtn.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");
-});
-mobileNav.addEventListener("click",function(e){if(e.target.closest("a"))closeMenu();});
-document.addEventListener("keydown",function(e){if(e.key==="Escape")closeMenu();});
-
-/* Breadcrumb scroll sync */
-var crumbLinks=document.querySelectorAll("[data-crumb]");
-var mobileCrumb=document.getElementById("mobile-crumb");
-var sectionNames={top:"Overview",features:"Features",how:"How it works",pricing:"Pricing",faq:"FAQ"};
-var sections=["top","features","how","pricing","faq"].map(function(id){return document.getElementById(id);}).filter(Boolean);
-function setCurrent(id){
-  crumbLinks.forEach(function(a){
-    if(a.dataset.crumb===id)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
-  });
-  mobileCrumb.textContent=sectionNames[id]||"Overview";
-}
-if("IntersectionObserver" in window){
-  var io=new IntersectionObserver(function(entries){
-    entries.forEach(function(en){if(en.isIntersecting)setCurrent(en.target.id);});
-  },{rootMargin:"-40% 0px -55% 0px"});
-  sections.forEach(function(s){io.observe(s);});
-}
-
-/* Back button: scroll to previous section */
-var backBtn=document.getElementById("back-btn");
-var order=["top","features","how","pricing","faq"];
-backBtn.addEventListener("click",function(){
-  var current=order.find(function(id){return document.querySelector('.crumbs__link[data-crumb="'+id+'"][aria-current="page"]');})||"top";
-  var idx=order.indexOf(current);
-  var target=document.getElementById(idx>0?order[idx-1]:"top");
-  target.scrollIntoView({behavior:reduce?"auto":"smooth"});
-});
-
-/* Hero drill demo */
-var dash=document.getElementById("dash");
-var chips=dash.querySelectorAll(".chip");
-var bars=dash.querySelectorAll(".chart__bar");
-var status=document.getElementById("level-status");
-var dc1=document.getElementById("dc-1"),dc2=document.getElementById("dc-2"),dc3=document.getElementById("dc-3");
-var data={
-  1:{crumbs:["Overview","Revenue","Q4"],rev:"$1.24M",acct:"8,412",churn:"1.8%",bars:[45,60,52,70,64,82,95],deep:false,label:"Summary"},
-  2:{crumbs:["Overview","Revenue","By region"],rev:"$512K",acct:"3,204",churn:"1.6%",bars:[80,62,48,55,70,40,30],deep:false,label:"Category"},
-  3:{crumbs:["Revenue","NA","Accounts"],rev:"$4.2K",acct:"128",churn:"0.9%",bars:[30,55,40,75,60,90,50],deep:true,label:"Detail"}
-};
-function applyLevel(n){
-  var d=data[n];
-  dc1.textContent=d.crumbs[0];dc2.textContent=d.crumbs[1];dc3.textContent=d.crumbs[2];
-  chips.forEach(function(c){c.setAttribute("aria-pressed",String(c.dataset.level===String(n)));});
-  if(!reduce)dash.classList.add("is-reloading");
-  setTimeout(function(){
-    dash.querySelector('[data-kpi="rev"]').textContent=d.rev;
-    dash.querySelector('[data-kpi="acct"]').textContent=d.acct;
-    dash.querySelector('[data-kpi="churn"]').textContent=d.churn;
-    bars.forEach(function(b,i){
-      b.style.height=d.bars[i]+"%";
-      b.classList.toggle("chart__bar--deep",d.deep);
-    });
-    setTimeout(function(){dash.classList.remove("is-reloading");},600);
-  },reduce?0:180);
-  status.textContent="Now viewing: "+d.label+" level";
-}
-chips.forEach(function(c){c.addEventListener("click",function(){applyLevel(c.dataset.level);});});
-applyLevel(1);
-
-/* KPI click scrolls to detail */
-dash.querySelectorAll(".kpi").forEach(function(k){
-  k.addEventListener("click",function(){
-    var t=document.querySelector(k.dataset.scroll);
-    if(t)t.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
-  });
-});
-
-/* Reveal on scroll */
-var reveals=document.querySelectorAll(".reveal");
-if("IntersectionObserver" in window&&!reduce){
-  var rio=new IntersectionObserver(function(entries){
-    entries.forEach(function(en,i){
-      if(en.isIntersecting){
-        en.target.style.transitionDelay=(i%3)*70+"ms";
-        en.target.classList.add("is-in");
-        rio.unobserve(en.target);
-      }
-    });
-  },{threshold:.12});
-  reveals.forEach(function(el){rio.observe(el);});
-}else{
-  reveals.forEach(function(el){el.classList.add("is-in");});
-}
-
-/* CTA form */
-var form=document.getElementById("cta-form");
-var email=document.getElementById("cta-email");
-var submitBtn=document.getElementById("cta-submit");
-var btnText=document.getElementById("cta-btn-text");
-var btnIcon=document.getElementById("cta-icon");
-var ctaStatus=document.getElementById("cta-status");
-form.addEventListener("submit",function(e){
-  e.preventDefault();
-  ctaStatus.className="input-group__status";
-  ctaStatus.textContent="";
-  email.classList.remove("is-valid","is-invalid");
-  var val=email.value.trim();
-  var ok=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val);
-  if(!ok){
-    email.classList.add("is-invalid");
-    ctaStatus.classList.add("input-group__status--err");
-    ctaStatus.innerHTML='<span class="material-symbols-rounded" aria-hidden="true">error</span>Please enter a valid work email.';
-    email.focus();
-    return;
+  function applyThemeUI(theme) {
+    var isDark = theme === "dark";
+    root.dataset.theme = theme;
+    root.classList.toggle("dark", isDark);
+    root.classList.toggle("light", !isDark);
+    if (themeToggle) {
+      themeToggle.setAttribute("aria-pressed", String(isDark));
+      themeToggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+    }
+    if (themeIcon) {
+      themeIcon.textContent = isDark ? "light_mode" : "dark_mode";
+    }
   }
-  submitBtn.classList.add("is-loading");
-  submitBtn.disabled=true;
-  btnIcon.hidden=false;
-  btnText.textContent="Sending";
-  setTimeout(function(){
-    submitBtn.classList.remove("is-loading");
-    submitBtn.disabled=false;
-    btnIcon.hidden=true;
-    btnText.textContent="Get started";
-    email.classList.add("is-valid");
-    ctaStatus.classList.add("input-group__status--ok");
-    ctaStatus.innerHTML='<span class="material-symbols-rounded" aria-hidden="true">check_circle</span>You are on the list. Check your inbox for a setup link.';
-    form.reset();
-  },1200);
-});
+
+  applyThemeUI(root.dataset.theme === "dark" ? "dark" : "light");
+
+  if (themeToggle) {
+    themeToggle.addEventListener("click", function () {
+      var next = root.dataset.theme === "dark" ? "light" : "dark";
+      try { localStorage.setItem("theme", next); } catch (e) {}
+      applyThemeUI(next);
+    });
+  }
+
+  function closeMobileMenu(restoreFocus) {
+    if (!mobilePanel || !menuToggle) return;
+    mobilePanel.hidden = true;
+    menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.setAttribute("aria-label", "Open navigation menu");
+    if (menuIcon) menuIcon.textContent = "menu";
+    if (restoreFocus) menuToggle.focus();
+  }
+
+  if (menuToggle && mobilePanel) {
+    menuToggle.addEventListener("click", function () {
+      var willOpen = mobilePanel.hidden;
+      mobilePanel.hidden = !willOpen;
+      menuToggle.setAttribute("aria-expanded", String(willOpen));
+      menuToggle.setAttribute("aria-label", willOpen ? "Close navigation menu" : "Open navigation menu");
+      if (menuIcon) menuIcon.textContent = willOpen ? "close" : "menu";
+    });
+    mobilePanel.addEventListener("click", function (e) {
+      if (e.target.closest("a")) closeMobileMenu(false);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !mobilePanel.hidden) closeMobileMenu(true);
+    });
+    document.addEventListener("click", function (e) {
+      if (!mobilePanel.hidden && !e.target.closest(".site-header")) closeMobileMenu(false);
+    });
+  }
+
+  /* Scroll-synced Breadcrumb aria-current */
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll("[data-section]"));
+  var sectionLabels = { features: "Features", workflow: "Workflow", pricing: "Pricing", faq: "FAQ" };
+  var observedSections = ["features", "workflow", "pricing", "faq"].map(function (id) {
+    return document.getElementById(id);
+  }).filter(Boolean);
+
+  if ("IntersectionObserver" in window && observedSections.length) {
+    var navObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var activeId = entry.target.id;
+        navLinks.forEach(function (link) {
+          if (link.getAttribute("data-section") === activeId) {
+            link.setAttribute("aria-current", "page");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        });
+        if (mobileCrumb && sectionLabels[activeId]) {
+          mobileCrumb.textContent = sectionLabels[activeId];
+        }
+      });
+    }, { rootMargin: "-35% 0px -55% 0px" });
+    observedSections.forEach(function (sec) { navObserver.observe(sec); });
+  }
+
+  /* Reveal lists/cards via IntersectionObserver */
+  var revealItems = Array.prototype.slice.call(document.querySelectorAll(".reveal-ready"));
+  if ("IntersectionObserver" in window && revealItems.length) {
+    var revealObserver = new IntersectionObserver(function (entries, obs) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        obs.unobserve(entry.target);
+      });
+    }, { threshold: 0.12 });
+    revealItems.forEach(function (el) { revealObserver.observe(el); });
+  } else {
+    revealItems.forEach(function (el) { el.classList.add("is-visible"); });
+  }
+
+  /* Interactive Hero Drill-Down Explorer */
+  var explorer = document.getElementById("explorer-widget");
+  var crumbsEl = document.getElementById("explorer-crumbs");
+  var backBtn = document.getElementById("explorer-back");
+  var chartEl = document.getElementById("bar-chart");
+  var chartTitle = document.getElementById("chart-title");
+  var chartUnit = document.getElementById("chart-unit");
+  var liveEl = document.getElementById("explorer-live");
+  var levelBtns = Array.prototype.slice.call(document.querySelectorAll(".level-chip"));
+  var kpiBtns = Array.prototype.slice.call(document.querySelectorAll(".kpi-tile"));
+
+  var datasets = {
+    1: {
+      name: "Summary",
+      crumbs: ["Overview", "Revenue"],
+      title: "Quarterly Revenue Breakdown",
+      unit: "USD ($M)",
+      kpis: ["$4.82M", "118.4%", "79.6%"],
+      bars: [
+        { lbl: "North", val: "$1.1M", pct: 46 },
+        { lbl: "EMEA", val: "$1.6M", pct: 68 },
+        { lbl: "West", val: "$2.1M", pct: 88 },
+        { lbl: "APAC", val: "$0.9M", pct: 38 },
+        { lbl: "LATAM", val: "$1.4M", pct: 58 }
+      ]
+    },
+    2: {
+      name: "Category",
+      crumbs: ["Overview", "Revenue", "West"],
+      title: "West Segment by Plan Tier",
+      unit: "USD ($K)",
+      kpis: ["$2.14M", "124.2%", "82.1%"],
+      bars: [
+        { lbl: "Ent", val: "$890K", pct: 92 },
+        { lbl: "Growth", val: "$640K", pct: 68 },
+        { lbl: "Team", val: "$310K", pct: 36 },
+        { lbl: "API", val: "$190K", pct: 24 },
+        { lbl: "Add-on", val: "$110K", pct: 16 }
+      ]
+    },
+    3: {
+      name: "Detail",
+      crumbs: ["Overview", "Revenue", "West", "Enterprise"],
+      title: "Top Enterprise Accounts",
+      unit: "ACV ($K)",
+      kpis: ["$890K", "131.0%", "84.5%"],
+      bars: [
+        { lbl: "Northst", val: "$240K", pct: 90 },
+        { lbl: "Harbor", val: "$195K", pct: 74 },
+        { lbl: "Merid", val: "$168K", pct: 64 },
+        { lbl: "Verve", val: "$152K", pct: 56 },
+        { lbl: "Kestrel", val: "$135K", pct: 50 }
+      ]
+    }
+  };
+
+  var currentLevel = 1;
+  var reloadTimer = null;
+
+  function renderExplorer(level) {
+    var d = datasets[level];
+    if (!d || !explorer) return;
+    currentLevel = level;
+
+    explorer.classList.add("is-reloading");
+    if (reloadTimer) clearTimeout(reloadTimer);
+
+    levelBtns.forEach(function (btn) {
+      btn.setAttribute("aria-pressed", String(Number(btn.getAttribute("data-level")) === level));
+    });
+    if (backBtn) backBtn.disabled = level === 1;
+
+    if (crumbsEl) {
+      crumbsEl.textContent = "";
+      d.crumbs.forEach(function (c, idx) {
+        if (idx > 0) {
+          var sep = document.createElement("span");
+          sep.className = "material-symbols-outlined breadcrumb-nav__sep";
+          sep.setAttribute("aria-hidden", "true");
+          sep.textContent = "chevron_right";
+          crumbsEl.appendChild(sep);
+        }
+        var span = document.createElement("span");
+        span.textContent = c;
+        if (idx === d.crumbs.length - 1) span.className = "explorer__crumb--active";
+        crumbsEl.appendChild(span);
+      });
+    }
+
+    var kpiIds = ["kpi-val-1", "kpi-val-2", "kpi-val-3"];
+    kpiIds.forEach(function (id, i) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = d.kpis[i];
+    });
+    if (chartTitle) chartTitle.textContent = d.title;
+    if (chartUnit) chartUnit.textContent = d.unit;
+
+    if (chartEl) {
+      chartEl.textContent = "";
+      d.bars.forEach(function (b) {
+        var col = document.createElement("div");
+        col.className = "bar-col";
+
+        var val = document.createElement("span");
+        val.className = "bar-col__val";
+        val.textContent = b.val;
+
+        var track = document.createElement("div");
+        track.className = "bar-col__track";
+        var fill = document.createElement("div");
+        fill.className = "bar-col__fill" + (level > 1 ? " bar-col__fill--l" + level : "");
+        fill.style.height = b.pct + "%";
+        track.appendChild(fill);
+
+        var lbl = document.createElement("span");
+        lbl.className = "bar-col__lbl";
+        lbl.textContent = b.lbl;
+
+        col.appendChild(val);
+        col.appendChild(track);
+        col.appendChild(lbl);
+        chartEl.appendChild(col);
+      });
+    }
+
+    if (liveEl) liveEl.textContent = "Now viewing: " + d.name + " level";
+
+    reloadTimer = setTimeout(function () {
+      explorer.classList.remove("is-reloading");
+    }, 180);
+  }
+
+  levelBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      renderExplorer(Number(btn.getAttribute("data-level")));
+    });
+  });
+
+  kpiBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      kpiBtns.forEach(function (k) { k.setAttribute("aria-pressed", String(k === btn)); });
+      renderExplorer(currentLevel < 3 ? currentLevel + 1 : 1);
+    });
+  });
+
+  if (backBtn) {
+    backBtn.addEventListener("click", function () {
+      if (currentLevel > 1) renderExplorer(currentLevel - 1);
+    });
+  }
+
+  /* CTA Email Form Validation + Feedback */
+  var form = document.getElementById("trial-form");
+  var emailInput = document.getElementById("work-email");
+  var submitBtn = document.getElementById("trial-submit");
+  var feedbackEl = document.getElementById("email-feedback");
+
+  function setFeedback(type, iconName, msg) {
+    if (!feedbackEl) return;
+    feedbackEl.className = "input-group__feedback" + (type ? " input-group__feedback--" + type : "");
+    feedbackEl.textContent = "";
+    if (iconName) {
+      var ic = document.createElement("span");
+      ic.className = "material-symbols-outlined";
+      ic.setAttribute("aria-hidden", "true");
+      ic.style.fontSize = "16px";
+      ic.textContent = iconName;
+      feedbackEl.appendChild(ic);
+    }
+    var txt = document.createElement("span");
+    txt.textContent = msg;
+    feedbackEl.appendChild(txt);
+  }
+
+  if (form && emailInput && submitBtn) {
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var val = emailInput.value.trim();
+      var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+      if (!valid) {
+        emailInput.setAttribute("aria-invalid", "true");
+        emailInput.removeAttribute("data-valid");
+        setFeedback("error", "error", "Enter a valid work email address.");
+        emailInput.focus();
+        return;
+      }
+      emailInput.setAttribute("aria-invalid", "false");
+      emailInput.setAttribute("data-valid", "true");
+      submitBtn.classList.add("btn--loading");
+      submitBtn.disabled = true;
+      setTimeout(function () {
+        submitBtn.classList.remove("btn--loading");
+        submitBtn.disabled = false;
+        setFeedback("success", "check", "Sandbox invite sent to " + val + ".");
+      }, 280);
+    });
+  }
 })();
 </script>
 </body>

@@ -1,595 +1,1816 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GNOMON - the sundial garden</title>
-<script>
-(function(){var t=localStorage.getItem("gnomon-theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.dataset.theme=t;})();
-</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
-<style>
-/* ============ TOKENS ============ */
-:root{
-  --primary:#4a3a28; --secondary:#5a4a32; --accent:#a08c6a; --accent-deep:#8a6e44; --sand:#c9b896;
-  --bg-primary:#f6eee0; --bg-secondary:#fefefe;
-  --text-primary:#4a3a28; --text-secondary:#5a4a32;
-  --text-success:#3f6d50; --text-error:#a8462e;
-  --border-default:rgba(74,58,40,0.16); --border-error:rgba(168,70,46,0.5); --border-success:rgba(63,109,80,0.5);
-  --glass-bg:rgba(254,254,254,0.55); --glass-blur:14px; --glass-border:rgba(255,255,255,0.6);
-  --on-primary:#f6eee0; --btn-primary-bg:#4a3a28; --btn-primary-text:#f6eee0;
-  --font-base:"Inter",system-ui,sans-serif; --font-display:"Cormorant Garamond",Georgia,serif;
-  --radius-sm:6px; --radius-md:14px; --radius-lg:26px;
-  --shadow-sm:0 4px 14px rgba(74,58,40,0.10); --shadow-md:0 12px 32px rgba(74,58,40,0.14);
-  --spacing-gap:1.5rem;
-  --transition-fast:150ms; --transition-normal:320ms; --ease-standard:cubic-bezier(0.22,1,0.36,1);
-  --z-dropdown:100; --z-modal:200; --z-toast:300;
-  --focus-ring:var(--accent-deep);
-}
-:root[data-theme="dark"]{
-  --primary:#f6eee0; --secondary:#c9b896; --accent:#c9b896; --accent-deep:#d9c9a6; --sand:#8a6e44;
-  --bg-primary:#201a13; --bg-secondary:#2b241b;
-  --text-primary:#f6eee0; --text-secondary:#c9b896;
-  --text-success:#a3c293; --text-error:#e8917a;
-  --border-default:rgba(160,140,106,0.28); --border-error:rgba(232,145,122,0.55); --border-success:rgba(163,194,147,0.55);
-  --glass-bg:rgba(43,36,27,0.55); --glass-border:rgba(201,184,150,0.18);
-  --btn-primary-bg:#f6eee0; --btn-primary-text:#4a3a28;
-  --shadow-sm:0 4px 14px rgba(0,0,0,0.35); --shadow-md:0 14px 36px rgba(0,0,0,0.45);
-  --focus-ring:var(--sand);
-}
-/* ============ BASE ============ */
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-[hidden]{display:none!important}
-html{scroll-behavior:smooth}
-body{font-family:var(--font-base);font-size:1rem;line-height:1.6;color:var(--text-primary);background:var(--bg-primary);overflow-x:hidden;transition:background var(--transition-normal) var(--ease-standard),color var(--transition-normal) var(--ease-standard)}
-h1,h2,h3{font-family:var(--font-display);font-weight:600;letter-spacing:-0.02em;line-height:1.1;color:var(--primary)}
-img{max-width:100%;display:block}
-a{color:inherit}
-section{padding:clamp(4rem,8vw,7rem) 0}
-.container{max-width:1200px;margin:0 auto;padding:0 clamp(1.25rem,4vw,2rem);width:100%}
-.material-symbols-rounded{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;font-size:1.25rem;line-height:1}
-.skip-link{position:absolute;left:1rem;top:-4rem;z-index:var(--z-toast);background:var(--btn-primary-bg);color:var(--btn-primary-text);padding:.75rem 1.25rem;border-radius:var(--radius-sm);text-decoration:none;transition:top var(--transition-fast) var(--ease-standard)}
-.skip-link:focus{top:1rem}
-:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px;border-radius:var(--radius-sm)}
-/* ============ GLASS ============ */
-.glass-panel{background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur)) saturate(1.15);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.15);border:1px solid var(--glass-border);border-radius:var(--radius-lg)}
-@supports not (backdrop-filter:blur(1px)){.glass-panel{background:rgba(254,254,254,0.9)}
-:root[data-theme="dark"] .glass-panel{background:rgba(43,36,27,0.9)}}
-@media (prefers-reduced-transparency:reduce){.glass-panel{background:var(--bg-secondary);backdrop-filter:none;-webkit-backdrop-filter:none}}
-/* ============ BUTTONS ============ */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.7rem 1.6rem;border-radius:999px;font-family:var(--font-base);font-size:.95rem;font-weight:500;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform var(--transition-fast) var(--ease-standard),box-shadow var(--transition-normal) var(--ease-standard),filter var(--transition-normal) var(--ease-standard),background var(--transition-normal) var(--ease-standard),color var(--transition-normal) var(--ease-standard),border-color var(--transition-normal) var(--ease-standard);white-space:nowrap}
-.btn:active{transform:scale(0.97)}
-.btn-primary{background:var(--btn-primary-bg);color:var(--btn-primary-text);box-shadow:var(--shadow-sm)}
-.btn-secondary{background:var(--glass-bg);color:var(--text-primary);border-color:var(--border-default)}
-.btn-ghost{background:transparent;color:var(--text-secondary);border-color:transparent;text-decoration:underline;text-underline-offset:4px}
-.btn[disabled],.btn.is-disabled{opacity:.5;filter:grayscale(1);cursor:not-allowed;pointer-events:none}
-@media (hover:hover) and (pointer:fine){
-.btn-primary:hover{filter:brightness(1.08);box-shadow:var(--shadow-md)}
-.btn-secondary:hover{filter:brightness(1.03);box-shadow:var(--shadow-md);border-color:var(--accent-deep)}
-.btn-ghost:hover{color:var(--accent-deep)}
-}
-/* ============ HEADER ============ */
-.site-header{position:sticky;top:0;z-index:var(--z-dropdown);background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur)) saturate(1.15);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.15);border-bottom:1px solid transparent;transition:border-color var(--transition-normal) var(--ease-standard)}
-.site-header.is-scrolled{border-bottom-color:var(--border-default)}
-.nav-bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;height:68px;max-width:1200px;margin:0 auto;padding:0 clamp(1.25rem,4vw,2rem)}
-.wordmark{font-family:var(--font-display);font-weight:600;font-size:1.4rem;letter-spacing:.18em;color:var(--primary);text-decoration:none}
-.nav-links{display:flex;align-items:center;gap:1.75rem;list-style:none}
-.nav-links a{font-size:.9rem;color:var(--text-secondary);text-decoration:none;transition:color var(--transition-fast) var(--ease-standard)}
-@media (hover:hover) and (pointer:fine){.nav-links a:hover{color:var(--accent-deep)}}
-.nav-actions{display:flex;align-items:center;gap:.75rem}
-.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--border-default);background:transparent;color:var(--text-primary);cursor:pointer;transition:color var(--transition-fast) var(--ease-standard),border-color var(--transition-fast) var(--ease-standard),transform var(--transition-fast) var(--ease-standard)}
-.icon-btn:active{transform:scale(0.97)}
-@media (hover:hover) and (pointer:fine){.icon-btn:hover{color:var(--accent-deep);border-color:var(--accent-deep)}}
-#theme-toggle .icon-sun,#theme-toggle .icon-moon{display:none}
-:root[data-theme="light"] #theme-toggle .icon-moon{display:inline-block}
-:root[data-theme="dark"] #theme-toggle .icon-sun{display:inline-block}
-.menu-btn{display:none}
-.nav-cta{padding:.55rem 1.25rem;min-height:44px}
-@media (max-width:860px){
-  .menu-btn{display:inline-flex}
-  .nav-links{position:absolute;top:68px;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:var(--bg-secondary);border-bottom:1px solid var(--border-default);padding:.5rem 1.25rem 1rem;box-shadow:var(--shadow-md)}
-  .nav-links li{border-bottom:1px solid var(--border-default)}
-  .nav-links li:last-child{border-bottom:none}
-  .nav-links a{display:flex;align-items:center;min-height:48px}
-  .nav-links[hidden]{display:none}
-  .nav-cta{display:none}
-}
-/* ============ HERO ============ */
-.hero{position:relative;min-height:calc(100dvh - 68px);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:clamp(3rem,6vw,6rem) 0 4rem}
-.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 78% 12%,rgba(201,184,150,0.55),rgba(201,184,150,0.18) 32%,transparent 60%);pointer-events:none}
-:root[data-theme="dark"] .hero::before{background:radial-gradient(circle at 78% 12%,rgba(201,184,150,0.22),rgba(201,184,150,0.07) 32%,transparent 60%)}
-.hour-arcs{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);width:min(120vmin,900px);aspect-ratio:1;pointer-events:none}
-.hour-arcs span{position:absolute;inset:0;border:1px solid rgba(160,140,106,0.18);border-radius:50%}
-.hour-arcs span:nth-child(2){inset:12%}
-.hour-arcs span:nth-child(3){inset:24%}
-.hour-arcs span:nth-child(4){inset:36%}
-.gnomon-motif{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);width:min(70vmin,520px);aspect-ratio:1;pointer-events:none}
-.gnomon-blade{position:absolute;left:50%;bottom:50%;width:0;height:0;border-left:26px solid transparent;border-right:26px solid transparent;border-bottom:150px solid rgba(138,110,68,0.35);transform:translateX(-50%);filter:blur(.5px)}
-.gnomon-shadow{position:absolute;left:50%;top:50%;width:62%;height:34px;background:linear-gradient(90deg,rgba(74,58,40,0.30),rgba(74,58,40,0));transform-origin:left center;transform:rotate(14deg) skewX(-32deg);filter:blur(6px);animation:shadowDrift 24s ease-in-out infinite alternate}
-:root[data-theme="dark"] .gnomon-shadow{background:linear-gradient(90deg,rgba(0,0,0,0.55),rgba(0,0,0,0))}
-@keyframes shadowDrift{from{transform:rotate(8deg) skewX(-32deg)}to{transform:rotate(22deg) skewX(-32deg)}}
-.hero-panel{position:relative;z-index:1;max-width:640px;text-align:center;padding:clamp(2rem,5vw,3.5rem) clamp(1.5rem,5vw,3.5rem);box-shadow:var(--shadow-md)}
-.eyebrow{font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent-deep);font-weight:500;margin-bottom:1rem}
-.hero h1{font-size:clamp(2.75rem,7vw,4.5rem);margin-bottom:1rem}
-.hero-sub{max-width:44ch;margin:0 auto 1.75rem;color:var(--text-secondary);font-size:1.05rem}
-.hero-ctas{display:flex;align-items:center;justify-content:center;gap:1rem;flex-wrap:wrap}
-.scroll-cue{position:absolute;bottom:1.25rem;left:50%;transform:translateX(-50%);color:var(--text-secondary);opacity:.7;z-index:1}
-/* ============ SECTION HEADERS ============ */
-.section-head{max-width:56ch;margin-bottom:clamp(2.5rem,5vw,3.5rem)}
-.section-head h2{font-size:clamp(2rem,4.5vw,3rem);margin-bottom:.75rem}
-.section-head p{color:var(--text-secondary);max-width:55ch}
-.center-head{margin-left:auto;margin-right:auto;text-align:center}
-.center-head p{margin:0 auto}
-/* ============ FEATURES ============ */
-.card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--spacing-gap)}
-.card{display:flex;flex-direction:column;align-items:flex-start;gap:1rem;background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur)) saturate(1.15);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.15);border:1px solid var(--glass-border);border-radius:var(--radius-md);padding:2rem;box-shadow:var(--shadow-sm);transition:transform var(--transition-normal) var(--ease-standard),box-shadow var(--transition-normal) var(--ease-standard),border-color var(--transition-normal) var(--ease-standard)}
-.card:focus-within{border-color:var(--accent-deep)}
-@media (hover:hover) and (pointer:fine){.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}}
-.card-icon{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:rgba(160,140,106,0.16);color:var(--accent-deep)}
-.card-icon .material-symbols-rounded{font-size:1.6rem}
-.card h3{font-size:1.5rem}
-.card p{color:var(--text-secondary);font-size:.95rem}
-.card--tinted{background:linear-gradient(150deg,rgba(201,184,150,0.28),var(--glass-bg) 65%)}
-/* ============ STEPS ============ */
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--spacing-gap);position:relative}
-.steps::before{content:"";position:absolute;top:2.4rem;left:12%;right:12%;height:1px;background:var(--border-default)}
-.step{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:.6rem;padding:1.25rem;border-radius:var(--radius-md);transition:background var(--transition-normal) var(--ease-standard)}
-@media (hover:hover) and (pointer:fine){.step:hover{background:rgba(160,140,106,0.08)}}
-.step-num{font-family:var(--font-display);font-size:3.2rem;font-weight:500;line-height:1;color:var(--accent);background:var(--bg-primary);padding-right:.75rem;position:relative}
-.step h3{font-size:1.5rem}
-.step p{color:var(--text-secondary);font-size:.95rem}
-/* ============ TESTIMONIALS ============ */
-.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--spacing-gap)}
-.quote-card{display:flex;flex-direction:column;align-items:flex-start;gap:1.1rem;background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-md);padding:2rem;box-shadow:var(--shadow-sm);transition:transform var(--transition-normal) var(--ease-standard),box-shadow var(--transition-normal) var(--ease-standard)}
-@media (hover:hover) and (pointer:fine){.quote-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}}
-.quote-card .material-symbols-rounded{color:var(--accent);font-size:1.8rem}
-.quote-card blockquote{font-family:var(--font-display);font-style:italic;font-size:1.2rem;line-height:1.4;color:var(--primary)}
-.quote-card figcaption{display:flex;align-items:center;gap:.85rem;margin-top:auto}
-.avatar{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:rgba(160,140,106,0.18);color:var(--accent-deep);flex:none}
-.quote-name{font-weight:500;font-size:.9rem}
-.quote-role{font-size:.82rem;color:var(--text-secondary)}
-/* ============ PRICING ============ */
-.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--spacing-gap);align-items:stretch}
-.pricing-card{display:flex;flex-direction:column;align-items:flex-start;gap:1.1rem;background:var(--bg-secondary);border:1px solid var(--border-default);border-radius:var(--radius-lg);padding:2.25rem;box-shadow:var(--shadow-sm);transition:transform var(--transition-normal) var(--ease-standard),box-shadow var(--transition-normal) var(--ease-standard)}
-@media (hover:hover) and (pointer:fine){.pricing-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}}
-.pricing-card--featured{border:1px solid var(--accent);box-shadow:var(--shadow-md);transform:translateY(-8px);position:relative}
-:root[data-theme="dark"] .pricing-card--featured{border-color:var(--accent)}
-@media (hover:hover) and (pointer:fine){.pricing-card--featured:hover{transform:translateY(-10px)}}
-.badge{position:absolute;top:-0.85rem;left:50%;transform:translateX(-50%);background:var(--btn-primary-bg);color:var(--btn-primary-text);font-size:.72rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;padding:.35rem .9rem;border-radius:999px;white-space:nowrap}
-.tier-name{font-family:var(--font-display);font-size:1.7rem;font-weight:600;color:var(--primary)}
-.tier-price{font-family:var(--font-display);font-size:2.6rem;font-weight:600;color:var(--primary);line-height:1}
-.tier-price small{font-family:var(--font-base);font-size:.85rem;font-weight:400;color:var(--text-secondary)}
-.tier-desc{font-size:.9rem;color:var(--text-secondary)}
-.tier-list{list-style:none;display:flex;flex-direction:column;align-items:flex-start;gap:.65rem;width:100%;padding:.5rem 0 1rem;border-top:1px solid var(--border-default)}
-.tier-list li{display:flex;align-items:center;gap:.6rem;font-size:.92rem;color:var(--text-secondary)}
-.tier-list .material-symbols-rounded{color:var(--text-success);font-size:1.1rem}
-.pricing-card .btn{width:100%;margin-top:auto}
-/* ============ FAQ ============ */
-.faq-wrap{max-width:760px;margin:0 auto}
-.accordion-item{border-bottom:1px solid var(--border-default)}
-.accordion-trigger{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;min-height:44px;padding:1.25rem .25rem;background:none;border:none;cursor:pointer;text-align:left;font-family:var(--font-display);font-size:1.3rem;font-weight:600;color:var(--primary);transition:color var(--transition-fast) var(--ease-standard)}
-@media (hover:hover) and (pointer:fine){.accordion-trigger:hover{color:var(--accent-deep)}}
-.accordion-trigger .material-symbols-rounded{flex:none;transition:transform var(--transition-normal) var(--ease-standard);color:var(--accent-deep)}
-.accordion-trigger[aria-expanded="true"] .material-symbols-rounded{transform:rotate(180deg)}
-.accordion-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--transition-normal) var(--ease-standard)}
-.accordion-panel.is-open{grid-template-rows:1fr}
-.accordion-inner{overflow:hidden}
-.accordion-inner p{padding:0 .25rem 1.4rem;color:var(--text-secondary);font-size:.95rem;max-width:60ch}
-/* ============ FINAL CTA ============ */
-.final-cta{position:relative;overflow:hidden}
-.cta-band{position:relative;text-align:center;padding:clamp(3rem,7vw,5rem) clamp(1.5rem,5vw,3rem);box-shadow:var(--shadow-md);overflow:hidden}
-.cta-band::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 130%,rgba(201,184,150,0.6),rgba(201,184,150,0.15) 45%,transparent 70%);pointer-events:none}
-:root[data-theme="dark"] .cta-band::before{background:radial-gradient(circle at 50% 130%,rgba(201,184,150,0.25),rgba(201,184,150,0.06) 45%,transparent 70%)}
-.cta-band h2{position:relative;font-size:clamp(2rem,5vw,3.2rem);margin-bottom:.75rem}
-.cta-band p{position:relative;color:var(--text-secondary);margin-bottom:1.75rem}
-.cta-actions{position:relative;display:flex;align-items:center;justify-content:center;gap:1.25rem;flex-wrap:wrap}
-/* ============ FOOTER ============ */
-.site-footer{border-top:1px solid var(--border-default);padding:3.5rem 0 2rem}
-.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:2.5rem;margin-bottom:2.5rem}
-.footer-tag{color:var(--text-secondary);font-size:.9rem;margin-top:.5rem;max-width:30ch}
-.footer-col h4{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:.9rem;font-weight:500}
-.footer-col ul{list-style:none;display:flex;flex-direction:column;align-items:flex-start;gap:.55rem}
-.footer-col a{font-size:.9rem;color:var(--text-secondary);text-decoration:none;transition:color var(--transition-fast) var(--ease-standard)}
-@media (hover:hover) and (pointer:fine){.footer-col a:hover{color:var(--accent-deep)}}
-.social-row{display:flex;align-items:center;gap:.5rem;margin-top:1.25rem}
-.footer-bottom{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding-top:1.5rem;border-top:1px solid var(--border-default);font-size:.85rem;color:var(--text-secondary)}
-.back-top{display:inline-flex;align-items:center;gap:.4rem;color:var(--text-secondary);text-decoration:none;min-height:44px}
-@media (hover:hover) and (pointer:fine){.back-top:hover{color:var(--accent-deep)}}
-/* ============ REVEAL ============ */
-.reveal{opacity:0;transform:translateY(16px);transition:opacity 600ms var(--ease-standard),transform 600ms var(--ease-standard)}
-.reveal.is-visible{opacity:1;transform:none}
-/* ============ RESPONSIVE ============ */
-@media (max-width:900px){
-  .card-grid,.quotes,.pricing-grid{grid-template-columns:1fr}
-  .steps{grid-template-columns:1fr}
-  .steps::before{display:none}
-  .pricing-card--featured{transform:none}
-  .footer-grid{grid-template-columns:1fr 1fr}
-}
-@media (max-width:560px){
-  .footer-grid{grid-template-columns:1fr}
-  .gnomon-motif{width:88vmin}
-  .hero-ctas .btn{width:100%}
-}
-/* ============ REDUCED MOTION ============ */
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:150ms!important}
-  .gnomon-shadow{animation:none}
-  .reveal{opacity:1;transform:none;transition:none}
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GNOMON | The Sundial Garden</title>
+  <meta name="description" content="A walled morning sundial garden where stone, bronze, and daylight measure the quiet hours.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem("theme");
+      } catch (e) {}
+      var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      var active = saved === "dark" || (saved !== "light" && prefersDark) ? "dark" : "light";
+      document.documentElement.dataset.theme = active;
+    })();
+  </script>
+  <style>
+    @layer tokens, base, layout, components, utilities;
+
+    @layer tokens {
+      :root {
+        color-scheme: light;
+        --font-display: "Cormorant Garamond", Georgia, serif;
+        --font-base: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+
+        --primary: #4a3a28;
+        --on-primary: #f6eee0;
+        --secondary: #5a4a32;
+        --accent: #a08c6a;
+        --accent-deep: #8a6e44;
+        --sand: #c9b896;
+
+        --bg-primary: #f6eee0;
+        --bg-secondary: #fefefe;
+        --bg-muted: #ede2cf;
+        --text-primary: #4a3a28;
+        --text-secondary: #5a4a32;
+        --text-success: #3f6d50;
+        --text-error: #a8462e;
+
+        --border-default: rgba(74, 58, 40, 0.16);
+        --border-strong: rgba(74, 58, 40, 0.34);
+        --border-success: rgba(63, 109, 80, 0.45);
+        --border-error: rgba(168, 70, 46, 0.55);
+
+        --glass-bg: rgba(254, 254, 254, 0.62);
+        --glass-bg-solid: #faf5ec;
+        --glass-border: rgba(255, 255, 255, 0.68);
+        --header-bg: rgba(246, 238, 224, 0.84);
+        --surface-hover: rgba(74, 58, 40, 0.06);
+        --badge-bg: rgba(138, 110, 68, 0.14);
+        --badge-text: #4a3a28;
+
+        --sun-glow: rgba(160, 140, 106, 0.28);
+        --sun-core: rgba(201, 184, 150, 0.38);
+        --arc-line: rgba(138, 110, 68, 0.24);
+        --gnomon-blade: rgba(74, 58, 40, 0.16);
+        --gnomon-edge: rgba(138, 110, 68, 0.36);
+        --gnomon-shadow: rgba(74, 58, 40, 0.12);
+        --cta-glow: rgba(201, 184, 150, 0.34);
+
+        --focus-ring: #8a6e44;
+        --radius-sm: 6px;
+        --radius-md: 14px;
+        --radius-lg: 26px;
+        --radius-pill: 9999px;
+
+        --shadow-sm: 0 4px 16px rgba(74, 58, 40, 0.08);
+        --shadow-md: 0 12px 32px rgba(74, 58, 40, 0.14);
+
+        --spacing-gap: 1.5rem;
+        --glass-blur: 14px;
+        --transition-fast: 150ms;
+        --transition-normal: 240ms;
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+        --z-header: 100;
+      }
+
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --primary: #f6eee0;
+        --on-primary: #4a3a28;
+        --secondary: #c9b896;
+        --accent: #a08c6a;
+        --accent-deep: #c9b896;
+        --sand: #c9b896;
+
+        --bg-primary: #201a13;
+        --bg-secondary: #2b241b;
+        --bg-muted: #342c21;
+        --text-primary: #f6eee0;
+        --text-secondary: #c9b896;
+        --text-success: #a3c293;
+        --text-error: #e8917a;
+
+        --border-default: rgba(160, 140, 106, 0.28);
+        --border-strong: rgba(201, 184, 150, 0.44);
+        --border-success: rgba(163, 194, 147, 0.5);
+        --border-error: rgba(232, 145, 122, 0.6);
+
+        --glass-bg: rgba(43, 36, 27, 0.64);
+        --glass-bg-solid: #2b241b;
+        --glass-border: rgba(201, 184, 150, 0.18);
+        --header-bg: rgba(32, 26, 19, 0.86);
+        --surface-hover: rgba(201, 184, 150, 0.1);
+        --badge-bg: rgba(201, 184, 150, 0.16);
+        --badge-text: #f6eee0;
+
+        --sun-glow: rgba(201, 184, 150, 0.15);
+        --sun-core: rgba(160, 140, 106, 0.18);
+        --arc-line: rgba(201, 184, 150, 0.18);
+        --gnomon-blade: rgba(246, 238, 224, 0.12);
+        --gnomon-edge: rgba(201, 184, 150, 0.28);
+        --gnomon-shadow: rgba(12, 9, 6, 0.44);
+        --cta-glow: rgba(160, 140, 106, 0.16);
+
+        --focus-ring: #c9b896;
+        --shadow-sm: 0 4px 16px rgba(10, 8, 5, 0.3);
+        --shadow-md: 0 12px 32px rgba(10, 8, 5, 0.48);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          color-scheme: dark;
+          --primary: #f6eee0;
+          --on-primary: #4a3a28;
+          --secondary: #c9b896;
+          --accent: #a08c6a;
+          --accent-deep: #c9b896;
+          --sand: #c9b896;
+          --bg-primary: #201a13;
+          --bg-secondary: #2b241b;
+          --bg-muted: #342c21;
+          --text-primary: #f6eee0;
+          --text-secondary: #c9b896;
+          --text-success: #a3c293;
+          --text-error: #e8917a;
+          --border-default: rgba(160, 140, 106, 0.28);
+          --border-strong: rgba(201, 184, 150, 0.44);
+          --border-success: rgba(163, 194, 147, 0.5);
+          --border-error: rgba(232, 145, 122, 0.6);
+          --glass-bg: rgba(43, 36, 27, 0.64);
+          --glass-bg-solid: #2b241b;
+          --glass-border: rgba(201, 184, 150, 0.18);
+          --header-bg: rgba(32, 26, 19, 0.86);
+          --surface-hover: rgba(201, 184, 150, 0.1);
+          --badge-bg: rgba(201, 184, 150, 0.16);
+          --badge-text: #f6eee0;
+          --sun-glow: rgba(201, 184, 150, 0.15);
+          --sun-core: rgba(160, 140, 106, 0.18);
+          --arc-line: rgba(201, 184, 150, 0.18);
+          --gnomon-blade: rgba(246, 238, 224, 0.12);
+          --gnomon-edge: rgba(201, 184, 150, 0.28);
+          --gnomon-shadow: rgba(12, 9, 6, 0.44);
+          --cta-glow: rgba(160, 140, 106, 0.16);
+          --focus-ring: #c9b896;
+          --shadow-sm: 0 4px 16px rgba(10, 8, 5, 0.3);
+          --shadow-md: 0 12px 32px rgba(10, 8, 5, 0.48);
+        }
+      }
+    }
+
+    @layer base {
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        font-size: 16px;
+        scroll-behavior: smooth;
+        overflow-x: hidden;
+        max-width: 100%;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        overflow-x: hidden;
+        max-width: 100%;
+        font-family: var(--font-base);
+        font-size: 1rem;
+        line-height: 1.6;
+        color: var(--text-primary);
+        background-color: var(--bg-primary);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      h1, h2, h3 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-weight: 600;
+        color: var(--text-primary);
+        text-wrap: balance;
+      }
+
+      p {
+        margin: 0;
+        text-wrap: pretty;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      svg, img, pre, code {
+        max-width: 100%;
+      }
+
+      [id] {
+        scroll-margin-top: 84px;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--focus-ring);
+        outline-offset: 2px;
+      }
+
+      .material-symbols-rounded {
+        font-family: "Material Symbols Rounded";
+        font-weight: normal;
+        font-style: normal;
+        font-size: 20px;
+        line-height: 1;
+        display: inline-block;
+        white-space: nowrap;
+        direction: ltr;
+        user-select: none;
+      }
+    }
+
+    @layer layout {
+      .container {
+        width: 100%;
+        max-width: 1200px;
+        margin-inline: auto;
+        padding-inline: 1.25rem;
+      }
+
+      .section {
+        padding-block: clamp(4rem, 7vw, 6.5rem);
+      }
+
+      .section__header {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin-bottom: clamp(2rem, 4vw, 3rem);
+        max-width: 38rem;
+      }
+
+      .section__title {
+        font-size: clamp(2rem, 4vw, 3rem);
+        line-height: 1.08;
+        letter-spacing: -0.02em;
+      }
+
+      .section__sub {
+        font-size: 1.0625rem;
+        color: var(--text-secondary);
+        max-width: 58ch;
+      }
+
+      @media (min-width: 768px) {
+        .container {
+          padding-inline: 2rem;
+        }
+      }
+    }
+
+    @layer components {
+      .skip-link {
+        position: absolute;
+        left: 1rem;
+        top: -100px;
+        z-index: 200;
+        padding: 0.75rem 1.125rem;
+        border-radius: var(--radius-sm);
+        background-color: var(--primary);
+        color: var(--on-primary);
+        font-weight: 500;
+      }
+
+      .skip-link:focus-visible {
+        top: 1rem;
+      }
+
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: var(--z-header);
+        width: 100%;
+        height: 68px;
+        border-radius: 0;
+        background-color: var(--header-bg);
+        backdrop-filter: blur(var(--glass-blur)) saturate(1.15);
+        -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.15);
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      @supports not (backdrop-filter: blur(1px)) {
+        .site-header,
+        .glass-panel {
+          background-color: var(--glass-bg-solid);
+        }
+      }
+
+      .nav-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        height: 100%;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 44px;
+        font-family: var(--font-display);
+        font-size: 1.5rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        white-space: nowrap;
+      }
+
+      .nav-links {
+        display: none;
+        align-items: center;
+        gap: 0.375rem;
+      }
+
+      .nav-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding-inline: 0.875rem;
+        border-radius: var(--radius-sm);
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+      }
+
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .nav-cta {
+        display: none;
+      }
+
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0.5rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-default);
+        background-color: var(--glass-bg);
+        color: var(--text-primary);
+        cursor: pointer;
+        transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+      }
+
+      .icon-btn:active {
+        transform: scale(0.97);
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .mobile-nav {
+        position: absolute;
+        top: 68px;
+        left: 0;
+        right: 0;
+        background-color: var(--bg-secondary);
+        border-bottom: 1px solid var(--border-default);
+        box-shadow: var(--shadow-md);
+        padding: 1rem 1.25rem 1.25rem;
+      }
+
+      .mobile-nav__list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+
+      .mobile-nav__link {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0.625rem 0.75rem;
+        border-radius: var(--radius-sm);
+        font-weight: 500;
+        color: var(--text-primary);
+      }
+
+      .mobile-nav__cta {
+        margin-top: 0.75rem;
+        width: 100%;
+      }
+
+      @media (min-width: 768px) {
+        .nav-links {
+          display: flex;
+        }
+
+        .nav-cta {
+          display: inline-flex;
+        }
+
+        .menu-toggle,
+        .mobile-nav {
+          display: none !important;
+        }
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0.625rem 1.25rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid transparent;
+        font-family: var(--font-base);
+        font-size: 0.9375rem;
+        font-weight: 500;
+        line-height: 1.2;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: transform var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out);
+      }
+
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn[disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .btn--primary {
+        background-color: var(--primary);
+        color: var(--on-primary);
+        border-color: var(--primary);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .btn--secondary {
+        background-color: var(--glass-bg);
+        color: var(--text-primary);
+        border-color: var(--border-strong);
+      }
+
+      .btn--ghost {
+        background-color: transparent;
+        color: var(--text-primary);
+        border-color: transparent;
+      }
+
+      .glass-panel {
+        background-color: var(--glass-bg);
+        backdrop-filter: blur(var(--glass-blur)) saturate(1.15);
+        -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.15);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+      }
+
+      /* Hero */
+      .hero {
+        position: relative;
+        overflow: hidden;
+        padding-block: clamp(2.5rem, 6vh, 4.5rem);
+        min-height: min(690px, calc(100dvh - 68px));
+        display: flex;
+        align-items: center;
+      }
+
+      .hero__stage {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-items: center;
+        justify-items: center;
+        width: 100%;
+        min-height: 460px;
+      }
+
+      .hero__sundial {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-default);
+        background: radial-gradient(circle at 86% 14%, var(--sun-core) 0%, var(--sun-glow) 28%, transparent 64%);
+      }
+
+      .hero__arc {
+        position: absolute;
+        border-radius: 50%;
+        border: 1px solid var(--arc-line);
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+      }
+
+      .hero__arc--outer {
+        width: 680px;
+        height: 680px;
+      }
+
+      .hero__arc--mid {
+        width: 500px;
+        height: 500px;
+      }
+
+      .hero__arc--inner {
+        width: 320px;
+        height: 320px;
+      }
+
+      .hero__gnomon {
+        position: absolute;
+        right: 12%;
+        bottom: 0;
+        width: 220px;
+        height: 340px;
+        background: linear-gradient(155deg, var(--gnomon-edge), var(--gnomon-blade));
+        clip-path: polygon(58% 0%, 100% 100%, 18% 100%);
+      }
+
+      .hero__shadow {
+        position: absolute;
+        right: 16%;
+        bottom: 0;
+        width: 440px;
+        height: 220px;
+        background: linear-gradient(105deg, transparent 8%, var(--gnomon-shadow) 88%);
+        clip-path: polygon(82% 100%, 100% 100%, 12% 18%, 0% 100%);
+        transform-origin: bottom right;
+        animation: shadow-drift 24s ease-in-out infinite alternate;
+      }
+
+      @keyframes shadow-drift {
+        0% {
+          transform: skewX(-6deg) scaleX(0.96);
+          opacity: 0.78;
+        }
+        100% {
+          transform: skewX(6deg) scaleX(1.06);
+          opacity: 0.96;
+        }
+      }
+
+      @media (max-width: 767px) {
+        .hero {
+          min-height: auto;
+          padding-block: 2.25rem 3rem;
+        }
+
+        .hero__stage {
+          min-height: auto;
+        }
+
+        .hero__arc,
+        .hero__gnomon,
+        .hero__shadow {
+          display: none;
+        }
+
+        .hero__sundial {
+          background: radial-gradient(circle at 82% 18%, var(--sun-core) 0%, var(--sun-glow) 42%, transparent 78%);
+        }
+      }
+
+      .hero__panel {
+        position: relative;
+        z-index: 2;
+        max-width: 39rem;
+        width: 100%;
+        padding: clamp(1.75rem, 4vw, 3rem);
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.125rem;
+        box-shadow: var(--shadow-md);
+      }
+
+      .eyebrow {
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+      }
+
+      .hero__title {
+        font-size: clamp(2.5rem, 5.5vw, 4.25rem);
+        line-height: 1.04;
+        letter-spacing: -0.025em;
+      }
+
+      .hero__sub {
+        font-size: clamp(1rem, 1.4vw, 1.125rem);
+        color: var(--text-secondary);
+        max-width: 44ch;
+      }
+
+      .hero__actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.875rem;
+        margin-top: 0.375rem;
+      }
+
+      /* Features: 3-card grid */
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--spacing-gap);
+      }
+
+      .feature-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+        min-width: 0;
+        padding: 1.5rem;
+        transition: transform var(--transition-normal) var(--ease-out), opacity var(--transition-normal) var(--ease-out);
+      }
+
+      .icon-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: var(--radius-pill);
+        background-color: var(--badge-bg);
+        border: 1px solid var(--border-default);
+        color: var(--accent-deep);
+      }
+
+      .icon-badge .material-symbols-rounded {
+        font-size: 22px;
+      }
+
+      .card-title {
+        font-size: 1.5rem;
+        line-height: 1.2;
+      }
+
+      .card-body {
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+      }
+
+      @media (max-width: 767px) {
+        .features-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      /* How It Works: 3-step connected horizontal timeline (no cards) */
+      .steps-timeline {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(1.5rem, 3vw, 2.5rem);
+        border-top: 1px solid var(--border-default);
+        border-bottom: 1px solid var(--border-default);
+        padding-block: 2.25rem;
+      }
+
+      .step-item {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        min-width: 0;
+        padding: 0.75rem;
+        border-radius: var(--radius-sm);
+        transition: transform var(--transition-normal) var(--ease-out), opacity var(--transition-normal) var(--ease-out);
+      }
+
+      .step-num {
+        font-family: var(--font-display);
+        font-size: 3rem;
+        font-weight: 500;
+        line-height: 1;
+        color: var(--accent-deep);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .step-connector {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .step-line {
+        flex: 1;
+        height: 1px;
+        background-color: var(--border-default);
+      }
+
+      .step-title {
+        font-size: 1.5rem;
+        line-height: 1.2;
+      }
+
+      .step-desc {
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+      }
+
+      @media (max-width: 767px) {
+        .steps-timeline {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .step-line {
+          display: none;
+        }
+      }
+
+      /* Testimonials: 3-cell Bento (1 large left + 2 stacked right) */
+      .bento-quotes {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--spacing-gap);
+      }
+
+      .quote-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.25rem;
+        min-width: 0;
+        padding: 1.5rem;
+        transition: transform var(--transition-normal) var(--ease-out), opacity var(--transition-normal) var(--ease-out);
+      }
+
+      .quote-card--lead {
+        grid-row: span 2;
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .quote-card--tinted {
+        background-color: var(--bg-muted);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-lg);
+      }
+
+      .quote-mark {
+        font-size: 28px;
+        color: var(--accent-deep);
+      }
+
+      .quote-text {
+        font-family: var(--font-display);
+        font-style: italic;
+        font-weight: 500;
+        font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+        line-height: 1.35;
+        color: var(--text-primary);
+      }
+
+      .quote-card--tinted .quote-text {
+        font-size: 1.3125rem;
+      }
+
+      .quote-author {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .quote-avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        flex-shrink: 0;
+        border-radius: var(--radius-pill);
+        background-color: var(--badge-bg);
+        border: 1px solid var(--border-default);
+        color: var(--text-primary);
+      }
+
+      .quote-name {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .quote-role {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      @media (max-width: 767px) {
+        .bento-quotes {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .quote-card--lead {
+          grid-row: span 1;
+        }
+      }
+
+      /* Pricing: 3-tier comparison grid */
+      .pricing-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--spacing-gap);
+        align-items: stretch;
+      }
+
+      .pricing-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.5rem;
+        min-width: 0;
+        padding: 1.5rem;
+        transition: transform var(--transition-normal) var(--ease-out), opacity var(--transition-normal) var(--ease-out);
+      }
+
+      .pricing-card--featured {
+        border-color: var(--accent);
+        box-shadow: var(--shadow-md);
+      }
+
+      :root[data-theme="dark"] .pricing-card--featured {
+        border-color: var(--accent);
+        background-color: var(--bg-secondary);
+      }
+
+      @media (min-width: 768px) {
+        .pricing-card--featured {
+          transform: translateY(-8px);
+        }
+      }
+
+      .pricing-top {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+      }
+
+      .pricing-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+
+      .pricing-name {
+        font-size: 1.625rem;
+        line-height: 1.15;
+      }
+
+      .tonal-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.25rem 0.625rem;
+        border-radius: var(--radius-pill);
+        background-color: var(--badge-bg);
+        border: 1px solid var(--border-default);
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--badge-text);
+        white-space: nowrap;
+      }
+
+      .pricing-price {
+        display: flex;
+        align-items: baseline;
+        gap: 0.375rem;
+        font-family: var(--font-display);
+        font-size: 2.5rem;
+        font-weight: 600;
+        line-height: 1.1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .pricing-period {
+        font-family: var(--font-base);
+        font-size: 0.875rem;
+        font-weight: 400;
+        color: var(--text-secondary);
+      }
+
+      .pricing-desc {
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+      }
+
+      .pricing-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-default);
+      }
+
+      .pricing-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+      }
+
+      .pricing-item .material-symbols-rounded {
+        font-size: 18px;
+        margin-top: 3px;
+        color: var(--accent-deep);
+        flex-shrink: 0;
+      }
+
+      .pricing-cta {
+        width: 100%;
+      }
+
+      @media (max-width: 767px) {
+        .pricing-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      /* FAQ: native details/summary stack */
+      .faq-list {
+        display: flex;
+        flex-direction: column;
+        border-top: 1px solid var(--border-default);
+        max-width: 52rem;
+      }
+
+      .faq-item {
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .faq-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 56px;
+        padding-block: 1rem;
+        font-family: var(--font-display);
+        font-size: 1.375rem;
+        font-weight: 600;
+        line-height: 1.25;
+        color: var(--text-primary);
+        cursor: pointer;
+        list-style: none;
+      }
+
+      .faq-summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .faq-chevron {
+        font-size: 24px;
+        color: var(--accent-deep);
+        flex-shrink: 0;
+        transition: transform var(--transition-fast) var(--ease-out);
+      }
+
+      .faq-item[open] .faq-chevron {
+        transform: rotate(180deg);
+      }
+
+      .faq-answer {
+        padding-bottom: 1.25rem;
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+        max-width: 65ch;
+      }
+
+      /* CTA Band */
+      .cta-band {
+        padding-block: clamp(3.5rem, 6vw, 5.5rem);
+        background: radial-gradient(circle at 50% 0%, var(--cta-glow) 0%, transparent 72%);
+        border-top: 1px solid var(--border-default);
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .cta-panel {
+        max-width: 46rem;
+        margin-inline: auto;
+        padding: clamp(1.75rem, 4vw, 3rem);
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        box-shadow: var(--shadow-md);
+      }
+
+      .cta-title {
+        font-size: clamp(2rem, 4vw, 2.75rem);
+        line-height: 1.08;
+      }
+
+      .cta-copy {
+        font-size: 1.0625rem;
+        color: var(--text-secondary);
+        max-width: 52ch;
+      }
+
+      .visit-form {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .visit-form__label {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-primary);
+      }
+
+      .visit-form__row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+
+      .visit-form__input {
+        flex: 1 1 220px;
+        min-width: 0;
+        min-height: 46px;
+        padding: 0.625rem 0.875rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-strong);
+        background-color: var(--bg-secondary);
+        color: var(--text-primary);
+        font-family: var(--font-base);
+        font-size: 1rem;
+      }
+
+      .visit-form__input::placeholder {
+        color: var(--text-secondary);
+        opacity: 0.75;
+      }
+
+      .visit-form__input[aria-invalid="true"] {
+        border-color: var(--border-error);
+      }
+
+      .visit-form__submit {
+        min-height: 46px;
+      }
+
+      .visit-form__status {
+        min-height: 1.375rem;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      .visit-form__status--error {
+        color: var(--text-error);
+      }
+
+      .visit-form__status--success {
+        color: var(--text-success);
+        font-weight: 500;
+      }
+
+      .cta-secondary-link {
+        align-self: flex-start;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        padding-block: 0.25rem;
+      }
+
+      /* Footer */
+      .site-footer {
+        padding-block: 3.5rem 2.5rem;
+      }
+
+      .footer-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+        gap: 2rem;
+        padding-bottom: 2.5rem;
+        border-bottom: 1px solid var(--border-default);
+      }
+
+      .footer-brand {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        min-width: 0;
+      }
+
+      .footer-tagline {
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+        max-width: 28ch;
+      }
+
+      .footer-col {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        min-width: 0;
+      }
+
+      .footer-col__title {
+        font-family: var(--font-base);
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .footer-links {
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+      }
+
+      .footer-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 32px;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      .footer-bottom {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-top: 1.5rem;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+      }
+
+      .footer-social {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      @media (max-width: 767px) {
+        .footer-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .footer-brand {
+          grid-column: span 2;
+        }
+      }
+
+      @media (max-width: 479px) {
+        .footer-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .footer-brand {
+          grid-column: span 1;
+        }
+      }
+
+      /* Reveal motion */
+      .reveal {
+        opacity: 1;
+        transform: translateY(0);
+        transition: opacity var(--transition-normal) var(--ease-out), transform var(--transition-normal) var(--ease-out);
+      }
+
+      .reveal.is-pending {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .nav-link:hover,
+        .mobile-nav__link:hover {
+          background-color: var(--surface-hover);
+          color: var(--text-primary);
+        }
+
+        .btn:hover,
+        .icon-btn:hover {
+          transform: translateY(-2px);
+        }
+
+        .feature-card:hover,
+        .quote-card:hover,
+        .pricing-card:hover {
+          transform: translateY(-2px);
+          box-shadow: var(--shadow-md);
+        }
+
+        .pricing-card--featured:hover {
+          transform: translateY(-10px);
+        }
+
+        .step-item:hover {
+          background-color: var(--surface-hover);
+        }
+
+        .footer-link:hover,
+        .cta-secondary-link:hover {
+          color: var(--text-primary);
+        }
+      }
+    }
+
+    @layer utilities {
+      [hidden] {
+        display: none !important;
+      }
+
+      .tabular {
+        font-variant-numeric: tabular-nums;
+      }
+
+      @media (prefers-reduced-transparency: reduce) {
+        .site-header,
+        .glass-panel {
+          backdrop-filter: none;
+          -webkit-backdrop-filter: none;
+          background-color: var(--glass-bg-solid);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        .hero__shadow {
+          animation: none;
+        }
+
+        .reveal.is-pending {
+          transform: none;
+        }
+
+        *,
+        *::before,
+        *::after {
+          transition-duration: 160ms !important;
+        }
+
+        .btn:hover,
+        .icon-btn:hover,
+        .feature-card:hover,
+        .quote-card:hover,
+        .pricing-card:hover,
+        .pricing-card--featured:hover {
+          transform: none;
+        }
+      }
+    }
+  </style>
+<style id="pd-icon-fix">.material-symbols-rounded{font-family:'Material Symbols Rounded'!important;font-weight:normal;font-style:normal;letter-spacing:normal;text-transform:none;white-space:nowrap;word-wrap:normal;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga'}</style>
 </head>
-<body>
-<a class="skip-link" href="#main">Skip to content</a>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to main content</a>
 
-<header class="site-header" id="site-header">
-  <nav class="nav-bar" aria-label="Primary">
-    <a class="wordmark" href="#top">GNOMON</a>
-    <ul class="nav-links" id="nav-links">
-      <li><a href="#features">Features</a></li>
-      <li><a href="#how">How It Works</a></li>
-      <li><a href="#testimonials">Testimonials</a></li>
-      <li><a href="#pricing">Pricing</a></li>
-      <li><a href="#faq">FAQ</a></li>
-    </ul>
-    <div class="nav-actions">
-      <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode">
-        <span class="material-symbols-rounded icon-moon" aria-hidden="true">dark_mode</span>
-        <span class="material-symbols-rounded icon-sun" aria-hidden="true">light_mode</span>
-      </button>
-      <a class="btn btn-primary nav-cta" href="#pricing">Enter the garden</a>
-      <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
-        <span class="material-symbols-rounded" aria-hidden="true">menu</span>
-      </button>
-    </div>
-  </nav>
-</header>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="#top" aria-label="GNOMON home">
+        <span>GNOMON</span>
+      </a>
 
-<main id="main">
-  <!-- HERO -->
-  <section class="hero" id="top" aria-label="Introduction">
-    <div class="hour-arcs" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-    <div class="gnomon-motif" aria-hidden="true">
-      <div class="gnomon-blade"></div>
-      <div class="gnomon-shadow"></div>
-    </div>
-    <div class="hero-panel glass-panel">
-      <p class="eyebrow">A garden that keeps time</p>
-      <h1>Time, told in light.</h1>
-      <p class="hero-sub">A walled morning garden where a single stone blade and the moving sun mark the hours. No screens, no chimes, only shadow.</p>
-      <div class="hero-ctas">
-        <a class="btn btn-primary" href="#pricing">Enter the garden</a>
-        <a class="btn btn-secondary" href="#how">See how it works</a>
-      </div>
-    </div>
-    <span class="scroll-cue material-symbols-rounded" aria-hidden="true">expand_more</span>
-  </section>
-
-  <!-- FEATURES -->
-  <section id="features" aria-labelledby="features-title">
-    <div class="container">
-      <div class="section-head">
-        <h2 id="features-title">A slower instrument</h2>
-        <p>Gnomon is built around one idea: that watching time pass gently changes how you spend it.</p>
-      </div>
-      <div class="card-grid">
-        <article class="card reveal">
-          <span class="card-icon"><span class="material-symbols-rounded" aria-hidden="true">wb_sunny</span></span>
-          <h3>Honest solar time</h3>
-          <p>The dial reads true solar noon, the hour the sun actually crosses the meridian above the garden, not the hour on a server clock.</p>
-        </article>
-        <article class="card card--tinted reveal">
-          <span class="card-icon"><span class="material-symbols-rounded" aria-hidden="true">spa</span></span>
-          <h3>Designed for stillness</h3>
-          <p>Stone benches, low planting, and a single water channel keep the garden quiet enough to hear the light change.</p>
-        </article>
-        <article class="card reveal">
-          <span class="card-icon"><span class="material-symbols-rounded" aria-hidden="true">self_improvement</span></span>
-          <h3>Hours you can watch</h3>
-          <p>The shadow moves about a hand's width each hour. Sit long enough and you will see an hour pass with your own eyes.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- HOW IT WORKS -->
-  <section id="how" aria-labelledby="how-title">
-    <div class="container">
-      <div class="section-head center-head">
-        <h2 id="how-title">How the garden works</h2>
-        <p>Three things happen every clear day, whether anyone is watching or not.</p>
-      </div>
-      <div class="steps">
-        <div class="step reveal">
-          <span class="step-num" aria-hidden="true">01</span>
-          <h3>The blade stands</h3>
-          <p>A granite gnomon rises from the dial face, angled to the garden's latitude so its edge runs parallel to the Earth's axis.</p>
-        </div>
-        <div class="step reveal">
-          <span class="step-num" aria-hidden="true">02</span>
-          <h3>The sun writes</h3>
-          <p>As the sun crosses the sky, the blade's shadow sweeps across engraved hour arcs, each one cut by hand into the stone.</p>
-        </div>
-        <div class="step reveal">
-          <span class="step-num" aria-hidden="true">03</span>
-          <h3>You simply notice</h3>
-          <p>There is nothing to set, wind, or charge. You arrive, you sit, and the garden tells you what the sun already knows.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- TESTIMONIALS -->
-  <section id="testimonials" aria-labelledby="testimonials-title">
-    <div class="container">
-      <div class="section-head">
-        <h2 id="testimonials-title">Voices from the benches</h2>
-        <p>Members on what an hour of shadow-watching does for the rest of the day.</p>
-      </div>
-      <div class="quotes">
-        <figure class="quote-card reveal">
-          <span class="material-symbols-rounded" aria-hidden="true">format_quote</span>
-          <blockquote>I came for ten minutes between meetings and stayed until the shadow crossed two hour lines. My afternoon felt entirely different.</blockquote>
-          <figcaption>
-            <span class="avatar"><span class="material-symbols-rounded" aria-hidden="true">person</span></span>
-            <span><span class="quote-name">Mara Ellison</span><br><span class="quote-role">Architect, Portland</span></span>
-          </figcaption>
-        </figure>
-        <figure class="quote-card reveal">
-          <span class="material-symbols-rounded" aria-hidden="true">format_quote</span>
-          <blockquote>My grandfather kept a sundial. Sitting here on a clear morning is the closest I have felt to him in twenty years.</blockquote>
-          <figcaption>
-            <span class="avatar"><span class="material-symbols-rounded" aria-hidden="true">person</span></span>
-            <span><span class="quote-name">Tomas Reyes</span><br><span class="quote-role">Retired teacher, Santa Fe</span></span>
-          </figcaption>
-        </figure>
-        <figure class="quote-card reveal">
-          <span class="material-symbols-rounded" aria-hidden="true">format_quote</span>
-          <blockquote>It is the only clock I have ever met that makes me want to slow down rather than hurry up.</blockquote>
-          <figcaption>
-            <span class="avatar"><span class="material-symbols-rounded" aria-hidden="true">person</span></span>
-            <span><span class="quote-name">Priya Nandakumar</span><br><span class="quote-role">Writer, Chicago</span></span>
-          </figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <!-- PRICING -->
-  <section id="pricing" aria-labelledby="pricing-title">
-    <div class="container">
-      <div class="section-head center-head">
-        <h2 id="pricing-title">Choose your hours</h2>
-        <p>Every membership supports the garden's upkeep and the engraving of new hour lines each solstice.</p>
-      </div>
-      <div class="pricing-grid">
-        <article class="pricing-card reveal">
-          <h3 class="tier-name">Dawn</h3>
-          <p class="tier-price">$0 <small>/ month</small></p>
-          <p class="tier-desc">For first light and quiet mornings.</p>
-          <ul class="tier-list">
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Entry from sunrise to 9am</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Open bench seating</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Seasonal solstice letter</li>
-          </ul>
-          <a class="btn btn-secondary" href="#faq">Enter the garden</a>
-        </article>
-        <article class="pricing-card pricing-card--featured reveal">
-          <span class="badge">Recommended</span>
-          <h3 class="tier-name">Meridian</h3>
-          <p class="tier-price">$18 <small>/ month</small></p>
-          <p class="tier-desc">For those who keep solar noon.</p>
-          <ul class="tier-list">
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>All-day entry, sunrise to sunset</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Reserved stone bench</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Monthly guided shadow reading</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Guest pass each month</li>
-          </ul>
-          <a class="btn btn-primary" href="#faq">Enter the garden</a>
-        </article>
-        <article class="pricing-card reveal">
-          <h3 class="tier-name">Dusk</h3>
-          <p class="tier-price">$42 <small>/ month</small></p>
-          <p class="tier-desc">For keepers of the long evening.</p>
-          <ul class="tier-list">
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Everything in Meridian</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Twilight hour access</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Private equinox gatherings</li>
-            <li><span class="material-symbols-rounded" aria-hidden="true">check</span>Name engraved on an hour arc</li>
-          </ul>
-          <a class="btn btn-secondary" href="#faq">Enter the garden</a>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section id="faq" aria-labelledby="faq-title">
-    <div class="container">
-      <div class="section-head center-head">
-        <h2 id="faq-title">Quiet questions</h2>
-        <p>Everything visitors tend to ask before their first morning in the garden.</p>
-      </div>
-      <div class="faq-wrap">
-        <div class="accordion-item">
-          <h3><button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq-panel-1" id="faq-btn-1">What is a gnomon, exactly?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button></h3>
-          <div class="accordion-panel" id="faq-panel-1" role="region" aria-labelledby="faq-btn-1"><div class="accordion-inner"><p>The gnomon is the upright blade of a sundial, the part that casts the shadow. Ours is a single piece of granite, three metres tall, set at the exact angle of the garden's latitude so it keeps honest solar time all year.</p></div></div>
-        </div>
-        <div class="accordion-item">
-          <h3><button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq-panel-2" id="faq-btn-2">Does the garden work on cloudy days?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button></h3>
-          <div class="accordion-panel" id="faq-panel-2" role="region" aria-labelledby="faq-btn-2"><div class="accordion-inner"><p>The shadow rests when the sun does, and the garden simply becomes a garden. Many members tell us the overcast mornings, with the hour arcs standing quiet, are their favorite time to visit.</p></div></div>
-        </div>
-        <div class="accordion-item">
-          <h3><button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq-panel-3" id="faq-btn-3">Can I visit at night?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button></h3>
-          <div class="accordion-panel" id="faq-panel-3" role="region" aria-labelledby="faq-btn-3"><div class="accordion-inner"><p>Dusk members have access through the twilight hour, and the garden opens on clear full-moon nights four times a year. The gnomon casts a faint moon shadow that experienced visitors can read.</p></div></div>
-        </div>
-        <div class="accordion-item">
-          <h3><button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq-panel-4" id="faq-btn-4">Is the garden accessible?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button></h3>
-          <div class="accordion-inner-wrap"><div class="accordion-panel" id="faq-panel-4" role="region" aria-labelledby="faq-btn-4"><div class="accordion-inner"><p>Yes. Level stone paths run to every bench and the dial face, with tactile hour markers at ground level and seating at multiple heights. Assistance animals are always welcome, and entry is free for companions.</p></div></div></div>
-        </div>
-        <div class="accordion-item">
-          <h3><button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq-panel-5" id="faq-btn-5">Can I cancel my membership?<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></button></h3>
-          <div class="accordion-panel" id="faq-panel-5" role="region" aria-labelledby="faq-btn-5"><div class="accordion-inner"><p>Anytime, in two clicks, with no notice period. Your bench stays yours until the end of the paid month, and Dawn entry remains open to you forever.</p></div></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FINAL CTA -->
-  <section class="final-cta" aria-labelledby="cta-title">
-    <div class="container">
-      <div class="cta-band glass-panel reveal">
-        <h2 id="cta-title">The sun is already keeping your place.</h2>
-        <p>Come sit with the shadow for an hour. The garden is open from first light.</p>
-        <div class="cta-actions">
-          <a class="btn btn-primary" href="#pricing">Begin your visit</a>
-          <a class="btn btn-ghost" href="#features">Or read more about the garden</a>
-        </div>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer class="site-footer">
-  <div class="container">
-    <div class="footer-grid">
-      <div>
-        <a class="wordmark" href="#top">GNOMON</a>
-        <p class="footer-tag">A walled garden where the sun keeps the hours.</p>
-        <div class="social-row">
-          <a class="icon-btn" href="#top" aria-label="Gnomon on Instagram"><span class="material-symbols-rounded" aria-hidden="true">photo_camera</span></a>
-          <a class="icon-btn" href="#top" aria-label="Gnomon journal feed"><span class="material-symbols-rounded" aria-hidden="true">rss_feed</span></a>
-          <a class="icon-btn" href="#top" aria-label="Email the garden"><span class="material-symbols-rounded" aria-hidden="true">mail</span></a>
-        </div>
-      </div>
-      <nav class="footer-col" aria-label="Garden">
-        <h4>Garden</h4>
-        <ul>
-          <li><a href="#top">Visit</a></li>
-          <li><a href="#how">Hours</a></li>
-          <li><a href="#testimonials">Journal</a></li>
-          <li><a href="#faq">Contact</a></li>
-        </ul>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a class="nav-link" href="#features">Features</a>
+        <a class="nav-link" href="#how-it-works">How It Works</a>
+        <a class="nav-link" href="#pricing">Pricing</a>
+        <a class="nav-link" href="#faq">FAQ</a>
       </nav>
-      <nav class="footer-col" aria-label="Explore">
-        <h4>Explore</h4>
-        <ul>
-          <li><a href="#features">Features</a></li>
-          <li><a href="#how">How it works</a></li>
-          <li><a href="#pricing">Pricing</a></li>
-          <li><a href="#faq">FAQ</a></li>
-        </ul>
-      </nav>
-      <nav class="footer-col" aria-label="Legal">
-        <h4>Legal</h4>
-        <ul>
-          <li><a href="#top">Privacy</a></li>
-          <li><a href="#top">Terms</a></li>
-          <li><a href="#top">Accessibility</a></li>
-        </ul>
-      </nav>
+
+      <div class="nav-actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+          <span class="material-symbols-rounded" aria-hidden="true">dark_mode</span>
+        </button>
+        <a class="btn btn--primary nav-cta" href="#visit">Enter garden</a>
+        <button id="menu-toggle" class="icon-btn menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+          <span class="material-symbols-rounded" aria-hidden="true">menu</span>
+        </button>
+      </div>
     </div>
-    <div class="footer-bottom">
-      <p>© 2026 Gnomon Garden. All hours kept by the sun.</p>
-      <a class="back-top" href="#top">Back to top <span class="material-symbols-rounded" aria-hidden="true">arrow_upward</span></a>
+
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+      <ul class="mobile-nav__list">
+        <li><a class="mobile-nav__link" href="#features">Features</a></li>
+        <li><a class="mobile-nav__link" href="#how-it-works">How It Works</a></li>
+        <li><a class="mobile-nav__link" href="#pricing">Pricing</a></li>
+        <li><a class="mobile-nav__link" href="#faq">FAQ</a></li>
+      </ul>
+      <a class="btn btn--primary mobile-nav__cta" href="#visit">Enter garden</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container">
+        <div class="hero__stage">
+          <div class="hero__sundial" aria-hidden="true">
+            <div class="hero__arc hero__arc--outer"></div>
+            <div class="hero__arc hero__arc--mid"></div>
+            <div class="hero__arc hero__arc--inner"></div>
+            <div class="hero__shadow"></div>
+            <div class="hero__gnomon"></div>
+          </div>
+
+          <div class="glass-panel hero__panel">
+            <p class="eyebrow">A garden that keeps time</p>
+            <h1 id="hero-title" class="hero__title">Time, told in light.</h1>
+            <p class="hero__sub">A walled morning sanctuary where a bronze blade traces every hour across warm limestone.</p>
+            <div class="hero__actions">
+              <a class="btn btn--primary" href="#visit">Enter the garden</a>
+              <a class="btn btn--secondary" href="#how-it-works">See how it works</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section" aria-labelledby="features-title">
+      <div class="container">
+        <header class="section__header">
+          <h2 id="features-title" class="section__title">Quiet geometry for unhurried mornings</h2>
+          <p class="section__sub">No screens or chimes inside the courtyard. Only carved stone, cedar benches, and solar drift.</p>
+        </header>
+
+        <div class="features-grid">
+          <article class="glass-panel feature-card reveal">
+            <span class="icon-badge" aria-hidden="true">
+              <span class="material-symbols-rounded">wb_sunny</span>
+            </span>
+            <h3 class="card-title">True solar time</h3>
+            <p class="card-body">Our courtyard blade is calibrated to local latitude, reading daylight directly rather than mechanical ticks.</p>
+          </article>
+
+          <article class="glass-panel feature-card reveal">
+            <span class="icon-badge" aria-hidden="true">
+              <span class="material-symbols-rounded">spa</span>
+            </span>
+            <h3 class="card-title">Built for stillness</h3>
+            <p class="card-body">Limestone walls soften street noise while olive trees and wild thyme frame sixteen shaded reading alcoves.</p>
+          </article>
+
+          <article class="glass-panel feature-card reveal">
+            <span class="icon-badge" aria-hidden="true">
+              <span class="material-symbols-rounded">self_improvement</span>
+            </span>
+            <h3 class="card-title">Visible hours</h3>
+            <p class="card-body">Watch each meridian arc fill with warm afternoon shadow as the garden shifts from dawn to dusk.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="section" aria-labelledby="steps-title">
+      <div class="container">
+        <header class="section__header">
+          <h2 id="steps-title" class="section__title">Three movements of a morning visit</h2>
+          <p class="section__sub">Leave your phone at the cedar gatehouse and follow the meridian line across the terrace.</p>
+        </header>
+
+        <ol class="steps-timeline">
+          <li class="step-item reveal">
+            <div class="step-connector">
+              <span class="step-num tabular">01</span>
+              <span class="step-line" aria-hidden="true"></span>
+            </div>
+            <h3 class="step-title">The blade stands</h3>
+            <p class="step-desc">At sunrise, the central bronze gnomon catches the first low rays over the eastern parapet.</p>
+          </li>
+
+          <li class="step-item reveal">
+            <div class="step-connector">
+              <span class="step-num tabular">02</span>
+              <span class="step-line" aria-hidden="true"></span>
+            </div>
+            <h3 class="step-title">The sun writes</h3>
+            <p class="step-desc">Its cast edge glides across inlaid brass numerals, turning passing minutes into visible geometry.</p>
+          </li>
+
+          <li class="step-item reveal">
+            <div class="step-connector">
+              <span class="step-num tabular">03</span>
+              <span class="step-line" aria-hidden="true"></span>
+            </div>
+            <h3 class="step-title">You simply notice</h3>
+            <p class="step-desc">Read, sketch, or rest until the shadow meets your chosen hour stone and signals departure.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="testimonials" class="section" aria-labelledby="testimonials-title">
+      <div class="container">
+        <header class="section__header">
+          <h2 id="testimonials-title" class="section__title">Voices from the terrace</h2>
+          <p class="section__sub">Writers, architects, and neighbors who spend their first hour of the day beside the dial.</p>
+        </header>
+
+        <div class="bento-quotes">
+          <article class="quote-card quote-card--lead reveal">
+            <span class="material-symbols-rounded quote-mark" aria-hidden="true">format_quote</span>
+            <p class="quote-text">“I stopped checking my watch after my third morning here. Seeing the shadow cross the limestone dial gives the day a physical weight I forgot existed.”</p>
+            <div class="quote-author">
+              <span class="quote-avatar" aria-hidden="true">
+                <span class="material-symbols-rounded">person</span>
+              </span>
+              <div>
+                <div class="quote-name">Miriam Okafor</div>
+                <div class="quote-role">Architectural Botanist, Mercer Studio</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="quote-card quote-card--tinted reveal">
+            <span class="material-symbols-rounded quote-mark" aria-hidden="true">format_quote</span>
+            <p class="quote-text">“The acoustic calm behind those stone walls turns forty minutes of reading into an entire afternoon.”</p>
+            <div class="quote-author">
+              <span class="quote-avatar" aria-hidden="true">
+                <span class="material-symbols-rounded">person</span>
+              </span>
+              <div>
+                <div class="quote-name">Henrik Lindholm</div>
+                <div class="quote-role">Horology Curator, Nordiska Archive</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="quote-card glass-panel reveal">
+            <span class="material-symbols-rounded quote-mark" aria-hidden="true">format_quote</span>
+            <p class="quote-text">“Even under winter cloud, the wet stone and brass arcs hold a rare clarity you never find in a cafe.”</p>
+            <div class="quote-author">
+              <span class="quote-avatar" aria-hidden="true">
+                <span class="material-symbols-rounded">person</span>
+              </span>
+              <div>
+                <div class="quote-name">Sora Takahashi</div>
+                <div class="quote-role">Acoustic Designer, Kyoto Pavilion</div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section" aria-labelledby="pricing-title">
+      <div class="container">
+        <header class="section__header">
+          <p class="eyebrow">Seasonal Stewardship</p>
+          <h2 id="pricing-title" class="section__title">Passes for every rhythm of light</h2>
+          <p class="section__sub">Monthly memberships sustain garden maintenance, botanical care, and open morning entry for neighbors.</p>
+        </header>
+
+        <div class="pricing-grid">
+          <article class="glass-panel pricing-card reveal">
+            <div class="pricing-top">
+              <div class="pricing-head">
+                <h3 class="pricing-name">Dawn</h3>
+              </div>
+              <div class="pricing-price tabular">$0 <span class="pricing-period">/ month</span></div>
+              <p class="pricing-desc">Open courtyard access during early morning sunlight hours.</p>
+              <ul class="pricing-list">
+                <li class="pricing-item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Entry from sunrise until 09:30</span></li>
+                <li class="pricing-item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Courtyard terrace and dial deck</span></li>
+                <li class="pricing-item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Printed seasonal solar almanac</span></li>
+              </ul>
+            </div>
+            <a class="btn btn--secondary pricing-cta" href="#visit">Reserve dawn pass</a>
+          </article>
+
+          <article class="glass-panel pricing-card pricing-card--featured reveal">
+            <div class="pricing-top">
+              <div class="pricing-head">
+                <h3 class="pricing-name">Meridian</h3>
+                <span class="tonal-badge">Recommended</span>
+              </div>
+              <div class="pricing-price tabular">$18 <span class="pricing-period">/ month</span></div>
+              <p class="pricing-desc">All-day key access to the cloister alcoves and reading library.</p>
+              <ul class="pricing-list">
+                <li class="pricing-item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Full daylight entry, dawn to dusk</span></li>
+                <li class="pricing-item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Reserved cedar reading alcoves</span></li>
+                <li class="pricing-item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Guest pass twice each month</span></li>
+                <li class="pricing-item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Equinox astronomy gatherings</span></li>
+              </ul>
+            </div>
+            <a class="btn btn--primary pricing-cta" href="#visit">Choose Meridian</a>
+          </article>
+
+          <article class="glass-panel pricing-card reveal">
+            <div class="pricing-top">
+              <div class="pricing-head">
+                <h3 class="pricing-name">Dusk</h3>
+              </div>
+              <div class="pricing-price tabular">$36 <span class="pricing-period">/ month</span></div>
+              <p class="pricing-desc">Extended twilight hours and private conservatory study tables.</p>
+              <ul class="pricing-list">
+                <li class="pricing-item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Everything in Meridian pass</span></li>
+                <li class="pricing-item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Lantern access until 22:00</span></li>
+                <li class="pricing-item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Private writing pavilion booking</span></li>
+                <li class="pricing-item"><span class="material-symbols-rounded" aria-hidden="true">check</span><span>Quarterly solstice dinner seat</span></li>
+              </ul>
+            </div>
+            <a class="btn btn--secondary pricing-cta" href="#visit">Choose Dusk</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section" aria-labelledby="faq-title">
+      <div class="container">
+        <header class="section__header">
+          <h2 id="faq-title" class="section__title">Questions before you arrive</h2>
+          <p class="section__sub">Practical notes on solar accuracy, overcast days, accessibility, and membership.</p>
+        </header>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary class="faq-summary">
+              <span>How accurate is the central gnomon throughout the year?</span>
+              <span class="material-symbols-rounded faq-chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="faq-answer">The bronze blade aligns with true geographic north at our exact latitude. Brass equation-of-time markers along the stone dial show the seasonal offset against clock time.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-summary">
+              <span>Is the garden still open on overcast or rainy days?</span>
+              <span class="material-symbols-rounded faq-chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="faq-answer">Yes. The limestone cloister and cedar reading alcoves remain sheltered in rain, and diffuse light still reveals subtle tonal shifts across the terrace.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-summary">
+              <span>What happens during twilight and night hours?</span>
+              <span class="material-symbols-rounded faq-chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="faq-answer">After sunset, low warm stone lanterns illuminate the perimeter paths for Dusk members, turning the central gnomon into a quiet focus beneath open sky.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-summary">
+              <span>Are the paths and reading alcoves step-free?</span>
+              <span class="material-symbols-rounded faq-chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="faq-answer">Every courtyard terrace, restroom, and cedar bench sits on compacted level limestone with gentle 1:20 stone ramps and wide turning clearances.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-summary">
+              <span>Can I pause or cancel a seasonal pass at any time?</span>
+              <span class="material-symbols-rounded faq-chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <p class="faq-answer">Yes. Passes renew monthly with zero lock-in and can be paused or ended directly from your confirmation link before the next billing date.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="visit" class="cta-band" aria-labelledby="cta-title">
+      <div class="container">
+        <div class="glass-panel cta-panel">
+          <h2 id="cta-title" class="cta-title">Step inside the morning light</h2>
+          <p class="cta-copy">Request a timed gate key for your first dawn visit, sent with today's sunrise bearing.</p>
+
+          <form id="visit-form" class="visit-form" novalidate>
+            <label class="visit-form__label" for="visit-email">Email address for your gate pass</label>
+            <div class="visit-form__row">
+              <input id="visit-email" class="visit-form__input" type="email" name="email" autocomplete="email" placeholder="you@example.com" aria-describedby="visit-feedback">
+              <button class="btn btn--primary visit-form__submit" type="submit">Begin your visit</button>
+            </div>
+            <p id="visit-feedback" class="visit-form__status" aria-live="polite">Dawn passes are issued daily for quiet entry between 06:30 and 09:30.</p>
+          </form>
+
+          <div id="visit-confirmation" class="visit-form__status visit-form__status--success" hidden>
+            Your morning gate pass request is noted. Check your inbox for tomorrow's sunrise code.
+          </div>
+
+          <a class="cta-secondary-link" href="#faq">Read visitor guidelines</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <span class="brand">GNOMON</span>
+          <p class="footer-tagline">Time, told in light. A walled morning sundial garden open every season.</p>
+        </div>
+
+        <div class="footer-col">
+          <h3 class="footer-col__title">Garden</h3>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="#visit">Visit</a></li>
+            <li><a class="footer-link" href="#how-it-works">Hours</a></li>
+            <li><a class="footer-link" href="#testimonials">Journal</a></li>
+            <li><a class="footer-link" href="#visit">Contact</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3 class="footer-col__title">Explore</h3>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="#features">Features</a></li>
+            <li><a class="footer-link" href="#how-it-works">How it works</a></li>
+            <li><a class="footer-link" href="#pricing">Pricing</a></li>
+            <li><a class="footer-link" href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3 class="footer-col__title">Legal</h3>
+          <ul class="footer-links">
+            <li><a class="footer-link" href="#faq">Privacy</a></li>
+            <li><a class="footer-link" href="#faq">Terms</a></li>
+            <li><a class="footer-link" href="#faq">Accessibility</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>© 2026 GNOMON Sundial Garden. All rights reserved.</p>
+        <div class="footer-social">
+          <a class="icon-btn" href="#visit" aria-label="Email the garden conservatory">
+            <span class="material-symbols-rounded" aria-hidden="true">mail</span>
+          </a>
+          <a class="icon-btn" href="#testimonials" aria-label="Read the seasonal journal">
+            <span class="material-symbols-rounded" aria-hidden="true">rss_feed</span>
+          </a>
+          <a class="icon-btn" href="#top" aria-label="Back to top">
+            <span class="material-symbols-rounded" aria-hidden="true">arrow_upward</span>
+          </a>
+        </div>
+      </div>
     </div>
-  </div>
-</footer>
+  </footer>
 
-<script>
-(function(){
-  "use strict";
-  var root=document.documentElement;
+  <script>
+    (function () {
+      var toggle = document.getElementById("theme-toggle");
+      if (!toggle) return;
+      var icon = toggle.querySelector(".material-symbols-rounded");
 
-  /* Theme toggle */
-  var toggle=document.getElementById("theme-toggle");
-  function syncToggle(){
-    var dark=root.dataset.theme==="dark";
-    toggle.setAttribute("aria-pressed",String(dark));
-    toggle.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode");
-  }
-  syncToggle();
-  toggle.addEventListener("click",function(){
-    root.dataset.theme=root.dataset.theme==="dark"?"light":"dark";
-    localStorage.setItem("gnomon-theme",root.dataset.theme);
-    syncToggle();
-  });
+      function sync(theme) {
+        var isDark = theme === "dark";
+        toggle.setAttribute("aria-pressed", String(isDark));
+        toggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+        if (icon) {
+          icon.textContent = isDark ? "light_mode" : "dark_mode";
+        }
+      }
 
-  /* Header hairline on scroll */
-  var header=document.getElementById("site-header");
-  var onScroll=function(){header.classList.toggle("is-scrolled",window.scrollY>8);};
-  onScroll();
-  window.addEventListener("scroll",onScroll,{passive:true});
+      sync(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 
-  /* Mobile menu */
-  var menuBtn=document.getElementById("menu-btn");
-  var navLinks=document.getElementById("nav-links");
-  function setMenu(open){
-    menuBtn.setAttribute("aria-expanded",String(open));
-    menuBtn.setAttribute("aria-label",open?"Close menu":"Open menu");
-    menuBtn.querySelector(".material-symbols-rounded").textContent=open?"close":"menu";
-    if(window.matchMedia("(max-width: 860px)").matches){navLinks.hidden=!open;}
-  }
-  function syncNavForWidth(){
-    if(window.matchMedia("(max-width: 860px)").matches){
-      navLinks.hidden=menuBtn.getAttribute("aria-expanded")!=="true";
-    }else{navLinks.hidden=false;}
-  }
-  syncNavForWidth();
-  window.addEventListener("resize",syncNavForWidth);
-  menuBtn.addEventListener("click",function(){
-    setMenu(menuBtn.getAttribute("aria-expanded")!=="true");
-  });
-  navLinks.addEventListener("click",function(e){
-    if(e.target.closest("a")){setMenu(false);}
-  });
-  document.addEventListener("keydown",function(e){
-    if(e.key==="Escape"&&menuBtn.getAttribute("aria-expanded")==="true"){setMenu(false);menuBtn.focus();}
-  });
+      toggle.addEventListener("click", function () {
+        var next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = next;
+        try {
+          localStorage.setItem("theme", next);
+        } catch (e) {}
+        sync(next);
+      });
+    })();
 
-  /* Accordion */
-  var triggers=document.querySelectorAll(".accordion-trigger");
-  triggers.forEach(function(btn){
-    btn.addEventListener("click",function(){
-      var open=btn.getAttribute("aria-expanded")==="true";
-      btn.setAttribute("aria-expanded",String(!open));
-      document.getElementById(btn.getAttribute("aria-controls")).classList.toggle("is-open",!open);
-    });
-  });
+    (function () {
+      var menuBtn = document.getElementById("menu-toggle");
+      var mobileNav = document.getElementById("mobile-nav");
+      if (!menuBtn || !mobileNav) return;
+      var icon = menuBtn.querySelector(".material-symbols-rounded");
 
-  /* Reveal on scroll with stagger */
-  var revealEls=document.querySelectorAll(".reveal");
-  if("IntersectionObserver" in window&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-    var io=new IntersectionObserver(function(entries){
-      entries.forEach(function(entry){
-        if(entry.isIntersecting){
-          var el=entry.target;
-          var siblings=Array.prototype.slice.call(el.parentElement.children).filter(function(c){return c.classList.contains("reveal");});
-          el.style.transitionDelay=(siblings.indexOf(el)*70)+"ms";
-          el.classList.add("is-visible");
-          io.unobserve(el);
+      function setOpen(open) {
+        mobileNav.hidden = !open;
+        menuBtn.setAttribute("aria-expanded", String(open));
+        menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+        if (icon) {
+          icon.textContent = open ? "close" : "menu";
+        }
+      }
+
+      menuBtn.addEventListener("click", function () {
+        setOpen(mobileNav.hidden);
+      });
+
+      mobileNav.addEventListener("click", function (event) {
+        if (event.target.closest("a")) {
+          setOpen(false);
         }
       });
-    },{threshold:0.15});
-    revealEls.forEach(function(el){io.observe(el);});
-  }else{
-    revealEls.forEach(function(el){el.classList.add("is-visible");});
-  }
 
-  /* Guarded smooth scroll for same-page anchors */
-  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-    document.querySelectorAll('a[href^="#"]').forEach(function(a){
-      a.addEventListener("click",function(e){
-        var t=document.querySelector(a.getAttribute("href"));
-        if(t){e.preventDefault();t.scrollIntoView();t.setAttribute("tabindex","-1");t.focus({preventScroll:true});}
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !mobileNav.hidden) {
+          setOpen(false);
+          menuBtn.focus();
+        }
       });
-    });
-  }
-})();
-</script>
+
+      document.addEventListener("click", function (event) {
+        if (!mobileNav.hidden && !mobileNav.contains(event.target) && !menuBtn.contains(event.target)) {
+          setOpen(false);
+        }
+      });
+
+      window.addEventListener("resize", function () {
+        if (window.innerWidth >= 768 && !mobileNav.hidden) {
+          setOpen(false);
+        }
+      });
+    })();
+
+    (function () {
+      var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduced || !("IntersectionObserver" in window)) return;
+      var nodes = document.querySelectorAll(".reveal");
+      nodes.forEach(function (el) {
+        var rect = el.getBoundingClientRect();
+        if (rect.top > window.innerHeight * 0.92) {
+          el.classList.add("is-pending");
+        }
+      });
+
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.remove("is-pending");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+
+      nodes.forEach(function (el) {
+        if (el.classList.contains("is-pending")) {
+          observer.observe(el);
+        }
+      });
+    })();
+
+    (function () {
+      var form = document.getElementById("visit-form");
+      var input = document.getElementById("visit-email");
+      var feedback = document.getElementById("visit-feedback");
+      var confirmBox = document.getElementById("visit-confirmation");
+      if (!form || !input || !feedback || !confirmBox) return;
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var value = input.value.trim();
+        var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+        if (!valid) {
+          input.setAttribute("aria-invalid", "true");
+          feedback.textContent = "Please enter a valid email address to receive your gate pass.";
+          feedback.classList.add("visit-form__status--error");
+          confirmBox.hidden = true;
+          input.focus();
+          return;
+        }
+
+        input.removeAttribute("aria-invalid");
+        feedback.classList.remove("visit-form__status--error");
+        feedback.textContent = "Pass queued for " + value + ".";
+        confirmBox.hidden = false;
+        form.reset();
+      });
+    })();
+  </script>
 </body>
 </html>

@@ -1,79 +1,37 @@
-# UI/UX Coding Prompt — Discover Landing Page
+# THEME: Discover
+> Extends `common.md`. Theme rules override `common.md` on conflict.
 
-You are a senior front-end engineer. Build a complete, responsive landing page using the "Discover" visual theme described below. Invent a fictional brand name, product, and copy — never use "Fonts Ninja", "Aeonik", or any real brand/trademark; substitute the typeface with Inter (Google Fonts). Deliver separate `index.html`, `style.css`, and `script.js` files. No inline `style="..."` attributes anywhere.
+## IDENTITY
+- vibe: Near-monochrome typographic specimen editorial; `#121212` ink on `#fefefe`/`#ffffff` paper with surgical `#ee585a` Signal Coral accents, soft `32px` pill-curved cards/buttons, single ambient shadow, monumental `120px` wordmark hero
+- brand: Fictional brand, product, and English copy; never use "Fonts Ninja", "Aeonik", or any real brand/trademark; strict BEM naming
 
-## 1. CSS-First Architecture & Tokens
-- All styling lives in `style.css`. HTML stays semantic and class-driven.
-- Define all tokens in `:root` and a `.dark` class, plus `@media (prefers-color-scheme: dark)`. Dark mode is mandatory; persist choice in `localStorage` with a visible toggle (`aria-pressed`, `aria-label`), falling back to `prefers-color-scheme`.
-- Required color tokens (light): `--color-ink: #121212`, `--color-canvas: #ffffff`, `--color-fog: #dbdada`, `--color-slate: #8e8e93`, `--color-obsidian: #000000`, `--color-signal-coral: #ee585a`. Map to generic tokens: `--primary`, `--secondary`, `--bg-primary`, `--bg-secondary`, `--text-primary`, `--text-secondary`, `--text-success`, `--text-error`, `--border-default`, etc. Light bg must not be pure white where a near-white is needed — use `#fefefe` for any white/near-white surface token. Dark mode must re-pair light bg with dark text and dark bg with light text.
-- Radius/shadow/spacing/transition tokens: `--radius-sm`, `--radius-md`, `--radius-lg` (32px for cards/buttons), `--shadow-sm`, `--shadow-md` (single shadow `rgba(72,72,74,0.16) 0px 2px 32px 0px`), `--spacing-gap`, `--transition-fast`, `--transition-normal`, `--ease-standard`, `--z-dropdown`, `--z-modal`, `--z-toast`.
-- Typography: Google Font Inter (weights 400/500/700) bound to `--font-base`, letter-spacing `-0.011em` globally. Type scale tokens: `--text-caption` 12px, `--text-body-sm` 14px, `--text-body` 16px, `--text-subheading` 24px, `--text-heading-sm` 32px, `--text-heading` 44px, `--text-display` 120px. Line heights 1.0–1.5.
-- Icons: Google Material Symbols only. No inline SVGs or local icon files.
+## TOKENS
+- light: `--color-ink:#121212` (`--text-primary`, `--border-default`); `--color-canvas:#ffffff` (use `#fefefe` for `--bg-primary` near-white surface tokens); `--color-fog:#dbdada`; `--color-slate:#8e8e93` (`--text-secondary`); `--color-obsidian:#000000`; `--color-signal-coral:#ee585a` (`--primary`, `--text-error`); map generic tokens (`--secondary`, `--bg-secondary`, `--text-success`, `--border-error`, `--border-success`)
+- dark: `@media (prefers-color-scheme: dark)` + `.dark` mandatory tokens re-pairing dark bg with light text and light bg with dark text
+- shape: `--radius-sm`, `--radius-md`, `--radius-lg:32px` (cards, buttons, containers; sharp corners forbidden); `--shadow-sm`, `--shadow-md:rgba(72,72,74,0.16) 0px 2px 32px 0px` (single shadow token on cards and floating elements only); max-width `1320px` centered; `--spacing-gap` (`10px` element gap); spacing scale `6/8/10/16/24/32/48/56/66px`; section gap `48px`; card padding `24px`; 3-col grid with `24px` gutters
+- motion: `--transition-fast`, `--transition-normal`, `--ease-standard`; `--z-dropdown`, `--z-modal`, `--z-toast`
 
-## 2. Layout & Responsiveness
-- Flexbox-first, mobile-first. Every flex container defaults to `align-items: center`. Convert rows to columns on small viewports; no horizontal scroll.
-- Page max-width 1320px centered. Section gap 48px. Card padding 24px. Element gap 10px. Spacing scale: 6/8/10/16/24/32/48/56/66px.
-- 3-column responsive grid for feature/testimonial/pricing cards, 24px gutters.
+## TYPOGRAPHY & ICONS
+- fonts: `--font-base:'Inter', sans-serif` (Google Fonts, substitute for Aeonik; weights `400`, `500`, `700`); letter-spacing `-0.011em` globally
+- scale: `--text-caption:12px`; `--text-body-sm:14px`; `--text-body:16px`; `--text-subheading:24px`; `--text-heading-sm:32px`; `--text-heading:44px`; `--text-display:120px`; line-heights `1.0-1.5`
+- icons: Google Material Symbols only; `#ee585a` coral notification dot in hero; `#ee585a` floating filter pill
 
-## 3. Component States (enforce all)
-- Buttons: default (flex, center, gap 0.5rem, min 44x44px), hover (brightness/shadow, pointer), focus (ring via tokens), active (scale 0.97), loading (spinner, disabled), disabled (opacity 0.5, greyscale, not-allowed), success/error (coral/ink feedback).
-- Cards: default (flex, subtle border, elevation), hover (translateY -2px), focus-within (border highlight), loading skeleton (shimmer), empty state (icon + guidance).
-- Forms/inputs: empty, focused, filled, valid, invalid, disabled, read-only with error container.
-- Modals: opening/open/loading/success-error/closing animated; centered flex, backdrop, Google Icon close, Esc/overlay close, focus trap.
+## COMPONENT OVERRIDES
+- btn: `32px` radius (`--radius-lg`); `#ee585a` Signal Coral fill for primary CTAs; success/error temporary states in coral/ink
+- card: `32px` radius, `24px` padding, subtle `#121212`/`#dbdada` border + single `--shadow-md` (`rgba(72,72,74,0.16) 0px 2px 32px 0px`), hover `translateY(-2px)`
+- other: inline text links and floating filter pill in `#ee585a`; typographic specimens replace decorative visuals
 
-## 4. Theme Visual Rules
-- Near-monochrome: ink-on-paper UI; Signal Coral `#ee585a` only for filled CTAs, inline text links, notification dot, floating filter pill. Never as background wash or large surface.
-- 32px border-radius on cards, buttons, containers. Sharp corners forbidden.
-- Single shadow token only on cards and floating elements. No text/nav/inline shadows.
-- Ink `#121212` for all text/borders (never pure `#000000` for body text).
-- Tight `-0.011em` tracking on all type.
-- No gradients, textures, decorative imagery. Typographic specimens dominate.
+## SECTIONS
+- header: minimal `#121212` ink-on-paper nav with theme toggle; zero nav shadows
+- hero: monumental ~`120px` wordmark display, `#ee585a` notification dot, body paragraph with `#ee585a` inline text link
+- features: 3-column responsive grid (`24px` gutters, `32px` card radius, `24px` padding)
+- how_it_works: 3 steps using `10px` element gaps and `-0.011em` typographic hierarchy
+- testimonials: 3-column card grid (`32px` radius, `24px` padding, `--shadow-md`)
+- pricing: 3-tier card grid (`32px` radius, `24px` padding) with `#ee585a` primary CTA
+- faq: expandable rows with `#121212` ink / `#8e8e93` slate contrast
+- cta: centered typographic CTA block with `#ee585a` filled button
+- footer: secondary links grid in `#121212` ink / `#8e8e93` slate, zero shadows
 
-## 5. Sections to Build
-Hero (monumental wordmark ~120px, notification dot, body paragraph with coral inline link), Features (3 cards), How It Works (3 steps), Testimonials, Pricing (3 tiers), FAQ, Final CTA, Footer with secondary links.
-
-## 6. Accessibility & UX
-- Semantic HTML5, ARIA roles/labels, logical focus order, full keyboard operability, `aria-live` for dynamic feedback. Sufficient contrast both modes. Never rely on color alone. Respect `prefers-reduced-motion`. Smooth transitions via `var(--transition-normal)`.
-
-## 7. Deliverables
-- `index.html`, `style.css`, `script.js`. Consistent class naming (BEM). No lorem-ipsum where real copy fits; placeholders only where unspecified. No new elements beyond existing structure if editing.
-
-Output only the finished prompt.# UI/UX Coding Prompt — Discover Landing Page
-
-You are a senior front-end engineer. Build a complete, responsive landing page using the "Discover" visual theme described below. Invent a fictional brand name, product, and copy — never use "Fonts Ninja", "Aeonik", or any real brand/trademark; substitute the typeface with Inter (Google Fonts). Deliver separate `index.html`, `style.css`, and `script.js` files. No inline `style="..."` attributes anywhere.
-
-## 1. CSS-First Architecture & Tokens
-- All styling lives in `style.css`. HTML stays semantic and class-driven.
-- Define all tokens in `:root` and a `.dark` class, plus `@media (prefers-color-scheme: dark)`. Dark mode is mandatory; persist choice in `localStorage` with a visible toggle (`aria-pressed`, `aria-label`), falling back to `prefers-color-scheme`.
-- Required color tokens (light): `--color-ink: #121212`, `--color-canvas: #ffffff`, `--color-fog: #dbdada`, `--color-slate: #8e8e93`, `--color-obsidian: #000000`, `--color-signal-coral: #ee585a`. Map to generic tokens: `--primary`, `--secondary`, `--bg-primary`, `--bg-secondary`, `--text-primary`, `--text-secondary`, `--text-success`, `--text-error`, `--border-default`, etc. Light bg must not be pure white where a near-white is needed — use `#fefefe` for any white/near-white surface token. Dark mode must re-pair light bg with dark text and dark bg with light text.
-- Radius/shadow/spacing/transition tokens: `--radius-sm`, `--radius-md`, `--radius-lg` (32px for cards/buttons), `--shadow-sm`, `--shadow-md` (single shadow `rgba(72,72,74,0.16) 0px 2px 32px 0px`), `--spacing-gap`, `--transition-fast`, `--transition-normal`, `--ease-standard`, `--z-dropdown`, `--z-modal`, `--z-toast`.
-- Typography: Google Font Inter (weights 400/500/700) bound to `--font-base`, letter-spacing `-0.011em` globally. Type scale tokens: `--text-caption` 12px, `--text-body-sm` 14px, `--text-body` 16px, `--text-subheading` 24px, `--text-heading-sm` 32px, `--text-heading` 44px, `--text-display` 120px. Line heights 1.0–1.5.
-- Icons: Google Material Symbols only. No inline SVGs or local icon files.
-
-## 2. Layout & Responsiveness
-- Flexbox-first, mobile-first. Every flex container defaults to `align-items: center`. Convert rows to columns on small viewports; no horizontal scroll.
-- Page max-width 1320px centered. Section gap 48px. Card padding 24px. Element gap 10px. Spacing scale: 6/8/10/16/24/32/48/56/66px.
-- 3-column responsive grid for feature/testimonial/pricing cards, 24px gutters.
-
-## 3. Component States (enforce all)
-- Buttons: default (flex, center, gap 0.5rem, min 44x44px), hover (brightness/shadow, pointer), focus (ring via tokens), active (scale 0.97), loading (spinner, disabled), disabled (opacity 0.5, greyscale, not-allowed), success/error (coral/ink feedback).
-- Cards: default (flex, subtle border, elevation), hover (translateY -2px), focus-within (border highlight), loading skeleton (shimmer), empty state (icon + guidance).
-- Forms/inputs: empty, focused, filled, valid, invalid, disabled, read-only with error container.
-- Modals: opening/open/loading/success-error/closing animated; centered flex, backdrop, Google Icon close, Esc/overlay close, focus trap.
-
-## 4. Theme Visual Rules
-- Near-monochrome: ink-on-paper UI; Signal Coral `#ee585a` only for filled CTAs, inline text links, notification dot, floating filter pill. Never as background wash or large surface.
-- 32px border-radius on cards, buttons, containers. Sharp corners forbidden.
-- Single shadow token only on cards and floating elements. No text/nav/inline shadows.
-- Ink `#121212` for all text/borders (never pure `#000000` for body text).
-- Tight `-0.011em` tracking on all type.
-- No gradients, textures, decorative imagery. Typographic specimens dominate.
-
-## 5. Sections to Build
-Hero (monumental wordmark ~120px, notification dot, body paragraph with coral inline link), Features (3 cards), How It Works (3 steps), Testimonials, Pricing (3 tiers), FAQ, Final CTA, Footer with secondary links.
-
-## 6. Accessibility & UX
-- Semantic HTML5, ARIA roles/labels, logical focus order, full keyboard operability, `aria-live` for dynamic feedback. Sufficient contrast both modes. Never rely on color alone. Respect `prefers-reduced-motion`. Smooth transitions via `var(--transition-normal)`.
-
-## 7. Deliverables
-- `index.html`, `style.css`, `script.js`. Consistent class naming (BEM). No lorem-ipsum where real copy fits; placeholders only where unspecified. No new elements beyond existing structure if editing.
+## DO / DONT
+- do: use `#121212` ink for all text and borders; apply `-0.011em` tracking across all type; enforce `32px` radius on cards, buttons, and containers; restrict `#ee585a` Signal Coral to filled CTAs, inline text links, notification dot, and floating filter pill; let typographic specimens dominate
+- dont: never use pure `#000000` for body text; never use pure `#ffffff` where near-white (`#fefefe`) surface is needed; never use `#ee585a` as a background wash or large surface; no sharp corners; no text, nav, or inline shadows; no gradients, textures, or decorative imagery

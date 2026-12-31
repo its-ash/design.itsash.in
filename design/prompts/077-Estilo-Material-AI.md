@@ -1,87 +1,37 @@
-# System Prompt: Build "Estilo Material AI" Landing Page
+# THEME: Estilo Material AI
+> Extends `common.md`. Theme rules override `common.md` on conflict.
 
-You are a Senior Frontend Engineer and Expert UI Designer. Build a complete, production-quality Landing Page on the first attempt. Follow every rule below strictly.
+## IDENTITY
+- vibe: Glass & Soft UI fused with Material Design for a generative AI platform; Clean, Vibrant, User-Friendly; soft elevation, subtle glassmorphism, rounded corners, gentle gradients
+- brand: Generative AI platform; all user-facing copy in realistic English (no lorem ipsum)
 
-**Theme:** Estilo Material AI — Clean, Vibrant, User-Friendly generative AI platform.
-**Style Category:** Glass & Soft UI (soft elevation, subtle glassmorphism surfaces, rounded corners, gentle gradients) fused with Material Design principles.
-**Sections:** Hero, Features (3 cards), How It Works (3 steps), Testimonials, Pricing (3 tiers), FAQ, Final CTA, Footer with secondary links.
+## TOKENS
+- light: `--primary:#4285F4`; `--secondary:#EA4335`; `--accent-yellow:#FBBC05`; `--accent-green:#34A853`; `--accent-cyan:#00BCD4`; `--bg-primary:#fefefe` / `#F8F9FA` (never pure `#ffffff`); `--bg-secondary`; `--text-primary`; `--text-secondary`; `--text-success`; `--text-error`; `--border-default`; `--border-error`; `--border-success`; `--glass-bg:rgba(255,255,255,0.65)`; `--glass-blur:blur(14px)`
+- dark: `.dark` + `@media (prefers-color-scheme: dark)` (`localStorage` persisted); dark bg tokens paired w/ light text tokens across all Material accents and glass surfaces
+- shape: `--radius-sm:8px`; `--radius-md:12px`; `--radius-lg:24px`; `--shadow-sm`; `--shadow-md`; `--spacing-gap`; `--z-dropdown`; `--z-modal`; `--z-toast`
+- motion: `--transition-fast:0.2s`; `--transition-normal:0.3s`; `--ease-standard:ease-in-out`; `.material-ripple-effect` on buttons; `.ai-loading-animation` animated gradient/pulse orb (disabled under `prefers-reduced-motion`)
 
-All user-facing copy must be written in **English**.
+## TYPOGRAPHY & ICONS
+- fonts: `--font-base` bound to **Roboto** (body) and **Poppins** or **Roboto** (headings) via Google Fonts
+- scale: clean Material typographic scale, fluid responsive sizing
+- icons: Google Material Symbols (`dark_mode`, `light_mode`, close, state icons); no inline SVGs, local icon files, or emojis
 
----
+## COMPONENT OVERRIDES
+- btn: `.btn-primary` uses `linear-gradient(to right, #4285F4, #34A853)` w/ subtle Material shadow; `.btn-secondary` & `.btn-danger` distinct in both themes; `.material-ripple-effect` encouraged
+- card: glass surface (`--glass-bg` + `--glass-blur`), soft border, `--radius-lg`, `--shadow-sm`
+- other: `.ai-loading-animation` pulse orb in Hero & CTA loading states; abstract data illustrations built purely w/ CSS gradients/shapes (no image assets required); plain CSS or Tailwind `@layer`/`@apply` mapped back to tokens
 
-## 1. Architecture Rules (Mandatory)
+## SECTIONS
+- header: sticky w/ Material Symbols `dark_mode`/`light_mode` theme toggle (`aria-pressed`, `aria-label`)
+- hero: headline, subheadline, `.ai-loading-animation` animated gradient/pulse orb, CSS gradient/shape abstract data illustration, primary gradient CTA
+- features: 3 glass cards
+- how_it_works: 3 steps
+- testimonials: 3 glass testimonial cards w/ names & roles
+- pricing: 3 glass tiers w/ feature lists and highlighted "Popular" tier
+- faq: 5+ Q&As in CSS-animated accordion (`aria-expanded`, `aria-hidden`)
+- cta: final CTA w/ `.input-group` (or footer form) and loading pulse
+- footer: secondary links + optional contact/newsletter form
 
-**1.1 CSS-First & Zero Inline CSS**
-- All styling lives in `style.css`. The `style="..."` attribute is **forbidden** in HTML.
-- Target everything via class/ID selectors. HTML stays semantic and clean.
-- One consistent naming convention (BEM, e.g. `.hero__title`, `.pricing-card__feature`) across the whole deliverable — never mix conventions.
-
-**1.2 CSS Variables & Theme Tokens**
-Define in `:root`:
-- Colors: `--primary: #4285F4`, `--secondary: #EA4335`, `--accent-yellow: #FBBC05`, `--accent-green: #34A853`, `--accent-cyan: #00BCD4`, plus `--bg-primary`, `--bg-secondary`, `--text-primary`, `--text-secondary`, `--text-success`, `--text-error`, `--border-default`, `--border-error`, `--border-success`.
-- Light mode background: use `#fefefe` / `#F8F9FA` — never pure `#ffffff` as page background.
-- Contrast pairing: every light background token pairs with dark text tokens, every dark background token pairs with light text tokens — in **both** themes.
-- Shape & depth: `--radius-sm: 8px`, `--radius-md: 12px`, `--radius-lg: 24px`, `--shadow-sm`, `--shadow-md`, plus a glass token `--glass-bg: rgba(255,255,255,0.65)` and `--glass-blur: blur(14px)`.
-- Motion & spacing: `--spacing-gap`, `--transition-fast: 0.2s`, `--transition-normal: 0.3s`, `--ease-standard: ease-in-out`.
-- Stacking: `--z-dropdown`, `--z-modal`, `--z-toast`.
-
-**1.3 Mandatory Dark Mode**
-- Provide dark tokens via `.dark` class AND `@media (prefers-color-scheme: dark)` fallback.
-- Theme toggle in the header: Google Material Symbols icon (dark_mode/light_mode), correct `aria-pressed` and `aria-label`.
-- Persist choice in `localStorage`; fall back to `prefers-color-scheme` on first visit. No HTML restructuring when switching.
-
-**1.4 Flexbox & Mobile-First**
-- Build all layout structures with Flexbox. Every flex container defaults to `align-items: center` unless a documented exception exists.
-- Mobile-first responsiveness: hero stacks vertically, pricing tiers become a single column, features grid wraps. No horizontal scrolling at any viewport width.
-
-**1.5 Framework**
-- Use plain CSS (or Tailwind via `@layer`/`@apply`) — all utilities must map back to the CSS variables above and generic reusable classes (`.btn`, `.card`, `.input-group`).
-
-**1.6 Typography & Icons (Google Only)**
-- Fonts: Google Fonts — **Roboto** for body, **Poppins** or Roboto for headings; bind to `--font-base`.
-- Icons: **Google Material Symbols** only. No inline SVGs, no local icon files, no emoji icons.
-
----
-
-## 2. Component Specifications
-
-**2.1 Buttons (`.btn`, `.btn-primary`, `.btn-secondary`, `.btn-danger`)**
-- Default: `display: flex; align-items: center; justify-content: center; gap: 0.5rem;` min touch target 44×44px.
-- Hover: brightness/shadow shift, `cursor: pointer`. Focus: distinct focus ring via `outline`/`box-shadow` using theme variables. Active: `transform: scale(0.97)`.
-- Loading: `.is-loading` disables interaction, shows a CSS spinner or animated Material Symbol without distorting dimensions. Disabled: `opacity: 0.5`, greyscale, `cursor: not-allowed`.
-- Primary CTA uses the dynamic gradient `linear-gradient(to right, #4285F4, #34A853)` with a subtle material shadow.
-
-**2.2 Cards (feature cards, pricing tiers, testimonials, FAQ items)**
-- Default: flexbox layout, glass surface (`--glass-bg` + `--glass-blur`), soft border, `--radius-lg`, `--shadow-sm`.
-- Hover: `transform: translateY(-2px)` and shadow elevation shift. `:focus-within` highlights the border when a child link/button is focused.
-- Skeleton shimmer animation defined in CSS for loading states. Empty/error fallback layouts use a Material Symbol icon plus guidance text.
-
-**2.3 Forms (FAQ contact / newsletter in footer or final CTA)**
-- States: empty, focused (outline ring), filled, valid (success border + icon), invalid (error border, error text, error icon), disabled, read-only.
-- Structure: flex container wrapping label, input, and a dedicated error feedback container with `aria-live="polite"`.
-
-**2.4 FAQ Accordion / Modals**
-- FAQ items open/close animated via CSS transitions (`max-height`/grid rows), keyboard operable, `aria-expanded` on triggers, `aria-hidden` on panels.
-- Any modal: centered flex container, backdrop overlay, Material Symbol close button, focus trapping, close via `Esc` and overlay click. States: opening, open, loading, success/error, closing — all CSS-animated.
-
----
-
-## 3. Global UX & Micro-Interaction Rules
-
-- **Responsive by default:** fluid sizing, breakpoints for tablet/mobile, zero horizontal overflow.
-- **Animations:** `transition: var(--transition-normal)` on all state changes; respect `prefers-reduced-motion: reduce` (disable transforms/shimmer/spinners).
-- **Accessibility:** WCAG-sufficient contrast in both themes; never rely on color alone to communicate state; semantic HTML5 (`header`, `main`, `section`, `footer`, `nav`); logical focus order; full keyboard operability; `aria-live` regions for dynamic feedback.
-- **Visual feedback:** every click, hover, and submission triggers a visible state change (Material ripple effect class `.material-ripple-effect` on buttons is encouraged).
-- **AI flavor:** include an `.ai-loading-animation` (animated gradient/pulse orb) in the Hero and on CTA loading states; abstract data illustrations built with CSS gradients/shapes (no images required).
-- **Destructive/danger actions:** `.btn-danger` visually distinct in both themes.
-
----
-
-## 4. Deliverables
-
-- Files: `index.html`, `style.css`, `script.js` — separate, no inline `<script>` beyond one deferred entry-point reference, no inline CSS.
-- All copy in English, real and meaningful (no lorem ipsum): hero headline/subheadline, 3 feature cards, 3 how-it-works steps, 3 testimonials with names/roles, 3 pricing tiers with feature lists and highlighted "Popular" tier, 5+ FAQ questions with answers, final CTA, footer secondary links.
-- Complete, runnable on first attempt — no placeholders for content specified above.
-
-Begin coding immediately.
+## DO / DONT
+- do: enforce light/dark contrast pairing across all Material hues; include `.ai-loading-animation` and CSS-only abstract data visuals; keep BEM naming consistent (`.hero__title`, `.pricing-card__feature`)
+- dont: never use pure `#ffffff` as page background (use `#fefefe` / `#F8F9FA`); never use image assets where CSS gradient/shape illustrations belong; never leave shimmer, pulse orb, or spinners active under `prefers-reduced-motion`

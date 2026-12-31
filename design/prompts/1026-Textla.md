@@ -1,152 +1,38 @@
-# UI/UX Coding Prompt — Textla-Themed Landing Page
+# THEME: Textla
+> Extends `common.md`. Theme rules override `common.md` on conflict.
 
-## 1. Project Overview
-Build a complete, responsive landing page for a fictional SMS marketing product. Invent a fictional brand name, product name, and all copy/labels. Do not use the real brand name "Textla", its logo, trademarks, or product names anywhere in the deliverable. Reuse only the visual style described below. Output three separate files: `index.html`, `style.css`, and `script.js`. No inline `<script>` blocks beyond a single deferred entry-point reference. No inline CSS anywhere.
+## IDENTITY
+- vibe: bold botanical-editorial SMS aesthetic; sunlit cream canvas, deep forest-ink typography and hard `8px` offset shadows, oversized condensed display type, marigold accents, rounded `40px` cards and pill buttons paired with desert line-art illustrations.
+- brand: fictional SMS marketing brand, product name, and English copy/labels throughout; never use "Textla", its logo, trademarks, or product names; BEM naming.
 
-## 2. Strict Architecture Rules
+## TOKENS
+- light: `--color-sunlit-cream:#f2ee98` (`--bg-primary` canvas; never pure white page bg; use `#fefefe` for near-white); `--color-forest-ink:#10380b` (`--primary`, `--text-primary`, `--text-secondary`, `--border-default`, shadow color); `--color-marigold:#fce519` (`--secondary`, star ratings, hero CTA, decorative icons); `--color-sage-wash:#dbe8ac` (subtle panel tint); `--color-vivid-fern:#30be60` (`--text-success`, `--border-success`, outline accent); `--color-parchment:#fefde6` (`--bg-secondary` elevated card surface); `--color-snowcap:#ffffff` (text on dark Forest Ink surfaces and mockup interiors only); `--text-error:#b00020` (`--border-error`).
+- dark: `@media (prefers-color-scheme: dark)` and `.dark` persisted via `localStorage`; coherent dark botanical palette preserving all token names and contrast pairing.
+- shape: `--radius-sm:16px` (minimum radius, never `0px`), `--radius-md:40px` (cards/images), `--radius-lg:1440px` (pill buttons); `--shadow-sm:8px 8px 0 0 var(--color-forest-ink)`, `--shadow-md:8px 8px 0 0 var(--color-forest-ink)` (elevated cards/mockups only, never buttons/inputs); `--spacing-gap:24px`; max-width `1200px` centered, `40px` gutters, `80-120px` vertical gaps; `--z-dropdown:100`, `--z-modal:200`, `--z-toast:300`.
+- motion: `--transition-fast:150ms ease`, `--transition-normal:250ms ease`, `--ease-standard:cubic-bezier(0.4, 0, 0.2, 1)`.
 
-### 2.1 CSS-First & Zero Inline CSS
-- Keep all styling strictly inside `style.css`. Forbid the `style="..."` attribute in HTML.
-- Target all design properties via class/ID selectors only.
-- Keep HTML semantic, clean, and agnostic of visual styling so the look can change by editing CSS only.
+## TYPOGRAPHY & ICONS
+- fonts: `--font-base:'RethinkSans'` (Google Fonts substitutes: Inter, Manrope, or Plus Jakarta Sans; never weight `<600`); `--font-display:'National 2 Condensed'` (Google Fonts substitutes: Bebas Neue, Oswald, or Antonio; never below `20px`).
+- scale: hero display up to `180px` (`56px+` headlines, `-0.03em` tracking, italic `800` hero word); feature/quote labels `24-32px` condensed `700`; testimonial name `20px` RethinkSans `700`, role `16px` `600`; nav links `16px`.
+- icons: Google Material Symbols/Icons only (no inline SVGs or local icon files); 5-star ratings, chevrons, phone icon, `40px` circular Marigold icon containers with line-art icons.
 
-### 2.2 CSS Variables & Theme Tokens
-Define all tokens in `:root` and `.dark`/`@media (prefers-color-scheme: dark)`:
+## COMPONENT OVERRIDES
+- btn: `1440px` pill radius, no shadow; variants: Marigold Pill CTA (`#fce519` bg, `#10380b` text, `12px 28px` pad), Forest Pill (`#10380b` bg, `#f2ee98` text), Ghost Text (`transparent` bg/border, trailing chevron), Outlined Call (`1px` `#10380b` border, leading phone icon); always pair filled pill CTA with ghost text-link sibling.
+- card: `40px` radius, `24-40px` pad, hard offset shadow `8px 8px 0 0 #10380b` on elevated cards/mockups.
+- other: status pill badge (`#10380b` fill/`#f2ee98` text default; `#fce519` fill/`#10380b` text active); star rating display (5 `#fce519` stars + "Five star rating" label); G2 Leader ribbon (red/orange gradient, pointed bottom, optional top-right overlap on testimonials); chat bubble card (`#ffffff`, `40px` radius, asymmetric tail corner, sender/reply bubbles, circle avatar initials).
 
-Colors:
-- `--color-sunlit-cream: #f2ee98` (page canvas)
-- `--color-forest-ink: #10380b` (text, borders, shadows, fills)
-- `--color-marigold: #fce519` (accent, star ratings, hero CTA, decorative icons)
-- `--color-sage-wash: #dbe8ac` (subtle panel tint)
-- `--color-vivid-fern: #30be60` (outline accent)
-- `--color-parchment: #fefde6` (elevated card surface)
-- `--color-snowcap: #ffffff` (high-contrast text on dark surfaces, mockup interiors)
+## SECTIONS
+- header: single transparent top bar (no sidebar or sticky mega-menu); dark green wordmark logo, `16px` nav links, outlined phone button + Marigold "Try for free" pill.
+- hero: `#f2ee98` canvas, 2-col split; left: oversized display headline (National 2 Condensed up to `180px`, italic `800` hero word), subtext, dual CTA (Marigold pill + ghost chevron), 5-star rating row; right: Product Dashboard Card overlapping cactus line illustration.
+- features: 3 cards (`40px` circular `#fce519` icon container with line-art icon, `24-32px` condensed `700` label, optional subtext) + 2-col layout pairing feature icon list with chat bubble illustration card.
+- how_it_works: 3 numbered steps with display numerals, title, description.
+- testimonials: 2-col grid of Parchment `#fefde6` cards (`40px` radius, optional hard offset shadow, optional top-right G2 Leader ribbon); avatar, `20px` RethinkSans `700` name, `16px` `600` role, `24-32px` condensed `700` quote, 5 marigold stars.
+- pricing: 3 tiers with feature lists, display numeral prices, CTA button; middle tier highlighted via `#fce519` accent or `#10380b` fill.
+- faq: accessible keyboard-operable accordion (`aria-expanded`).
+- cta: `#10380b` or `#fce519` band, oversized headline, dual CTA.
+- footer: logo wordmark, secondary links, Material Symbols social icons.
+- extra: alternating `#f2ee98` Sunlit Cream and `#10380b` Forest Ink bands (`80-120px` gaps); full-width `#fce519` Marigold 4-col Stat Counter Bar (large condensed numbers + labels, `80px` vertical pad); 16:9 Video Testimonial Frame (`40px` radius, `1px` border, hard shadow, caption below, sole photographic element); hand-drawn `1.5-2px` `#10380b` monochrome line art (cacti, clouds, sunbursts, desert flora) flat/unshaded in hero negative space and feature backgrounds (never inside cards).
 
-Semantic tokens:
-- `--primary: var(--color-forest-ink)`
-- `--secondary: var(--color-marigold)`
-- `--bg-primary: var(--color-sunlit-cream)`
-- `--bg-secondary: var(--color-parchment)`
-- `--text-primary: var(--color-forest-ink)`
-- `--text-secondary: var(--color-forest-ink)`
-- `--text-success: var(--color-vivid-fern)`
-- `--text-error: #b00020`
-- `--border-default: var(--color-forest-ink)`
-- `--border-error: #b00020`
-- `--border-success: var(--color-vivid-fern)`
-
-Shape/spacing/elevation:
-- `--radius-sm: 16px`, `--radius-md: 40px`, `--radius-lg: 1440px`
-- `--shadow-sm: 8px 8px 0 0 var(--color-forest-ink)`
-- `--shadow-md: 8px 8px 0 0 var(--color-forest-ink)`
-- `--spacing-gap: 24px`
-- `--transition-fast: 150ms ease`
-- `--transition-normal: 250ms ease`
-- `--ease-standard: cubic-bezier(0.4, 0, 0.2, 1)`
-- `--z-dropdown: 100`, `--z-modal: 200`, `--z-toast: 300`
-
-Typography:
-- `--font-base: 'RethinkSans'` (Google Fonts substitute: Inter, Manrope, or Plus Jakarta Sans)
-- `--font-display: 'National 2 Condensed'` (Google Fonts substitute: Bebas Neue, Oswald, or Antonio)
-- Load Google Fonts via `<link>` or `@import`. Use Google Material Symbols for all icons. No inline SVGs or local icon files.
-
-Contrast pairing: light backgrounds pair with dark text; dark surfaces (Forest Ink stat bars) pair with cream/white text. Enforce in every theme.
-
-Light mode background must not be pure white; use Sunlit Cream `#f2ee98`. Where near-white is needed, use `#fefefe`.
-
-### 2.3 Mandatory Dark Mode
-- Provide dark mode tokens under `@media (prefers-color-scheme: dark)` and `.dark` class.
-- Switch background/text variables seamlessly without HTML restructuring.
-- Persist user choice via `localStorage`, falling back to `prefers-color-scheme` on first visit.
-- Include a visible toggle control with correct `aria-pressed` and `aria-label`.
-
-Dark mode palette (invent a coherent dark variant): dark canvas with cream/ink inverted accents, preserving the botanical mood. Keep all token names identical.
-
-### 2.4 Flexbox & Mobile-First
-- Use Flexbox (`display: flex`) for all layout structures.
-- Every flex container must default to `align-items: center` unless explicitly justified.
-- Mobile-responsive out of the box: rows become columns on small viewports. No horizontal scrolling.
-
-### 2.5 Framework
-- Use Tailwind CSS (or clean custom CSS driven by Tailwind `@layer`/`@apply`). All utility classes must map back to CSS variables or reusable class names (`.btn`, `.card`, `.input-group`).
-
-### 2.6 Typography & Icons
-- Google Fonts mandatory for text and icons. Bind fonts to `--font-base` and `--font-display`.
-
-## 3. Component & Section Specifications
-
-### 3.1 Global States (apply to all interactive components)
-- Default, Hover (brightness/shadow shift, `cursor: pointer`), Focus (distinct focus ring via CSS variables), Active/Pressed (`transform: scale(0.97)`), Loading (disabled, CSS spinner, no dimension distortion), Disabled (`opacity: 0.5`, greyscale, `cursor: not-allowed`), Success/Error (driven by success/error tokens).
-- Smooth transitions: `transition: var(--transition-normal)` on all state changes, respecting `prefers-reduced-motion`.
-- Accessibility: semantic HTML5, ARIA roles/labels, logical focus order, full keyboard operability, `aria-live` for dynamic feedback, never rely on color alone.
-
-### 3.2 Buttons
-- Pill radius 1440px. Minimum touch target 44x44px.
-- Variants: Marigold Pill CTA (marigold bg, forest ink text, 12px 28px padding), Forest Pill Button (forest ink bg, cream text), Ghost Text Button (no bg/border, trailing chevron), Outlined Call Button (1px forest ink border, leading phone icon).
-- Pair filled pill CTAs with a ghost text-link sibling (two-button rhythm).
-
-### 3.3 Cards
-- 40px radius, 24-40px padding. Hard offset shadow `8px 8px 0 0 #10380b` on elevated cards. Hover: `transform: translateY(-2px)`. `:focus-within` highlights border. Skeleton shimmer loading state. Empty state with Google Icon + guidance text.
-
-### 3.4 Form & Input
-- States: Empty, Focused, Filled, Valid, Invalid, Disabled, Read-only. Structure: flex container with label, input, error feedback container.
-
-### 3.5 Modal/Popup
-- States: Opening, Open, Loading, Success/Error, Closing (CSS transitions). Centered flex, backdrop overlay, Google Icon close button, focus trapping, close via Esc or overlay click.
-
-### 3.6 Required Sections
-1. **Hero**: two-column split. Left: oversized display headline (National 2 Condensed, up to 180px, italic 800 for hero word), subtext, dual CTA (Marigold pill + ghost chevron), star rating row with "Five star rating" label. Right: Product Dashboard Card overlapping a cactus line illustration. Cream canvas.
-2. **Features**: 3 cards. Each: 40px circular Marigold icon container with line-art icon, label in 24-32px National 2 Condensed 700, optional subtext. 2-column layout pairing icon list with chat bubble illustration.
-3. **How It Works**: 3 steps. Numbered display numerals, title, description. Flex row/column responsive.
-4. **Testimonials**: 2-column grid of Parchment cards. Avatar, name 20px RethinkSans 700, role 16px 600, quote 24-32px National 2 Condensed 700, 5 marigold stars. Optional G2 Leader ribbon overlapping top-right. Optional hard offset shadow.
-5. **Pricing**: 3 tiers. Cards with feature lists, price in display numerals, CTA button. Middle tier highlighted (Marigold accent or Forest Ink fill).
-6. **FAQ**: accordion with accessible expand/collapse, keyboard operable, `aria-expanded`.
-7. **Final CTA**: Forest Ink or Marigold band, oversized headline, dual CTA.
-8. **Footer**: secondary links, logo wordmark, social icons (Material Symbols).
-
-### 3.7 Additional Components
-- Status Pill Badge (Forest Ink fill/cream text default; Marigold fill/ink text active).
-- Star Rating Display (5 marigold stars + label).
-- Feature List Item (40px circular Marigold icon + label).
-- G2 Leader Ribbon (red/orange gradient, pointed bottom).
-- Stat Counter Bar (full-width Marigold band, 4-column, large condensed numbers + labels, 80px vertical padding).
-- Video Testimonial Frame (16:9, 40px radius, 1px border, hard shadow, caption below).
-- Chat Bubble Card (white, 40px radius, asymmetric tail corner, sender/reply bubbles, circle avatar initials).
-- Navigation Bar (transparent, 16px links, outlined phone button + Marigold "Try for free" pill, dark green wordmark logo).
-
-## 4. Imagery & Layout
-- Hand-drawn monochrome line illustrations (cacti, clouds, sunbursts, desert flora) in 1.5-2px Forest Ink strokes on cream canvas. Flat, unshaded, scene-fillers in hero negative space and feature backgrounds. Never inside cards.
-- Product screenshots framed as cards with hard offset shadows.
-- Photography limited to one embedded customer video frame; everything else illustrated.
-- Max-width 1200px centered, 40px gutters. Section rhythm alternates Sunlit Cream and Forest Ink bands with 80-120px vertical gaps. 2-column testimonial grids, 4-column stat bars. Navigation is single transparent top bar; no sidebar or sticky mega-menu.
-
-## 5. Do's and Don'ts
-Do:
-- Use Forest Ink for all body text, borders, icons, primary action fills.
-- Apply hard 8px offset shadow to elevated cards/product mockups only; never buttons or inputs.
-- Use National 2 Condensed at 56px+ for headlines with -0.03em letter-spacing.
-- Pair every filled pill CTA with a ghost text-link sibling.
-- Use Sunlit Cream as page canvas; Parchment only for card surfaces needing lift.
-- Use Marigold sparingly: star ratings, hero CTAs, decorative icon accents. Never body text or large fills.
-- Keep button radii 1440px and card/image radii 40px.
-
-Don't:
-- Don't use Marigold for body text.
-- Don't use soft Gaussian shadows; only hard 8px offset in Forest Ink.
-- Don't use condensed display face below 20px.
-- Don't introduce blue, purple, or non-green/yellow hues.
-- Don't use sharp 0px radii (16px minimum).
-- Don't set RethinkSans below weight 600.
-- Don't use white as page background; white only inside product mockups and on dark green surfaces.
-
-## 6. Deliverables
-- Files: `index.html`, `style.css`, `script.js`.
-- Naming convention: BEM throughout (e.g., `.hero`, `.hero__title`, `.hero--dark`). Never mix conventions.
-- No lorem-ipsum-only submissions where real copy is implied; placeholders only where content genuinely unspecified.
-- All user-facing copy in English.
-
-## 7. Edit Mode (not applicable — from-scratch build)
-N/A.
-
-## 8. Output
-Output only the finished coding prompt content above as the deliverable instructions. No preamble, no closing commentary. Ensure all CSS variable names, class names, and file names are English/ASCII. Translate any non-English copy guidance to English. If a requested style conflicts with a mandatory rule, keep the mandatory rule and add a one-line explicit exception clause.
+## DO / DONT
+- do: use `#10380b` for body text, borders, icons, primary fills; apply `8px 8px 0 0 #10380b` shadow only to elevated cards/mockups; pair every filled pill CTA with a ghost text-link sibling; keep RethinkSans `>=600`, condensed display `>=20px` (`56px+` headlines `-0.03em` tracking).
+- dont: never use `#fce519` for body text or large fills outside stat bar/CTA/stars; never use soft Gaussian shadows; never use sharp `0px` radii (`16px` min); never introduce blue, purple, or non-green/yellow hues (G2 ribbon red/orange gradient is explicit component exception); never use pure white as page bg; never use "Textla" or real trademarks.
